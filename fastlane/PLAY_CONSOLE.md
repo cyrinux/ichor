@@ -324,3 +324,23 @@ fastlane supply --package_name name.levis.ichor --json_key play-service-account.
   --aab app/build/outputs/bundle/play/app-play.aab --track internal --release_status completed \
   --metadata_path fastlane/metadata/android --sync_image_upload true
 ```
+
+### Production
+
+`.github/workflows/play-production.yml` promotes a tag's internal release to production;
+nothing is rebuilt. Run it by hand:
+
+```sh
+gh workflow run play-production.yml -f tag=v1.76.0                 # every user
+gh workflow run play-production.yml -f tag=v1.77.0 -f rollout=0.2   # staged rollout, 20%
+gh workflow run play-production.yml -f tag=v1.77.0 -f rollout=1     # finish it
+```
+
+- The tag must still be the internal track's release, so promote the latest tag (or one
+  that no newer tag has replaced on internal yet).
+- Production release notes: `fastlane/production-notes/<locale>/<versionCode>.txt`
+  (versionCode = `git rev-list --count <tag>`, 500 characters max). Without one, the
+  internal notes in `metadata/android/<locale>/changelogs/` are used.
+- The release name is the one Play gave the internal release, `<versionCode> (<version>)`.
+- The service account needs *Release to production, exclude devices, and use Play App
+  Signing* for this app, on top of the testing-track permissions above.

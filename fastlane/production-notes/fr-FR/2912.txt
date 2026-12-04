@@ -1,0 +1,6 @@
+Première version sur Google Play.
+• Tout cluster Kubernetes via son kubeconfig : EKS, GKE, AKS, Rancher, Omni ou le vôtre, avec OIDC et connexions cloud
+• Workloads, pods, logs, événements, Argo CD et Flux
+• Sur Talos Linux : santé des nœuds, etcd, mises à jour, machine config, matériel et machines virtuelles
+• Talos 1.15 : sessions BGP, voisins LLDP, nœuds NUMA et politiques CPU
+• Ni serveur ni compte propre à l'app
