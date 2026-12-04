@@ -72,11 +72,14 @@ runs:
     # saved once per dependency change: keyed on the sources, every main push restored the
     # previous build cache, added its own builds and saved the lot (go-Linux grew to 3 GB in two
     # days). The build cache goes slowly colder between go.sum changes; the module cache never.
+    # flake.lock is in the key and the restore prefix: Go caches the tool binaries it links
+    # (gomobile, deadcode) and they point at the Nix shell's loader, so after a flake bump a
+    # cache from the old toolchain gives "required file not found" (exit 127).
     - id: go
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ~/go/pkg/mod
           ~/.cache/go-build
-        key: go-${{ runner.os }}-${{ hashFiles('go/go.sum') }}
-        restore-keys: go-${{ runner.os }}-
+        key: go-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ hashFiles('go/go.sum') }}
+        restore-keys: go-${{ runner.os }}-${{ hashFiles('flake.lock') }}-
