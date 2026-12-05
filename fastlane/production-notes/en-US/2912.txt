@@ -1,0 +1,6 @@
+First release on Google Play.
+• Any Kubernetes cluster from its kubeconfig: EKS, GKE, AKS, Rancher, Omni or your own, with OIDC and cloud sign-ins
+• Workloads, pods, logs, events, Argo CD and Flux
+• On Talos Linux: node health, etcd, upgrades, machine config, hardware and virtual machines
+• Talos 1.15: BGP sessions, LLDP neighbours, NUMA nodes and CPU policies
+• No server and no account of its own

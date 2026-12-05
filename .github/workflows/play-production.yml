@@ -1,0 +1,115 @@
+name: Play production
+
+# Promotes a tag's build from Google Play's internal track (where release.yml uploads every
+# tag) to production, with production release notes. Run it by hand:
+#   gh workflow run play-production.yml -f tag=v1.76.0            # every user at once
+#   gh workflow run play-production.yml -f tag=v1.77.0 -f rollout=0.2  # staged, 20%
+# then raise or finish a staged rollout with the same command and a larger `rollout`
+# (1 completes it). Nothing is rebuilt or re-uploaded: the bundle Play already has for
+# that versionCode is promoted, and only its release notes are written.
+#
+# Release notes: fastlane/production-notes/<locale>/<versionCode>.txt when the folder has
+# one for this versionCode (the notes production users see), otherwise the internal notes
+# in fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt. 500 characters max.
+#
+# The service account needs the Play Console permission "Release to production, exclude
+# devices, and use Play App Signing" for this app (see fastlane/PLAY_CONSOLE.md).
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to promote, e.g. v1.76.0"
+        required: true
+        type: string
+      rollout:
+        description: "Share of users, 0.01 to 1 (1 = everyone, completes a staged rollout)"
+        required: false
+        default: "1"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-production
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    environment: release # WIF_PROVIDER and SERVICE_ACCOUNT are environment secrets
+    permissions:
+      contents: read
+      id-token: write # OIDC token exchanged for Google credentials
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the versionCode is the commit count at the tag
+          persist-credentials: false
+
+      - name: Resolve the versionCode and release notes
+        id: release
+        env:
+          TAG: ${{ inputs.tag }}
+          ROLLOUT: ${{ inputs.rollout }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::tag must look like v1.2.3, got '$TAG'"; exit 1; }
+          git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "::error::no tag $TAG"; exit 1; }
+          [[ "$ROLLOUT" =~ ^(1|1\.0+|0?\.[0-9]+)$ ]] && awk -v r="$ROLLOUT" 'BEGIN { exit !(r > 0 && r <= 1) }' \
+            || { echo "::error::rollout must be in (0, 1], got '$ROLLOUT'"; exit 1; }
+          code="$(git rev-list --count "$TAG")"
+          echo "version_code=$code" >> "$GITHUB_OUTPUT"
+          echo "Promoting $TAG (versionCode $code) to production, rollout $ROLLOUT"
+
+          # Production notes override the internal ones, per locale.
+          for notes in fastlane/production-notes/*/"$code.txt"; do
+            [[ -f "$notes" ]] || continue
+            locale="$(basename "$(dirname "$notes")")"
+            mkdir -p "fastlane/metadata/android/$locale/changelogs"
+            cp "$notes" "fastlane/metadata/android/$locale/changelogs/$code.txt"
+          done
+          found=0
+          for notes in fastlane/metadata/android/*/changelogs/"$code.txt"; do
+            [[ -f "$notes" ]] || continue
+            found=1
+            chars="$(wc -m < "$notes")"
+            (( chars <= 500 )) || { echo "::error file=$notes::$chars characters, Play allows 500"; exit 1; }
+            echo "::group::$notes ($chars characters)"; cat "$notes"; echo "::endgroup::"
+          done
+          (( found )) || { echo "::error::no release notes for versionCode $code"; exit 1; }
+
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.SERVICE_ACCOUNT }}
+
+      - uses: ruby/setup-ruby@78c62f2208e480ce3d5ae4dfd9b9e181acf48b63 # v1.344.0
+        with:
+          ruby-version: "3.4"
+
+      # Without a bundle, supply promotes the internal release of this versionCode (or, when
+      # it is already in production, only changes its rollout share), then writes its notes.
+      - name: Promote to production
+        env:
+          CREDENTIALS: ${{ steps.auth.outputs.credentials_file_path }}
+          VERSION_CODE: ${{ steps.release.outputs.version_code }}
+          ROLLOUT: ${{ inputs.rollout }}
+        run: |
+          gem install --no-document fastlane -v '>= 2.240'
+          common=(
+            --package_name name.levis.ichor
+            --json_key "$CREDENTIALS"
+            --version_code "$VERSION_CODE"
+            --metadata_path fastlane/metadata/android
+            --skip_upload_apk true --skip_upload_aab true
+            --skip_upload_metadata true --skip_upload_images true --skip_upload_screenshots true
+          )
+          if fastlane run google_play_track_version_codes package_name:name.levis.ichor \
+              json_key:"$CREDENTIALS" track:production 2>/dev/null | grep -qw "$VERSION_CODE"; then
+            echo "versionCode $VERSION_CODE is already in production: setting its rollout to $ROLLOUT"
+            fastlane supply "${common[@]}" --track production --rollout "$ROLLOUT"
+          else
+            fastlane supply "${common[@]}" --track internal --track_promote_to production \
+              --track_promote_release_status completed --rollout "$ROLLOUT"
+          fi
