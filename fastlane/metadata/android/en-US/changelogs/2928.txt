@@ -1,0 +1,1 @@
+• Key the Go CI cache on flake.lock
