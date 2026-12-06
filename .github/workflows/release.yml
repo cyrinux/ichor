@@ -255,6 +255,48 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
 
+  # Publishes the FOSS APK of the release to Zapstore (zapstore.yaml) with zsp, once the
+  # release is public: zsp reads it from GitHub, a draft is invisible to it. The pubkey in
+  # ZAPSTORE_SIGN_WITH (a delegate nsec1… or bunker://… URL, a `release` environment secret)
+  # must be named by the listing's claim, made once by hand with `zsp` and the keystore.
+  # Skipped until the secret is set. zsp is pinned by version and checksum.
+  zapstore:
+    needs: [promote]
+    runs-on: ubuntu-latest
+    environment: release # ZAPSTORE_SIGN_WITH is an environment secret
+    permissions:
+      contents: read
+    env:
+      SIGN_WITH: ${{ secrets.ZAPSTORE_SIGN_WITH }}
+      ZSP_VERSION: 2.1.0
+      ZSP_SHA256: 28160de61594c12d1d84ebd1dce8aa72ce6ff1be79375d90daa7f94ff8345125
+    steps:
+      - name: Check the key
+        if: env.SIGN_WITH == ''
+        run: echo "ZAPSTORE_SIGN_WITH is not set, skipping the Zapstore upload."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.SIGN_WITH != ''
+        with:
+          persist-credentials: false
+
+      - name: Install zsp
+        if: env.SIGN_WITH != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v${ZSP_VERSION}" --repo zapstore/zsp --pattern "zsp-${ZSP_VERSION}-linux-amd64" --dir "$RUNNER_TEMP"
+          echo "${ZSP_SHA256}  $RUNNER_TEMP/zsp-${ZSP_VERSION}-linux-amd64" | sha256sum --check
+          install -m 0755 "$RUNNER_TEMP/zsp-${ZSP_VERSION}-linux-amd64" "$RUNNER_TEMP/zsp"
+
+      # "pending" is success: the relay runs its own checks afterwards. A rerun of a tag
+      # already on Zapstore fails with release_already_published.
+      - name: Publish
+        if: env.SIGN_WITH != ''
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # zsp's GitHub API calls, against the rate limit
+        run: '"$RUNNER_TEMP/zsp" publish -q'
+
   # Announces the release in the Discord #changelog channel through its webhook, once the
   # GitHub release exists so the title can link to it. The message is the release's entry
   # from scripts/changelog.py (scripts/discord-notes.py). Skipped until the
