@@ -85,7 +85,7 @@ fun BackupFlow(vm: BackupViewModel, onRestored: () -> Unit = {}, replaceWarning:
     }
 
     when (val state = state) {
-        BackupState.NewPassphrase -> NewBackupDialog(onConfirm = vm::seal, onDismiss = vm::reset)
+        BackupState.NewPassphrase -> NewBackupDialog(clusters = backupClusters(), onConfirm = vm::seal, onDismiss = vm::reset)
         is BackupState.ReadyToSave -> LaunchedEffect(state) {
             if (vm.openSaver()) saver.launch(backupFileName(LocalDate.now(), state.format))
         }
