@@ -80,6 +80,7 @@ fun ShareClusterQrButton(cluster: ContextSummary, label: String) {
     var confirming by remember { mutableStateOf(false) }
     var showing by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<UiText?>(null) }
+    val authTitle = stringResource(R.string.share_qr_auth)
 
     fun show() {
         confirming = false
@@ -90,7 +91,7 @@ fun ShareClusterQrButton(cluster: ContextSummary, label: String) {
             return
         }
         scope.launch {
-            when (val auth = authenticate(activity, context.getString(R.string.share_qr_auth))) {
+            when (val auth = authenticate(activity, authTitle)) {
                 AuthResult.Success -> showing = true
                 is AuthResult.Failure -> error = UiText.Raw(auth.message)
             }
