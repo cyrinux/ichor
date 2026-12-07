@@ -1,6 +1,838 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Share this cluster as a QR code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Cluster per QR-Code teilen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir este clúster con un código QR"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager ce cluster par QR code"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi questo cluster con un codice QR"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このクラスターを QR コードで共有"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar este cluster por código QR"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться этим кластером через QR-код"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поділитися цим кластером через QR-код"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过二维码分享此集群"
+          }
+        }
+      }
+    },
+    "Show the QR code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-Code anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el código QR"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le QR code"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra il codice QR"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR コードを表示"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar o código QR"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать QR-код"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати QR-код"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示二维码"
+          }
+        }
+      }
+    },
+    "Share a cluster and its credentials" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Cluster und seine Zugangsdaten teilen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir un clúster y sus credenciales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager un cluster et ses identifiants"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi un cluster e le sue credenziali"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クラスターと認証情報を共有"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar um cluster e suas credenciais"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться кластером и его учётными данными"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поділитися кластером і його обліковими даними"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享集群及其凭据"
+          }
+        }
+      }
+    },
+    "The QR code holds the credentials of %@ as stored: anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. A screenshot would keep it too." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der QR-Code enthält die Zugangsdaten von %@ wie gespeichert: Wer ihn scannt, erhält deinen Zugriff. Zeige ihn nur einer vertrauenswürdigen Person und dort, wo niemand sonst ihn fotografieren kann. Auch ein Bildschirmfoto würde ihn festhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código QR contiene las credenciales de %@ tal como están guardadas: quien lo escanee obtiene tu acceso. Muéstralo solo a alguien de confianza, donde nadie más pueda fotografiarlo. Una captura de pantalla también lo guardaría."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le QR code contient les identifiants de %@ tels qu’enregistrés : quiconque le scanne obtient votre accès. Ne le montrez qu’à une personne de confiance, là où personne d’autre ne peut le photographier. Une capture d’écran le garderait aussi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il codice QR contiene le credenziali di %@ così come sono salvate: chiunque lo scansioni ottiene il tuo accesso. Mostralo solo a una persona di fiducia, dove nessun altro possa fotografarlo. Anche uno screenshot lo conserverebbe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この QR コードには保存されている %@ の認証情報が含まれています。スキャンした人は誰でもあなたのアクセス権を得ます。信頼できる相手にだけ、他の人に撮影されない場所で見せてください。スクリーンショットにも残ります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O código QR contém as credenciais de %@ como estão salvas: quem o escanear obtém o seu acesso. Mostre-o apenas a alguém de confiança, onde ninguém mais possa fotografá-lo. Uma captura de tela também o guardaria."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-код содержит сохранённые учётные данные %@: любой, кто его отсканирует, получит ваш доступ. Показывайте его только тому, кому доверяете, и там, где никто другой не сможет его сфотографировать. Снимок экрана тоже его сохранит."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-код містить збережені облікові дані %@: будь-хто, хто його відсканує, отримає ваш доступ. Показуйте його лише тому, кому довіряєте, і там, де ніхто інший не зможе його сфотографувати. Знімок екрана теж його збереже."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "二维码包含已保存的 %@ 凭据：任何扫描它的人都会获得你的访问权限。只向你信任的人展示，并确保没有其他人能拍到它。截屏也会保留它。"
+          }
+        }
+      }
+    },
+    "The QR code holds the credentials of %@: anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. A screenshot would keep it too. To give someone their own certificate, with chosen roles and an expiry, use Create a config for another device instead." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der QR-Code enthält die Zugangsdaten von %@: Wer ihn scannt, erhält deinen Zugriff. Zeige ihn nur einer vertrauenswürdigen Person und dort, wo niemand sonst ihn fotografieren kann. Auch ein Bildschirmfoto würde ihn festhalten. Um jemandem ein eigenes Zertifikat mit gewählten Rollen und Ablaufdatum zu geben, verwende stattdessen „Konfiguration für ein anderes Gerät erstellen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código QR contiene las credenciales de %@: quien lo escanee obtiene tu acceso. Muéstralo solo a alguien de confianza, donde nadie más pueda fotografiarlo. Una captura de pantalla también lo guardaría. Para darle su propio certificado, con roles elegidos y una caducidad, usa Crear una config para otro dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le QR code contient les identifiants de %@ : quiconque le scanne obtient votre accès. Ne le montrez qu’à une personne de confiance, là où personne d’autre ne peut le photographier. Une capture d’écran le garderait aussi. Pour lui donner son propre certificat, avec des rôles choisis et une expiration, utilisez plutôt Créer une config pour un autre appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il codice QR contiene le credenziali di %@: chiunque lo scansioni ottiene il tuo accesso. Mostralo solo a una persona di fiducia, dove nessun altro possa fotografarlo. Anche uno screenshot lo conserverebbe. Per darle un certificato tutto suo, con ruoli scelti e una scadenza, usa invece Crea una config per un altro dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この QR コードには %@ の認証情報が含まれています。スキャンした人は誰でもあなたのアクセス権を得ます。信頼できる相手にだけ、他の人に撮影されない場所で見せてください。スクリーンショットにも残ります。役割と有効期限を選んだ専用の証明書を渡すには、代わりに「別のデバイス用の構成を作成」を使ってください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O código QR contém as credenciais de %@: quem o escanear obtém o seu acesso. Mostre-o apenas a alguém de confiança, onde ninguém mais possa fotografá-lo. Uma captura de tela também o guardaria. Para dar a alguém um certificado próprio, com papéis escolhidos e uma validade, use Criar uma configuração para outro dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-код содержит учётные данные %@: любой, кто его отсканирует, получит ваш доступ. Показывайте его только тому, кому доверяете, и там, где никто другой не сможет его сфотографировать. Снимок экрана тоже его сохранит. Чтобы выдать кому-то собственный сертификат с выбранными ролями и сроком действия, используйте вместо этого «Создать конфигурацию для другого устройства»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-код містить облікові дані %@: будь-хто, хто його відсканує, отримає ваш доступ. Показуйте його лише тому, кому довіряєте, і там, де ніхто інший не зможе його сфотографувати. Знімок екрана теж його збереже. Щоб видати комусь власний сертифікат із вибраними ролями та терміном дії, скористайтеся натомість «Створити конфіг для іншого пристрою»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "二维码包含 %@ 的凭据：任何扫描它的人都会获得你的访问权限。只向你信任的人展示，并确保没有其他人能拍到它。截屏也会保留它。若要给对方一个独立的证书（可选角色和有效期），请改用“为其他设备创建配置”。"
+          }
+        }
+      }
+    },
+    "On the other phone, open Ichor, then Add a cluster › QR code, and point the camera at this screen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne auf dem anderen Telefon Ichor, dann Cluster hinzufügen › QR-Code, und richte die Kamera auf diesen Bildschirm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el otro teléfono, abre Ichor, luego Añadir un clúster › Código QR, y apunta la cámara a esta pantalla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur l’autre téléphone, ouvrez Ichor, puis Ajouter un cluster › QR code, et visez cet écran avec l’appareil photo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sull’altro telefono apri Ichor, poi Aggiungi un cluster › Codice QR, e inquadra questo schermo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一方のスマートフォンで Ichor を開き、クラスターを追加 › QR コードを選んで、この画面にカメラを向けてください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No outro telefone, abra o Ichor, depois Adicionar um cluster › QR code, e aponte a câmera para esta tela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На другом телефоне откройте Ichor, затем Добавить кластер › QR-код, и наведите камеру на этот экран."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На іншому телефоні відкрийте Ichor, потім Додати кластер › QR-код і наведіть камеру на цей екран."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在另一部手机上打开 Ichor，进入添加集群 › 二维码，然后将相机对准此屏幕。"
+          }
+        }
+      }
+    },
+    "Share this cluster shows it on screen as QR codes, for a friend to add it to Ichor on their phone (Add a cluster › QR code)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Diesen Cluster per QR-Code teilen“ zeigt ihn auf dem Bildschirm als QR-Codes, damit ein Freund ihn auf seinem Telefon zu Ichor hinzufügen kann (Cluster hinzufügen › QR-Code)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir este clúster lo muestra en pantalla como códigos QR, para que un amigo lo añada a Ichor en su teléfono (Añadir un clúster › Código QR)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager ce cluster l’affiche à l’écran sous forme de QR codes, pour qu’un ami l’ajoute à Ichor sur son téléphone (Ajouter un cluster › QR code)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi questo cluster lo mostra sullo schermo come codici QR, perché un amico lo aggiunga a Ichor sul suo telefono (Aggiungi un cluster › Codice QR)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「このクラスターを QR コードで共有」は、クラスターを QR コードで表示し、友人がスマートフォンの Ichor に追加できるようにします（クラスターを追加 › QR コード）。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar este cluster o mostra na tela como códigos QR, para que um amigo o adicione ao Ichor no telefone dele (Adicionar um cluster › QR code)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Поделиться этим кластером» показывает его в виде QR-кодов, чтобы друг добавил его в Ichor на своём телефоне (Добавить кластер › QR-код)."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Поділитися цим кластером» показує його як QR-коди, щоб друг додав його в Ichor на своєму телефоні (Додати кластер › QR-код)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“分享此集群”会将其显示为二维码，供朋友在其手机上的 Ichor 中添加（添加集群 › 二维码）。"
+          }
+        }
+      }
+    },
+    "QR code of the cluster config" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-Code der Cluster-Konfiguration"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código QR de la configuración del clúster"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR code de la configuration du cluster"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codice QR della configurazione del cluster"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クラスター設定の QR コード"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código QR da configuração do cluster"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-код конфигурации кластера"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-код конфігурації кластера"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "集群配置的二维码"
+          }
+        }
+      }
+    },
+    "This cluster is too large for a QR code." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Cluster ist zu groß für einen QR-Code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este clúster es demasiado grande para un código QR."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce cluster est trop volumineux pour un QR code."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo cluster è troppo grande per un codice QR."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このクラスターは QR コードには大きすぎます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cluster é grande demais para um código QR."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот кластер слишком велик для QR-кода."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей кластер завеликий для QR-коду."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此集群过大，无法放入二维码。"
+          }
+        }
+      }
+    },
+    "Code %lld of %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code %1$lld of %2$lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code %1$lld von %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código %1$lld de %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code %1$lld sur %2$lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codice %1$lld di %2$lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コード %1$lld / %2$lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código %1$lld de %2$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код %1$lld из %2$lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код %1$lld з %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 个，共 %2$lld 个"
+          }
+        }
+      }
+    },
+    "Previous code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriger Code"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code précédent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codice precedente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前のコード"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предыдущий код"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попередній код"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一个"
+          }
+        }
+      }
+    },
+    "Next code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Code"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código siguiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code suivant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codice successivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のコード"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo código"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий код"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наступний код"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一个"
+          }
+        }
+      }
+    },
+    "Play" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abspielen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riproduci"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduzir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Воспроизвести"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відтворити"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放"
+          }
+        }
+      }
+    },
+    "The %lld codes take turns: keep the camera on the screen until the other phone has read them all, in any order." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die %lld Codes wechseln sich ab: Halte die Kamera auf den Bildschirm, bis das andere Telefon alle gelesen hat, in beliebiger Reihenfolge."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los %lld códigos se alternan: mantén la cámara sobre la pantalla hasta que el otro teléfono los haya leído todos, en cualquier orden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les %lld codes défilent : gardez l’appareil photo sur l’écran jusqu’à ce que l’autre téléphone les ait tous lus, dans n’importe quel ordre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I %lld codici si alternano: tieni la fotocamera sullo schermo finché l’altro telefono non li ha letti tutti, in qualsiasi ordine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個のコードが順に切り替わります。もう一方のスマートフォンがすべて読み取るまで（順序は問いません）、カメラを画面に向けたままにしてください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os %lld códigos se alternam: mantenha a câmera na tela até o outro telefone ler todos, em qualquer ordem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коды сменяют друг друга (всего: %lld): держите камеру на экране, пока другой телефон не прочитает их все, в любом порядке."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коди змінюються по черзі (усього: %lld): тримайте камеру на екрані, доки інший телефон не прочитає їх усі, у будь-якому порядку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个二维码会轮流显示：请让相机保持对准屏幕，直到另一部手机全部读取（顺序不限）。"
+          }
+        }
+      }
+    },
     "Clusters to back up" : {
       "extractionState" : "manual",
       "localizations" : {
