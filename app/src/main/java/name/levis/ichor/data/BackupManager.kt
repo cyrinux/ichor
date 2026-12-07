@@ -32,6 +32,7 @@ import name.levis.ichor.ui.UiText
 import name.levis.ichorgo.Ichorgo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 
@@ -87,11 +88,17 @@ class BackupManager(
     /**
      * The backup file of the stored config and settings, sealed as [seal] says (the app's format,
      * or an age file with a passphrase or for age public keys); the API keys and Git tokens only
-     * with [includeSecrets] (the payload has no "secrets" key otherwise). The payload is never logged.
+     * with [includeSecrets] (the payload has no "secrets" key otherwise). [clusters] (context names)
+     * keeps only those clusters and their options, null keeps them all. The payload is never logged.
      */
-    suspend fun create(seal: BackupSeal, includeSecrets: Boolean = false, now: Long = System.currentTimeMillis() / 1000): ByteArray =
+    suspend fun create(
+        seal: BackupSeal,
+        includeSecrets: Boolean = false,
+        clusters: Set<String>? = null,
+        now: Long = System.currentTimeMillis() / 1000,
+    ): ByteArray =
         withContext(Dispatchers.Default) {
-            val stored = configs.config.value ?: throw NoConfigException()
+            val stored = backupSelection(configs.config.value ?: throw NoConfigException(), clusters)
             val mask = ui.privacyMask.value
             val kubeconfig = stored.kubeYaml.takeIf { it.isNotBlank() }
             val fingerprints = stored.summary.contexts.map { it.fingerprint }
@@ -103,7 +110,7 @@ class BackupManager(
                 createdAt = now,
                 talosconfig = stored.talosYaml,
                 kubeconfig = kubeconfig,
-                activeContextIndex = configs.activeIndex(),
+                activeContextIndex = stored.summary.contexts.indexOfFirst { it.name == stored.activeContext },
                 settings = BackupSettings(
                     themeMode = ui.themeMode.value.name.lowercase(),
                     uiStyle = ui.uiStyle.value.name.lowercase(),
@@ -275,6 +282,29 @@ internal inline fun needsAgeIdentity(isAge: Boolean, openWithoutPassphrase: () -
         e.message.orEmpty().startsWith(Ichorgo.BackupErrNeedsIdentity)
     }
 }
+
+/**
+ * [stored] with only the clusters named in [clusters] (null: all of them): their talosconfig and
+ * kubeconfig contexts, and the summary the per-cluster options of the backup are taken from.
+ */
+internal fun backupSelection(
+    stored: StoredConfig,
+    clusters: Set<String>?,
+    keepTalos: (String, String) -> String = Ichorgo::keepTalosContexts,
+    keepKube: (String, String) -> String = Ichorgo::keepKubeContexts,
+): StoredConfig {
+    if (clusters == null || stored.summary.contexts.all { it.name in clusters }) return stored
+    val kept = stored.summary.contexts.filter { it.name in clusters }
+    if (kept.isEmpty()) throw NoConfigException()
+    val names = TalosJson.encodeToString(NAMES, kept.map { it.name })
+    return stored.copy(
+        talosYaml = if (stored.talosYaml.isBlank()) "" else keepTalos(stored.talosYaml, names),
+        kubeYaml = if (stored.kubeYaml.isBlank()) "" else keepKube(stored.kubeYaml, names),
+        summary = stored.summary.copy(contexts = kept),
+    )
+}
+
+private val NAMES = ListSerializer(String.serializer())
 
 /** A backup that does not open with the passphrase given. */
 class BackupPassphraseException : LocalizedException(UiText.Res(R.string.backup_err_wrong_passphrase))
