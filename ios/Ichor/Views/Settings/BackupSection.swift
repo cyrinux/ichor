@@ -72,14 +72,20 @@ struct BackupSection: View {
         }
         // The exporter opens once the sheet is gone: one modal cannot present over another.
         .sheet(isPresented: $askingPassphrase, onDismiss: { exporting = document != nil }) {
-            NewBackupPassphraseSheet { seal, includeSecrets in
+            NewBackupPassphraseSheet(clusters: clusterChoices) { seal, includeSecrets, clusters in
                 let data = try await AppBackup.create(
                     model: model, ai: ai, gitHosts: gitHosts, passphrase: seal.passphrase,
-                    includeSecrets: includeSecrets, format: seal.format, recipients: seal.recipients)
+                    includeSecrets: includeSecrets, format: seal.format, recipients: seal.recipients,
+                    clusters: clusters)
                 sealed = BackupSeal(format: seal.format, passphrase: "", recipients: seal.recipients)
                 document = BackupDocument(data: data)
             }
         }
+    }
+
+    /// The stored clusters, in the app's order, under the names the user sees.
+    private var clusterChoices: [BackupClusterChoice] {
+        (model.summary?.contexts ?? []).map { BackupClusterChoice(name: $0.name, label: model.labels.of($0)) }
     }
 
     /// The file holds the clusters' credentials: with the app lock on, prove it is the owner first.
@@ -237,12 +243,16 @@ struct BackupSeal: Sendable {
     var forRecipients: Bool { format == .age && passphrase.isEmpty && !recipients.isEmpty }
 }
 
-/// Asks the format of a new backup, its passphrase (twice) or, for an age file, the age public
-/// keys it is sealed for, and whether to include the API keys and Git tokens (off by default);
-/// `seal` runs while the sheet shows progress.
+/// Asks the clusters to back up (when there are several), the format of a new backup, its
+/// passphrase (twice) or, for an age file, the age public keys it is sealed for, and whether to
+/// include the API keys and Git tokens (off by default); `seal` runs while the sheet shows
+/// progress, with the cluster names chosen (nil for all).
 private struct NewBackupPassphraseSheet: View {
-    var seal: (_ seal: BackupSeal, _ includeSecrets: Bool) async throws -> Void
+    let clusters: [BackupClusterChoice]
+    var seal: (_ seal: BackupSeal, _ includeSecrets: Bool, _ clusters: Set<String>?) async throws -> Void
     @Environment(\.dismiss) private var dismiss
+    // Every cluster by default: the backup as it always was.
+    @State private var selected: Set<String>
     @State private var format: BackupFileFormat = .ichor
     @State private var ageMode: BackupAgeMode = .passphrase
     // Not persisted anywhere: the passphrase only lives in this sheet.
@@ -253,9 +263,21 @@ private struct NewBackupPassphraseSheet: View {
     @State private var busy = false
     @State private var error: String?
 
+    init(
+        clusters: [BackupClusterChoice],
+        seal: @escaping (_ seal: BackupSeal, _ includeSecrets: Bool, _ clusters: Set<String>?) async throws -> Void
+    ) {
+        self.clusters = clusters
+        self.seal = seal
+        _selected = State(initialValue: Set(clusters.map(\.name)))
+    }
+
     var body: some View {
         NavigationStack {
             Form {
+                if clusters.count > 1 {
+                    BackupClusterPicker(choices: clusters, selected: $selected, disabled: busy)
+                }
                 formatSection
                 if forRecipients { recipientsSection } else { passphraseSection }
                 Section {
@@ -276,7 +298,8 @@ private struct NewBackupPassphraseSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Encrypt and save") { Task { await submit() } }.disabled(problem != nil || busy)
+                    Button("Encrypt and save") { Task { await submit() } }
+                        .disabled(problem != nil || busy || noCluster)
                 }
             }
         }
@@ -340,6 +363,9 @@ private struct NewBackupPassphraseSheet: View {
 
     private var forRecipients: Bool { format == .age && ageMode == .recipients }
 
+    /// Several clusters, none of them ticked: nothing to back up.
+    private var noCluster: Bool { clusters.count > 1 && selected.isEmpty }
+
     private var problem: String? {
         if forRecipients {
             switch ageRecipientsProblem(recipients) {
@@ -365,7 +391,7 @@ private struct NewBackupPassphraseSheet: View {
             ? BackupSeal(format: .age, passphrase: "", recipients: recipients)
             : BackupSeal(format: format, passphrase: passphrase, recipients: "")
         do {
-            try await seal(sealing, includeSecrets)
+            try await seal(sealing, includeSecrets, backupSelection(of: clusters, selected: selected))
             dismiss()
         } catch {
             self.error = error.localizedDescription
