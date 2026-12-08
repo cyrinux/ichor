@@ -3,11 +3,9 @@ package name.levis.ichor.data
 import android.app.Activity
 import android.content.Context
 import com.android.billingclient.api.BillingClient
-import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.ConsumeParams
-import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
@@ -17,23 +15,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import name.levis.ichor.R
-import name.levis.ichor.ui.UiText
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 
 /** Google Play Billing: what each product raised shows in the Play Console reports. */
 fun createFeatureStore(context: Context, history: FundingHistory): FeatureStore =
-    PlayFeatureStore(context.applicationContext, history)
+    PlayFeatureStore(PlayBilling.get(context), history)
 
 /**
  * Every product is a consumable, consumed as soon as it is paid: it can be bought again, and
  * consuming also acknowledges it (Play refunds purchases left unacknowledged for 3 days). There
  * is nothing to unlock, so purchases are not verified on a server.
  */
-private class PlayFeatureStore(context: Context, private val history: FundingHistory) : FeatureStore, PurchasesUpdatedListener {
+private class PlayFeatureStore(private val billing: PlayBilling, private val history: FundingHistory) : FeatureStore, PurchasesUpdatedListener {
     private val _state = MutableStateFlow<StoreState>(StoreState.Loading)
     override val state: StateFlow<StoreState> = _state.asStateFlow()
 
@@ -46,20 +40,14 @@ private class PlayFeatureStore(context: Context, private val history: FundingHis
     /** Purchase tokens being consumed: the purchase flow and [completeUnfinished] can both see one. */
     private val consuming = ConcurrentHashMap.newKeySet<String>()
 
-    private val connecting = Mutex()
+    private val client get() = billing.client
 
-    /** Set once the first connection succeeded; from then on the client reconnects by itself. */
-    @Volatile
-    private var connected = false
-
-    private val client = BillingClient.newBuilder(context)
-        .setListener(this)
-        .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
-        .enableAutoServiceReconnection()
-        .build()
+    init {
+        billing.funding = this
+    }
 
     override suspend fun load(productIds: List<String>) {
-        if (!connect()) {
+        if (!billing.connect()) {
             _state.value = StoreState.Unavailable
             return
         }
@@ -78,7 +66,7 @@ private class PlayFeatureStore(context: Context, private val history: FundingHis
     }
 
     override suspend fun finishPurchases() {
-        if (connect()) completeUnfinished(announce = false)
+        if (billing.connect()) completeUnfinished(announce = false)
     }
 
     override fun buy(activity: Activity, productId: String) {
@@ -86,8 +74,8 @@ private class PlayFeatureStore(context: Context, private val history: FundingHis
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product).build()))
             .build()
-        val launched = client.launchBillingFlow(activity, params)
-        if (launched.responseCode != BillingClient.BillingResponseCode.OK) fail(launched)
+        val launched = billing.launch(activity, params, by = this)
+        if (launched.responseCode != BillingClient.BillingResponseCode.OK) _result.value = launched.failure()
     }
 
     override fun dismiss() {
@@ -101,7 +89,7 @@ private class PlayFeatureStore(context: Context, private val history: FundingHis
             // An earlier purchase of it was never consumed (pending, or interrupted): finish it and
             // say how it stands; once consumed, the next try works.
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> completeUnfinished(announce = true)
-            else -> fail(result)
+            else -> _result.value = result.failure()
         }
     }
 
@@ -129,30 +117,6 @@ private class PlayFeatureStore(context: Context, private val history: FundingHis
             Purchase.PurchaseState.PENDING -> if (announce) _result.value = PurchaseResult.Pending
             else -> Unit
         }
-    }
-
-    private fun fail(result: BillingResult) {
-        _result.value = PurchaseResult.Failed(
-            result.debugMessage.takeIf { it.isNotBlank() }?.let { UiText.Raw(it) }
-                ?: UiText.Res(R.string.funding_billing_error, result.responseCode),
-        )
-    }
-
-    /** Connects once; later calls wait for that attempt, or retry it if it failed. */
-    private suspend fun connect(): Boolean = connecting.withLock {
-        if (connected || client.isReady) return true
-        connected = suspendCancellableCoroutine { continuation ->
-            client.startConnection(object : BillingClientStateListener {
-                override fun onBillingSetupFinished(result: BillingResult) {
-                    if (continuation.isActive) continuation.resume(result.responseCode == BillingClient.BillingResponseCode.OK)
-                }
-
-                override fun onBillingServiceDisconnected() {
-                    if (continuation.isActive) continuation.resume(false)
-                }
-            })
-        }
-        connected
     }
 
     /** The products Play sells among [productIds]; null when Play could not be asked. */

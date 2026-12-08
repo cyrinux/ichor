@@ -35,6 +35,7 @@ internal object Routes {
     const val LICENSES = "licenses"
     const val SUPPORTED_INTEGRATIONS = "supported-integrations"
     const val FUNDING = "funding"
+    const val PLUS = "plus"
     const val INSIGHTS = "insights"
     const val SEARCH = "search"
     const val FLEET = "fleet"

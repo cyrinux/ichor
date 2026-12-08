@@ -66,8 +66,10 @@ import name.levis.ichor.data.KubeRepository
 import name.levis.ichor.data.SupportBundleRepository
 import name.levis.ichor.data.SupportPrompt
 import name.levis.ichor.data.FundingHistory
+import name.levis.ichor.data.PlusEntitlement
 import name.levis.ichor.data.RoadmapRepository
 import name.levis.ichor.data.createFeatureStore
+import name.levis.ichor.data.createPlusStore
 import name.levis.ichor.data.createGoogleNativeSignIn
 import name.levis.ichor.data.PrivacyMask
 import name.levis.ichor.data.MaskSwitcher
@@ -412,16 +414,12 @@ class TalosApp : Application() {
     val vpn by lazy { VpnMonitor(this) }
     /** The nodes the live cluster summary samples on every tick of a large cluster. */
     val liveFocus by lazy { LiveFocus() }
-    val appLock by lazy {
-        AppLock(
-            PrefsLockSettings(getSharedPreferences("ichor-security", Context.MODE_PRIVATE)),
-            clock = SystemClock::elapsedRealtime,
-        )
-    }
+    val appLock by lazy { AppLock(PrefsLockSettings(getSharedPreferences("ichor-security", Context.MODE_PRIVATE)), clock = SystemClock::elapsedRealtime) }
 
     val supportPrompt by lazy { SupportPrompt(getSharedPreferences("ichor-support", Context.MODE_PRIVATE)) }
     val fundingHistory by lazy { FundingHistory(getSharedPreferences(FundingHistory.FILE, Context.MODE_PRIVATE)) }
     val featureStore by lazy { createFeatureStore(this, fundingHistory) }
+    val plusStore by lazy { createPlusStore(this, PlusEntitlement(getSharedPreferences(PlusEntitlement.FILE, Context.MODE_PRIVATE), System::currentTimeMillis)) }
     val googleNativeSignIn by lazy { createGoogleNativeSignIn() }
 
     /** Renews the Play build's Google tokens without asking, for every Kubernetes call (see [GoCall.kube]). */
