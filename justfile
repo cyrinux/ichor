@@ -166,6 +166,14 @@ length-check:
 play-listing-check:
     python3 scripts/check-play-listing.py
 
+# The fastlane store lanes (fastlane/Fastfile) parse and are listed, without credentials: the
+# check CI's "Fastlane lanes" job runs. Needs Ruby and fastlane 2.240+
+# (`gem install --user-install fastlane`).
+play-lanes:
+    ruby -c fastlane/Fastfile
+    ruby -c fastlane/Appfile
+    fastlane lanes
+
 # Every UI string translated (fr, es, uk, de, it) with matching placeholders, Android and iOS,
 # every iOS key with a placeholder formatted with its arguments, every Android key read
 # somewhere, and every website string in docs-i18n/.

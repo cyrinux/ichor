@@ -1,0 +1,41 @@
+# Store operations, one entry point each. `fastlane lanes` lists them; `just play-lanes` checks
+# this file without credentials. Lanes run from the repository root, so paths are relative to it.
+# fastlane 2.240+ is required: it reads the external_account credentials Workload Identity
+# Federation writes. The key file comes from SUPPLY_JSON_KEY, never from this directory.
+
+# No generated fastlane/README.md after a run.
+skip_docs
+
+default_platform(:android)
+
+# The options release.yml sent to `fastlane supply`, one for one: the App Bundle, its R8
+# mapping, the release notes and the store listing (texts, icon, feature graphic,
+# screenshots) from fastlane/metadata/android. Images are only re-uploaded when their
+# checksum changed.
+def play_upload_options(options)
+  aab = options[:aab]
+  UI.user_error!("aab:<path to the .aab> is required") if aab.to_s.empty?
+
+  {
+    aab: aab,
+    mapping: options[:mapping],
+    track: options[:track] || "internal",
+    release_status: options[:release_status] || "completed",
+    metadata_path: "fastlane/metadata/android",
+    sync_image_upload: true
+  }.compact
+end
+
+platform :android do
+  desc "Upload the App Bundle, its mapping, release notes and listing to Google Play"
+  desc "Options: aab (required), mapping, track (internal), release_status (completed; draft to review it first)"
+  lane :upload do |options|
+    upload_to_play_store(**play_upload_options(options))
+  end
+
+  desc "Send the same upload to Google Play with validate_only: Play checks it, nothing is published"
+  desc "Options: as upload"
+  lane :validate do |options|
+    upload_to_play_store(**play_upload_options(options), validate_only: true)
+  end
+end

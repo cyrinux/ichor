@@ -148,26 +148,23 @@ jobs:
         with:
           ruby-version: "3.4"
 
-      # fastlane 2.240+ reads the external_account credentials WIF writes. Release notes come
-      # from <locale>/changelogs/<versionCode>.txt (default.txt as fallback; en-US is written
-      # by the step above); images are only re-uploaded when their checksum changed.
+      # fastlane 2.240+ reads the external_account credentials WIF writes. The `upload` lane
+      # (fastlane/Fastfile) sends the package (Appfile), the internal track, the listing from
+      # fastlane/metadata/android and sync_image_upload. Release notes come from
+      # <locale>/changelogs/<versionCode>.txt (default.txt as fallback; en-US is written by the
+      # step above); images are only re-uploaded when their checksum changed.
       - name: Upload to Google Play (internal track)
         if: env.WIF_PROVIDER != '' && env.SERVICE_ACCOUNT != ''
         env:
-          CREDENTIALS: ${{ steps.auth.outputs.credentials_file_path }}
+          SUPPLY_JSON_KEY: ${{ steps.auth.outputs.credentials_file_path }}
           RELEASE_STATUS: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
         run: |
           gem install --no-document fastlane -v '>= 2.240'
           aab="$(find play -name '*.aab' | head -1)"
-          fastlane supply \
-            --package_name name.levis.ichor \
-            --json_key "$CREDENTIALS" \
-            --aab "$aab" \
-            --mapping play/mapping/play/mapping.txt \
-            --track internal \
-            --release_status "$RELEASE_STATUS" \
-            --metadata_path fastlane/metadata/android \
-            --sync_image_upload true
+          fastlane android upload \
+            aab:"$aab" \
+            mapping:play/mapping/play/mapping.txt \
+            release_status:"$RELEASE_STATUS"
 
   publish:
     needs: [android, ios]
