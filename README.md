@@ -83,6 +83,8 @@ proxying behave exactly like `talosctl`.
 
 **Install on Android:**
 
+- **[Google Play](https://play.google.com/store/apps/details?id=name.levis.ichor)**: the paid
+  build, with updates through the Play Store; buying it funds the project.
 - **[Obtainium](https://obtainium.imranr.dev)** installs and updates the app straight from this
   repository's GitHub releases. The button above pre-fills it, with a filter that skips
   unsigned APKs.
