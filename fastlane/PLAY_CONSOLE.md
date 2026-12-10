@@ -56,7 +56,8 @@ characters per language.
    `gh secret set WIF_PROVIDER --env release --body projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>`
    and `gh secret set SERVICE_ACCOUNT --env release --body <name>@<project>.iam.gserviceaccount.com`.
 5. **Closed test** (new personal developer accounts): at least 12 testers opted in for 14
-   days in a row before production access can be requested.
+   days in a row before production access can be requested. Done: Ichor is in production
+   since December 2026.
 6. **Reviewer access:** the app does nothing without a talosconfig, and reviewers reject apps
    they cannot get into. See **App access** below.
 
@@ -95,7 +96,7 @@ the Play Console reports.
 
 | Field | Value |
 |---|---|
-| App name | `Ichor for Kubernetes & Talos` (`<locale>/title.txt`; Play itself adds "(Early Access)" until the app is in production) |
+| App name | `Ichor for Kubernetes & Talos` (`<locale>/title.txt`) |
 | Short / full description | `fastlane/metadata/android/<locale>/` |
 | App icon | `images/icon.png` (512×512) |
 | Feature graphic | `images/featureGraphic.png` (1024×500) |
@@ -317,7 +318,7 @@ same thing.
   release, add `<versionCode>.txt` per locale (500 characters max); CI falls back to
   `default.txt` and uploads none for a locale that has neither.
 - Every tag: CI rolls the bundle out on the internal track and updates the listing; promote
-  it to closed testing or production in the Console. By hand, the same upload is the lane CI
+  it to production in the Console. By hand, the same upload is the lane CI
   runs (the package comes from `fastlane/Appfile`, the key file's path from `SUPPLY_JSON_KEY`):
 
 ```sh

@@ -150,7 +150,6 @@
         <a data-i18n href="#screens">Screens</a>
         <a data-i18n href="#features">Features</a>
         <a data-i18n href="#access">Access</a>
-        <a data-i18n href="#beta">Beta</a>
         <a data-i18n href="#install">Install</a>
         <a data-i18n href="#faq">FAQ</a>
       </nav>
@@ -1575,79 +1574,6 @@ kubectl label cronjob wipe-staging ichor.levis.name/trigger=false</code></pre>
           </p>
         </section>
 
-        <section id="beta" aria-labelledby="beta-title">
-          <h2 id="beta-title">Become a Play Store beta tester</h2>
-          <p class="intro">
-            Ichor is in closed testing on Google Play before it goes public.
-            Only accounts on the tester list can install it, so it takes two
-            steps.
-          </p>
-          <ol class="steps">
-            <li>
-              <h3>Get on the tester list</h3>
-              <p>
-                Join the testers on <a href="https://discord.com/channels/1557446655312404500/1557446751869214810">Discord</a>, or send the email of the Google
-                account your phone uses for the Play Store.
-              </p>
-              <form
-                class="site-form"
-                id="beta-form"
-                action="mailto:ichorformobile@proton.me?subject=Ichor%20Play%20Store%20beta"
-                method="post"
-                enctype="text/plain">
-                <div class="field">
-                  <label for="beta-name">Name</label>
-                  <input id="beta-name" name="name" type="text" autocomplete="name" />
-                </div>
-                <div class="field">
-                  <label for="beta-email">Google account email</label>
-                  <input
-                    id="beta-email"
-                    name="email"
-                    type="email"
-                    autocomplete="email"
-                    required />
-                </div>
-                <div class="field wide">
-                  <label for="beta-device">Phone and Android version</label>
-                  <input id="beta-device" name="device" type="text" />
-                </div>
-                <div class="field wide">
-                  <label for="beta-message">Message</label>
-                  <textarea id="beta-message" name="message"></textarea>
-                </div>
-                <div class="field wide">
-                  <div class="actions">
-                    <button class="button primary" type="submit">Send by mail</button>
-                  </div>
-                  <p class="note">
-                    This opens your mail app with the message ready to send to
-                    <a href="mailto:ichorformobile@proton.me" translate="no"
-                      >ichorformobile@proton.me</a
-                    >; nothing goes through this site.
-                  </p>
-                </div>
-              </form>
-            </li>
-            <li>
-              <h3>Install from Google Play</h3>
-              <p>
-                Once your account is on the list, open the Play Store link on
-                your Android phone and install Ichor.
-              </p>
-              <div class="actions">
-                <a class="button primary" data-i18n href="https://play.google.com/store/apps/details?id=name.levis.ichor"
-                  >Open in Google Play</a
-                >
-              </div>
-              <p class="note">
-                Not on your phone?
-                <a href="https://play.google.com/apps/internaltest/4700386183016339646">Join the test on the web</a>
-                with the same Google account.
-              </p>
-            </li>
-          </ol>
-        </section>
         <section id="plugin-request" aria-labelledby="plugin-request-title">
           <h2 id="plugin-request-title">Ask for a plugin from its CRD</h2>
           <p class="intro">
@@ -1713,9 +1639,8 @@ talosctl --talosconfig talosconfig-phone config node &lt;node-1&gt; &lt;node-2&g
             <li>
               <h3>Install the app</h3>
               <p>
-                On Android, join the
-                <a href="#beta">Play Store beta</a> and install Ichor from
-                Google Play.
+                On Android, install Ichor from
+                <a href="https://play.google.com/store/apps/details?id=name.levis.ichor">Google Play</a>.
               </p>
             </li>
             <li>
@@ -1731,11 +1656,11 @@ talosctl --talosconfig talosconfig-phone config node &lt;node-1&gt; &lt;node-2&g
             <div>
               <h3>Android</h3>
               <p>
-                Android 8 and later, from Google Play while Ichor is in beta.
-                Updates come through the Play Store.
+                Android 8 and later, from Google Play. Updates come through
+                the Play Store.
               </p>
-              <a class="button" data-i18n href="#beta"
-                >Join the beta</a
+              <a class="button" data-i18n href="https://play.google.com/store/apps/details?id=name.levis.ichor"
+                >Open in Google Play</a
               >
             </div>
             <div>
@@ -1882,14 +1807,14 @@ talosctl --talosconfig talosconfig-phone config node &lt;node-1&gt; &lt;node-2&g
         <section class="end" id="get-it" aria-labelledby="cta-title">
           <h2 id="cta-title">Your cluster has a pulse. Carry it with you.</h2>
           <div class="badges">
-          <a class="badge" href="features.html#beta">
+          <a class="badge" href="https://play.google.com/store/apps/details?id=name.levis.ichor">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#00d7fe" d="M3.6 1.8 13.4 12 3.6 22.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1Z" />
               <path fill="#ffce00" d="m16.8 15.4-3.4-3.4 3.4-3.4 3.9 2.2c1 .6 1 1.8 0 2.4l-3.9 2.2Z" />
               <path fill="#ff3a44" d="M16.8 15.4 13.4 12 3.6 22.2c.4.2.9.2 1.4-.1l11.8-6.7Z" />
               <path fill="#00f076" d="M16.8 8.6 5 1.9c-.5-.3-1-.3-1.4-.1L13.4 12l3.4-3.4Z" />
             </svg>
-            <span data-i18n><small>BETA ON</small><strong>Google Play</strong></span>
+            <span data-i18n><small>GET IT ON</small><strong>Google Play</strong></span>
           </a>
           <a class="badge" href="https://github.com/cyrinux/ichor/releases/latest">
             <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
@@ -1899,11 +1824,6 @@ talosctl --talosconfig talosconfig-phone config node &lt;node-1&gt; &lt;node-2&g
             <span data-i18n><small>DOWNLOAD FOR</small><strong>iPhone</strong></span>
           </a>
         </div>
-          <p class="call">
-          Looking for <strong>Play Store beta testers</strong>: join on
-          <a href="https://discord.com/channels/1557446655312404500/1557446751869214810">Discord</a> or
-          <a href="#beta">sign up by mail</a>.
-        </p>
         </section>
 
         <section id="support" aria-labelledby="support-title">
@@ -2021,29 +1941,6 @@ talosctl --talosconfig talosconfig-phone config node &lt;node-1&gt; &lt;node-2&g
     <script src="site.js"></script>
     <script src="copy.js"></script>
     <script>
-      // The beta form has no server: it writes the mail and hands it to the mail app.
-      var betaForm = document.getElementById("beta-form");
-      if (betaForm) {
-        betaForm.addEventListener("submit", function (event) {
-          event.preventDefault();
-          var value = function (id) {
-            return document.getElementById(id).value.trim();
-          };
-          var body = [
-            "Name: " + value("beta-name"),
-            "Google account: " + value("beta-email"),
-            "Phone and Android version: " + value("beta-device"),
-            "",
-            value("beta-message"),
-          ].join("\n");
-          location.href =
-            "mailto:ichorformobile@proton.me?subject=" +
-            encodeURIComponent("Ichor Play Store beta") +
-            "&body=" +
-            encodeURIComponent(body);
-        });
-      }
-
       // The plugin request form opens GitHub's prefilled issue form: the same link the
       // browser builds without the script, plus the title, without the empty fields.
       var pluginForm = document.getElementById("plugin-form");

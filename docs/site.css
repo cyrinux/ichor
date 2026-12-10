@@ -420,14 +420,6 @@ code,
   margin-top: 1rem;
 }
 
-/* The beta testers call, on the closing section of both pages. */
-.call {
-  margin: 1.5rem auto 0;
-  max-width: 44ch;
-  font-size: 0.95rem;
-  color: var(--ink-2);
-}
-
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--line);
