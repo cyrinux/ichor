@@ -112,8 +112,14 @@ class MainActivity : FragmentActivity() {
         }
         if (BuildConfig.SELF_UPDATE) app.updateManager.maybeAutoCheck(lifecycleScope)
         else app.storeUpdater.attach(this)
-        if (BuildConfig.FEATURE_FUNDING) {
-            lifecycleScope.launch { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { app.featureStore.finishPurchases() } }
+        if (BuildConfig.FEATURE_FUNDING || BuildConfig.PLUS) {
+            lifecycleScope.launch {
+                lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    if (BuildConfig.FEATURE_FUNDING) app.featureStore.finishPurchases()
+                    // Acknowledges a new subscription, and notices one cancelled and ended.
+                    if (BuildConfig.PLUS) app.plusStore.refresh()
+                }
+            }
         }
         if ((BuildConfig.DONATIONS || BuildConfig.FEATURE_FUNDING) && savedInstanceState == null) app.supportPrompt.onLaunch()
 

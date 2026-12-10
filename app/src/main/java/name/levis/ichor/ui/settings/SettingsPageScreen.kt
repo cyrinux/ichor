@@ -47,6 +47,7 @@ class SettingsActions(
     val onSupportedIntegrations: () -> Unit,
     val onPluginIndex: () -> Unit,
     val onFunding: () -> Unit,
+    val onPlus: () -> Unit,
     val onCleared: () -> Unit,
     /** Shows the demo tour again on the Talos demo home (adding the demo if it was removed). */
     val onReplayTour: suspend () -> Unit,
@@ -87,7 +88,7 @@ fun SettingsPageScreen(page: SettingsPage, stores: SettingsStores, actions: Sett
             SettingsPage.SUPPORT ->
                 SupportSection(summary, actions.onSupportBundle, actions.onActivity, actions.onIntegrations, actions.onDiagnostics)
             SettingsPage.ABOUT -> {
-                AboutSection(actions.onChangelog, actions.onLicenses, actions.onSupportedIntegrations, actions.onFunding, actions.onReplayTour)
+                AboutSection(actions.onChangelog, actions.onLicenses, actions.onSupportedIntegrations, actions.onFunding, actions.onPlus, actions.onReplayTour)
                 UpdatesSection { app.updateManager }
             }
         }

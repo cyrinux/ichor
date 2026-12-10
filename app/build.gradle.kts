@@ -38,6 +38,8 @@ android {
         buildConfigField("boolean", "DONATIONS", "true")
         // On in the Play build: features funded with Play in-app products (Settings → About).
         buildConfigField("boolean", "FEATURE_FUNDING", "false")
+        // On in the Play build: the Ichor Plus subscription (Settings → About → Ichor Plus).
+        buildConfigField("boolean", "PLUS", "false")
         // The on-device model engine (libichorllm.so, built by build.sh): off with
         // -Pichor.localModel=false, and the app then hides the "This phone" provider.
         buildConfigField("boolean", "LOCAL_MODEL", localModel.toString())
@@ -83,6 +85,7 @@ android {
             buildConfigField("boolean", "SELF_UPDATE", "false")
             buildConfigField("boolean", "DONATIONS", "false")
             buildConfigField("boolean", "FEATURE_FUNDING", "true")
+            buildConfigField("boolean", "PLUS", "true")
             // :core-widget has no play build type.
             matchingFallbacks += listOf("release")
         }

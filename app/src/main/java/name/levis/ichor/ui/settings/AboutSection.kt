@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Tour
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import android.widget.Toast
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.CancellationException
@@ -53,6 +54,7 @@ fun AboutSection(
     onLicenses: () -> Unit,
     onSupportedIntegrations: () -> Unit,
     onFunding: () -> Unit,
+    onPlus: () -> Unit,
     onReplayTour: suspend () -> Unit,
 ) {
     val context = LocalContext.current
@@ -84,6 +86,7 @@ fun AboutSection(
                 }
             }
             Link(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.about_website)) { openUrl(context, ICHOR_WEBSITE_URL) }
+            if (BuildConfig.PLUS) Link(Icons.Outlined.WorkspacePremium, stringResource(R.string.plus_title), onPlus)
             if (BuildConfig.FEATURE_FUNDING) Link(Icons.Outlined.FavoriteBorder, stringResource(R.string.funding_title), onFunding)
             if (BuildConfig.DONATIONS) {
                 Link(Icons.Outlined.FavoriteBorder, stringResource(R.string.about_sponsor)) { openUrl(context, SPONSOR_URL) }

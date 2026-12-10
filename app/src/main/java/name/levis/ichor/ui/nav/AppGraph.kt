@@ -15,6 +15,7 @@ import name.levis.ichor.ui.changelog.ChangelogScreen
 import name.levis.ichor.ui.diagnosis.DiagnosisScreen
 import name.levis.ichor.ui.fleet.FleetScreen
 import name.levis.ichor.ui.funding.FundingScreen
+import name.levis.ichor.ui.plus.PlusScreen
 import name.levis.ichor.ui.integrations.IntegrationsScreen
 import name.levis.ichor.ui.kubebrowser.KubeLinks
 import name.levis.ichor.ui.runbooks.RunbookPlanScreen
@@ -61,6 +62,7 @@ internal fun NavGraphBuilder.appGraph(nav: NavHostController, app: TalosApp, kub
         SupportedIntegrationsScreen(configs = app.configRepository, kube = app.kubeRepository, onBack = { nav.popBackStack() })
     }
     composable(Routes.FUNDING) { FundingScreen(onBack = { nav.popBackStack() }) }
+    composable(Routes.PLUS) { PlusScreen(onBack = { nav.popBackStack() }) }
     composable(Routes.SUPPORT_BUNDLE) { SupportBundleScreen(onBack = { nav.popBackStack() }) }
     composable(Routes.DIAGNOSTICS) { DiagnosticsScreen(onBack = { nav.popBackStack() }) }
     composable(Routes.INTEGRATIONS) { IntegrationsScreen(onBack = { nav.popBackStack() }) }
@@ -129,6 +131,7 @@ private fun settingsActions(nav: NavHostController, app: TalosApp) = SettingsAct
     onSupportedIntegrations = { nav.navigate(Routes.SUPPORTED_INTEGRATIONS) },
     onPluginIndex = { nav.navigate(Routes.PLUGIN_INDEX) },
     onFunding = { nav.navigate(Routes.FUNDING) },
+    onPlus = { nav.navigate(Routes.PLUS) },
     onCleared = {
         app.launchSync(runNow = true)
         nav.resetTo(Routes.IMPORT)
