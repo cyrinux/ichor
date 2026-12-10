@@ -46,7 +46,8 @@ struct PodActionsMenu: View {
         let (asked, backend) = await podActionsClient(model: model, ai: ai)
         logsBackend = backend
         do {
-            let list = try await client.podActions(namespace: pod.namespace, name: pod.name, pod: pod, client: asked)
+            let list = try await client.podActions(
+                namespace: pod.namespace, name: pod.name, pod: pod.catalogueInput, client: asked)
             guard !Task.isCancelled else { return }
             state = .loaded(list, at: Date())
         } catch {

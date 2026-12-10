@@ -3214,6 +3214,7 @@
     <string name="argo_net_open_node">Открыть узел</string>
     <string name="pod_open">Открыть под</string>
     <string name="pod_actions_title">Действия с подом</string>
+    <string name="pod_gone">Этого пода больше нет: причина — в его событиях.</string>
     <string name="pod_action_open_workload">Открыть рабочую нагрузку</string>
     <string name="pod_action_open_node">Открыть узел</string>
     <string name="pod_action_copy_name">Копировать имя</string>

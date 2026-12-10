@@ -3040,6 +3040,7 @@
     <string name="argo_net_open_node">Apri nodo</string>
     <string name="pod_open">Apri pod</string>
     <string name="pod_actions_title">Azioni del pod</string>
+    <string name="pod_gone">Questo pod non esiste più: i suoi eventi dicono perché.</string>
     <string name="pod_action_open_workload">Apri il carico di lavoro</string>
     <string name="pod_action_open_node">Apri nodo</string>
     <string name="pod_action_copy_name">Copia il nome</string>

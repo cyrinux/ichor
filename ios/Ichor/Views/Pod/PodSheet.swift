@@ -9,7 +9,7 @@ import IchorCore
 /// Its menu lists the pod's actions from the core's catalogue, in its order, a refused one
 /// dimmed with the reason; each opens inside the sheet (`PodSheetDestination`). `start` is the
 /// page it opens on; `onDelete` deletes the pod once confirmed (the host's, which closes the
-/// sheet), nil to delete from here.
+/// sheet), nil to delete from here. A pod that no longer exists says so and opens on its events.
 struct PodLogsSheet: View {
     let pod: KubePod
     let onDelete: ((KubePod) -> Void)?
@@ -83,6 +83,14 @@ struct PodLogsSheet: View {
 
     private var logPage: some View {
         VStack(spacing: 0) {
+            if case .loaded(let list, _, _) = catalogue, list.isGone {
+                Label("This pod no longer exists: its events say why.", systemImage: "questionmark.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.statusWarn)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+            }
             if let usage { PodUsageView(top: usage).padding(.horizontal).padding(.top, 8) }
             if containers.count > 1 || shown.restarts > 0 {
                 options.padding(.horizontal).padding(.vertical, 8)
@@ -192,9 +200,12 @@ struct PodLogsSheet: View {
         let (asked, backend) = await podActionsClient(model: model, ai: ai)
         logsBackend = backend
         do {
-            let list = try await client.podActions(namespace: pod.namespace, name: pod.name, pod: pod, client: asked)
+            let list = try await client.podActions(
+                namespace: pod.namespace, name: pod.name, pod: pod.catalogueInput, client: asked)
             guard !Task.isCancelled else { return }
             catalogue = .loaded(list, at: Date())
+            // A pod that no longer exists (a link outlived it): its events say why.
+            if list.isGone, path.isEmpty { path = [.events] }
         } catch {
             guard !Task.isCancelled else { return }
             catalogue = .failed(error.localizedDescription)

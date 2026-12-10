@@ -45,7 +45,6 @@ fun KubeNodeDetail(
         KubeObjectScreen(
             ref = KubeObjectRef.node(node.name),
             onBack = onBack,
-            onPortForward = null,
             onOwner = onOwner,
             onHelmRelease = { _, _ -> },
             onDeleted = onBack,

@@ -110,11 +110,16 @@ A pod named on another screen (an Argo CD or Flux app, the network map, the Apps
 CloudNativePG and Garage instances, a volume's pods, the image scan report, a network policy's
 pods and a dropped flow's peer, a Kubernetes event about a pod, a checkup finding about a pod —
 crash loop, image pull, unschedulable, stuck starting, not ready, failed, OOM killed — …) opens
-here with its log sheet: the Pods
-tab, scoped to its namespace and searched for its name, with the actions above one tap away. On
-Android a Flux app's pod row and an Apps sheet's pod row open the pod; the node stays one tap
-away on the row's trailing button. The Android object screen of a pod (resource browser) has
-Logs in its bar too, opening the same pod sheet, for a role that may read the pod's log.
+its pod sheet right there, over the screen, without leaving it and without closing the sheet it
+sits in; a long press opens the pod actions menu. A Flux app's pod row and an Apps sheet's pod
+row keep the node one tap away on the row's trailing button; a pod box of the network map has
+Open pod and Pod actions under the graph. A pin, a share link, a search result and an alert's
+Open pod land on the Pods tab, scoped to the pod's namespace and searched for its name, with the
+same sheet open. A pod that no longer exists opens the sheet anyway: it says so and shows the
+pod's events. The object screen of a pod (resource browser, an owner link, a ConfigMap's or
+Secret's "used by") has Pod actions in its bar (Android) or its menu (iOS), opening the pod
+actions menu with the whole catalogue: Shell, Live flows and Previous run included. On Android
+a bar saved with Logs or Port-forward shows Pod actions in their place.
 
 **Pod actions.** The Go core keeps one catalogue of what can be done with a pod, in a fixed
 order: Logs, Previous run (after a restart), Events, Explain with AI (an unhealthy or restarted

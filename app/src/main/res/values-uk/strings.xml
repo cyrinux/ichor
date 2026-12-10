@@ -3211,6 +3211,7 @@
     <string name="argo_net_open_node">Відкрити вузол</string>
     <string name="pod_open">Відкрити под</string>
     <string name="pod_actions_title">Дії з подом</string>
+    <string name="pod_gone">Цього пода більше немає: причина — у його подіях.</string>
     <string name="pod_action_open_workload">Відкрити робоче навантаження</string>
     <string name="pod_action_open_node">Відкрити вузол</string>
     <string name="pod_action_copy_name">Копіювати назву</string>

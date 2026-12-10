@@ -1,4 +1,4 @@
-package name.levis.ichor.ui.workloads
+package name.levis.ichor.ui.pod
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

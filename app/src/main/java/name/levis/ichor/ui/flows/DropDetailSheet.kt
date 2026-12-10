@@ -16,6 +16,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Policy
+import name.levis.ichor.ui.pod.ClosesOnPodNavigation
+import name.levis.ichor.ui.pod.PodLinkText
 import name.levis.ichor.ui.design.IchorAssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -57,9 +59,7 @@ import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SectionTitle
 import name.levis.ichor.ui.components.Tag
 import name.levis.ichor.ui.components.copyToClipboard
-import name.levis.ichor.ui.nav.SheetPodLinks
 import name.levis.ichor.ui.netpol.PolicyDetailSheet
-import name.levis.ichor.ui.workloads.PodLinkText
 import java.text.DateFormat
 import name.levis.ichor.util.formatDateTime
 
@@ -74,60 +74,59 @@ fun DropDetailSheet(group: DropGroup, vm: FlowsViewModel, onDismiss: () -> Unit)
     val policies by vm.policies.collectAsStateWithLifecycle()
     var opening by remember { mutableStateOf<PolicyRef?>(null) }
 
-    // A pod tapped (a peer's, a policy's) closes the sheets before its logs open.
-    SheetPodLinks(onDismiss) {
-        ModalBottomSheet(onDismissRequest = onDismiss) {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text("${group.source.label} → ${group.destination.label}", style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Tag(
-                        stringResource(if (group.verdict == HUBBLE_AUDIT) R.string.flows_would_drop else R.string.flows_verdict_dropped),
-                        verdictColor(group.verdict),
-                    )
-                    directionText(group.direction)?.let { Tag(it, MaterialTheme.colorScheme.outline) }
-                    Text(stringResource(R.string.flows_count, group.count), style = MaterialTheme.typography.labelLarge)
-                }
-                if (group.reason.isNotEmpty()) Text(reasonText(group.reason), style = MaterialTheme.typography.bodyMedium)
-                InfoRow(stringResource(R.string.flows_port), portLabel(group.protocol, group.port).ifEmpty { stringResource(R.string.netpol_any_port) }, mono = true)
-                InfoRow(stringResource(R.string.flows_first_seen), formatTime(group.firstSeen))
-                InfoRow(stringResource(R.string.flows_last_seen_label), formatTime(group.lastSeen))
-                if (group.nodes.isNotEmpty()) InfoRow(stringResource(R.string.flows_nodes), group.nodes.joinToString(", "), mono = true)
+    // A pod (a peer's, a policy's) opens its sheet above this one; a pod action leading to another screen closes it.
+    ClosesOnPodNavigation(onDismiss)
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text("${group.source.label} → ${group.destination.label}", style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Tag(
+                    stringResource(if (group.verdict == HUBBLE_AUDIT) R.string.flows_would_drop else R.string.flows_verdict_dropped),
+                    verdictColor(group.verdict),
+                )
+                directionText(group.direction)?.let { Tag(it, MaterialTheme.colorScheme.outline) }
+                Text(stringResource(R.string.flows_count, group.count), style = MaterialTheme.typography.labelLarge)
+            }
+            if (group.reason.isNotEmpty()) Text(reasonText(group.reason), style = MaterialTheme.typography.bodyMedium)
+            InfoRow(stringResource(R.string.flows_port), portLabel(group.protocol, group.port).ifEmpty { stringResource(R.string.netpol_any_port) }, mono = true)
+            InfoRow(stringResource(R.string.flows_first_seen), formatTime(group.firstSeen))
+            InfoRow(stringResource(R.string.flows_last_seen_label), formatTime(group.lastSeen))
+            if (group.nodes.isNotEmpty()) InfoRow(stringResource(R.string.flows_nodes), group.nodes.joinToString(", "), mono = true)
 
-                SectionTitle(stringResource(R.string.flows_source))
-                PeerDetails(group.source)
-                SectionTitle(stringResource(R.string.flows_destination))
-                PeerDetails(group.destination)
+            SectionTitle(stringResource(R.string.flows_source))
+            PeerDetails(group.source)
+            SectionTitle(stringResource(R.string.flows_destination))
+            PeerDetails(group.destination)
 
-                Policies(stringResource(R.string.flows_denied_by), group.deniedBy) { opening = it }
-                Policies(stringResource(R.string.flows_isolated_by), group.isolating) { opening = it }
-                when (val p = policies) {
-                    UiState.Loading -> if (opening != null) CircularProgressIndicator(Modifier.padding(8.dp).size(20.dp), strokeWidth = 2.dp)
-                    is UiState.Failed -> if (opening != null) InlineError(p.message.asString())
-                    else -> {}
-                }
-                Hint(group)
+            Policies(stringResource(R.string.flows_denied_by), group.deniedBy) { opening = it }
+            Policies(stringResource(R.string.flows_isolated_by), group.isolating) { opening = it }
+            when (val p = policies) {
+                UiState.Loading -> if (opening != null) CircularProgressIndicator(Modifier.padding(8.dp).size(20.dp), strokeWidth = 2.dp)
+                is UiState.Failed -> if (opening != null) InlineError(p.message.asString())
+                else -> {}
+            }
+            Hint(group)
 
-                IchorOutlinedButton(onClick = { copyFlow(context, group.sample) }, modifier = Modifier.padding(top = 8.dp)) {
-                    Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(R.string.flows_copy_json), modifier = Modifier.padding(start = 8.dp))
-                }
+            IchorOutlinedButton(onClick = { copyFlow(context, group.sample) }, modifier = Modifier.padding(top = 8.dp)) {
+                Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(stringResource(R.string.flows_copy_json), modifier = Modifier.padding(start = 8.dp))
             }
         }
+    }
 
-        opening?.let { ref ->
-            LaunchedEffect(ref) { vm.loadPolicies() }
-            val report = (policies as? UiState.Loaded)?.data ?: return@let
-            val policy = report.find(ref)
-            if (policy != null) {
-                PolicyDetailSheet(policy, onDismiss = { opening = null })
-            } else {
-                LaunchedEffect(ref) {
-                    Toast.makeText(context, context.getString(R.string.flows_policy_gone, ref.label), Toast.LENGTH_SHORT).show()
-                    opening = null
-                }
+    opening?.let { ref ->
+        LaunchedEffect(ref) { vm.loadPolicies() }
+        val report = (policies as? UiState.Loaded)?.data ?: return@let
+        val policy = report.find(ref)
+        if (policy != null) {
+            PolicyDetailSheet(policy, onDismiss = { opening = null })
+        } else {
+            LaunchedEffect(ref) {
+                Toast.makeText(context, context.getString(R.string.flows_policy_gone, ref.label), Toast.LENGTH_SHORT).show()
+                opening = null
             }
         }
     }

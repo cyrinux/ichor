@@ -95,7 +95,8 @@ private val HEADER_ACTIONS = setOf(PodActionId.PIN, PodActionId.SHARE, PodAction
  * filtered, copied, shared), and every action of the core's catalogue for it: the chips in the
  * catalogue's order, Pin, Share and Add to home in the header. Its restarts and health come
  * from the catalogue's pod, so a pod opened by name still offers its previous run. Opened on
- * [open]'s mode (its log, the previous run, its events, Explain with AI).
+ * [open]'s mode (its log, the previous run, its events, Explain with AI); a pod that no longer
+ * exists says so and shows its events.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -123,6 +124,9 @@ internal fun PodSheet(
     val lastTermination = detail?.lastTermination.orEmpty()
     // The pod's events in place of its log: why it does not start, when there is no log yet.
     var events by rememberSaveable(open) { mutableStateOf(open.mode == PodSheetMode.EVENTS) }
+    // A pod that no longer exists (a link to it outlived it): its events, which say why.
+    val gone = list?.found == false
+    LaunchedEffect(gone) { if (gone) events = true }
     // Explain with AI, for a pod in trouble, when the optional AI diagnosis is on.
     var explain by rememberSaveable(open) { mutableStateOf(open.mode == PodSheetMode.EXPLAIN) }
     if (explain) {
@@ -230,6 +234,14 @@ internal fun PodSheet(
                 onRetry = { attempt++ },
                 hidden = HEADER_ACTIONS,
             )
+            if (gone) {
+                Text(
+                    stringResource(R.string.pod_gone),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LocalStatusColors.current.warn,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
             PodActionNotes(list?.actions.orEmpty(), Modifier.padding(horizontal = 16.dp))
             if (lastTermination.isNotEmpty()) {
                 Text(

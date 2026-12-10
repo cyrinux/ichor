@@ -5,9 +5,9 @@ import IchorCore
 /// whether it isolates them and each rule, with its peers as chips, its ports and L7 filters.
 struct NetPolicyDetailSheet: View {
     let policy: NetPolicy
-    /// Opens a selected pod's logs and actions: the presenter closes the sheet, then pushes the
-    /// route (a push from inside a sheet is dropped). Nil: the pods are plain text.
-    var openPod: ((Route) -> Void)?
+    /// A selected pod opens its pod sheet over this one, a long press its actions (a role allowed
+    /// to open workloads); false: the pods are plain text.
+    var opensPods = false
 
     @Environment(\.dismiss) private var dismiss
 
@@ -42,6 +42,8 @@ struct NetPolicyDetailSheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
+        // A pod sheet asked from inside this sheet is presented from here.
+        .podActionsHost()
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }
@@ -80,8 +82,8 @@ struct NetPolicyDetailSheet: View {
             // "namespace/name": a cluster-wide policy selects pods of several namespaces.
             ForEach(policy.pods, id: \.self) { pod in
                 let line = Text(verbatim: pod).font(.caption.monospaced()).lineLimit(1).truncationMode(.middle)
-                if let openPod, let ref = PodRef(path: pod) {
-                    PodLink(namespace: ref.namespace, name: ref.name, open: openPod) {
+                if opensPods, let ref = PodRef(path: pod) {
+                    PodLink(namespace: ref.namespace, name: ref.name) {
                         line
                     }
                 } else {

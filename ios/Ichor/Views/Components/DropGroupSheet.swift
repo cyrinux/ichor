@@ -6,9 +6,9 @@ import IchorCore
 /// the pod in default-deny (each opens its rules), what to change, and a sample flow to copy.
 struct DropGroupSheet: View {
     let group: HubbleDropGroup
-    /// Opens a peer's (or an opened policy's) pod: the presenter closes the sheets, then pushes
-    /// the route (a push from inside a sheet is dropped). Nil: the pods are plain text.
-    var openPod: ((Route) -> Void)?
+    /// A peer's (or an opened policy's) pod opens its pod sheet over this one, a long press its
+    /// actions (a role allowed to open workloads); false: the pods are plain text.
+    var opensPods = false
 
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -23,8 +23,8 @@ struct DropGroupSheet: View {
         NavigationStack {
             List {
                 Section { header }
-                Section("Source") { HubblePeerDetails(peer: group.source, openPod: openPod) }
-                Section("Destination") { HubblePeerDetails(peer: group.destination, openPod: openPod) }
+                Section("Source") { HubblePeerDetails(peer: group.source, opensPods: opensPods) }
+                Section("Destination") { HubblePeerDetails(peer: group.destination, opensPods: opensPods) }
                 if !group.deniedBy.isEmpty {
                     policySection(
                         group.deniedBy, title: Text("Denied by"),
@@ -59,10 +59,12 @@ struct DropGroupSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
-            .sheet(item: $opened) { NetPolicyDetailSheet(policy: $0, openPod: openPod) }
+            .sheet(item: $opened) { NetPolicyDetailSheet(policy: $0, opensPods: opensPods) }
             .messageAlert($message)
             .sensoryFeedback(.success, trigger: copied)
         }
+        // A pod sheet asked from inside this sheet is presented from here.
+        .podActionsHost()
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }
@@ -144,13 +146,13 @@ struct DropGroupSheet: View {
 /// workload, IP, DNS names, identity.
 private struct HubblePeerDetails: View {
     let peer: HubblePeer
-    let openPod: ((Route) -> Void)?
+    let opensPods: Bool
 
     var body: some View {
         row("Namespace", peer.namespace)
-        if let openPod, !peer.namespace.isEmpty, !peer.pod.isEmpty {
-            // No text selection here: the row is a button.
-            PodLink(namespace: peer.namespace, name: peer.pod, open: openPod) {
+        if opensPods, !peer.namespace.isEmpty, !peer.pod.isEmpty {
+            // No text selection here: the row opens the pod.
+            PodLink(namespace: peer.namespace, name: peer.pod) {
                 LabeledContent("Pod") {
                     Text(verbatim: peer.pod).font(.callout.monospaced()).multilineTextAlignment(.trailing)
                 }

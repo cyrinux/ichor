@@ -70,6 +70,8 @@ struct GarageList: View {
             }
         }
         .messageAlert($resultMessage)
+        // The pod Garage's CLI ran in opens its pod sheet over the list.
+        .podActionsHost { await refresh() }
     }
 
     private func stageRemoval(_ request: RoleRemoval) async {
@@ -414,7 +416,7 @@ private struct InstanceSection: View {
                     LabeledContent("Metadata sync queue", value: instance.tableSyncQueue.formatted())
                 }
                 LabeledContent("Pods", value: String(localized: "\(instance.podsReady)/\(instance.pods) ready"))
-                // The pod Garage's CLI ran in: opens its logs and actions.
+                // The pod Garage's CLI ran in: opens its pod sheet.
                 if !instance.pod.isEmpty {
                     PodLink(namespace: instance.namespace, name: instance.pod) {
                         LabeledContent("Pod") {

@@ -119,12 +119,14 @@ fun groupedMenu(menu: List<KubernetesAction>): List<Pair<KubernetesActionGroup, 
 /**
  * What a Kubernetes object's app bar offers (the resource browser's object screen). Delete
  * comes last: in the menu, away from a stray tap. A saved bar is read by name, so a new action
- * can sit anywhere here (it joins a saved bar at the end of its menu).
+ * can sit anywhere here (it joins a saved bar at the end of its menu). [POD_ACTIONS], for a pod,
+ * opens the pod actions menu (the whole catalogue); it replaced Logs and Port-forward, whose
+ * names a saved bar still holds.
  */
-enum class KubeObjectAction { EDIT, REFRESH, COPY, SHARE, LOGS, PORT_FORWARD, SCALE, DELETE;
+enum class KubeObjectAction { EDIT, REFRESH, COPY, SHARE, POD_ACTIONS, SCALE, DELETE;
 
     companion object {
-        val bar = ActionBarKind(entries, defaultIcons = 3)
+        val bar = ActionBarKind(entries, defaultIcons = 3, renamed = mapOf("LOGS" to POD_ACTIONS, "PORT_FORWARD" to POD_ACTIONS))
     }
 }
 

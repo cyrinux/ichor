@@ -50,6 +50,9 @@ final class ArgoNetworkModel {
     }
 }
 
+/// How long a box's popover takes to close before a sheet can be presented.
+private let popoverCloseMilliseconds = 350
+
 /// "Network": how traffic reaches the app, host to node, under the likely root cause when a
 /// box is broken. A tap on a box lights its path and shows what it is, with what can be done
 /// about it; another tap on it (or on the background) clears.
@@ -60,12 +63,12 @@ struct ArgoNetworkSection: View {
     /// The app's pods that are not ready, for the owner a deletion names.
     let pods: [KubePod]
     let openNode: (NodeRef) -> Void
-    /// Opens a pod box's logs and actions (the Kubernetes screen focused on it).
-    let openPod: (KubePod) -> Void
     /// Something changed (a pod deleted): read again.
     let changed: () -> Void
 
     @Environment(AppModel.self) private var app
+    /// A pod box opens its pod sheet or its actions menu, once its popover is gone.
+    @Environment(PodActionsModel.self) private var podActions: PodActionsModel?
     @State private var selected: String?
     @State private var presented: String?
     @State private var expanded = false
@@ -115,10 +118,18 @@ struct ArgoNetworkSection: View {
                     openNode(ref)
                 },
                 delete: delete,
-                openPod: { pod in
-                    presented = nil
-                    openPod(pod)
-                })
+                openPod: podActions.map { actions in { (pod: KubePod) in afterPopover { actions.open(pod) } } },
+                podMenu: podActions.map { actions in { (pod: KubePod) in afterPopover { actions.showMenu(pod) } } })
+        }
+    }
+
+    /// Closes the box's popover, then runs `next` once it is gone: a sheet asked while a
+    /// presentation closes is dropped.
+    private func afterPopover(_ next: @escaping @MainActor () -> Void) {
+        presented = nil
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(popoverCloseMilliseconds))
+            next()
         }
     }
 

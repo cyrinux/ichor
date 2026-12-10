@@ -56,7 +56,9 @@ import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SectionTitle
 import name.levis.ichor.ui.components.StatusPill
 import name.levis.ichor.ui.components.TooltipIconButton
-import name.levis.ichor.ui.nav.LocalOpenPod
+import name.levis.ichor.ui.pod.ClosesOnPodNavigation
+import name.levis.ichor.ui.pod.LocalPodActions
+import name.levis.ichor.ui.pod.podTarget
 import name.levis.ichor.ui.theme.LocalStatusColors
 import name.levis.ichor.util.formatBytes
 
@@ -66,9 +68,9 @@ import name.levis.ichor.util.formatBytes
  * the Argo CD Applications deploying it ([argo], null without Argo CD), Flux's summary on the
  * Flux tile ([flux], null elsewhere), its images' vulnerabilities ([scan], null when the role
  * cannot reach the Kubernetes API), its images and its
- * pods. [nodes] names the node addresses; tapping a pod closes the sheet and opens the pod's
- * logs and actions ([LocalOpenPod]), its trailing button its node's pods ([onPodNode] with the
- * node address). Where no screen opens a pod, the row opens the node.
+ * pods. [nodes] names the node addresses; a pod opens its sheet over this one and a long press
+ * its actions ([podTarget]), its trailing button its node's pods ([onPodNode] with the node
+ * address). Where no pod component is composed, the row opens the node.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,13 +86,8 @@ fun AppDetailSheet(
     onObject: (KubeObjectRef) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    // A push from an open sheet would be hidden behind it: the sheet closes first.
-    val openPod = LocalOpenPod.current?.let { open ->
-        { ns: String, name: String ->
-            onDismiss()
-            open(ns, name)
-        }
-    }
+    // A pod action leading to another screen closes this sheet first: it would stay above it.
+    ClosesOnPodNavigation(onDismiss)
     ModalBottomSheet(onDismissRequest = onDismiss) {
         LazyColumn(
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
@@ -113,12 +110,7 @@ fun AppDetailSheet(
             if (app.pods.isNotEmpty()) {
                 item { SectionTitle(stringResource(R.string.apps_detail_pods)) }
                 items(app.pods, key = { "${it.namespace}/${it.pod}/${it.node}" }) { pod ->
-                    PodRow(
-                        pod,
-                        nodes[pod.node]?.hostname ?: pod.node,
-                        onOpen = openPod?.let { open -> { open(pod.namespace, pod.pod) } },
-                        onNode = { onPodNode(pod.node) },
-                    )
+                    PodRow(pod, nodes[pod.node]?.hostname ?: pod.node, onNode = { onPodNode(pod.node) })
                 }
             }
         }
@@ -213,21 +205,23 @@ private fun ImageRow(image: InventoryImage, drifting: Boolean) {
 }
 
 /**
- * Status dot, pod name, then "node · containers · memory". A tap opens the pod ([onOpen]) and the
- * trailing button its node ([onNode]); without [onOpen], a tap opens the node.
+ * Status dot, pod name, then "node · containers · memory". A tap opens the pod sheet, a long
+ * press its actions, the trailing button its node ([onNode]); without a pod component, a tap
+ * opens the node.
  */
 @Composable
-private fun PodRow(pod: InventoryPod, host: String, onOpen: (() -> Unit)?, onNode: () -> Unit) {
+private fun PodRow(pod: InventoryPod, host: String, onNode: () -> Unit) {
     val colors = LocalStatusColors.current
     val (dot, state) = when (pod.state) {
         PodState.RUNNING -> colors.ok to stringResource(R.string.pod_state_running)
         PodState.STARTING -> colors.warn to stringResource(R.string.pod_state_starting)
         PodState.STOPPED -> colors.bad to stringResource(R.string.pod_state_stopped)
     }
-    val tap = if (onOpen == null) {
-        Modifier.clickable(onClickLabel = stringResource(R.string.argo_net_open_node), role = Role.Button, onClick = onNode)
+    val linked = LocalPodActions.current != null
+    val tap = if (linked) {
+        Modifier.podTarget(pod.namespace, pod.pod)
     } else {
-        Modifier.clickable(onClickLabel = stringResource(R.string.pod_open), role = Role.Button, onClick = onOpen)
+        Modifier.clickable(onClickLabel = stringResource(R.string.argo_net_open_node), role = Role.Button, onClick = onNode)
     }
     Row(
         Modifier.fillMaxWidth().then(tap).padding(vertical = 6.dp),
@@ -246,7 +240,7 @@ private fun PodRow(pod: InventoryPod, host: String, onOpen: (() -> Unit)?, onNod
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (onOpen != null && pod.node.isNotEmpty()) {
+        if (linked && pod.node.isNotEmpty()) {
             TooltipIconButton(Icons.Outlined.Dns, stringResource(R.string.argo_net_open_node), onClick = onNode)
         }
     }

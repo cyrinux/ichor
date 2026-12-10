@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import name.levis.ichor.ui.pod.PodLinkText
 import name.levis.ichor.ui.design.IchorTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,7 +52,6 @@ import name.levis.ichor.model.ServiceHealth
 import name.levis.ichor.ui.components.ConfirmDialog
 import name.levis.ichor.ui.components.InfoNotice
 import name.levis.ichor.ui.components.InfoRow
-import name.levis.ichor.ui.workloads.PodLinkText
 import name.levis.ichor.ui.components.InlineError
 import name.levis.ichor.ui.components.MeterRow
 import name.levis.ichor.ui.components.ResourceRow

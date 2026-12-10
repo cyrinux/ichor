@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.outlined.ListAlt
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.OpenInBrowser
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.FilledTonalButton
@@ -50,8 +51,10 @@ data class ArgoNetActions(
     val onNode: ((NodeOverview, Int) -> Unit)? = null,
     /** Asks to delete the pod; null while a deletion runs or for anything but a pod. */
     val onDeletePod: (() -> Unit)? = null,
-    /** Opens a pod (namespace, name) where its logs and actions are; null where nothing can. */
+    /** Opens a pod's sheet (namespace, name) over the screen; null where nothing can. */
     val onOpenPod: ((String, String) -> Unit)? = null,
+    /** Opens a pod's actions menu (namespace, name), the whole catalogue; null where nothing can. */
+    val onPodMenu: ((String, String) -> Unit)? = null,
 )
 
 /**
@@ -111,6 +114,10 @@ private fun DetailActions(node: NetMapNode, actions: ArgoNetActions) {
         val openPod = actions.onOpenPod
         if (node.kind == NetMapNode.POD && openPod != null) {
             Action(Icons.Outlined.Widgets, stringResource(R.string.pod_open)) { openPod(node.namespace, node.name) }
+        }
+        val podMenu = actions.onPodMenu
+        if (node.kind == NetMapNode.POD && podMenu != null) {
+            Action(Icons.Outlined.MoreVert, stringResource(R.string.pod_actions_title)) { podMenu(node.namespace, node.name) }
         }
         if (node.kind == NetMapNode.POD && target != null && onNode != null) {
             Action(Icons.AutoMirrored.Outlined.ListAlt, stringResource(R.string.argo_net_pod_containers, target.hostname)) { onNode(target, NODE_PODS_TAB) }
