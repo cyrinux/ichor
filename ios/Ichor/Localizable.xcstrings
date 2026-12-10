@@ -96197,6 +96197,48 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Открыть узел" } }
       }
     },
+    "Pod actions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Pod-Aktionen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Acciones del pod" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Actions du pod" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Azioni del pod" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Pod の操作" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Ações do pod" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Действия с подом" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Дії з подом" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Pod 操作" } }
+      }
+    },
+    "Open workload" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Workload öffnen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Abrir la carga de trabajo" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ouvrir la charge de travail" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Apri il carico di lavoro" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ワークロードを開く" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Abrir a carga de trabalho" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Открыть рабочую нагрузку" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Відкрити робоче навантаження" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开工作负载" } }
+      }
+    },
+    "The pod is already terminating" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Der Pod wird bereits beendet" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El pod ya se está terminando" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le pod est déjà en cours d’arrêt" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Il pod è già in terminazione" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Pod はすでに終了処理中です" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O pod já está sendo encerrado" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Под уже завершается" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Под уже завершується" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Pod 已在终止中" } }
+      }
+    },
     "Delete pod…" : {
       "extractionState" : "manual",
       "localizations" : {

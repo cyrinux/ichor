@@ -3,7 +3,7 @@ import IchorCore
 
 /// The Kubernetes pods of one node or workload (`selection`, os:admin), page by page in the API
 /// server's order: the first page at once, the next ones on scroll, narrowed to a phase, with the
-/// Pods tab's rows: logs and delete. Never kept as the last known state.
+/// Pods tab's rows (`PodListRow`). Never kept as the last known state.
 struct SelectedPodsView: View {
     let selection: PodSelection
 
@@ -13,7 +13,6 @@ struct SelectedPodsView: View {
     /// The phase `list` loads.
     @State private var listed = PodPhaseFilter.all
     @State private var list: PagedList<KubePod>
-    @State private var actions = PodActions()
     /// The node's Kubernetes name, asked of Talos once for every phase's list.
     @State private var kubeNode: KubeNodeNameCache
 
@@ -70,7 +69,8 @@ struct SelectedPodsView: View {
             await list.show(KubeScope(), model: model)
         }
         .task(id: LiveTrigger(rows: trigger, settles: list.settles, active: scenePhase == .active)) { await follow() }
-        .podActions(actions) { await list.refresh(model: model) }
+        // Its own host: a workload's pods are pushed inside the workload sheet.
+        .podActionsHost { await list.refresh(model: model) }
         .loadsKubeActionAccess(namespace: accessNamespace)
     }
 
@@ -115,20 +115,7 @@ struct SelectedPodsView: View {
             Section {
                 // In the server's order: sorting would move rows as pages arrive.
                 ForEach(load.items) { pod in
-                    PodRow(
-                        pod: pod, showNamespace: selection.showsNamespace, showNode: selection.showsNode,
-                        deleting: actions.deleting.contains(pod.id), onLogs: { actions.logsPod = pod }
-                    ) {
-                        actions.confirm = pod
-                    }
-                    .podLogsSwipe { actions.logsPod = pod }
-                    .contextMenu {
-                        Button {
-                            actions.logsPod = pod
-                        } label: {
-                            Label("Logs", systemImage: "doc.text")
-                        }
-                    }
+                    PodListRow(pod: pod, showNamespace: selection.showsNamespace, showNode: selection.showsNode)
                 }
                 if load.hasMore { LoadMoreRow { list.loadMore(model: model) } }
             }
