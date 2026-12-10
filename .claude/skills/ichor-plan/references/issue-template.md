@@ -65,7 +65,7 @@ Why this matters for the person holding the phone during an incident. Roadmap co
 ## Resources
 
 * <upstream API doc URL, from references/links.md>
-* Plane page "Plan: <title>" (URL from the project's pages) §<n>, study "Axes of improvement" §<n>
+* Plane page "Plan: <title>" (URL from the workspace pages) §<n>, study "Axes of improvement" §<n>
 * Related: <key>-<n> (<why>)
 
 ## Risks / gotchas

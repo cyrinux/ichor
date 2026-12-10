@@ -13,6 +13,9 @@ with `<path>` = `issues/`, `issues/<id>/` (GET/PATCH), `issues/<id>/comments/`, 
 `states/`, `labels/`, `modules/` (milestones). States are set **by name**: `GET states/` once, map
 name → id, then PATCH `{"state": "<id>"}`. Issue keys are Plane's own sequence ids.
 Issues migrated from Linear carry the provenance line `From Linear CYR-xxx`.
+**Pages are workspace-level**: `GET`/`POST $PLANE_BASE_URL/api/v1/workspaces/ichor/pages/`
+(POST takes `name` + `description_html`). The project-level `projects/<id>/pages/` always
+returns an empty list: never conclude from it that a page does not exist.
 Repo `cyrinux/ichor`, the main checkout (first entry of `git worktree list`). The consumer of every issue
 this skill writes is `/ichor-next`: a loop that picks the highest-priority Backlog/Todo issue of
 the active milestone and takes it to a merged PR. It skips titles starting with `Tracking:`,
@@ -52,7 +55,7 @@ pass, so priorities are consistent.
 
 Every run starts by reading, never assuming, the live categories:
 
-0. The newest Plane page titled `Pre-plan: <date>` (the project's pages, newest first), written by `/ichor-prep`.
+0. The newest Plane page titled `Pre-plan: <date>` (workspace pages, newest first), written by `/ichor-prep`.
    If it is ≤ 7 days old, use it as the starting point: its "Actions already taken" are done
    (do not redo them), its "For /ichor-plan to decide" sections are your work list, and its
    Digest replaces your own gap hunt in step 2 (still re-verify any path you cite). Older or
@@ -68,7 +71,7 @@ Every run starts by reading, never assuming, the live categories:
    milestones such as `GKE · Google user sign-in`. Each milestone's description states its theme.
 4. `GET issues/?per_page=250` (id, name, priority, state, module, labels, parent, description)
    → the whole backlog. Build a map title → id; it is the duplicate check for every new issue.
-5. List the project's Plane pages → read "Study: axes of improvement" (the rationale for
+5. List the workspace pages → read "Study: axes of improvement" (the rationale for
    I1–I7, the open-items list and the CRD coverage gaps). It is the demand signal; the repo has
    no GitHub issues.
 6. Repo truth, from the checkout (the study is a snapshot; the code moves daily):
