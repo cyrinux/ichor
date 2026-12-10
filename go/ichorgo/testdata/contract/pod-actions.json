@@ -1,0 +1,65 @@
+{
+  "actions": [
+    {
+      "denied": {
+        "allowed": false,
+        "namespace": "demo",
+        "reason": "RBAC: no rule",
+        "resource": "pods/exec",
+        "verb": "create"
+      },
+      "destructive": false,
+      "enabled": false,
+      "group": "act",
+      "id": "shell",
+      "unknown": false
+    },
+    {
+      "destructive": false,
+      "enabled": true,
+      "group": "navigate",
+      "id": "openOwner",
+      "target": {
+        "kind": "Deployment",
+        "name": "worker",
+        "namespace": "demo"
+      },
+      "unknown": false
+    },
+    {
+      "denied": {
+        "allowed": false,
+        "namespace": "demo",
+        "reason": "RBAC: no rule",
+        "resource": "pods",
+        "verb": "delete"
+      },
+      "destructive": true,
+      "enabled": false,
+      "group": "danger",
+      "id": "delete",
+      "unknown": false,
+      "why": "terminating"
+    }
+  ],
+  "found": true,
+  "name": "worker-6f4b8-uvwxy",
+  "namespace": "demo",
+  "pod": {
+    "containerNames": null,
+    "containers": 1,
+    "created": 1767323045000,
+    "healthy": false,
+    "images": [
+      "busybox:1.37"
+    ],
+    "lastTermination": "",
+    "name": "worker-6f4b8-uvwxy",
+    "namespace": "demo",
+    "node": "demo-worker-1",
+    "owner": "ReplicaSet/worker-6f4b8",
+    "ready": 0,
+    "restarts": 14,
+    "status": "Terminating"
+  }
+}

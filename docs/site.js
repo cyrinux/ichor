@@ -42,7 +42,7 @@ var siteRoot = new URL(".", document.currentScript.src).href;
 })();
 
 // The detailed sections live on features.html: a link to one of them on the home page, which
-// is what shipped apps and older links use (#argocd, #cronjobs, #beta…), lands there.
+// is what shipped apps and older links use (#argocd, #cronjobs…), lands there.
 (function () {
   if (!document.body.hasAttribute("data-home")) return;
   var target = decodeURIComponent(location.hash.slice(1));

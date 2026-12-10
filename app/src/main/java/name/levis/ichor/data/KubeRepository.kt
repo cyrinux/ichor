@@ -29,6 +29,8 @@ import name.levis.ichor.model.KubeNodesOverview
 import name.levis.ichor.model.KubePage
 import name.levis.ichor.model.KubePod
 import name.levis.ichor.model.KubePodPage
+import name.levis.ichor.model.PodActionList
+import name.levis.ichor.model.PodActionsClient
 import name.levis.ichor.model.KubeRevisionDiff
 import name.levis.ichor.model.KubeRevisionList
 import name.levis.ichor.model.KubeRolloutStatus
@@ -291,6 +293,22 @@ class KubeRepository(go: GoCall) : GoRepository(go) {
     /** One pod in full (images, containers, last termination), for a row read from a Table (os:admin). */
     suspend fun pod(namespace: String, name: String): KubePod = go.kube { cfg, ctx, server ->
         TalosJson.decodeFromString(KubePod.serializer(), Ichorgo.kubePod(cfg, ctx, server, namespace, name))
+    }
+
+    /**
+     * A pod's actions, ordered, each with whether the credentials may run it (os:admin). [pod]:
+     * the row already loaded, so the core does not read it again; null to read it. The
+     * permissions come from the core's can-I cache.
+     */
+    suspend fun podActions(
+        namespace: String,
+        name: String,
+        pod: KubePod? = null,
+        client: PodActionsClient = PodActionsClient.ANDROID,
+    ): PodActionList = go.kube { cfg, ctx, server ->
+        val podJson = pod?.let { TalosJson.encodeToString(KubePod.serializer(), it) }.orEmpty()
+        val clientJson = TalosJson.encodeToString(PodActionsClient.serializer(), client)
+        TalosJson.decodeFromString(PodActionList.serializer(), Ichorgo.kubePodActions(cfg, ctx, server, namespace, name, podJson, clientJson))
     }
 
     /** One page of the workloads of [kind] in [namespace] (null for every one), as [podsPage] (os:admin). */

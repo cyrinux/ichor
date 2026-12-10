@@ -21,7 +21,7 @@ the `play` build type, i.e. the release build with
   features*, also offered by the occasional support card. See **Feature funding** below.
 
 CI builds it on every push (artifact `android-play`, with its R8 mapping). On a `v*` tag,
-`release.yml` runs `fastlane supply`, once the `WIF_PROVIDER` and `SERVICE_ACCOUNT` secrets of the `release` environment
+`release.yml` runs the `android upload` lane of `fastlane/Fastfile`, once the `WIF_PROVIDER` and `SERVICE_ACCOUNT` secrets of the `release` environment
 are set: the bundle, its mapping and release notes go to the **internal** track, rolled out
 to testers, and the store listing (texts, icon, feature graphic, screenshots) is updated
 from this directory. Images are only re-uploaded when they changed. Set the repository
@@ -56,7 +56,8 @@ characters per language.
    `gh secret set WIF_PROVIDER --env release --body projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>`
    and `gh secret set SERVICE_ACCOUNT --env release --body <name>@<project>.iam.gserviceaccount.com`.
 5. **Closed test** (new personal developer accounts): at least 12 testers opted in for 14
-   days in a row before production access can be requested.
+   days in a row before production access can be requested. Done: Ichor is in production
+   since December 2026.
 6. **Reviewer access:** the app does nothing without a talosconfig, and reviewers reject apps
    they cannot get into. See **App access** below.
 
@@ -119,7 +120,7 @@ never entitled.
 
 | Field | Value |
 |---|---|
-| App name | `Ichor for Kubernetes & Talos` (`<locale>/title.txt`; Play itself adds "(Early Access)" until the app is in production) |
+| App name | `Ichor for Kubernetes & Talos` (`<locale>/title.txt`) |
 | Short / full description | `fastlane/metadata/android/<locale>/` |
 | App icon | `images/icon.png` (512×512) |
 | Feature graphic | `images/featureGraphic.png` (1024×500) |
@@ -341,13 +342,17 @@ same thing.
   release, add `<versionCode>.txt` per locale (500 characters max); CI falls back to
   `default.txt` and uploads none for a locale that has neither.
 - Every tag: CI rolls the bundle out on the internal track and updates the listing; promote
-  it to closed testing or production in the Console. By hand, the same upload is:
+  it to production in the Console. By hand, the same upload is the lane CI
+  runs (the package comes from `fastlane/Appfile`, the key file's path from `SUPPLY_JSON_KEY`):
 
 ```sh
-fastlane supply --package_name name.levis.ichor --json_key play-service-account.json \
-  --aab app/build/outputs/bundle/play/app-play.aab --track internal --release_status completed \
-  --metadata_path fastlane/metadata/android --sync_image_upload true
+SUPPLY_JSON_KEY=play-service-account.json fastlane android upload \
+  aab:app/build/outputs/bundle/play/app-play.aab
 ```
+
+  `fastlane android validate` takes the same options and only asks Play to check the upload:
+  nothing is published. Options: `aab` (required), `mapping`, `track` (`internal`),
+  `release_status` (`completed`). `just play-lanes` checks the Fastfile without credentials.
 
 ### Production
 
