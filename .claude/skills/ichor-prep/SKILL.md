@@ -13,6 +13,9 @@ with `<path>` = `issues/`, `issues/<id>/` (GET/PATCH), `issues/<id>/comments/`, 
 `states/`, `labels/`, `modules/` (milestones). States are set **by name**: `GET states/` once, map
 name → id, then PATCH `{"state": "<id>"}`. Issue keys are Plane's own sequence ids.
 Issues migrated from Linear carry the provenance line `From Linear CYR-xxx`.
+**Pages are workspace-level**: `GET`/`POST $PLANE_BASE_URL/api/v1/workspaces/ichor/pages/`
+(POST takes `name` + `description_html`). The project-level `projects/<id>/pages/` always
+returns an empty list: never conclude from it that a page does not exist.
 Repo `cyrinux/ichor`, the main checkout (first entry of `git worktree list`).
 
 `/ichor-plan` (Fable) is the architect: it decides milestones, priorities, splits and writes
@@ -106,7 +109,7 @@ For every open issue (Backlog/Todo), check and record:
 
 Also, per milestone: open count by priority, days to target, fits at 1–2 issues/day or not.
 Roadmap drift: in the Plane page "Plan: Roadmap: DevOps, sysadmin and UX features"
-(Plane pages of the `ichor` project), rows marked open
+(workspace pages), rows marked open
 whose feature has a merged PR → list them (do not edit the document; `/ichor-plan` does).
 
 ## 4. Groom
@@ -149,7 +152,7 @@ capture it as a `Bug` via step 2 with priority 2 High.
 
 ## 6. Write the Pre-plan document (empty arguments or several modes)
 
-Create a Plane page titled `Pre-plan: <YYYY-MM-DD>` in the project with:
+Create a Plane page titled `Pre-plan: <YYYY-MM-DD>` (`POST` workspace `pages/`) with:
 
 ```markdown
 # Pre-plan <YYYY-MM-DD>

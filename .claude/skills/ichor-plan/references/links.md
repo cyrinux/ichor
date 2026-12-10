@@ -10,7 +10,7 @@ field names, not opinions. Check a link resolves before citing it (`web-fetch` o
 |---|---|
 | Repo, PRs, CI runs | https://github.com/cyrinux/ichor · `gh pr list`, `gh run list` |
 | Site and roadmap JSON | https://cyrinux.github.io/ichor/ · `docs/roadmap.json` |
-| Roadmap status tables and per-feature plans | Plane pages titled `Plan: …` (the project's pages): "Plan: Roadmap: DevOps, sysadmin and UX features" holds the status tables; one document per feature (D1–D12, sysadmin, UX, large clusters, kubeconfig-only, data services, encrypted etcd snapshots, security keys, Argo CD) |
+| Roadmap status tables and per-feature plans | Plane pages titled `Plan: …` (workspace pages, `/api/v1/workspaces/ichor/pages/`): "Plan: Roadmap: DevOps, sysadmin and UX features" holds the status tables; one document per feature (D1–D12, sysadmin, UX, large clusters, kubeconfig-only, data services, encrypted etcd snapshots, security keys, Argo CD) |
 | Study behind milestones I1–I7 | Plane page "Study: axes of improvement (Oct 2026)" |
 | Conventions every plan follows | Plane page "Plan: Roadmap: DevOps, sysadmin and UX features" § "Conventions"; `CONTRIBUTING.md` § "Confirming risky actions" |
 | Go helpers | `go/ichorgo/kube_client.go` (`kubeReadJSON`, `kubeMutate`), `kube_access.go` (can-I), `audit.go`, `features.go` (role gates), `demo*.go`, `go/cmd/probe` |
