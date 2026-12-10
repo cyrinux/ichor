@@ -2140,11 +2140,10 @@
     <string name="backup_format">Formato del archivo</string>
     <string name="backup_clusters">Clústeres que respaldar</string>
     <string name="backup_clusters_all">Todos los clústeres</string>
-    <string name="share_qr_desc">Muestra el clúster en pantalla como códigos QR, para que un amigo lo añada a Ichor en su teléfono (Importar → Código QR).</string>
     <string name="share_qr_open">Compartir este clúster con un código QR</string>
     <string name="share_qr_show">Mostrar el código QR</string>
     <string name="share_qr_auth">Compartir un clúster y sus credenciales</string>
-    <string name="share_qr_warning_talos">El código QR contiene las credenciales de %1$s: quien lo escanee obtiene tu acceso. Muéstralo solo a alguien de confianza, donde nadie más pueda fotografiarlo. Para darle su propio certificado, con roles elegidos y una caducidad, usa Emitir talosconfig.</string>
+    <string name="share_qr_warning_talos">El código QR contiene las credenciales de %1$s: quien lo escanee obtiene tu acceso. Muéstralo solo a alguien de confianza, donde nadie más pueda fotografiarlo. Para darle su propio certificado, con roles elegidos y una caducidad, cambia a este clúster y usa Ajustes → Clústeres y copia de seguridad → Emitir talosconfig.</string>
     <string name="share_qr_warning_kube">El código QR contiene las credenciales de %1$s tal como están guardadas: quien lo escanee obtiene tu acceso. Muéstralo solo a alguien de confianza, donde nadie más pueda fotografiarlo.</string>
     <string name="share_qr_description">Código QR de la configuración del clúster</string>
     <string name="share_qr_too_large">Este clúster es demasiado grande para un código QR.</string>
@@ -6346,6 +6345,7 @@
     <string name="fleet_demo_hint">Los clústeres inventados de la demo: un toque vuelve a la demo.</string>
     <string name="fleet_one_cluster">La lista crece con cada clúster que añadas.</string>
     <string name="clusters_menu_tags">Etiquetas…</string>
+    <string name="clusters_menu_share_qr">Compartir como código QR</string>
     <string name="cluster_tags_title">Etiquetas de %1$s</string>
     <string name="cluster_tags_label">Etiquetas</string>
     <string name="cluster_tags_hint">Separadas por comas. Se guardan en este dispositivo y en las copias de seguridad, nunca en la configuración.</string>

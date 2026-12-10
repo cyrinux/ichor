@@ -2072,11 +2072,10 @@
     <string name="backup_format">文件格式</string>
     <string name="backup_clusters">要备份的集群</string>
     <string name="backup_clusters_all">所有集群</string>
-    <string name="share_qr_desc">将当前集群显示为二维码，供朋友在其手机上的 Ichor 中添加（导入 → 二维码）。</string>
     <string name="share_qr_open">通过二维码分享此集群</string>
     <string name="share_qr_show">显示二维码</string>
     <string name="share_qr_auth">分享集群及其凭据</string>
-    <string name="share_qr_warning_talos">二维码包含 %1$s 的凭据：任何扫描它的人都会获得你的访问权限。只向你信任的人展示，并确保没有其他人能拍到它。若要给对方一个独立的证书（可选角色和有效期），请改用“签发 talosconfig”。</string>
+    <string name="share_qr_warning_talos">二维码包含 %1$s 的凭据：任何扫描它的人都会获得你的访问权限。只向你信任的人展示，并确保没有其他人能拍到它。若要给对方一个独立的证书（可选角色和有效期），请切换到此集群，改用“设置 → 集群和备份 → 签发 talosconfig”。</string>
     <string name="share_qr_warning_kube">二维码包含已保存的 %1$s 凭据：任何扫描它的人都会获得你的访问权限。只向你信任的人展示，并确保没有其他人能拍到它。</string>
     <string name="share_qr_description">集群配置的二维码</string>
     <string name="share_qr_too_large">此集群过大，无法放入二维码。</string>
@@ -6207,6 +6206,7 @@
     <string name="fleet_demo_hint">演示中的虚构集群：点按会回到演示。</string>
     <string name="fleet_one_cluster">每添加一个集群，列表就会增加一项。</string>
     <string name="clusters_menu_tags">标签…</string>
+    <string name="clusters_menu_share_qr">以二维码分享</string>
     <string name="cluster_tags_title">%1$s 的标签</string>
     <string name="cluster_tags_label">标签</string>
     <string name="cluster_tags_hint">以逗号分隔。仅保存在此设备和备份中，绝不写入配置。</string>

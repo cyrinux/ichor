@@ -119,6 +119,65 @@
         }
       }
     },
+    "Share as QR code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als QR-Code teilen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir como código QR"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager par QR code"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi come codice QR"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR コードで共有"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar como código QR"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться QR-кодом"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поділитися QR-кодом"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以二维码分享"
+          }
+        }
+      }
+    },
     "Share a cluster and its credentials" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -237,61 +296,61 @@
         }
       }
     },
-    "The QR code holds the credentials of %@: anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. A screenshot would keep it too. To give someone their own certificate, with chosen roles and an expiry, use Create a config for another device instead." : {
+    "The QR code holds the credentials of %@: anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. A screenshot would keep it too. To give someone their own certificate, with chosen roles and an expiry, switch to this cluster and use Settings › Clusters & backup › Create a config for another device instead." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der QR-Code enthält die Zugangsdaten von %@: Wer ihn scannt, erhält deinen Zugriff. Zeige ihn nur einer vertrauenswürdigen Person und dort, wo niemand sonst ihn fotografieren kann. Auch ein Bildschirmfoto würde ihn festhalten. Um jemandem ein eigenes Zertifikat mit gewählten Rollen und Ablaufdatum zu geben, verwende stattdessen „Konfiguration für ein anderes Gerät erstellen“."
+            "value" : "Der QR-Code enthält die Zugangsdaten von %@: Wer ihn scannt, erhält deinen Zugriff. Zeige ihn nur einer vertrauenswürdigen Person und dort, wo niemand sonst ihn fotografieren kann. Auch ein Bildschirmfoto würde ihn festhalten. Um jemandem ein eigenes Zertifikat mit gewählten Rollen und Ablaufdatum zu geben, wechsle zu diesem Cluster und verwende stattdessen Einstellungen › Cluster & Sicherung › „Konfiguration für ein anderes Gerät erstellen“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El código QR contiene las credenciales de %@: quien lo escanee obtiene tu acceso. Muéstralo solo a alguien de confianza, donde nadie más pueda fotografiarlo. Una captura de pantalla también lo guardaría. Para darle su propio certificado, con roles elegidos y una caducidad, usa Crear una config para otro dispositivo."
+            "value" : "El código QR contiene las credenciales de %@: quien lo escanee obtiene tu acceso. Muéstralo solo a alguien de confianza, donde nadie más pueda fotografiarlo. Una captura de pantalla también lo guardaría. Para darle su propio certificado, con roles elegidos y una caducidad, cambia a este clúster y usa Ajustes › Clústeres y copia de seguridad › Crear una config para otro dispositivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le QR code contient les identifiants de %@ : quiconque le scanne obtient votre accès. Ne le montrez qu’à une personne de confiance, là où personne d’autre ne peut le photographier. Une capture d’écran le garderait aussi. Pour lui donner son propre certificat, avec des rôles choisis et une expiration, utilisez plutôt Créer une config pour un autre appareil."
+            "value" : "Le QR code contient les identifiants de %@ : quiconque le scanne obtient votre accès. Ne le montrez qu’à une personne de confiance, là où personne d’autre ne peut le photographier. Une capture d’écran le garderait aussi. Pour lui donner son propre certificat, avec des rôles choisis et une expiration, passez sur ce cluster et utilisez plutôt Réglages › Clusters et sauvegarde › Créer une config pour un autre appareil."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il codice QR contiene le credenziali di %@: chiunque lo scansioni ottiene il tuo accesso. Mostralo solo a una persona di fiducia, dove nessun altro possa fotografarlo. Anche uno screenshot lo conserverebbe. Per darle un certificato tutto suo, con ruoli scelti e una scadenza, usa invece Crea una config per un altro dispositivo."
+            "value" : "Il codice QR contiene le credenziali di %@: chiunque lo scansioni ottiene il tuo accesso. Mostralo solo a una persona di fiducia, dove nessun altro possa fotografarlo. Anche uno screenshot lo conserverebbe. Per darle un certificato tutto suo, con ruoli scelti e una scadenza, passa a questo cluster e usa invece Impostazioni › Cluster e backup › Crea una config per un altro dispositivo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この QR コードには %@ の認証情報が含まれています。スキャンした人は誰でもあなたのアクセス権を得ます。信頼できる相手にだけ、他の人に撮影されない場所で見せてください。スクリーンショットにも残ります。役割と有効期限を選んだ専用の証明書を渡すには、代わりに「別のデバイス用の構成を作成」を使ってください。"
+            "value" : "この QR コードには %@ の認証情報が含まれています。スキャンした人は誰でもあなたのアクセス権を得ます。信頼できる相手にだけ、他の人に撮影されない場所で見せてください。スクリーンショットにも残ります。役割と有効期限を選んだ専用の証明書を渡すには、このクラスターに切り替えて、代わりに「設定 › クラスターとバックアップ › 別のデバイス用の構成を作成」を使ってください。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O código QR contém as credenciais de %@: quem o escanear obtém o seu acesso. Mostre-o apenas a alguém de confiança, onde ninguém mais possa fotografá-lo. Uma captura de tela também o guardaria. Para dar a alguém um certificado próprio, com papéis escolhidos e uma validade, use Criar uma configuração para outro dispositivo."
+            "value" : "O código QR contém as credenciais de %@: quem o escanear obtém o seu acesso. Mostre-o apenas a alguém de confiança, onde ninguém mais possa fotografá-lo. Uma captura de tela também o guardaria. Para dar a alguém um certificado próprio, com papéis escolhidos e uma validade, mude para este cluster e use Configurações › Clusters e backup › Criar uma configuração para outro dispositivo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QR-код содержит учётные данные %@: любой, кто его отсканирует, получит ваш доступ. Показывайте его только тому, кому доверяете, и там, где никто другой не сможет его сфотографировать. Снимок экрана тоже его сохранит. Чтобы выдать кому-то собственный сертификат с выбранными ролями и сроком действия, используйте вместо этого «Создать конфигурацию для другого устройства»."
+            "value" : "QR-код содержит учётные данные %@: любой, кто его отсканирует, получит ваш доступ. Показывайте его только тому, кому доверяете, и там, где никто другой не сможет его сфотографировать. Снимок экрана тоже его сохранит. Чтобы выдать кому-то собственный сертификат с выбранными ролями и сроком действия, переключитесь на этот кластер и используйте вместо этого «Настройки › Кластеры и резервное копирование › Создать конфигурацию для другого устройства»."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QR-код містить облікові дані %@: будь-хто, хто його відсканує, отримає ваш доступ. Показуйте його лише тому, кому довіряєте, і там, де ніхто інший не зможе його сфотографувати. Знімок екрана теж його збереже. Щоб видати комусь власний сертифікат із вибраними ролями та терміном дії, скористайтеся натомість «Створити конфіг для іншого пристрою»."
+            "value" : "QR-код містить облікові дані %@: будь-хто, хто його відсканує, отримає ваш доступ. Показуйте його лише тому, кому довіряєте, і там, де ніхто інший не зможе його сфотографувати. Знімок екрана теж його збереже. Щоб видати комусь власний сертифікат із вибраними ролями та терміном дії, перейдіть на цей кластер і скористайтеся натомість «Параметри › Кластери й резервні копії › Створити конфіг для іншого пристрою»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "二维码包含 %@ 的凭据：任何扫描它的人都会获得你的访问权限。只向你信任的人展示，并确保没有其他人能拍到它。截屏也会保留它。若要给对方一个独立的证书（可选角色和有效期），请改用“为其他设备创建配置”。"
+            "value" : "二维码包含 %@ 的凭据：任何扫描它的人都会获得你的访问权限。只向你信任的人展示，并确保没有其他人能拍到它。截屏也会保留它。若要给对方一个独立的证书（可选角色和有效期），请切换到此集群，改用“设置 › 集群和备份 › 为其他设备创建配置”。"
           }
         }
       }
@@ -351,65 +410,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在另一部手机上打开 Ichor，进入添加集群 › 二维码，然后将相机对准此屏幕。"
-          }
-        }
-      }
-    },
-    "Share this cluster shows it on screen as QR codes, for a friend to add it to Ichor on their phone (Add a cluster › QR code)." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Diesen Cluster per QR-Code teilen“ zeigt ihn auf dem Bildschirm als QR-Codes, damit ein Freund ihn auf seinem Telefon zu Ichor hinzufügen kann (Cluster hinzufügen › QR-Code)."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartir este clúster lo muestra en pantalla como códigos QR, para que un amigo lo añada a Ichor en su teléfono (Añadir un clúster › Código QR)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partager ce cluster l’affiche à l’écran sous forme de QR codes, pour qu’un ami l’ajoute à Ichor sur son téléphone (Ajouter un cluster › QR code)."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Condividi questo cluster lo mostra sullo schermo come codici QR, perché un amico lo aggiunga a Ichor sul suo telefono (Aggiungi un cluster › Codice QR)."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「このクラスターを QR コードで共有」は、クラスターを QR コードで表示し、友人がスマートフォンの Ichor に追加できるようにします（クラスターを追加 › QR コード）。"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartilhar este cluster o mostra na tela como códigos QR, para que um amigo o adicione ao Ichor no telefone dele (Adicionar um cluster › QR code)."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Поделиться этим кластером» показывает его в виде QR-кодов, чтобы друг добавил его в Ichor на своём телефоне (Добавить кластер › QR-код)."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Поділитися цим кластером» показує його як QR-коди, щоб друг додав його в Ichor на своєму телефоні (Додати кластер › QR-код)."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“分享此集群”会将其显示为二维码，供朋友在其手机上的 Ichor 中添加（添加集群 › 二维码）。"
           }
         }
       }
@@ -117890,43 +117890,63 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "iOS может блокировать широковещательные пакеты приложений. Укажите адрес хоста, пересылающего magic packet в сеть узла (например, маршрутизатора), или адрес самого узла." } }
       }
     },
-    "Touch and hold a cluster for its endpoints and the VPN only setting." : {
+    "Touch and hold a cluster for its endpoints, the VPN only setting and to share it as a QR code." : {
       "extractionState" : "manual",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez longuement un cluster pour ses endpoints et le réglage VPN uniquement."
+            "value" : "Touchez longuement un cluster pour ses endpoints, le réglage VPN uniquement et pour le partager par QR code."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén pulsado un clúster para ver sus endpoints y el ajuste Solo VPN."
+            "value" : "Mantén pulsado un clúster para ver sus endpoints, el ajuste Solo VPN y para compartirlo como código QR."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Утримуйте кластер, щоб змінити його endpoints і параметр «Лише VPN»."
+            "value" : "Утримуйте кластер, щоб змінити його endpoints і параметр «Лише VPN» або поділитися ним через QR-код."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halte einen Cluster gedrückt für seine Endpoints und die Einstellung „Nur VPN“."
+            "value" : "Halte einen Cluster gedrückt für seine Endpoints, die Einstellung „Nur VPN“ und um ihn per QR-Code zu teilen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tieni premuto un cluster per i suoi endpoint e l'impostazione Solo VPN."
+            "value" : "Tieni premuto un cluster per i suoi endpoint, l'impostazione Solo VPN e per condividerlo come codice QR."
           }
         },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "长按集群可查看其端点和“仅限 VPN”设置。" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "クラスターを長押しすると、エンドポイントと「VPN のみ」の設定を表示します。" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Toque e segure um cluster para ver os endpoints e a opção Somente VPN." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Коснитесь кластера и удерживайте, чтобы открыть его endpoints и настройку «Только через VPN»." } }
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长按集群可查看其端点和“仅限 VPN”设置，或以二维码分享它。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クラスターを長押しすると、エンドポイントと「VPN のみ」の設定を表示したり、QR コードで共有したりできます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque e segure um cluster para ver os endpoints, a opção Somente VPN e para compartilhá-lo como código QR."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь кластера и удерживайте, чтобы открыть его endpoints и настройку «Только через VPN» или поделиться им через QR-код."
+          }
+        }
       }
     },
     "Found %lld nodes, added as endpoints:" : {

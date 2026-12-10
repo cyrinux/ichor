@@ -1,5 +1,6 @@
 package name.levis.ichor.ui.share
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,8 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -58,7 +61,6 @@ import name.levis.ichor.ui.components.ConfirmDialog
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SpinnerBox
 import name.levis.ichor.ui.design.IchorIconButton
-import name.levis.ichor.ui.design.IchorOutlinedButton
 import name.levis.ichor.ui.design.IchorTextButton
 import name.levis.ichor.ui.issueconfig.QrCode
 import name.levis.ichor.ui.theme.LocalStatusColors
@@ -68,23 +70,22 @@ import name.levis.ichor.ui.uiText
 private const val PART_INTERVAL_MS = 1_500L
 
 /**
- * Settings: shows the cluster [cluster] as QR codes a friend scans with Ichor (Import → QR code):
- * its context and credentials as stored, after a warning and, with the app lock on, the owner's
- * fingerprint or PIN. [label] is how the cluster is called on screen.
+ * The Clusters list's "Share as QR code" for [cluster]: a warning first, then, with the app lock
+ * on, the owner's fingerprint or PIN, then the cluster as QR codes a friend scans with Ichor
+ * (Import → QR code). [label] is how the cluster is called on screen. Cancelling the warning,
+ * a failed authentication or closing the codes calls [onDone].
  */
 @Composable
-fun ShareClusterQrButton(cluster: ContextSummary, label: String) {
+fun ShareClusterQrFlow(cluster: ContextSummary, label: String, onDone: () -> Unit) {
     val context = LocalContext.current
     val appLock = (context.applicationContext as TalosApp).appLock
     val scope = rememberCoroutineScope()
-    var confirming by remember { mutableStateOf(false) }
+    var confirming by remember { mutableStateOf(true) }
     var showing by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<UiText?>(null) }
     val authTitle = stringResource(R.string.share_qr_auth)
 
     fun show() {
         confirming = false
-        error = null
         val activity = context.findFragmentActivity()
         if (!appLock.enabled.value || activity == null) {
             showing = true
@@ -93,16 +94,14 @@ fun ShareClusterQrButton(cluster: ContextSummary, label: String) {
         scope.launch {
             when (val auth = authenticate(activity, authTitle)) {
                 AuthResult.Success -> showing = true
-                is AuthResult.Failure -> error = UiText.Raw(auth.message)
+                is AuthResult.Failure -> {
+                    // No row to print it under: the menu that opened this is gone.
+                    Toast.makeText(context, auth.message, Toast.LENGTH_LONG).show()
+                    onDone()
+                }
             }
         }
     }
-
-    MutedText(stringResource(R.string.share_qr_desc))
-    IchorOutlinedButton(onClick = { confirming = true }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.share_qr_open))
-    }
-    error?.let { Text(it.asString(), color = LocalStatusColors.current.bad, style = MaterialTheme.typography.bodySmall) }
 
     if (confirming) {
         // A Talos cluster can get the friend a certificate of their own instead (Issue a config).
@@ -112,10 +111,20 @@ fun ShareClusterQrButton(cluster: ContextSummary, label: String) {
             text = warning,
             confirm = stringResource(R.string.share_qr_show),
             onConfirm = ::show,
-            onDismiss = { confirming = false },
+            onDismiss = onDone,
         )
     }
-    if (showing) ShareClusterQrDialog(cluster.name, label) { showing = false }
+    if (showing) ShareClusterQrDialog(cluster.name, label, onDone)
+}
+
+/** The Clusters list's row menu item that opens [ShareClusterQrFlow]. */
+@Composable
+internal fun ShareQrMenuItem(onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.clusters_menu_share_qr)) },
+        leadingIcon = { Icon(Icons.Outlined.QrCode2, contentDescription = null) },
+        onClick = onClick,
+    )
 }
 
 private sealed interface ShareCodes {

@@ -35,15 +35,13 @@ import name.levis.ichor.ui.components.InfoNotice
 import name.levis.ichor.ui.components.InfoRow
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SectionTitle
-import name.levis.ichor.ui.components.rememberClusterLabels
 import name.levis.ichor.ui.components.rememberClusterSupport
 import name.levis.ichor.ui.components.text
 import name.levis.ichor.ui.node.HostnameConfirmDialog
-import name.levis.ichor.ui.share.ShareClusterQrButton
 
 /**
  * Settings → Clusters & backup: the encryption key, adding a cluster, renewing the certificate or
- * issuing a config for another device (os:admin), sharing the cluster as QR codes, back up / restore,
+ * issuing a config for another device (os:admin), back up / restore,
  * and deleting every cluster.
  */
 @Composable
@@ -74,9 +72,6 @@ fun ClustersSection(configs: ConfigRepository, onReimport: () -> Unit, onIssueCo
         InfoRow(stringResource(R.string.settings_encryption_key), stringResource(R.string.settings_encryption_value, stringResource(it.label)))
     }
     IchorOutlinedButton(onClick = onReimport, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_import_new)) }
-    // The cluster on screen, to a friend's phone: the demo has nothing to share.
-    val labels = rememberClusterLabels()
-    config?.activeSummary?.takeUnless { it.isDemo }?.let { ShareClusterQrButton(it, labels.of(it)) }
     // The demo has its sample incidents without settings.
     config?.activeSummary?.takeUnless { it.isDemo }?.fingerprint?.takeIf { it.isNotBlank() }?.let { fingerprint ->
         MutedText(stringResource(R.string.oncall_row_desc))

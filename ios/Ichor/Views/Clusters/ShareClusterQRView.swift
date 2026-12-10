@@ -1,60 +1,67 @@
 import IchorCore
 import SwiftUI
 
-/// Settings → Config: shows the cluster `cluster` as QR codes a friend scans with Ichor
-/// (Import → QR code): its context and credentials as stored, after a warning and, with the app
-/// lock on, Face ID or the passcode. `label` is how the cluster is called on screen.
-struct ShareClusterQRButton: View {
-    let cluster: ContextSummary
-    let label: String
+extension View {
+    /// The Clusters list's "Share as QR code": shows `cluster` as QR codes a friend scans with
+    /// Ichor (Import → QR code), its context and credentials as stored, after a warning and, with
+    /// the app lock on, Face ID or the passcode. Set the binding to a row's cluster to start.
+    func shareClusterQR(for cluster: Binding<ContextSummary?>) -> some View {
+        modifier(ShareClusterQR(cluster: cluster))
+    }
+}
 
+private struct ShareClusterQR: ViewModifier {
+    @Binding var cluster: ContextSummary?
+
+    @Environment(AppModel.self) private var model
     @Environment(LockStore.self) private var lockStore
-    @State private var confirming = false
-    @State private var showing = false
-    @State private var message: String?
+    @State private var showing: ContextSummary?
+    @State private var error: String?
 
-    var body: some View {
-        Button("Share this cluster as a QR code") {
-            message = nil
-            confirming = true
-        }
-        .alert("Share this cluster as a QR code", isPresented: $confirming) {
-            Button("Show the QR code") { Task { await show() } }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(verbatim: warning)
-        }
-        .fullScreenCover(isPresented: $showing) {
-            ShareClusterQRScreen(cluster: cluster, label: label)
-        }
-        if let message {
-            Text(verbatim: message).font(.footnote).foregroundStyle(.secondary)
-        }
+    func body(content: Content) -> some View {
+        content
+            .alert(
+                "Share this cluster as a QR code", isPresented: $cluster.isPresent(), presenting: cluster
+            ) { shared in
+                Button("Show the QR code") {
+                    // The alert clears the binding as it closes: keep the cluster for the codes.
+                    let kept = shared
+                    Task { await show(kept) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { shared in
+                Text(verbatim: warning(for: shared))
+            }
+            .fullScreenCover(item: $showing) { shared in
+                ShareClusterQRScreen(cluster: shared, label: model.labels.of(shared))
+            }
+            .messageAlert($error)
     }
 
-    /// A Talos cluster can get the friend a certificate of their own instead (Issue a config).
-    /// iOS cannot block a screenshot: the warning says so.
-    private var warning: String {
-        cluster.isKube
+    /// A Talos cluster can get the friend a certificate of their own instead (Create a config, on
+    /// the cluster on screen only). iOS cannot block a screenshot: the warning says so.
+    private func warning(for shared: ContextSummary) -> String {
+        let label = model.labels.of(shared)
+        return shared.isKube
             ? String(
                 localized:
                     "The QR code holds the credentials of \(label) as stored: anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. A screenshot would keep it too."
             )
             : String(
                 localized:
-                    "The QR code holds the credentials of \(label): anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. A screenshot would keep it too. To give someone their own certificate, with chosen roles and an expiry, use Create a config for another device instead."
+                    "The QR code holds the credentials of \(label): anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. A screenshot would keep it too. To give someone their own certificate, with chosen roles and an expiry, switch to this cluster and use Settings › Clusters & backup › Create a config for another device instead."
             )
     }
 
-    private func show() async {
+    private func show(_ shared: ContextSummary) async {
         if lockStore.lock.enabled,
             let failure = await Authenticator.authenticate(
                 reason: String(localized: "Share a cluster and its credentials"))
         {
-            message = failure
+            error = failure
             return
         }
-        showing = true
+        showing = shared
     }
 }
 
