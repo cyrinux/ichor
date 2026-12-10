@@ -224,6 +224,12 @@ var kubeActionChecks = map[string][]accessNeed{
 	"pauseRollout": {{ssarAttributes{Verb: "patch", Group: "apps", Resource: "deployments"}, true}},
 	"deletePod":    {{ssarAttributes{Verb: "delete", Resource: "pods"}, true}},
 	"execPod":      {{ssarAttributes{Verb: "create", Resource: "pods", Subresource: "exec"}, true}},
+	// A pod's log (and its previous run's), its events, a port-forward and its YAML: the pod
+	// action catalogue (kube_pod_actions.go) asks them with the rest.
+	"podLogs":        {{ssarAttributes{Verb: "get", Resource: "pods", Subresource: "log"}, true}},
+	"podEvents":      {{ssarAttributes{Verb: "list", Resource: "events"}, true}},
+	"portForwardPod": {{ssarAttributes{Verb: "create", Resource: "pods", Subresource: "portforward"}, true}},
+	"getPod":         {{ssarAttributes{Verb: "get", Resource: "pods"}, true}},
 	// k9s sanitize: list the namespace's pods for the preview, then delete the dead ones.
 	"sanitizePods": {
 		{ssarAttributes{Verb: "delete", Resource: "pods"}, true},
@@ -274,7 +280,8 @@ type accessNeed struct {
 // namespace ("" for cluster-wide): {"namespace", "actions": {name: {allowed, unknown, verb,
 // group, resource, namespace, reason}}}, names restartWorkload (restartStatefulSet,
 // restartDaemonSet), scale (scaleStatefulSet), rollbackStatefulSet, rollbackDaemonSet,
-// pauseRollout, deletePod, execPod, debugPod, debugNode, suspendCronJob,
+// pauseRollout, deletePod, execPod, debugPod, podLogs, podEvents, portForwardPod, getPod,
+// debugNode, suspendCronJob,
 // triggerCronJob, helmRollback, argoSync, fluxReconcile (fluxReconcileHelmRelease,
 // fluxReconcileGitRepository, fluxReconcileOCIRepository, fluxReconcileHelmRepository,
 // fluxReconcileBucket), cordonNode, drainNode, autoscale, autoscaleKeda, cnpgPromote, cnpgDestroy, createVolumeSnapshot,
@@ -463,64 +470,4 @@ func (a kubeActionAccess) hasUnknown() bool {
 	}
 
 	return false
-}
-
-// accessCache keeps each complete answer for ttl.
-type accessCache struct {
-	mu      sync.Mutex
-	ttl     time.Duration
-	now     func() time.Time
-	entries map[string]accessEntry
-}
-
-type accessEntry struct {
-	value kubeActionAccess
-	at    time.Time
-}
-
-var actionAccess = newAccessCache(accessCacheTTL)
-
-func newAccessCache(ttl time.Duration) *accessCache {
-	return &accessCache{ttl: ttl, now: time.Now, entries: map[string]accessEntry{}}
-}
-
-// clear drops every answer: the actions to check changed (a user plugin turned on or off).
-func (c *accessCache) clear() {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	clear(c.entries)
-}
-
-func (c *accessCache) get(key string, fetch func() (kubeActionAccess, error)) (kubeActionAccess, error) {
-	c.mu.Lock()
-	if e, ok := c.entries[key]; ok && c.now().Sub(e.at) < c.ttl {
-		c.mu.Unlock()
-
-		return e.value, nil
-	}
-	c.mu.Unlock()
-
-	value, err := fetch()
-	if err != nil {
-		return kubeActionAccess{}, err
-	}
-
-	// A review that could not be asked may answer next time.
-	if value.hasUnknown() {
-		return value, nil
-	}
-
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	for k, e := range c.entries {
-		if c.now().Sub(e.at) >= c.ttl {
-			delete(c.entries, k)
-		}
-	}
-
-	c.entries[key] = accessEntry{value, c.now()}
-
-	return value, nil
 }

@@ -58,7 +58,7 @@ class KubeAccessTest {
             listOf(
                 "createVolumeSnapshot", "restartWorkload", "restartStatefulSet", "restartDaemonSet", "scale", "scaleStatefulSet",
                 "rollbackStatefulSet", "rollbackDaemonSet", "pauseRollout",
-                "deletePod", "sanitizePods", "execPod", "debugPod", "debugNode", "suspendCronJob", "triggerCronJob", "helmRollback", "argoSync",
+                "deletePod", "sanitizePods", "execPod", "debugPod", "podLogs", "podEvents", "portForwardPod", "getPod", "debugNode", "suspendCronJob", "triggerCronJob", "helmRollback", "argoSync",
                 "fluxReconcile", "fluxReconcileHelmRelease", "fluxReconcileGitRepository", "fluxReconcileOCIRepository",
                 "fluxReconcileHelmRepository", "fluxReconcileBucket", "cordonNode", "drainNode", "editNodeMeta", "cnpgPromote", "cnpgDestroy", "cnpgRestartPrimary", "cnpgHibernate", "longhornSalvage", "longhornAttachment", "longhornEngineUpgrade", "longhornSnapshot", "longhornReplicas", "longhornNode",
                 "veleroBackupNow", "veleroDeleteBackup", "veleroRestore",
