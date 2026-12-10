@@ -66,6 +66,20 @@ extension TalosClient {
         }
     }
 
+    /// A pod's actions, ordered, each with whether the credentials may run it. `pod`: the row
+    /// already loaded, so the core does not read it again; nil to read it. The permissions come
+    /// from the core's can-I cache.
+    func podActions(namespace: String, name: String, pod: KubePod? = nil, client: PodActionsClient = .ios)
+        async throws -> PodActionList
+    {
+        let podJSON = try pod.map { String(decoding: try JSONEncoder().encode($0), as: UTF8.self) } ?? ""
+        let clientJSON = client.json
+        return try await Self.json {
+            [config = self.kubeConfig, context = self.kubeContext, kubeServer = self.kubeAPIServer] in
+            IchorgoKubePodActions(config, context, kubeServer, namespace, name, podJSON, clientJSON, $0)
+        }
+    }
+
     /// One page of the Deployments, StatefulSets or DaemonSets (`kind`).
     func workloadsPage(kind: String, namespace: String?, token: String, limit: Int = kubePageSize) async throws
         -> KubePage<KubeWorkload>

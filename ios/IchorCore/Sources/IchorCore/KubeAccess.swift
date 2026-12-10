@@ -11,7 +11,10 @@ public enum KubeAction: String, CaseIterable, Sendable {
     /// A StatefulSet's or DaemonSet's rollback (patch it, list its ControllerRevisions); a
     /// Deployment's rollout pause and resume.
     case rollbackStatefulSet, rollbackDaemonSet, pauseRollout
-    case deletePod, sanitizePods, execPod, debugPod, debugNode, suspendCronJob, triggerCronJob, helmRollback, argoSync
+    case deletePod, sanitizePods, execPod, debugPod
+    /// A pod's log, its events, a port-forward to it and its YAML (the pod action catalogue).
+    case podLogs, podEvents, portForwardPod, getPod
+    case debugNode, suspendCronJob, triggerCronJob, helmRollback, argoSync
     case fluxReconcile, fluxReconcileHelmRelease, fluxReconcileGitRepository, fluxReconcileOCIRepository
     case fluxReconcileHelmRepository, fluxReconcileBucket, cordonNode, drainNode
     /// A node's taints and labels (patch nodes, like the cordon).

@@ -108,6 +108,17 @@ Android a Flux app's pod row and an Apps sheet's pod row open the pod; the node 
 away on the row's trailing button. The Android object screen of a pod (resource browser) has
 Logs in its bar too, opening the same log sheet, for a role that may read the pod's log.
 
+**Pod actions.** The Go core keeps one catalogue of what can be done with a pod, in a fixed
+order: Logs, Previous run (after a restart), Events, Explain with AI (an unhealthy or restarted
+pod, with AI diagnosis on), Open in the logs backend, Live flows (with Hubble or Whisker), Shell,
+Port-forward, YAML, Open workload, Open node, Pin, Share, Copy name, Add to home screen
+(Android) and Delete. An action is listed when it applies to the pod on this cluster. Allowed,
+or unknown because the permission could not be asked: enabled. Refused by the account's role:
+still listed, disabled, with what was refused and the API server's reason; never hidden. Delete
+is also disabled while the pod is terminating. A pod that is gone keeps Events, Open in the logs
+backend, Pin, Share and Copy name. The permissions are asked once per namespace and kept a few
+minutes (`just probe pod-actions NAMESPACE POD` prints a pod's list).
+
 When kube-green has the namespace asleep, a workload sheet says so on the row (with its wake-up
 time) and warns before scaling a workload or resuming a CronJob, since kube-green restores the
 replicas it saved at the next wake-up and re-suspends the CronJob at the next sleep; a cluster
