@@ -70,9 +70,12 @@ internal fun KubeCredentialsBanner(cluster: ContextSummary) {
     }
 }
 
-/** The API server did not answer, or refused the credentials: why, and try again. */
+/**
+ * The API server did not answer, or refused the credentials: why, and try again. With
+ * [onRenewSignIn] (an EKS cluster), Retry signs in again first: the AWS session may be over.
+ */
 @Composable
-internal fun KubeUnreachableCard(message: UiText, onRetry: () -> Unit) {
+internal fun KubeUnreachableCard(message: UiText, onRetry: () -> Unit, onRenewSignIn: (() -> Unit)? = null) {
     IchorCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.overview_unreachable_title), style = MaterialTheme.typography.titleMedium)
@@ -80,7 +83,7 @@ internal fun KubeUnreachableCard(message: UiText, onRetry: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SignInAction(message, onSignedIn = onRetry)
                 BastionAction(message, onChanged = onRetry)
-                IchorButton(onClick = onRetry) { Text(stringResource(R.string.common_retry)) }
+                IchorButton(onClick = onRenewSignIn ?: onRetry) { Text(stringResource(R.string.common_retry)) }
             }
         }
     }

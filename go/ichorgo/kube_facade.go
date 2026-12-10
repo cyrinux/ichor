@@ -316,7 +316,7 @@ func callKube[T any](ctx context.Context, target kubeTarget, k *kubeClient, fres
 			if apiErr.Code == http.StatusUnauthorized {
 				for _, source := range []*authTokenSource{k.tokens, k.certs} {
 					if source != nil {
-						source.invalidate()
+						source.refuse()
 					}
 				}
 
