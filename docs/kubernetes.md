@@ -87,7 +87,12 @@ On iOS, swipe a workload, CronJob or node row for its first action and long-pres
 rest: a workload swipes right to Restart and long-presses to Restart, Scale…, Share and Pin; a
 CronJob swipes right to Run now and left to Suspend or Resume; a node swipes left to Cordon (or
 Uncordon) and Drain…. Each opens the same confirmation as its button, and VoiceOver lists the
-swipe actions in its actions rotor.
+swipe actions in its actions rotor. On iOS a pod row works the same on the Pods tab, a node's
+Kubernetes pods and a workload's pods (from the Workloads tab or the Apps screen): a tap opens
+the pod sheet (its log; its ⋯ menu lists every action of the pod's catalogue), a long press
+opens the pod actions menu (the whole catalogue, grouped), a swipe right opens the logs and a
+swipe left asks to Delete. A refused action is listed dimmed, with the reason, in the menu and in
+the sheet; VoiceOver gets Actions, Logs and Delete on the row.
 
 On Android, a pod row works the same on the Pods tab, a node's Kubernetes pods and a workload's
 pods (from the Workloads tab or the Apps screen): a tap opens the pod sheet (its log, with every

@@ -9,15 +9,12 @@ struct PodsList: View {
     let list: PagedList<KubePod>
     let control: KubeScopeControl
     let query: String
-    /// Opens the pod's live flows; nil without Cilium.
-    var onFlows: ((KubePod) -> Void)?
     /// A share link's pod: its logs open once listed.
     @Binding var focus: String?
     /// Opens Clean up dead pods for the namespace listed; nil: no such row.
     var onCleanUp: (() -> Void)?
 
     @Environment(AppModel.self) private var model
-    @State private var actions = PodActions()
     /// Pod usage from metrics-server, by pod id; empty without it (no bars nor sort then).
     @State private var top: [String: KubeTopPod] = [:]
     @State private var topRefreshes = 0
@@ -53,30 +50,7 @@ struct PodsList: View {
                 }
                 Section {
                     ForEach(shown) { pod in
-                        PodRow(
-                            pod: pod, showNamespace: selected == nil, usage: top[pod.id],
-                            deleting: actions.deleting.contains(pod.id),
-                            onLogs: { actions.logsPod = pod }
-                        ) { actions.confirm = pod }
-                        .podLogsSwipe { actions.logsPod = pod }
-                        .contextMenu {
-                            Button {
-                                actions.logsPod = pod
-                            } label: {
-                                Label("Logs", systemImage: "doc.text")
-                            }
-                            ShareLinkButton(target: .pod(namespace: pod.namespace, name: pod.name))
-                            PinButton(target: .pod(namespace: pod.namespace, name: pod.name), label: pod.name)
-                            if let onFlows {
-                                Button {
-                                    onFlows(pod)
-                                } label: {
-                                    Label(
-                                        "Live flows of this pod",
-                                        systemImage: "point.3.filled.connected.trianglepath.dotted")
-                                }
-                            }
-                        }
+                        PodListRow(pod: pod, showNamespace: selected == nil, usage: top[pod.id])
                     }
                     if load.hasMore && query.isEmpty { LoadMoreRow { list.loadMore(model: model) } }
                 }
@@ -93,16 +67,29 @@ struct PodsList: View {
                 top = usage?.available == true ? usage?.byKey ?? [:] : [:]
             }
         }
-        .podActions(actions) { await list.refresh(model: model) }
         // The pods a sweep deleted go from the list once it ended.
         .onChange(of: sweep?.running) { was, now in
             if was == true, now == false { Task { await list.refresh(model: model) } }
         }
-        .task(id: list.loadedItems.map(\.id)) {
-            guard let focus, let pod = list.loadedItems.first(where: { $0.id == focus }) else { return }
-            actions.logsPod = pod
-            self.focus = nil
-        }
+        .background { PodFocusOpener(pods: list.loadedItems, focus: $focus) }
+        .podActionsHost { await list.refresh(model: model) }
+    }
+}
+
+/// Opens the pod sheet of a share link's pod once it is listed (through the screen's host).
+private struct PodFocusOpener: View {
+    let pods: [KubePod]
+    @Binding var focus: String?
+
+    @Environment(PodActionsModel.self) private var actions
+
+    var body: some View {
+        Color.clear
+            .task(id: pods.map(\.id)) {
+                guard let focus, let pod = pods.first(where: { $0.id == focus }) else { return }
+                actions.open(pod)
+                self.focus = nil
+            }
     }
 }
 
@@ -121,81 +108,8 @@ private struct PodSweepRow: View {
     }
 }
 
-/// What a pod list's rows asked for (os:admin): the logs to show, and a deletion, confirmed
-/// first, so a controller starts a fresh pod.
-@Observable
-@MainActor
-final class PodActions {
-    var confirm: KubePod?
-    var logsPod: KubePod?
-    /// Ids of the pods whose deletion is in flight.
-    var deleting: Set<String> = []
-    var resultMessage: String?
-
-    func delete(_ pod: KubePod, model: AppModel, reload: () async -> Void) async {
-        guard let client = model.client, !deleting.contains(pod.id) else { return }
-        deleting.insert(pod.id)
-        defer { deleting.remove(pod.id) }
-        do {
-            try await client.deletePod(pod)
-            resultMessage = String(localized: "\(pod.name) is being deleted")
-            // Shows it terminating, and soon its replacement.
-            await reload()
-        } catch {
-            resultMessage = String(localized: "Could not delete \(pod.name): \(error.localizedDescription)")
-        }
-    }
-}
-
-extension View {
-    /// Swipe right on a pod's row: its logs, as its Logs button and its long press.
-    func podLogsSwipe(_ onLogs: @escaping () -> Void) -> some View {
-        swipeActions(edge: .leading) {
-            Button(action: onLogs) { Label("Logs", systemImage: "doc.text") }
-                .tint(.blue)
-        }
-    }
-
-    /// The delete confirmation, its outcome and the logs sheet of `actions`; `reload` loads the
-    /// list again after a deletion.
-    func podActions(_ actions: PodActions, reload: @escaping () async -> Void) -> some View {
-        modifier(PodActionsModifier(actions: actions, reload: reload))
-    }
-}
-
-private struct PodActionsModifier: ViewModifier {
-    @Bindable var actions: PodActions
-    let reload: () async -> Void
-
-    @Environment(AppModel.self) private var model
-
-    func body(content: Content) -> some View {
-        content
-            .confirmationDialog(
-                actions.confirm.map { String(localized: "Delete pod \($0.name)?") } ?? "",
-                isPresented: $actions.confirm.isPresent(),
-                titleVisibility: .visible,
-                presenting: actions.confirm
-            ) { pod in
-                Button("Delete", role: .destructive) {
-                    Task { await actions.delete(pod, model: model, reload: reload) }
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: { pod in
-                if pod.owner.isEmpty {
-                    Text(
-                        "It is removed from \(pod.namespace) after its grace period. No controller owns it: it will not come back."
-                    )
-                } else {
-                    Text("It is removed from \(pod.namespace) after its grace period; \(pod.owner) starts a new one.")
-                }
-            }
-            .messageAlert($actions.resultMessage)
-            .sheet(item: $actions.logsPod) { PodLogsSheet(pod: $0) }
-    }
-}
-
-/// A pod: name, namespace and node (when asked), status, readiness, restarts; logs and delete.
+/// A pod: name, namespace and node (when asked), status, readiness, restarts, usage; a spinner while
+/// it is being deleted. Its gestures come from `podRow`.
 struct PodRow: View {
     let pod: KubePod
     let showNamespace: Bool
@@ -203,8 +117,6 @@ struct PodRow: View {
     /// CPU and memory in use, from metrics-server when there is one.
     var usage: KubeTopPod?
     let deleting: Bool
-    let onLogs: () -> Void
-    let onDelete: () -> Void
 
     @State private var explainingPull = false
 
@@ -249,26 +161,7 @@ struct PodRow: View {
                 if let usage { PodUsageView(top: usage).padding(.trailing, 8) }
             }
             Spacer()
-            Button(action: onLogs) {
-                Image(systemName: "doc.text")
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(Text("Logs of \(pod.name)"))
-            if deleting {
-                ProgressView()
-            } else {
-                Button(action: onDelete) {
-                    Image(systemName: "trash")
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.borderless)
-                .disabled(pod.status == "Terminating")
-                .kubeGated(.deletePod, in: pod.namespace)
-                .accessibilityLabel(Text("Delete \(pod.name)"))
-            }
+            if deleting { ProgressView() }
         }
         .sheet(isPresented: $explainingPull) {
             if let pull = pod.pull { PullProblemSheet(pod: pod, pull: pull) }
