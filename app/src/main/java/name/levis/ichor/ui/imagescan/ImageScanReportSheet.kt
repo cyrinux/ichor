@@ -18,6 +18,10 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import name.levis.ichor.ui.pod.ClosesOnPodNavigation
+import name.levis.ichor.ui.pod.LocalPodActions
+import name.levis.ichor.ui.pod.PodLinkText
+import name.levis.ichor.ui.pod.podRef
 import name.levis.ichor.ui.design.IchorFilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -48,10 +52,6 @@ import name.levis.ichor.model.byPackage
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.StatusPill
 import name.levis.ichor.ui.components.TooltipIconButton
-import name.levis.ichor.ui.nav.LocalOpenPod
-import name.levis.ichor.ui.nav.SheetPodLinks
-import name.levis.ichor.ui.workloads.PodLinkText
-import name.levis.ichor.ui.workloads.podRef
 import name.levis.ichor.ui.theme.LocalStatusColors
 import name.levis.ichor.util.formatDateTime
 
@@ -69,37 +69,36 @@ fun ImageScanReportSheet(report: ImageScanReport, onExport: (ImageScanFormat) ->
     val hasNew = report.newSummary.total > 0
     val filter = VulnFilter(fixableOnly, VulnSeverity.entries.filterNot { it.name in hidden }.toSet(), newOnly && hasNew)
     var open by rememberSaveable { mutableStateOf<String?>(null) }
-    // A pod tapped closes the report before its logs open.
-    SheetPodLinks(onDismiss) {
-        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-            LazyColumn(
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                item { Header(report, onExport) }
-                item { SeverityPills(report.summary) }
-                item { NewFindingsLine(report.newSummary, report.hasPrevious) }
-                item {
-                    Filters(filter, hasNew) {
-                        fixableOnly = it.fixableOnly
-                        newOnly = it.newOnly
-                        hidden = VulnSeverity.entries.filterNot { s -> s in it.severities }.map { s -> s.name }
-                    }
+    // A pod opens its sheet above the report; a pod action leading to another screen closes it.
+    ClosesOnPodNavigation(onDismiss)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        LazyColumn(
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            item { Header(report, onExport) }
+            item { SeverityPills(report.summary) }
+            item { NewFindingsLine(report.newSummary, report.hasPrevious) }
+            item {
+                Filters(filter, hasNew) {
+                    fixableOnly = it.fixableOnly
+                    newOnly = it.newOnly
+                    hidden = VulnSeverity.entries.filterNot { s -> s in it.severities }.map { s -> s.name }
                 }
-                report.images.forEachIndexed { i, image ->
-                    item(key = "image/$i") { ImageHeader(image) }
-                    if (image.error.isNotEmpty()) return@forEachIndexed
-                    val groups = image.byPackage(filter)
-                    when {
-                        image.vulnerabilities.isEmpty() -> item(key = "none/$i") { MutedText(stringResource(R.string.imagescan_none_found)) }
-                        groups.isEmpty() -> item(key = "hidden/$i") { MutedText(stringResource(R.string.imagescan_none_shown)) }
-                    }
-                    groups.forEach { (pkg, vulns) ->
-                        item(key = "pkg/$i/$pkg") { PackageHeader(vulns.first()) }
-                        items(vulns, key = { "vuln/$i/$pkg/${it.id}/${it.target}" }) { v ->
-                            val key = "$i/$pkg/${v.id}/${v.target}"
-                            VulnRow(v, expanded = open == key) { open = if (open == key) null else key }
-                        }
+            }
+            report.images.forEachIndexed { i, image ->
+                item(key = "image/$i") { ImageHeader(image) }
+                if (image.error.isNotEmpty()) return@forEachIndexed
+                val groups = image.byPackage(filter)
+                when {
+                    image.vulnerabilities.isEmpty() -> item(key = "none/$i") { MutedText(stringResource(R.string.imagescan_none_found)) }
+                    groups.isEmpty() -> item(key = "hidden/$i") { MutedText(stringResource(R.string.imagescan_none_shown)) }
+                }
+                groups.forEach { (pkg, vulns) ->
+                    item(key = "pkg/$i/$pkg") { PackageHeader(vulns.first()) }
+                    items(vulns, key = { "vuln/$i/$pkg/${it.id}/${it.target}" }) { v ->
+                        val key = "$i/$pkg/${v.id}/${v.target}"
+                        VulnRow(v, expanded = open == key) { open = if (open == key) null else key }
                     }
                 }
             }
@@ -187,7 +186,7 @@ private fun ImageHeader(image: ScannedImage) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ImagePods(pods: List<String>) {
-    if (LocalOpenPod.current == null) {
+    if (LocalPodActions.current == null) {
         MutedText(stringResource(R.string.imagescan_pods, pods.joinToString(", ")), maxLines = 2, overflow = TextOverflow.Ellipsis)
         return
     }

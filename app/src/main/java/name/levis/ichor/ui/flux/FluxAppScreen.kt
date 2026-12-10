@@ -57,7 +57,6 @@ import name.levis.ichor.ui.factory
 import name.levis.ichor.ui.gitops.GitOpsSourceSection
 import name.levis.ichor.ui.gitops.ProposalsCard
 import name.levis.ichor.ui.gitops.SOURCE_TOOL_FLUX
-import name.levis.ichor.ui.nav.LocalOpenPod
 import name.levis.ichor.ui.workloads.KubeEventsList
 import name.levis.ichor.ui.workloads.RestartConfirmDialog
 import name.levis.ichor.ui.workloads.RestartResultToasts
@@ -212,13 +211,11 @@ private fun AppDetail(
         if (app.unhealthyPods.isNotEmpty()) {
             item(key = "pods-title") { SectionTitle(stringResource(R.string.argo_unhealthy_pods)) }
             items(app.unhealthyPods, key = { "pod/${it.key}" }) { pod ->
-                // The row opens the pod's logs and actions; its node, on its Pods tab, from the trailing button when Talos knows it.
-                val onOpen = LocalOpenPod.current?.let { open -> { open(pod.namespace, pod.name) } }
+                // The row opens the pod sheet (long press: its actions); its node, on its Pods tab, from the trailing button when Talos knows it.
                 val node = nodesByName[pod.node]?.takeIf { onNode != null }
                 UnhealthyPodRow(
                     pod,
                     pod.node.isNotEmpty() && pod.node in downNodes,
-                    onOpen = onOpen,
                     trailing = if (node == null) null else {
                         { TooltipIconButton(Icons.Outlined.Dns, stringResource(R.string.argo_net_open_node), onClick = { onNode?.invoke(node, PODS_TAB) }) }
                     },

@@ -1,7 +1,6 @@
 package name.levis.ichor.ui.dataservices
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -56,7 +54,8 @@ import name.levis.ichor.ui.apps.AppIconTile
 import name.levis.ichor.ui.components.HealthDot
 import name.levis.ichor.ui.components.color
 import name.levis.ichor.ui.components.label
-import name.levis.ichor.ui.nav.LocalOpenPod
+import name.levis.ichor.ui.pod.LocalPodActions
+import name.levis.ichor.ui.pod.podTarget
 import name.levis.ichor.ui.theme.LocalStatusColors
 import name.levis.ichor.util.timeAgo
 
@@ -210,16 +209,12 @@ fun podRoleLabel(role: String): String? = when (role) {
 
 /**
  * One pod under its cluster's row: a dot for readiness, then "name · role · where". Given its
- * [namespace], a tap opens the pod's logs and actions ([LocalOpenPod]).
+ * [namespace], a tap opens the pod sheet over the screen, a long press its actions ([podTarget]).
  */
 @Composable
 fun DataPodLine(name: String, ready: Boolean, node: String, phase: String, role: String = "", indent: Dp = 22.dp, namespace: String = "") {
-    val open = LocalOpenPod.current?.takeIf { namespace.isNotEmpty() }
-    val tap = if (open == null) {
-        Modifier
-    } else {
-        Modifier.clickable(onClickLabel = stringResource(R.string.pod_open), role = Role.Button) { open(namespace, name) }
-    }
+    val linked = LocalPodActions.current != null && namespace.isNotEmpty()
+    val tap = if (linked) Modifier.podTarget(namespace, name) else Modifier
     Row(Modifier.fillMaxWidth().then(tap).padding(start = indent, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         HealthDot(if (ready) ServiceHealth.OK else ServiceHealth.CRITICAL, Modifier.size(8.dp))
         Spacer(Modifier.size(8.dp))
@@ -229,7 +224,7 @@ fun DataPodLine(name: String, ready: Boolean, node: String, phase: String, role:
             fontFamily = FontFamily.Monospace,
             color = when {
                 !ready -> LocalStatusColors.current.bad
-                open != null -> MaterialTheme.colorScheme.primary
+                linked -> MaterialTheme.colorScheme.primary
                 else -> MaterialTheme.colorScheme.onSurface
             },
         )

@@ -3013,6 +3013,7 @@
     <string name="argo_net_open_node">Node öffnen</string>
     <string name="pod_open">Pod öffnen</string>
     <string name="pod_actions_title">Pod-Aktionen</string>
+    <string name="pod_gone">Dieser Pod existiert nicht mehr: seine Ereignisse sagen, warum.</string>
     <string name="pod_action_open_workload">Workload öffnen</string>
     <string name="pod_action_open_node">Node öffnen</string>
     <string name="pod_action_copy_name">Namen kopieren</string>

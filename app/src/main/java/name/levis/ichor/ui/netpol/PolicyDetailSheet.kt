@@ -20,22 +20,24 @@ import androidx.compose.ui.unit.dp
 import name.levis.ichor.R
 import name.levis.ichor.model.NetPolicy
 import name.levis.ichor.model.NetRule
+import name.levis.ichor.ui.pod.ClosesOnPodNavigation
+import name.levis.ichor.ui.pod.PodLinkText
+import name.levis.ichor.ui.pod.podRef
 import name.levis.ichor.ui.components.InfoRow
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SectionTitle
-import name.levis.ichor.ui.nav.SheetPodLinks
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.ui.workloads.PodLinkText
-import name.levis.ichor.ui.workloads.podRef
 import name.levis.ichor.util.timeAgo
 
 /**
- * One policy: who it applies to, the pods it selects now (each opens its logs and actions, the
- * sheet closed first), then what each direction lets through.
+ * One policy: who it applies to, the pods it selects now (each opens its sheet above this one),
+ * then what each direction lets through.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PolicyDetailSheet(policy: NetPolicy, onDismiss: () -> Unit) {
+    // A pod action leading to another screen closes this sheet first: it would stay above it.
+    ClosesOnPodNavigation(onDismiss)
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 16.dp),
@@ -70,9 +72,9 @@ fun PolicyDetailSheet(policy: NetPolicy, onDismiss: () -> Unit) {
             if (!policy.nodes) {
                 SectionTitle(stringResource(R.string.netpol_selected_pods) + " (${policy.podCount})")
                 if (policy.pods.isEmpty()) MutedText(stringResource(R.string.netpol_no_pods))
-                // "namespace/name" (a cluster-wide policy selects pods of several): each opens its logs
-                // and actions, the sheet closed first; "and N more" stays text.
-                SheetPodLinks(onDismiss) { policy.pods.forEach { PolicyPod(it) } }
+                // "namespace/name" (a cluster-wide policy selects pods of several): each opens its
+                // sheet above this one, a long press its actions; "and N more" stays text.
+                policy.pods.forEach { PolicyPod(it) }
                 if (policy.podCount > policy.pods.size) MutedText(stringResource(R.string.netpol_more_pods, policy.podCount - policy.pods.size))
             }
 

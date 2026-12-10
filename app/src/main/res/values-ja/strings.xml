@@ -2926,6 +2926,7 @@
     <string name="argo_net_open_node">ノードを開く</string>
     <string name="pod_open">Podを開く</string>
     <string name="pod_actions_title">Pod の操作</string>
+    <string name="pod_gone">この Pod はもう存在しません。理由はイベントで確認できます。</string>
     <string name="pod_action_open_workload">ワークロードを開く</string>
     <string name="pod_action_open_node">ノードを開く</string>
     <string name="pod_action_copy_name">名前をコピー</string>

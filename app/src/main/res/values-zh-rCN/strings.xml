@@ -2926,6 +2926,7 @@
     <string name="argo_net_open_node">打开节点</string>
     <string name="pod_open">打开 Pod</string>
     <string name="pod_actions_title">Pod 操作</string>
+    <string name="pod_gone">此 Pod 已不存在：其事件说明了原因。</string>
     <string name="pod_action_open_workload">打开工作负载</string>
     <string name="pod_action_open_node">打开节点</string>
     <string name="pod_action_copy_name">复制名称</string>

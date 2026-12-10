@@ -86,8 +86,8 @@ import name.levis.ichor.ui.factory
  * One object of any kind ([ref]): first its summary (health, conditions, owners up the chain
  * through [onOwner] or [onHelmRelease], events, metadata), then its YAML, with copy and share,
  * a Secret's values behind the app lock, and, when the kind can be updated, an editor whose
- * change is reviewed as a diff (the API server's dry run) before it is saved. A pod also opens
- * its log sheet (for a role that may read its log) and a port-forward ([onPortForward]). Delete
+ * change is reviewed as a diff (the API server's dry run) before it is saved. A pod also has
+ * "Pod actions": the pod actions menu of the pod component, its whole catalogue. Delete
  * confirms with what the deletion would touch, then leaves ([onDeleted]). Its top bar is
  * arranged like the overview's: the actions shown as icons or kept in its menu are the user's
  * choice.
@@ -97,7 +97,6 @@ import name.levis.ichor.ui.factory
 fun KubeObjectScreen(
     ref: KubeObjectRef,
     onBack: () -> Unit,
-    onPortForward: (() -> Unit)?,
     onOwner: (KubeObjectRef) -> Unit,
     onHelmRelease: (namespace: String, name: String) -> Unit,
     onDeleted: () -> Unit,
@@ -209,8 +208,7 @@ fun KubeObjectScreen(
         }
     }
 
-    // The pod sheet of the pod component, the one its Pods tab row opens; offered to a role that may read its log.
-    val logsDenial = if (ref.isPod) rememberKubeCanDenial("get", "", "pods/log", ref.namespace, ref.name) else null
+    // A pod's actions menu of the pod component, the one its Pods tab row opens: every action, a refused one dimmed.
     val podActions = LocalPodActions.current
 
     val bar by app.uiPreferences.kubeObjectBar.collectAsStateWithLifecycle()
@@ -266,8 +264,7 @@ fun KubeObjectScreen(
                             yaml,
                             revealed,
                             bar,
-                            onPortForward,
-                            onLogs = if (ref.isPod && logsDenial == null && podActions != null) ({ podActions.open(ref.namespace, ref.name) }) else null,
+                            onPodActions = if (ref.isPod && podActions != null) ({ podActions.menu(ref.namespace, ref.name) }) else null,
                             deleteRefusal = deleteDenial?.denialText()?.asString(),
                             scaleRefusal = scaleDenial?.denialText()?.asString(),
                             onEdit = vm::startEdit,
@@ -364,8 +361,7 @@ private fun ViewActions(
     yaml: String?,
     revealed: Boolean,
     bar: KubeObjectBar,
-    onPortForward: (() -> Unit)?,
-    onLogs: (() -> Unit)?,
+    onPodActions: (() -> Unit)?,
     deleteRefusal: String?,
     scaleRefusal: String?,
     onEdit: () -> Unit,
@@ -384,8 +380,7 @@ private fun ViewActions(
                 KubeObjectAction.REFRESH -> onRefresh()
                 KubeObjectAction.COPY -> copyWithToast(context, ref.name, yaml.orEmpty(), sensitive = ref.isSecret && revealed)
                 KubeObjectAction.SHARE -> shareText(context, yaml.orEmpty(), context.getString(R.string.kb_share))
-                KubeObjectAction.LOGS -> onLogs?.invoke()
-                KubeObjectAction.PORT_FORWARD -> onPortForward?.invoke()
+                KubeObjectAction.POD_ACTIONS -> onPodActions?.invoke()
                 KubeObjectAction.SCALE -> onScale()
                 KubeObjectAction.DELETE -> onDelete()
             }
@@ -395,8 +390,7 @@ private fun ViewActions(
         offered = { action ->
             when (action) {
                 KubeObjectAction.EDIT -> ref.editable
-                KubeObjectAction.LOGS -> onLogs != null
-                KubeObjectAction.PORT_FORWARD -> onPortForward != null && ref.isPod
+                KubeObjectAction.POD_ACTIONS -> onPodActions != null
                 KubeObjectAction.SCALE -> ref.scalable
                 else -> true
             }
@@ -414,7 +408,7 @@ private fun ViewActions(
 }
 
 /** The actions that need no YAML read: they act on the object itself, not on its text. */
-private val ALWAYS_ENABLED = setOf(KubeObjectAction.REFRESH, KubeObjectAction.LOGS, KubeObjectAction.PORT_FORWARD, KubeObjectAction.SCALE)
+private val ALWAYS_ENABLED = setOf(KubeObjectAction.REFRESH, KubeObjectAction.POD_ACTIONS, KubeObjectAction.SCALE)
 
 /** The switch showing a Secret's values, and the warning while they are shown. */
 @Composable

@@ -1,6 +1,5 @@
 package name.levis.ichor.ui.nav
 
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
@@ -133,18 +132,16 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
     ) { entry ->
         val addr = entry.arguments?.getString("addr").orEmpty()
         val host = entry.arguments?.getString("host") ?: addr
-        CompositionLocalProvider(LocalOpenPod provides nav::openPod) {
-            NodeTabsScreen(
-                node = addr,
-                hostname = host,
-                initialTab = entry.arguments?.getInt("tab") ?: 0,
-                onBack = { nav.popBackStack() },
-                onLogs = { service -> nav.navigate(Routes.logs(addr, host, service)) },
-                onContainerLogs = { c ->
-                    nav.navigate(Routes.containerLogs(addr, host, c.namespace, c.id, containerLogTitle(c), containerLogSubtitle(c)))
-                },
-            )
-        }
+        NodeTabsScreen(
+            node = addr,
+            hostname = host,
+            initialTab = entry.arguments?.getInt("tab") ?: 0,
+            onBack = { nav.popBackStack() },
+            onLogs = { service -> nav.navigate(Routes.logs(addr, host, service)) },
+            onContainerLogs = { c ->
+                nav.navigate(Routes.containerLogs(addr, host, c.namespace, c.id, containerLogTitle(c), containerLogSubtitle(c)))
+            },
+        )
     }
     composable(
         Routes.MACHINE_CONFIG,
