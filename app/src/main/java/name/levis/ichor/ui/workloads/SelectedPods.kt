@@ -24,14 +24,12 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,6 +62,8 @@ import name.levis.ichor.ui.components.ErrorBox
 import name.levis.ichor.ui.components.LoadingBox
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.factory
+import name.levis.ichor.ui.pod.ClosesOnPodNavigation
+import name.levis.ichor.ui.pod.RefreshOnPodDeleted
 
 /**
  * The Kubernetes pods of one node or workload ([selection]), page by page in the API server's
@@ -99,9 +99,6 @@ class SelectedPodsViewModel(
     override fun detailed(items: List<KubePod>) = items.all { it.images.isNotEmpty() }
 
     private suspend fun kubeNode(node: String): String = kubeNode ?: talos.kubeNodeName(node).also { kubeNode = it }
-
-    /** Deletions of its pods; a success shows the pod terminating, and soon its replacement. */
-    val deletions = PodDeletions(viewModelScope, kube) { refresh() }
 
     /** Loads the list the first time, else nothing. */
     fun start() = setScope(KubeScope())
@@ -155,12 +152,11 @@ fun SelectedPodsList(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val progress by vm.progress.collectAsStateWithLifecycle()
-    val deleting by vm.deletions.deleting.collectAsStateWithLifecycle()
     val phase by vm.phase.collectAsStateWithLifecycle()
     LaunchedEffect(vm) { vm.start() }
     PollWhileStarted { vm.follow() }
-    val actions = remember { PodActionState() }
-    PodActionDialogs(actions, vm.deletions)
+    // A pod deleted through the pod component shows terminating, and soon its replacement.
+    RefreshOnPodDeleted(vm::refresh)
 
     Column(modifier.fillMaxSize()) {
         PhaseChips(phase, vm::choose)
@@ -184,9 +180,6 @@ fun SelectedPodsList(
                                 PodRow(
                                     pod,
                                     showNamespace = selection.showsNamespace,
-                                    deleting = pod.key in deleting,
-                                    onDelete = { actions.confirm = pod },
-                                    onLogs = { actions.logs = pod },
                                     showNode = selection.showsNode,
                                     background = rowBackground,
                                 )
@@ -224,6 +217,8 @@ private val PodPhaseFilter.label: Int
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WorkloadPodsSheet(selection: PodSelection.OfWorkload, onDismiss: () -> Unit) {
+    // A pod action leading to another screen closes this sheet first: the screen would show behind it.
+    ClosesOnPodNavigation(onDismiss)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxHeight(0.9f)) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

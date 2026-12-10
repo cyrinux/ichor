@@ -52,7 +52,6 @@ import name.levis.ichor.TalosApp
 import name.levis.ichor.model.KubeObjectAction
 import name.levis.ichor.model.KubeObjectBar
 import name.levis.ichor.model.KubeObjectRef
-import name.levis.ichor.model.KubePod
 import name.levis.ichor.model.KubePermission
 import name.levis.ichor.model.ObjectOwner
 import name.levis.ichor.model.hasConfigData
@@ -78,7 +77,7 @@ import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SkeletonStyle
 import name.levis.ichor.ui.components.ToggleRow
 import name.levis.ichor.ui.components.rememberKubeCanDenial
-import name.levis.ichor.ui.workloads.PodLogSheet
+import name.levis.ichor.ui.pod.LocalPodActions
 import name.levis.ichor.ui.components.shareText
 import name.levis.ichor.ui.diff.DiffLines
 import name.levis.ichor.ui.factory
@@ -210,10 +209,9 @@ fun KubeObjectScreen(
         }
     }
 
-    // A pod's log sheet, the one its Pods tab row opens; offered to a role that may read its log.
+    // The pod sheet of the pod component, the one its Pods tab row opens; offered to a role that may read its log.
     val logsDenial = if (ref.isPod) rememberKubeCanDenial("get", "", "pods/log", ref.namespace, ref.name) else null
-    var logsOpen by rememberSaveable { mutableStateOf(false) }
-    if (logsOpen) PodLogSheet(KubePod(ref.namespace, ref.name), onDismiss = { logsOpen = false })
+    val podActions = LocalPodActions.current
 
     val bar by app.uiPreferences.kubeObjectBar.collectAsStateWithLifecycle()
     var customizing by rememberSaveable { mutableStateOf(false) }
@@ -269,7 +267,7 @@ fun KubeObjectScreen(
                             revealed,
                             bar,
                             onPortForward,
-                            onLogs = if (ref.isPod && logsDenial == null) ({ logsOpen = true }) else null,
+                            onLogs = if (ref.isPod && logsDenial == null && podActions != null) ({ podActions.open(ref.namespace, ref.name) }) else null,
                             deleteRefusal = deleteDenial?.denialText()?.asString(),
                             scaleRefusal = scaleDenial?.denialText()?.asString(),
                             onEdit = vm::startEdit,

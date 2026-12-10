@@ -100,7 +100,8 @@ internal fun swipeTone(action: RowAction, leading: Boolean): SwipeTone = when {
  *
  * With [onClick] null and [menu] empty the row adds no click of its own: [content] keeps its
  * clicks, long press and accessibility actions (the Talos node row). [shape]: the swipe
- * background's corners, to match a rounded row.
+ * background's corners, to match a rounded row. [onLongClick]: what a long press opens in
+ * place of the dropdown (a bottom sheet of its own); [menu] then only names TalkBack's actions.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -114,6 +115,7 @@ fun QuickActionRow(
     onClickLabel: String? = null,
     shape: Shape = RectangleShape,
     menuHeader: String? = null,
+    onLongClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -146,7 +148,7 @@ fun QuickActionRow(
         enableDismissFromEndToStart = edges.fromEnd,
         backgroundContent = { SwipeBackground(state.dismissDirection, leading, trailing, shape) },
     ) {
-        RowForeground(leading, trailing, menu, menuHeader, swipeEnabled, onClick, onClickLabel, content)
+        RowForeground(leading, trailing, menu, menuHeader, swipeEnabled, onClick, onClickLabel, onLongClick, content)
     }
 }
 
@@ -160,17 +162,19 @@ private fun RowForeground(
     swipeEnabled: Boolean,
     onClick: (() -> Unit)?,
     onClickLabel: String?,
+    onLongClick: (() -> Unit)?,
     content: @Composable () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
     var menuOpen by remember { mutableStateOf(false) }
+    val longClick = onLongClick ?: { menuOpen = true }
     val clicks = when {
-        menu.isNotEmpty() -> Modifier.combinedClickable(
-            onClick = onClick ?: { menuOpen = true },
+        menu.isNotEmpty() || onLongClick != null -> Modifier.combinedClickable(
+            onClick = onClick ?: longClick,
             onClickLabel = onClickLabel,
             onLongClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                menuOpen = true
+                longClick()
             },
             onLongClickLabel = stringResource(R.string.row_actions),
         )
@@ -186,7 +190,7 @@ private fun RowForeground(
     }
     Box(Modifier.heightIn(min = 48.dp).then(clicks ?: Modifier).then(semantics ?: Modifier)) {
         content()
-        if (menu.isNotEmpty()) RowActionsMenu(menuOpen, menu, onDismiss = { menuOpen = false }, header = menuHeader)
+        if (menu.isNotEmpty() && onLongClick == null) RowActionsMenu(menuOpen, menu, onDismiss = { menuOpen = false }, header = menuHeader)
     }
 }
 

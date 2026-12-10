@@ -20,7 +20,7 @@ import name.levis.ichor.model.KubePod
 import name.levis.ichor.ui.UiState
 import name.levis.ichor.ui.refreshFailed
 import name.levis.ichor.ui.uiText
-import name.levis.ichor.ui.workloads.DeleteResult
+import name.levis.ichor.ui.pod.DeleteResult
 
 /**
  * The network view of one app detail: loaded when the section first shows, then again each

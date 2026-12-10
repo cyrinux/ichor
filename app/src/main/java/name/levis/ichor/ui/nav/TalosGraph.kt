@@ -37,8 +37,6 @@ import name.levis.ichor.ui.health.HealthScreen
 import name.levis.ichor.ui.images.ImagesScreen
 import name.levis.ichor.ui.issueconfig.IssueConfigScreen
 import name.levis.ichor.ui.rotateca.RotateCAScreen
-import name.levis.ichor.ui.kubebrowser.KubeLinks
-import name.levis.ichor.ui.kubebrowser.LocalKubeLinks
 import name.levis.ichor.ui.kubespan.KubeSpanScreen
 import name.levis.ichor.ui.logs.LogsScreen
 import name.levis.ichor.ui.machineconfig.MachineConfigScreen
@@ -68,7 +66,7 @@ import name.levis.ichor.ui.node.NodeFilesScreen
 import name.levis.ichor.ui.upgrade.UpgradeScreen
 
 /** The Talos screens: a node and its tabs, logs, storage, resources, shells, events, KubeSpan, etcd, health. */
-internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp, kubeLinks: KubeLinks) {
+internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
     composable(Routes.NODES, arguments = listOf(navArgument("filter") { type = NavType.StringType; defaultValue = "" })) { entry ->
         // The overview's data and refresh: only ever opened from it, so it is below on the stack.
         val home = remember(entry) { nav.getBackStackEntry(Routes.OVERVIEW) }
@@ -135,7 +133,7 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp, k
     ) { entry ->
         val addr = entry.arguments?.getString("addr").orEmpty()
         val host = entry.arguments?.getString("host") ?: addr
-        CompositionLocalProvider(LocalKubeLinks provides kubeLinks, LocalOpenPod provides nav::openPod) {
+        CompositionLocalProvider(LocalOpenPod provides nav::openPod) {
             NodeTabsScreen(
                 node = addr,
                 hostname = host,
