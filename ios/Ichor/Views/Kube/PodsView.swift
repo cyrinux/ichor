@@ -99,7 +99,8 @@ struct PodsView: View {
                         }
                     }
                 } header: {
-                    PodHeader(pod: pod)
+                    // A Kubernetes pod's header is on the pod component when the role may reach the API server.
+                    PodHeader(pod: pod, linked: model.allows(.workloads))
                 }
             }
         }
@@ -115,6 +116,7 @@ struct PodsView: View {
             }
         }
         .searchableOnCurrentTab(text: $query, prompt: Text("Namespace, pod, container or image"))
+        .podActionsHost()
         .sheet(item: $systemRestart) { container in
             HostnameConfirmationSheet(
                 title: confirmationTitle(container),
@@ -187,10 +189,21 @@ private func logContainer(_ container: NodeContainer) -> LogContainer {
         namespace: container.isTalosContainer ? ContainerNamespace.talos : ContainerNamespace.kubernetes)
 }
 
+/// A pod's header: its name and namespace (or Talos's own groups), CPU and memory. `linked`: a
+/// Kubernetes pod is on the pod component, tap for its sheet, long press for its actions.
 private struct PodHeader: View {
     let pod: PodGroup
+    let linked: Bool
 
     var body: some View {
+        if linked, !pod.isSystem, !pod.isTalos, !pod.pod.isEmpty, !pod.namespace.isEmpty {
+            header.podTarget(KubePod(namespace: pod.namespace, name: pod.pod))
+        } else {
+            header
+        }
+    }
+
+    private var header: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 1) {
                 Group {

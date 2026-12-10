@@ -3216,7 +3216,7 @@
     <string name="pod_action_open_node">Відкрити вузол</string>
     <string name="pod_action_copy_name">Копіювати назву</string>
     <string name="pod_action_terminating">Под уже завершується</string>
-    <string name="argo_net_pod_delete_text">Його буде видалено з %1$s після пільгового періоду; його контролер, якщо він є, запустить новий.</string>
+    <string name="pods_delete_text_unknown">Його буде видалено з %1$s після пільгового періоду; його контролер, якщо він є, запустить новий.</string>
     <string name="argo_net_runs_on">Працює на %1$s</string>
     <string name="argo_net_managed">Керується цим застосунком</string>
     <string name="argo_net_shared">Спільний: не керується цим застосунком</string>

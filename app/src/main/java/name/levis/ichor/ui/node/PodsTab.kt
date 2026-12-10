@@ -58,6 +58,7 @@ import name.levis.ichor.model.FeatureSupport
 import name.levis.ichor.model.PodGroup
 import name.levis.ichor.model.TalosContainerHealth
 import name.levis.ichor.model.lastErrorLine
+import name.levis.ichor.ui.pod.podTarget
 import name.levis.ichor.model.talosContainer
 import name.levis.ichor.model.talosHealth
 import name.levis.ichor.model.containerRows
@@ -102,6 +103,8 @@ class PodsViewModel(private val talos: TalosRepository, private val node: String
  * The node's containers grouped by pod, Talos' own first, then the Talos containers (Talos
  * 1.15; no group without any). A tap opens the container's log;
  * [onRestart] (null: the role cannot restart) adds "Restart container…" to the row's menu.
+ * [podLinks] (the role may reach the Kubernetes API): a Kubernetes pod's header is on the pod
+ * component, tap for its sheet, long press for its actions.
  */
 @Composable
 fun PodsTab(
@@ -110,6 +113,7 @@ fun PodsTab(
     onRestart: ((ContainerInfo) -> Unit)? = null,
     restartSupport: FeatureSupport = FeatureSupport.UNKNOWN,
     restartBusy: Boolean = false,
+    podLinks: Boolean = false,
     vm: PodsViewModel = viewModel(key = "pods-$node", factory = factory { PodsViewModel(app.talosRepository, node) }),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -151,7 +155,7 @@ fun PodsTab(
         }
         LazyColumn(Modifier.fillMaxSize()) {
             groups.forEach { group ->
-                item(key = "pod|${group.system}|${group.namespace}|${group.pod}") { PodHeader(group) }
+                item(key = "pod|${group.system}|${group.namespace}|${group.pod}") { PodHeader(group, podLinks) }
                 items(group.containers, key = { "c|${it.info.namespace}|${it.info.id}" }) { row ->
                     ContainerItem(
                         row,
@@ -175,8 +179,10 @@ private fun PodsError(message: String, modifier: Modifier = Modifier) {
 private fun cpu(percent: Double) = formatPercent(percent)
 
 @Composable
-private fun PodHeader(group: PodGroup) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+private fun PodHeader(group: PodGroup, podLinks: Boolean) {
+    val kubePod = podLinks && !group.system && !group.talos && group.pod.isNotEmpty() && group.namespace.isNotEmpty()
+    val target = if (kubePod) Modifier.podTarget(group.namespace, group.pod) else Modifier
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().then(target)) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -186,6 +192,7 @@ private fun PodHeader(group: PodGroup) {
                         else -> group.pod.ifEmpty { "—" }
                     },
                     style = MaterialTheme.typography.titleSmall,
+                    color = if (kubePod) MaterialTheme.colorScheme.primary else Color.Unspecified,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

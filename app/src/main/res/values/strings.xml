@@ -3045,7 +3045,7 @@
     <string name="pod_action_open_node">Open node</string>
     <string name="pod_action_copy_name">Copy name</string>
     <string name="pod_action_terminating">The pod is already terminating</string>
-    <string name="argo_net_pod_delete_text">It is removed from %1$s after its grace period; its controller, if any, starts a new one.</string>
+    <string name="pods_delete_text_unknown">It is removed from %1$s after its grace period; its controller, if any, starts a new one.</string>
     <string name="argo_net_runs_on">Runs on %1$s</string>
     <string name="argo_net_managed">Managed by this app</string>
     <string name="argo_net_shared">Shared: not managed by this app</string>

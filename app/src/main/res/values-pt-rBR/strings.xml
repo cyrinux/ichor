@@ -3040,7 +3040,7 @@
     <string name="pod_action_open_node">Abrir nó</string>
     <string name="pod_action_copy_name">Copiar o nome</string>
     <string name="pod_action_terminating">O pod já está sendo encerrado</string>
-    <string name="argo_net_pod_delete_text">Ele é removido de %1$s após o período de carência; o controlador dele, se houver, inicia um novo.</string>
+    <string name="pods_delete_text_unknown">Ele é removido de %1$s após o período de carência; o controlador dele, se houver, inicia um novo.</string>
     <string name="argo_net_runs_on">Executado em %1$s</string>
     <string name="argo_net_managed">Gerenciado por este app</string>
     <string name="argo_net_shared">Compartilhado: não gerenciado por este app</string>

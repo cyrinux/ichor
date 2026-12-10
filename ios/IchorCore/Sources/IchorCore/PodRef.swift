@@ -17,4 +17,14 @@ public struct PodRef: Hashable, Sendable {
         guard !namespace.isEmpty, !name.isEmpty, !name.contains("/") else { return nil }
         self.init(namespace: namespace, name: name)
     }
+
+    /// The pod of a log line (a log search hit) from its labels: `pod` or `kubernetes_pod_name`,
+    /// with `namespace` or `kubernetes_namespace_name` beside it; nil when either is missing (the
+    /// name then stays plain text: a pod cannot be opened without its namespace).
+    public init?(logLabels labels: [String: String]) {
+        let name = labels["pod"] ?? labels["kubernetes_pod_name"] ?? ""
+        let namespace = labels["namespace"] ?? labels["kubernetes_namespace_name"] ?? ""
+        guard !name.isEmpty, !namespace.isEmpty else { return nil }
+        self.init(namespace: namespace, name: name)
+    }
 }

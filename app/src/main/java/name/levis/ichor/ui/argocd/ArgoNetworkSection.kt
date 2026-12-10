@@ -1,6 +1,5 @@
 package name.levis.ichor.ui.argocd
 
-import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -17,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,7 +42,7 @@ import name.levis.ichor.model.ArgoNetWording
 import name.levis.ichor.model.wording
 import name.levis.ichor.model.NetMap
 import name.levis.ichor.model.NodeOverview
-import name.levis.ichor.ui.components.ConfirmDialog
+import name.levis.ichor.model.KubePod
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SectionTitle
 import name.levis.ichor.ui.components.netmap.CARD_HEIGHT
@@ -52,6 +52,7 @@ import name.levis.ichor.ui.components.netmap.NetMapLegend
 import name.levis.ichor.ui.dataservices.CauseBanner
 import name.levis.ichor.ui.factory
 import name.levis.ichor.ui.pod.LocalPodActions
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * The app detail's "Network" section: how traffic reaches the app, as a layered graph with the
@@ -68,10 +69,12 @@ fun ArgoNetworkSection(
     onNode: ((NodeOverview, Int) -> Unit)?,
 ) {
     val talos = LocalContext.current.applicationContext as TalosApp
-    val vm: ArgoNetworkViewModel = viewModel(key = "argo-network/${app.key}", factory = factory { ArgoNetworkViewModel(talos.gitOpsRepository, talos.kubeRepository) })
+    val vm: ArgoNetworkViewModel = viewModel(key = "argo-network/${app.key}", factory = factory { ArgoNetworkViewModel(talos.gitOpsRepository) })
     val state by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(app.key, fetchedAt) { vm.load(app, app.key to fetchedAt) }
-    DeleteToasts(vm)
+    // A pod deleted through the pod component (a box's Delete, its menu): the graph reads again.
+    val pods = LocalPodActions.current
+    LaunchedEffect(pods, app.key) { pods?.deleted?.collect { vm.retry(app) } }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionTitle(stringResource(R.string.argo_net_title))
@@ -83,7 +86,7 @@ fun ArgoNetworkSection(
             loading = { NetworkSkeleton() },
         ) { data ->
             val network = remember(data, downNodes) { data.withDownNodes(downNodes) }
-            NetworkBody(app, network, talosNodes, onNode, vm)
+            NetworkBody(app, network, talosNodes, onNode)
         }
     }
 }
@@ -94,19 +97,17 @@ private fun NetworkBody(
     network: NetMap,
     talosNodes: List<NodeOverview>,
     onNode: ((NodeOverview, Int) -> Unit)?,
-    vm: ArgoNetworkViewModel,
 ) {
     if (network.takesNoTraffic) {
         MutedText(stringResource(R.string.argo_net_empty))
         return
     }
     var selected by rememberSaveable(app.key) { mutableStateOf<String?>(null) }
-    var deleting by remember { mutableStateOf<NetMapNode?>(null) }
-    val inFlight by vm.deleting.collectAsStateWithLifecycle()
     // A box gone after a reload (a deleted pod) takes its highlight with it.
     val node = selected?.let { network.node(it) }
-    // A pod box opens the pod sheet over the screen, or its actions menu.
+    // A pod box opens the pod sheet over the screen, or its actions menu; Delete asks the pod component.
     val pods = LocalPodActions.current
+    val inFlight by (pods?.deleting ?: remember { MutableStateFlow(emptySet<String>()) }).collectAsState()
 
     network.problem?.let { CauseBanner(problemText(it)) }
     NetMapGraph(network, selected = node?.id, onSelect = { selected = it })
@@ -119,7 +120,11 @@ private fun NetworkBody(
         val actions = ArgoNetActions(
             node = hostname?.let { h -> talosNodes.firstOrNull { it.hostname == h } },
             onNode = onNode,
-            onDeletePod = if (shown.canDelete && "${shown.namespace}/${shown.name}" !in inFlight && deleteDenial == null) ({ deleting = shown }) else null,
+            onDeletePod = if (pods != null && shown.canDelete && "${shown.namespace}/${shown.name}" !in inFlight && deleteDenial == null) {
+                { pods.delete(KubePod(namespace = shown.namespace, name = shown.name)) }
+            } else {
+                null
+            },
             onOpenPod = pods?.let { p -> { ns: String, name: String -> p.open(ns, name) } },
             onPodMenu = pods?.let { p -> { ns: String, name: String -> p.menu(ns, name) } },
         )
@@ -127,17 +132,6 @@ private fun NetworkBody(
             ArgoNetDetails(shown, podNode, actions, onClose = { selected = null })
             KubeDenialNote(deleteDenial)
         }
-    }
-
-    deleting?.let { pod ->
-        ConfirmDialog(
-            title = stringResource(R.string.pods_delete_title, pod.name),
-            text = stringResource(R.string.argo_net_pod_delete_text, pod.namespace),
-            confirm = stringResource(R.string.pods_delete_confirm),
-            onConfirm = { deleting = null; vm.deletePod(app, pod.namespace, pod.name) },
-            onDismiss = { deleting = null },
-            destructive = true,
-        )
     }
 }
 
@@ -149,18 +143,6 @@ private fun problemText(problem: NetMapProblem): String = when (problem.wording)
     ArgoNetWording.POD_STATUS -> stringResource(R.string.argo_net_problem_pod, problem.name, problem.detail)
     ArgoNetWording.NO_READY_PODS -> stringResource(R.string.argo_net_problem_service, problem.name)
     ArgoNetWording.NO_HEALTHY_BACKEND -> stringResource(R.string.argo_net_problem_backend, problem.kind, problem.name)
-}
-
-@Composable
-private fun DeleteToasts(vm: ArgoNetworkViewModel) {
-    val context = LocalContext.current
-    LaunchedEffect(vm) {
-        vm.results.collect { r ->
-            val text = r.error?.resolve(context)?.let { context.getString(R.string.pods_delete_failed, r.pod.name, it) }
-                ?: context.getString(R.string.pods_delete_done, r.pod.name)
-            Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
-        }
-    }
 }
 
 /** Grey columns of card shapes while the graph loads: the shape of what is coming. */

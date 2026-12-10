@@ -83,10 +83,11 @@ fun ClosesOnPodNavigation(onDismiss: () -> Unit) {
 private fun DeleteConfirmDialog(pod: KubePod, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     ConfirmDialog(
         title = stringResource(R.string.pods_delete_title, pod.name),
-        text = if (pod.owner.isNotEmpty()) {
-            stringResource(R.string.pods_delete_text_owned, pod.namespace, pod.owner)
-        } else {
-            stringResource(R.string.pods_delete_text_bare, pod.namespace)
+        text = when {
+            pod.owner.isNotEmpty() -> stringResource(R.string.pods_delete_text_owned, pod.namespace, pod.owner)
+            // Known only by its name (a network map box): whether a controller owns it is not known here.
+            pod.status.isEmpty() -> stringResource(R.string.pods_delete_text_unknown, pod.namespace)
+            else -> stringResource(R.string.pods_delete_text_bare, pod.namespace)
         },
         confirm = stringResource(R.string.pods_delete_confirm),
         onConfirm = onConfirm,
