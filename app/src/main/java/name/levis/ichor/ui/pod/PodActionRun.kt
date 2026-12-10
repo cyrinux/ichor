@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import name.levis.ichor.R
 import name.levis.ichor.TalosApp
 import name.levis.ichor.model.KubeObjectRef
@@ -92,7 +93,8 @@ internal fun rememberPodActionRunner(actions: PodActions, navigation: PodNavigat
     val share = rememberShareLink()
     val addToHome = rememberAddToHome()
     val backend = rememberLogsBackend()
-    return remember(actions, navigation, pins, share, addToHome, backend) {
+    val pinLimit = stringResource(R.string.pin_limit, Pins.MAX)
+    return remember(actions, navigation, pins, share, addToHome, backend, pinLimit) {
         PodActionRunner(
             navigation = navigation,
             leave = { go ->
@@ -101,7 +103,7 @@ internal fun rememberPodActionRunner(actions: PodActions, navigation: PodNavigat
             },
             pin = { target, label ->
                 if (pins?.toggle(target, label) == false) {
-                    Toast.makeText(context, context.getString(R.string.pin_limit, Pins.MAX), Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, pinLimit, Toast.LENGTH_LONG).show()
                 }
             },
             share = share,

@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import name.levis.ichor.R
@@ -45,10 +46,11 @@ fun PodActionsHost(navigation: PodNavigation, content: @Composable () -> Unit) {
 @Composable
 private fun DeletionOutcomes(actions: PodActions) {
     val context = LocalContext.current
-    LaunchedEffect(actions) {
+    val resources = LocalResources.current
+    LaunchedEffect(actions, resources) {
         actions.results.collect { r ->
-            val text = r.error?.resolve(context)?.let { context.getString(R.string.pods_delete_failed, r.pod.name, it) }
-                ?: context.getString(R.string.pods_delete_done, r.pod.name)
+            val text = r.error?.resolve(context)?.let { resources.getString(R.string.pods_delete_failed, r.pod.name, it) }
+                ?: resources.getString(R.string.pods_delete_done, r.pod.name)
             Toast.makeText(context, text, if (r.error == null) Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
         }
     }
