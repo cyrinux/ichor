@@ -2925,6 +2925,11 @@
     <string name="argo_net_pod_containers">%1$s 上のコンテナ</string>
     <string name="argo_net_open_node">ノードを開く</string>
     <string name="pod_open">Podを開く</string>
+    <string name="pod_actions_title">Pod の操作</string>
+    <string name="pod_action_open_workload">ワークロードを開く</string>
+    <string name="pod_action_open_node">ノードを開く</string>
+    <string name="pod_action_copy_name">名前をコピー</string>
+    <string name="pod_action_terminating">Pod はすでに終了処理中です</string>
     <string name="argo_net_pod_delete_text">猶予期間の後に %1$s から削除されます。コントローラーがある場合は新しい Pod を起動します。</string>
     <string name="argo_net_runs_on">%1$s で実行中</string>
     <string name="argo_net_managed">このアプリが管理</string>

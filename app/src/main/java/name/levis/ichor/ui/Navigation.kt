@@ -52,6 +52,9 @@ import name.levis.ichor.ui.importconfig.ImportScreen
 import name.levis.ichor.ui.newcluster.NewClusterScreen
 import name.levis.ichor.ui.kubebrowser.KubeBrowserRoutes
 import name.levis.ichor.ui.kubebrowser.KubeLinks
+import name.levis.ichor.ui.pod.PodActionsHost
+import name.levis.ichor.ui.pod.PodNavigation
+import name.levis.ichor.ui.pod.workloadFocus
 import name.levis.ichor.ui.overview.OverviewScreen
 import name.levis.ichor.ui.overview.OverviewScreenNavigation
 import name.levis.ichor.ui.share.OpenLink
@@ -291,6 +294,15 @@ fun Navigation(
             onLogSearch = { nav.navigate(Routes.logSearch(it)) },
         )
     }
+    // Where a pod's actions lead away from its sheet: its live flows, its workload, its node.
+    val podNavigation = remember(nav, kubeLinks) {
+        PodNavigation(
+            links = kubeLinks,
+            onFlows = { ns, pod -> nav.navigate(Routes.flows(ns, pod)) },
+            onWorkload = { kind, ns, name -> workloadFocus(kind, ns, name)?.let { nav.navigate(Routes.workloads(it)) } },
+            onNode = { name -> scope.launch { podNodeRoute(app, nav, name)?.let { nav.navigate(it) } } },
+        )
+    }
 
     // While screenshot mode switches, every screen is covered: none can draw a name read
     // under the previous setting, nor one half-way through the switch.
@@ -306,10 +318,11 @@ fun Navigation(
     }
     // On a tablet, the clusters and the cluster's sections in a rail beside the screens.
     WithClusterRail(nav, app) { Box(Modifier.fillMaxSize()) {
-        // "Continue in Diagnosis" from an Explain with AI card, on whichever screen it is.
-        CompositionLocalProvider(LocalOpenDiagnosis provides { note -> nav.navigate(Routes.diagnosis(note)) }) {
+        // "Continue in Diagnosis" from an Explain with AI card, on whichever screen it is; every
+        // pod's sheet, actions menu and delete confirmation, above whichever screen shows the pod.
+        PodActionsHost(podNavigation) { CompositionLocalProvider(LocalOpenDiagnosis provides { note -> nav.navigate(Routes.diagnosis(note)) }) {
             NavHost(navController = nav, startDestination = if (startWithImport) Routes.IMPORT else Routes.OVERVIEW, modifier = Modifier.fillMaxSize()) {
-                talosGraph(nav, app, kubeLinks)
+                talosGraph(nav, app)
                 kubeGraph(nav, app, kubeLinks)
                 gitOpsGraph(nav, app, kubeLinks)
                 appGraph(nav, app, kubeLinks, openTarget)
@@ -424,7 +437,7 @@ fun Navigation(
                     WhatsNewHost(onFullChangelog = { nav.navigate(Routes.CHANGELOG) })
                 }
             }
-        }
+        } }
         if (maskSwitching) MaskSwitchingPlaceholder()
     } }
 
@@ -517,6 +530,17 @@ private suspend fun ShareTarget.talosRoute(app: TalosApp, action: AlertActionReq
     ShareTarget.CHECKUP -> Routes.CHECKUP
     ShareTarget.ALERTS -> Routes.alerts(silence = action?.takeIf { it.action == AlertAction.SILENCE }?.target.orEmpty())
     else -> kubeFocus?.let { Routes.workloads(it) }
+}
+
+/**
+ * The screen of a pod's node, by its Kubernetes [name]: the node screen on a Talos cluster (the
+ * node of that hostname), the Kubernetes nodes searched for it on a cluster added from a
+ * kubeconfig (opened only over its home); null when the cluster has no such node.
+ */
+private suspend fun podNodeRoute(app: TalosApp, nav: NavHostController, name: String): String? {
+    val route = ShareTarget(target = ShareTarget.NODE, host = name).route(app) ?: return null
+    val kubeNodes = app.configRepository.config.value?.activeIsKube == true
+    return route.takeIf { !kubeNodes || runCatching { nav.getBackStackEntry(Routes.OVERVIEW) }.isSuccess }
 }
 
 /**

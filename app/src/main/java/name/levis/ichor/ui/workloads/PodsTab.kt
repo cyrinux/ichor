@@ -8,9 +8,7 @@ import name.levis.ichor.ui.components.PodUsage
 import name.levis.ichor.model.sortedByUsage
 import name.levis.ichor.model.TopSort
 import name.levis.ichor.model.KubeTopPod
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -36,7 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,17 +49,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import name.levis.ichor.R
 import name.levis.ichor.data.isMeteredNetwork
 import name.levis.ichor.data.podsKey
@@ -72,25 +59,20 @@ import name.levis.ichor.model.KubePod
 import name.levis.ichor.model.filteredPods
 import name.levis.ichor.model.podNamespaces
 import name.levis.ichor.ui.UiState
-import name.levis.ichor.ui.UiText
 import name.levis.ichor.ui.app
-import name.levis.ichor.ui.cancellableCatching
 import name.levis.ichor.ui.components.KubeDenialNote
-import name.levis.ichor.ui.components.RowAction
-import name.levis.ichor.ui.components.RowActionsMenu
 import name.levis.ichor.ui.components.rememberKubeDenial
 import name.levis.ichor.ui.components.CardListPadding
-import name.levis.ichor.ui.components.ConfirmDialog
 import name.levis.ichor.ui.components.groupedCardRows
 import name.levis.ichor.ui.components.DataFreshness
 import name.levis.ichor.ui.components.EmptyText
 import name.levis.ichor.ui.components.emptyOrNoMatch
 import name.levis.ichor.ui.factory
+import name.levis.ichor.ui.pod.LocalPodActions
+import name.levis.ichor.ui.pod.PodListRow
+import name.levis.ichor.ui.pod.PodRowMenu
+import name.levis.ichor.ui.pod.RefreshOnPodDeleted
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.ui.uiText
-
-/** Outcome of a pod deletion, shown once. */
-data class DeleteResult(val pod: KubePod, val error: UiText?)
 
 class PodsViewModel(kube: KubeRepository, metered: () -> Boolean) : PagedListViewModel<KubePod>(kube, metered) {
     override fun key(namespace: String?) = podsKey(namespace)
@@ -101,66 +83,6 @@ class PodsViewModel(kube: KubeRepository, metered: () -> Boolean) : PagedListVie
 
     // Kept rows of Table pages have no images: image search would miss them.
     override fun detailed(items: List<KubePod>) = items.all { it.images.isNotEmpty() }
-
-    /** Deletions of its pods; a success shows the pod terminating, and soon its replacement. */
-    val deletions = PodDeletions(viewModelScope, kube) { refresh() }
-}
-
-/**
- * Pod deletions in [scope] (a ViewModel's): those in flight ([deleting]) and their outcome,
- * shown once ([results]). [onDeleted] runs after a success.
- */
-class PodDeletions(private val scope: CoroutineScope, private val kube: KubeRepository, private val onDeleted: () -> Unit) {
-    private val _deleting = MutableStateFlow<Set<String>>(emptySet())
-    /** Keys of the pods whose deletion is in flight. */
-    val deleting: StateFlow<Set<String>> = _deleting.asStateFlow()
-
-    private val _results = Channel<DeleteResult>(Channel.BUFFERED)
-    val results: Flow<DeleteResult> = _results.receiveAsFlow()
-
-    fun delete(pod: KubePod) {
-        if (pod.key in _deleting.value) return
-        _deleting.update { it + pod.key }
-        scope.launch {
-            val outcome = cancellableCatching { kube.deletePod(pod) }
-            _deleting.update { it - pod.key }
-            _results.send(DeleteResult(pod, outcome.exceptionOrNull()?.uiText()))
-            if (outcome.isSuccess) onDeleted()
-        }
-    }
-}
-
-/** The pod a row asked to delete (confirmed first) or to read the logs of. */
-@Stable
-class PodActionState {
-    var confirm by mutableStateOf<KubePod?>(null)
-    var logs by mutableStateOf<KubePod?>(null)
-}
-
-/** The logs sheet, the delete confirmation and a toast per deletion outcome of a pod list. */
-@Composable
-internal fun PodActionDialogs(actions: PodActionState, deletions: PodDeletions) {
-    actions.logs?.let { PodLogSheet(it, onDismiss = { actions.logs = null }) }
-
-    val context = LocalContext.current
-    LaunchedEffect(deletions) {
-        deletions.results.collect { r ->
-            val text = r.error?.resolve(context)?.let { context.getString(R.string.pods_delete_failed, r.pod.name, it) }
-                ?: context.getString(R.string.pods_delete_done, r.pod.name)
-            Toast.makeText(context, text, if (r.error == null) Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
-        }
-    }
-
-    actions.confirm?.let { pod ->
-        DeleteConfirmDialog(
-            pod = pod,
-            onConfirm = {
-                actions.confirm = null
-                deletions.delete(pod)
-            },
-            onDismiss = { actions.confirm = null },
-        )
-    }
 }
 
 /**
@@ -194,7 +116,6 @@ fun PodsTab(
     query: String,
     onQuery: (String) -> Unit,
     modifier: Modifier = Modifier,
-    onFlows: ((KubePod) -> Unit)? = null,
     vm: PodsViewModel = viewModel(factory = factory { PodsViewModel(app.kubeRepository) { isMeteredNetwork(app) } }),
     focusKey: String? = null,
     onFocused: () -> Unit = {},
@@ -204,10 +125,10 @@ fun PodsTab(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val progress by vm.progress.collectAsStateWithLifecycle()
-    val deleting by vm.deletions.deleting.collectAsStateWithLifecycle()
     LaunchedEffect(control.scope, control.ready) { if (control.ready) vm.setScope(control.scope) }
-    val actions = remember { PodActionState() }
-    PodActionDialogs(actions, vm.deletions)
+    // A pod deleted from its sheet, its menu or a swipe shows terminating, and soon its replacement.
+    RefreshOnPodDeleted(vm::refresh)
+    val podActions = LocalPodActions.current
     // This cluster's dead-pod sweep: how far it is above the list, a reload once it ended.
     val talos = LocalContext.current.applicationContext as TalosApp
     val config by talos.configRepository.config.collectAsStateWithLifecycle()
@@ -224,7 +145,7 @@ fun PodsTab(
     val listed = (state as? UiState.Loaded)?.data?.items
     LaunchedEffect(focusKey, listed) {
         listed.orEmpty().firstOrNull { it.key == focusKey }?.let {
-            actions.logs = it
+            podActions?.open(it.namespace, it.name, it)
             onFocused()
         }
     }
@@ -260,10 +181,6 @@ fun PodsTab(
                         PodRow(
                             pod,
                             showNamespace = false,
-                            deleting = pod.key in deleting,
-                            onDelete = { actions.confirm = pod },
-                            onLogs = { actions.logs = pod },
-                            onFlows = onFlows?.let { open -> { open(pod) } },
                             usage = usage[pod.key],
                             pullLinks = pullLinks,
                         )
@@ -278,24 +195,21 @@ fun PodsTab(
 /**
  * A pod: name, namespace and node (when asked), status, readiness, restarts, why its image
  * cannot be pulled (with [pullLinks] to act on it), CPU and memory in use ([usage], from
- * metrics-server); a Logs button and a More menu for the rest, also as swipes and a long-press
- * menu ([PodQuickActions]). [background]: the colour of what the row is drawn on.
+ * metrics-server); a Logs button and a More button for the pod actions menu, on the pod
+ * component's gestures ([PodListRow]). [background]: the colour of what the row is drawn on.
  */
 @Composable
 internal fun PodRow(
     pod: KubePod,
     showNamespace: Boolean,
-    deleting: Boolean,
-    onDelete: () -> Unit,
-    onLogs: () -> Unit,
-    onFlows: (() -> Unit)? = null,
     showNode: Boolean = true,
     usage: KubeTopPod? = null,
     pullLinks: PodPullLinks? = null,
     background: Color = CardDefaults.cardColors().containerColor,
 ) {
-    PodQuickActions(pod, deleting, onLogs = onLogs, onDelete = onDelete, onFlows = onFlows, background = background) { more ->
-        PodRowContent(pod, showNamespace, deleting, onLogs, more, showNode, usage, pullLinks)
+    val actions = LocalPodActions.current
+    PodListRow(pod, background) { deleting, menu ->
+        PodRowContent(pod, showNamespace, deleting, onLogs = { actions?.logs(pod.namespace, pod.name, pod) }, menu, showNode, usage, pullLinks)
     }
 }
 
@@ -306,7 +220,7 @@ private fun PodRowContent(
     showNamespace: Boolean,
     deleting: Boolean,
     onLogs: () -> Unit,
-    more: List<RowAction>,
+    menu: PodRowMenu,
     showNode: Boolean,
     usage: KubeTopPod?,
     pullLinks: PodPullLinks?,
@@ -346,31 +260,11 @@ private fun PodRowContent(
         if (deleting) {
             CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.dp)
         } else {
-            var moreOpen by remember { mutableStateOf(false) }
-            Box {
-                IchorIconButton(onClick = { moreOpen = true }) {
-                    Icon(Icons.Outlined.MoreVert, stringResource(R.string.pods_row_actions, pod.name))
-                }
-                RowActionsMenu(moreOpen, more, onDismiss = { moreOpen = false }, header = pod.name)
+            IchorIconButton(onClick = menu::open) {
+                Icon(Icons.Outlined.MoreVert, stringResource(R.string.pods_row_actions, pod.name))
             }
         }
     }
-}
-
-@Composable
-private fun DeleteConfirmDialog(pod: KubePod, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    ConfirmDialog(
-        title = stringResource(R.string.pods_delete_title, pod.name),
-        text = if (pod.owner.isNotEmpty()) {
-            stringResource(R.string.pods_delete_text_owned, pod.namespace, pod.owner)
-        } else {
-            stringResource(R.string.pods_delete_text_bare, pod.namespace)
-        },
-        confirm = stringResource(R.string.pods_delete_confirm),
-        onConfirm = onConfirm,
-        onDismiss = onDismiss,
-        destructive = true,
-    )
 }
 
 @Composable

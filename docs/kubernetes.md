@@ -89,10 +89,13 @@ CronJob swipes right to Run now and left to Suspend or Resume; a node swipes lef
 Uncordon) and Drain…. Each opens the same confirmation as its button, and VoiceOver lists the
 swipe actions in its actions rotor.
 
-On Android, swipe a pod, workload or CronJob row for its first action; long-press for the rest.
-A pod swipes right to its logs and left to Delete, and long-presses to Logs, Live flows (with
-Hubble), Pin, Share and Delete; a workload swipes right to Restart and long-presses to Restart,
-Scale…, Pin and Share; a CronJob swipes right to Run now and left to Suspend or Resume. Each
+On Android, a pod row works the same on the Pods tab, a node's Kubernetes pods and a workload's
+pods (from the Workloads tab or the Apps screen): a tap opens the pod sheet (its log, with every
+action of the pod's catalogue below), a long press or the More button opens the pod actions menu
+(the whole catalogue, grouped), a swipe right opens the logs and a swipe left asks to Delete.
+TalkBack gets Actions, Logs and Delete on the row. Swipe a workload or CronJob row for its first
+action and long-press for the rest: a workload swipes right to Restart and long-presses to
+Restart, Scale…, Pin and Share; a CronJob swipes right to Run now and left to Suspend or Resume. Each
 opens the same confirmation as its button, an action the account may not take is dimmed with
 the reason in the menu, and TalkBack lists every action on the row. A Kubernetes node swipes left
 to Cordon (or Uncordon) and long-presses to that, Drain…, Taints and labels… and, with the setting
@@ -106,7 +109,7 @@ here with its log sheet: the Pods
 tab, scoped to its namespace and searched for its name, with the actions above one tap away. On
 Android a Flux app's pod row and an Apps sheet's pod row open the pod; the node stays one tap
 away on the row's trailing button. The Android object screen of a pod (resource browser) has
-Logs in its bar too, opening the same log sheet, for a role that may read the pod's log.
+Logs in its bar too, opening the same pod sheet, for a role that may read the pod's log.
 
 **Pod actions.** The Go core keeps one catalogue of what can be done with a pod, in a fixed
 order: Logs, Previous run (after a restart), Events, Explain with AI (an unhealthy or restarted
@@ -117,7 +120,9 @@ or unknown because the permission could not be asked: enabled. Refused by the ac
 still listed, disabled, with what was refused and the API server's reason; never hidden. Delete
 is also disabled while the pod is terminating. A pod that is gone keeps Events, Open in the logs
 backend, Pin, Share and Copy name. The permissions are asked once per namespace and kept a few
-minutes (`just probe pod-actions NAMESPACE POD` prints a pod's list).
+minutes (`just probe pod-actions NAMESPACE POD` prints a pod's list). On Android the pod sheet
+and the pod actions menu render that list and nothing else: the same actions, in the same order,
+from every list of pods, a refused one dimmed with the reason in both.
 
 When kube-green has the namespace asleep, a workload sheet says so on the row (with its wake-up
 time) and warns before scaling a workload or resuming a CronJob, since kube-green restores the

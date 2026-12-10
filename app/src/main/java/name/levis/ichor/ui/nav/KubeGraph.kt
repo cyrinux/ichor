@@ -34,7 +34,6 @@ import name.levis.ichor.ui.factory
 import name.levis.ichor.ui.flows.FlowsScreen
 import name.levis.ichor.ui.kubebrowser.KubeBrowserRoutes
 import name.levis.ichor.ui.kubebrowser.KubeLinks
-import name.levis.ichor.ui.kubebrowser.LocalKubeLinks
 import name.levis.ichor.ui.kubeevents.KubeEventsScreen
 import name.levis.ichor.ui.kubenodes.KubeNodesListDetail
 import name.levis.ichor.ui.metrics.METRICS_TAB_MONITORING
@@ -156,7 +155,7 @@ internal fun NavGraphBuilder.kubeGraph(nav: NavHostController, app: TalosApp, ku
             args?.getString("name").orEmpty(),
         )
         RecordOpened(app, focus.shareTarget(), focus.name, focus.namespace)
-        CompositionLocalProvider(LocalKubeLinks provides kubeLinks, LocalOpenPod provides nav::openPod) {
+        CompositionLocalProvider(LocalOpenPod provides nav::openPod) {
             name.levis.ichor.ui.workloads.KubernetesScreen(
                 focus = focus,
                 onBack = { nav.popBackStack() },
