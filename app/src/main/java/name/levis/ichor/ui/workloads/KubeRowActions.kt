@@ -3,25 +3,20 @@ package name.levis.ichor.ui.workloads
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Article
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.Stream
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import name.levis.ichor.R
 import name.levis.ichor.model.KubeAction
 import name.levis.ichor.model.KubeCronJob
 import name.levis.ichor.model.KubePermission
-import name.levis.ichor.model.KubePod
 import name.levis.ichor.model.KubeWorkload
 import name.levis.ichor.model.ShareTarget
 import name.levis.ichor.model.canScale
@@ -32,40 +27,6 @@ import name.levis.ichor.ui.components.rememberKubeDenial
 import name.levis.ichor.ui.share.rememberAddToHomeAction
 import name.levis.ichor.ui.share.rememberPinAction
 import name.levis.ichor.ui.share.rememberShareAction
-
-/**
- * A pod row's quick actions: swipe right for its logs, left to delete it (the confirmation
- * first); a long press lists Logs, Live flows (with Hubble), Pin, Share and Delete, under the
- * full name. [content] gets all but Logs, for its More button. [background] is the colour the
- * row is drawn on, so the swipe's colour shows only beside it.
- */
-@Composable
-internal fun PodQuickActions(
-    pod: KubePod,
-    deleting: Boolean,
-    onLogs: () -> Unit,
-    onDelete: () -> Unit,
-    onFlows: (() -> Unit)?,
-    background: Color,
-    content: @Composable (more: List<RowAction>) -> Unit,
-) {
-    val denial = rememberKubeDenial(KubeAction.DELETE_POD, pod.namespace)
-    val target = ShareTarget.pod(pod.namespace, pod.name)
-    val logs = RowAction(Icons.AutoMirrored.Outlined.Article, stringResource(R.string.row_logs), onLogs)
-    val delete = RowAction(
-        Icons.Outlined.Delete,
-        stringResource(R.string.common_delete),
-        onDelete,
-        enabled = !deleting && pod.status != "Terminating" && denial == null,
-        disabledReason = denial.denialReason(),
-        destructive = true,
-    )
-    val flows = onFlows?.let { RowAction(Icons.Outlined.Stream, stringResource(R.string.flows_title), it) }
-    val menu = listOfNotNull(logs, flows, rememberPinAction(target, pod.name), rememberShareAction(target), delete)
-    QuickActionRow(leading = logs, trailing = delete, menu = menu, onClick = null, menuHeader = pod.name) {
-        Box(Modifier.background(background)) { content(menu - logs) }
-    }
-}
 
 /**
  * A workload row's quick actions: swipe right to restart it (the confirmation first); a long

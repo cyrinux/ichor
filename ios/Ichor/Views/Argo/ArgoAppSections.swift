@@ -330,7 +330,7 @@ struct ArgoOperationSection: View {
 }
 
 /// Pods of the app's namespace that are not ready, those on a node that is down first; each
-/// opens its logs and actions.
+/// opens its pod sheet, a long press its actions.
 struct ArgoPodsSection: View {
     let pods: [KubePod]
     let downNodes: Set<String>

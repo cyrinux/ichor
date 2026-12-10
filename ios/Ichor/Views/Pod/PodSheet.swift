@@ -1,29 +1,35 @@
 import SwiftUI
-import UniformTypeIdentifiers
 import IchorCore
 
-/// The last lines of a pod's log through the Kubernetes API, like `kubectl logs --tail`
-/// (os:admin), with the previous run's (`--previous`) when its containers restarted: Talos
-/// only keeps the running container's. A pod with several containers asks which one. A row
-/// read from a Table (a large cluster's) has no containers nor last termination: the pod is
-/// read in full first. Follow streams new lines (`kubectl logs -f`) while the sheet is open;
-/// the toolbar also opens the pod's events, a port-forward and a shell in the container.
+/// The pod sheet: the last lines of a pod's log through the Kubernetes API, like `kubectl logs
+/// --tail` (os:admin), with the previous run's (`--previous`) when its containers restarted:
+/// Talos only keeps the running container's. A pod with several containers asks which one. A
+/// row read from a Table (a large cluster's) has no containers nor last termination: the pod is
+/// read in full first. Follow streams new lines (`kubectl logs -f`) while the sheet is open.
+/// Its menu lists the pod's actions from the core's catalogue, in its order, a refused one
+/// dimmed with the reason; each opens inside the sheet (`PodSheetDestination`). `start` is the
+/// page it opens on; `onDelete` deletes the pod once confirmed (the host's, which closes the
+/// sheet), nil to delete from here. A pod that no longer exists says so and opens on its events.
 struct PodLogsSheet: View {
     let pod: KubePod
+    let onDelete: ((KubePod) -> Void)?
 
-    init(pod: KubePod) {
+    init(pod: KubePod, start: PodSheetPage = .logs, onDelete: ((KubePod) -> Void)? = nil) {
         self.pod = pod
+        self.onDelete = onDelete
         _containers = State(initialValue: pod.containerNames)
         _container = State(initialValue: pod.containerNames.count > 1 ? pod.containerNames[0] : "")
+        _previous = State(initialValue: start == .previousLogs)
+        _path = State(initialValue: start.isRoot ? [] : [start])
     }
 
     @Environment(AppModel.self) private var model
     @Environment(AISettings.self) private var ai
     @Environment(\.dismiss) private var dismiss
     @State private var state: LoadState<PodLogSnapshot> = .loading
-    /// Explain with AI, for a pod in trouble, when the optional AI diagnosis is on.
-    @State private var explaining = false
-    @State private var previous = false
+    /// The pages pushed over the log.
+    @State private var path: [PodSheetPage]
+    @State private var previous: Bool
     @State private var filter = LogFilter()
     /// "" lets Kubernetes pick the only container.
     @State private var container: String
@@ -44,143 +50,165 @@ struct PodLogsSheet: View {
     /// The loaded log's lines while its Top messages sheet is open.
     @State private var topLines: [String]?
     @State private var display = LogDisplay()
-    @State private var forwarding = false
-    @State private var shelling = false
     /// The cluster's log backend, for "Open in …"; nil without one.
     @State private var logsBackend: PromSource?
-    @State private var searchingLogs = false
     /// CPU and memory in use (metrics-server); nil without it.
     @State private var usage: KubeTopPod?
+    /// The pod's actions from the core's catalogue, which the menu lists.
+    @State private var catalogue: LoadState<PodActionList> = .loading
+    @State private var catalogueAttempt = 0
+    /// The pod awaiting the delete confirmation.
+    @State private var confirmDelete: KubePod?
+    /// Deletes when the sheet has no host (`onDelete` nil).
+    @State private var ownActions = PodActionsModel()
 
     /// The pod with its containers and last termination when known.
-    private var shown: KubePod { detail ?? pod }
+    private var shown: KubePod {
+        if let detail { return detail }
+        if case .loaded(let list, _, _) = catalogue, let full = list.pod { return full }
+        return pod
+    }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                if let usage { PodUsageView(top: usage).padding(.horizontal).padding(.top, 8) }
-                if containers.count > 1 || shown.restarts > 0 {
-                    options.padding(.horizontal).padding(.vertical, 8)
+        NavigationStack(path: $path) {
+            logPage
+                .navigationDestination(for: PodSheetPage.self) { page in
+                    PodSheetDestination(page: page, pod: shown, container: container, logsBackend: logsBackend)
                 }
-                if following {
-                    FollowList(follower: follower, display: $display)
-                } else {
-                    LogFilterFields(filter: $filter).padding(.horizontal).padding(.vertical, 8)
-                    LoadStateView(state: state, retry: { refreshes += 1 }) { log in
-                        LogText(entries: log.entries, previous: previous)
-                    }
-                }
+        }
+        .podDeleteConfirmation($confirmDelete) { pod in deleteConfirmed(pod) }
+        .messageAlert($message)
+        .messageAlert($ownActions.resultMessage)
+    }
+
+    private var logPage: some View {
+        VStack(spacing: 0) {
+            if case .loaded(let list, _, _) = catalogue, list.isGone {
+                Label("This pod no longer exists: its events say why.", systemImage: "questionmark.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.statusWarn)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal)
+                    .padding(.top, 8)
             }
-            .themedBackground()
-            .task(id: pod.id) {
-                let top = try? await model.client?.topPod(namespace: pod.namespace, name: pod.name)
-                usage = top?.available == true ? top?.pods.first : nil
-                if let client = model.client, let fingerprint = model.activeSummary?.fingerprint {
-                    logsBackend = await LogsBackendStore.resolve(fingerprint, with: client)
-                }
+            if let usage { PodUsageView(top: usage).padding(.horizontal).padding(.top, 8) }
+            if containers.count > 1 || shown.restarts > 0 {
+                options.padding(.horizontal).padding(.vertical, 8)
             }
-            .navigationTitle(Text(verbatim: pod.name))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
-                ToolbarItemGroup(placement: .primaryAction) {
-                    Toggle(isOn: $following) {
-                        Label("Follow", systemImage: "dot.radiowaves.left.and.right")
-                    }
-                    .toggleStyle(.button)
-                    // Why it does not start, when there is no log yet.
-                    NavigationLink {
-                        KubeEventsPage(namespace: pod.namespace, kind: "Pod", name: pod.name)
-                    } label: {
-                        Image(systemName: "bell.badge").accessibilityLabel(Text(verbatim: CheckupText.kubeEventsTitle))
-                    }
-                    Menu {
-                        if !following, case .loaded(let log, _, _) = state, !log.plain.isEmpty {
-                            Button {
-                                copy(log.plain)
-                            } label: {
-                                Label("Copy", systemImage: "doc.on.doc")
-                            }
-                            ShareLink(item: log.plain) { Label("Share", systemImage: "square.and.arrow.up") }
-                            Button {
-                                topLines = log.plain.split(separator: "\n").map(String.init).filter {
-                                    !$0.trimmingCharacters(in: .whitespaces).isEmpty
-                                }
-                            } label: {
-                                Label("Top messages", systemImage: "list.number")
-                            }
-                        }
-                        if let logsBackend {
-                            Button {
-                                searchingLogs = true
-                            } label: {
-                                Label(openInLogsBackendTitle(logsBackend), systemImage: "text.magnifyingglass")
-                            }
-                        }
-                        if ai.enabled, !shown.healthy || shown.restarts > 0 {
-                            Button {
-                                explaining = true
-                            } label: {
-                                Label("Explain with AI", systemImage: "sparkles")
-                            }
-                        }
-                        Button {
-                            forwarding = true
-                        } label: {
-                            Label("Port forward", systemImage: "arrow.left.arrow.right.circle")
-                        }
-                        KubeGatedMenuButton(
-                            String(localized: "Shell"), systemImage: "terminal", action: .execPod, in: pod.namespace
-                        ) {
-                            shelling = true
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis.circle").accessibilityLabel(Text("More actions"))
-                    }
-                    if !following {
-                        Button {
-                            refreshes += 1
-                        } label: {
-                            Image(systemName: "arrow.clockwise")
-                        }
-                        .accessibilityLabel(Text("Refresh"))
-                    }
+            if following {
+                FollowList(follower: follower, display: $display)
+            } else {
+                LogFilterFields(filter: $filter).padding(.horizontal).padding(.vertical, 8)
+                LoadStateView(state: state, retry: { refreshes += 1 }) { log in
+                    LogText(entries: log.entries, previous: previous)
                 }
             }
-            // The screenshot mode's generation too: the log is read again under the new names.
-            .task(id: "\(container)/\(previous)/\(filter)/\(refreshes)/\(following)/\(model.dataGeneration)") {
-                if following { await follow() } else { await load() }
+        }
+        .themedBackground()
+        .task(id: "\(pod.id)#\(catalogueAttempt)#\(ai.enabled)#\(model.dataGeneration)") {
+            let top = try? await model.client?.topPod(namespace: pod.namespace, name: pod.name)
+            usage = top?.available == true ? top?.pods.first : nil
+            await loadCatalogue()
+        }
+        .navigationTitle(Text(verbatim: pod.name))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { toolbar }
+        // The screenshot mode's generation too: the log is read again under the new names.
+        .task(id: "\(container)/\(previous)/\(filter)/\(refreshes)/\(following)/\(model.dataGeneration)") {
+            if following { await follow() } else { await load() }
+        }
+        // A previous run's log has no new lines.
+        .onChange(of: following) { _, on in if on { previous = false } }
+        // The loaded log grouped into its repeated messages; a tap filters the log on one.
+        .sheet(isPresented: Binding(get: { topLines != nil }, set: { if !$0 { topLines = nil } })) {
+            let lines = topLines ?? []
+            LogTemplatesSheet(lineCount: lines.count, load: { try await TalosClient.logTemplates(lines: lines) }) {
+                filter.text = $0
+                filter.regex = false
             }
-            // A previous run's log has no new lines.
-            .onChange(of: following) { _, on in if on { previous = false } }
-            .navigationDestination(isPresented: $forwarding) {
-                PortForwardView(namespace: pod.namespace, pod: pod.name)
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
+        ToolbarItemGroup(placement: .primaryAction) {
+            Toggle(isOn: $following) {
+                Label("Follow", systemImage: "dot.radiowaves.left.and.right")
             }
-            .navigationDestination(isPresented: $explaining) {
-                ExplainPage(
-                    subject: .pod(namespace: pod.namespace, name: pod.name),
-                    note: podExplainNote(namespace: pod.namespace, name: pod.name, status: shown.status))
+            .toggleStyle(.button)
+            Menu {
+                PodSheetMenu(
+                    pod: shown, catalogue: catalogue, logsBackend: logsBackend, log: shownLog,
+                    onTopMessages: { topLines = $0 }, onCopy: { copy($0) }, onRetry: { catalogueAttempt += 1 },
+                    onRun: { run($0) })
+            } label: {
+                Image(systemName: "ellipsis.circle").accessibilityLabel(Text("Pod actions"))
             }
-            .navigationDestination(isPresented: $searchingLogs) {
-                LogSearchView(
-                    initialQuery: TalosClient.logsPodQuery(
-                        kind: logsBackend?.kind ?? "", namespace: pod.namespace, pod: pod.name))
-            }
-            // In the container picked for the log; "" lets Kubernetes pick the only one.
-            .navigationDestination(isPresented: $shelling) {
-                PodShellView(namespace: pod.namespace, pod: pod.name, container: container)
-            }
-            .messageAlert($message)
-            // The loaded log grouped into its repeated messages; a tap filters the log on one.
-            .sheet(isPresented: Binding(get: { topLines != nil }, set: { if !$0 { topLines = nil } })) {
-                let lines = topLines ?? []
-                LogTemplatesSheet(lineCount: lines.count, load: { try await TalosClient.logTemplates(lines: lines) }) {
-                    filter.text = $0
-                    filter.regex = false
+            if !following {
+                Button {
+                    refreshes += 1
+                } label: {
+                    Image(systemName: "arrow.clockwise")
                 }
+                .accessibilityLabel(Text("Refresh"))
             }
-            // Outermost: the toolbar's menu reads it too.
-            .loadsKubeActionAccess(namespace: pod.namespace)
+        }
+    }
+
+    /// The log on screen, for Copy, Share and Top messages; nil while following or loading.
+    private var shownLog: String? {
+        guard !following, case .loaded(let log, _, _) = state, !log.plain.isEmpty else { return nil }
+        return log.plain
+    }
+
+    /// Runs one action of the catalogue: the log pages at the root, the others pushed.
+    private func run(_ item: PodActionItem) {
+        guard let effect = item.effect else { return }
+        switch effect {
+        case .sheet(.logs):
+            path = []
+            previous = false
+        case .sheet(.previousLogs):
+            path = []
+            following = false
+            previous = true
+        case .sheet(let page):
+            path = [page]
+        case .copyName:
+            copy(pod.name)
+        case .confirmDelete:
+            confirmDelete = shown
+        // Drawn by PinButton and ShareLinkButton, which run themselves.
+        case .pin, .share:
+            break
+        }
+    }
+
+    /// The host deletes and the sheet closes; without a host the sheet deletes and stays.
+    private func deleteConfirmed(_ pod: KubePod) {
+        if let onDelete {
+            onDelete(pod)
+            dismiss()
+        } else {
+            Task { await ownActions.delete(pod, model: model, reload: {}) }
+        }
+    }
+
+    private func loadCatalogue() async {
+        guard let client = model.client else { return }
+        let (asked, backend) = await podActionsClient(model: model, ai: ai)
+        logsBackend = backend
+        do {
+            let list = try await client.podActions(
+                namespace: pod.namespace, name: pod.name, pod: pod.catalogueInput, client: asked)
+            guard !Task.isCancelled else { return }
+            catalogue = .loaded(list, at: Date())
+            // A pod that no longer exists (a link outlived it): its events say why.
+            if list.isGone, path.isEmpty { path = [.events] }
+        } catch {
+            guard !Task.isCancelled else { return }
+            catalogue = .failed(error.localizedDescription)
         }
     }
 
@@ -272,7 +300,7 @@ struct PodLogsSheet: View {
 
     /// Device-only pasteboard: a log can hold secrets.
     private func copy(_ text: String) {
-        UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: text]], options: [.localOnly: true])
+        copyToDevicePasteboard(text)
         message = String(localized: "Copied.")
     }
 }

@@ -386,7 +386,7 @@ func TestPluginUserActionsJoinAccessChecks(t *testing.T) {
 	}
 
 	// A cached answer from before the change is asked again.
-	actionAccess.entries["stale"] = accessEntry{at: time.Now()}
+	actionAccess.entries["stale"] = ttlEntry[kubeActionAccess]{at: time.Now()}
 
 	if err := PluginUserSetEnabled("es-copy", false); err != nil {
 		t.Fatal(err)

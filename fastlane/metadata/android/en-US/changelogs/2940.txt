@@ -1,0 +1,4 @@
+• Choose the clusters to back up on iOS
+• Share a cluster as QR codes on iOS
+• Share a cluster as QR codes and back up chosen clusters
+• Resolve the share QR auth title with stringResource (lint)

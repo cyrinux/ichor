@@ -14,8 +14,10 @@ struct ArgoNetDetails: View {
     let openNode: (NodeRef) -> Void
     /// Deletes the pod: nil once done, else why not.
     let delete: (KubePod) async -> String?
-    /// Opens the pod's logs and actions, the popover closed first; nil where nothing can.
+    /// Opens the pod sheet, the popover closed first; nil where nothing can.
     var openPod: ((KubePod) -> Void)?
+    /// Opens the pod actions menu (the whole catalogue), the popover closed first.
+    var podMenu: ((KubePod) -> Void)?
 
     @Environment(\.openURL) private var openURL
     @State private var confirmDelete = false
@@ -97,6 +99,14 @@ struct ArgoNetDetails: View {
                 Label("Open pod", systemImage: "cube")
             }
             .buttonStyle(.borderedProminent)
+        }
+        if let pod, let podMenu {
+            Button {
+                podMenu(pod)
+            } label: {
+                Label("Pod actions", systemImage: "ellipsis.circle")
+            }
+            .buttonStyle(.bordered)
         }
         if pod != nil {
             Button(role: .destructive) {

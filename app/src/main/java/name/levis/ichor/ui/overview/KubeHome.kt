@@ -92,6 +92,7 @@ import name.levis.ichor.ui.kubeauth.SignInBanner
 import name.levis.ichor.ui.kubeauth.SignInSheet
 import name.levis.ichor.model.KubeSignInInfo
 import name.levis.ichor.model.SignInNeeded
+import name.levis.ichor.model.retrySignsIn
 import name.levis.ichor.model.signInNeeded
 import androidx.compose.runtime.produceState
 import name.levis.ichor.ui.components.pageContent
@@ -225,6 +226,8 @@ fun KubeHomeScreen(
     var showClusters by remember { mutableStateOf(false) }
     var clusterMenu by remember { mutableStateOf(false) }
     var signingIn by remember { mutableStateOf(false) }
+    // Retry on an EKS cluster: the sign-in renews the last IAM Identity Center one at once.
+    var renewing by remember { mutableStateOf(false) }
     var nodeMenu by remember { mutableStateOf<KubeNodeInfo?>(null) }
     var nodeCordon by remember { mutableStateOf<KubeNodeInfo?>(null) }
     val snackbar = remember { SnackbarHostState() }
@@ -367,6 +370,15 @@ fun KubeHomeScreen(
         val banner = kubeSignInBanner(signIn, (state as? UiState.Failed)?.message ?: (state as? UiState.Loaded)?.error)
         config?.activeContext?.let { name ->
             if (signingIn) SignInSheet(context = name, onDismiss = { signingIn = false }, onSignedIn = { signingIn = false })
+            if (renewing) SignInSheet(
+                context = name,
+                onDismiss = { renewing = false },
+                onSignedIn = {
+                    renewing = false
+                    refresh()
+                },
+                renew = true,
+            )
             // An expired "Sign in with Google" token renews by itself; the banner is the fallback.
             GoogleSilentRenewal(name, banner?.needed, onRenewed = refresh)
         }
@@ -396,6 +408,7 @@ fun KubeHomeScreen(
                     signIn = banner,
                     onSignIn = { signingIn = true },
                     onRetry = vm::refresh,
+                    onRenewSignIn = if (retrySignsIn(config?.activeSummary?.signIn.orEmpty())) ({ renewing = true }) else null,
                     argo = argoShown,
                     flux = fluxShown,
                     dataServices = dataShown,
@@ -435,6 +448,8 @@ private fun KubeHomeList(
     signIn: KubeSignInBanner?,
     onSignIn: () -> Unit,
     onRetry: () -> Unit,
+    /** What Retry does instead on a cluster whose session may be over (EKS); null: [onRetry]. */
+    onRenewSignIn: (() -> Unit)?,
     argo: UiState<ArgoStatus>?,
     flux: UiState<FluxStatus>?,
     dataServices: UiState<DataServices>?,
@@ -482,7 +497,7 @@ private fun KubeHomeList(
         cluster?.let { item { KubeCredentialsBanner(it) } }
         signIn?.let { item(key = "sign-in") { SignInBanner(it.method, it.needed, onSignIn) } }
         // The banner says it all when the call failed for want of a sign-in.
-        failure?.takeIf { signIn?.needed == null }?.let { item(key = "failure") { KubeUnreachableCard(it, onRetry) } }
+        failure?.takeIf { signIn?.needed == null }?.let { item(key = "failure") { KubeUnreachableCard(it, onRetry, onRenewSignIn) } }
         cluster?.fingerprint?.takeIf { it.isNotBlank() }?.let { item(key = "since") { SinceLastLookedCard(it) } }
         // The cards, as arranged; a long press on one opens the arrangement.
         layout.visible.forEach { card ->

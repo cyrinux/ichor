@@ -75,6 +75,29 @@ var contractFixtures = []struct {
 	}},
 	// One pod's usage with its containers (the pod sheet); the demo's postgres runs a sidecar.
 	{"kube-top-pod", func() any { return demoTopPod("demo", "postgres-0")() }},
+	// A pod's actions: a demo pod that restarted, with a read-only role (Shell, Port-forward
+	// and Delete refused), every client flag on and a flow source; terminating, so Delete has
+	// its why too. The trim keeps three actions: the ones carrying denied, target and why (the
+	// order is a unit test).
+	{"pod-actions", func() any {
+		i := slices.IndexFunc(demoPods(), func(p kubePod) bool { return p.Name == "worker-6f4b8-uvwxy" })
+		pod := demoPods()[i]
+		pod.Status = "Terminating"
+		access := allowAll("demo")
+		refused := func(verb, resource string) kubeAccess {
+			return kubeAccess{Verb: verb, Resource: resource, Namespace: "demo", Reason: "RBAC: no rule"}
+		}
+		access.Actions["execPod"] = refused("create", "pods/exec")
+		access.Actions["debugPod"] = refused("patch", "pods/ephemeralcontainers")
+		access.Actions["portForwardPod"] = refused("create", "pods/portforward")
+		access.Actions["deletePod"] = refused("delete", "pods")
+		client := podActionsClient{Platform: "android", AI: true, LogsBackend: true}
+
+		l := buildPodActions("demo", pod.Name, podFactsOf(pod, true, true, client), access)
+		l.Actions = slices.DeleteFunc(l.Actions, func(a podAction) bool { return a.ID != "shell" && a.ID != "openOwner" && a.ID != "delete" })
+
+		return l
+	}},
 	{"argocd", func() any { return demoArgoCD(contractNow) }},
 	{"flux", func() any { return demoFlux(contractNow) }},
 	{"alerts", func() any { return groupAMAlerts(demoAMAlerts(contractNow)) }},

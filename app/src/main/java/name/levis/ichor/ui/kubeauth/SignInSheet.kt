@@ -68,6 +68,7 @@ import name.levis.ichor.model.SignInPrompt
 import name.levis.ichor.model.SsoRoleChoice
 import name.levis.ichor.model.credentialsComplete
 import name.levis.ichor.model.fieldSetLabel
+import name.levis.ichor.model.renewalFields
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.copyToClipboard
 import name.levis.ichor.ui.factory
@@ -76,14 +77,17 @@ import name.levis.ichor.ui.theme.LocalStatusColors
 /**
  * Signs the kubeconfig cluster [context] in, in a sheet: the credentials form, or the browser
  * or device-code sign-in. [onSignedIn] follows a sign-in that worked; the sheet then closes.
+ * [renew] submits the last IAM Identity Center sign-in at once, so the AWS page opens by itself.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SignInSheet(context: String, onDismiss: () -> Unit, onSignedIn: () -> Unit) {
+fun SignInSheet(context: String, onDismiss: () -> Unit, onSignedIn: () -> Unit, renew: Boolean = false) {
     val app = LocalContext.current.applicationContext as TalosApp
     // A Teleport proxy's other clusters open in the same sheet.
     var shown by rememberSaveable(context) { mutableStateOf(context) }
     var startWhenReady by remember { mutableStateOf(false) }
+    // Once: a renewal that failed shows its form and error, not the AWS page again.
+    var renewWhenReady by remember { mutableStateOf(renew) }
     val vm: SignInViewModel = viewModel(key = "kube-sign-in-$shown", factory = factory { SignInViewModel(app.kubeAuthRepository, shown, onBrowserDone = app::bringToFront) })
     val state by vm.state.collectAsStateWithLifecycle()
 
@@ -100,6 +104,11 @@ fun SignInSheet(context: String, onDismiss: () -> Unit, onSignedIn: () -> Unit) 
         if (startWhenReady && state is SignInUi.Ready) {
             startWhenReady = false
             vm.startSignIn()
+        }
+        val ready = state as? SignInUi.Ready
+        if (renewWhenReady && ready != null) {
+            renewWhenReady = false
+            ready.info.renewalFields()?.let { vm.submit(it, ready.info.values) }
         }
     }
 

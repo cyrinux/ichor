@@ -78,6 +78,34 @@ jobs:
           prefix: go-${{ runner.os }}-
           keep: ${{ steps.toolchain.outputs.go-cache-key }}
 
+  # The store lanes release.yml calls parse and are listed, without credentials (the same as
+  # `just play-lanes`). Its own job, so installing fastlane does not lengthen the check.
+  fastlane-lanes:
+    name: Fastlane lanes
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.workflow }}-fastlane-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+        with:
+          ruby-version: "3.4"
+
+      - name: Fastfile syntax and lanes
+        run: |
+          gem install --no-document fastlane -v '>= 2.240'
+          ruby -c fastlane/Fastfile
+          ruby -c fastlane/Appfile
+          lanes="$(fastlane lanes)"
+          echo "$lanes"
+          for lane in "android upload" "android validate"; do
+            printf '%s\n' "$lanes" | command grep -q -- "$lane" || { echo "missing lane: $lane" >&2; exit 1; }
+          done
+
   debug:
     name: Debug APK
     runs-on: ubuntu-latest

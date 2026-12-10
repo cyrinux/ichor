@@ -150,7 +150,6 @@
         <a data-i18n href="#screens">Screens</a>
         <a data-i18n href="#features">Features</a>
         <a data-i18n href="#access">Access</a>
-        <a data-i18n href="#beta">Beta</a>
         <a data-i18n href="#install">Install</a>
         <a data-i18n href="#faq">FAQ</a>
       </nav>
@@ -202,7 +201,8 @@
                   <h3>Anything else</h3>
                   <p>
                     A client certificate, a ServiceAccount token, or OIDC with
-                    kubelogin, in the browser or with a device code. k3s, RKE2,
+                    kubelogin, in the browser or with a device code. Teleport,
+                    an SSH bastion or the kubeconfig's proxy. k3s, RKE2,
                     kubeadm, OpenShift: if kubectl reaches it, so does Ichor.
                   </p>
                 </li>
@@ -234,6 +234,7 @@
             <li><a href="#kubeconfig">OIDC · kubelogin</a></li>
             <li><a href="#kubeconfig">Client certificate</a></li>
             <li><a href="#kubeconfig">ServiceAccount token</a></li>
+            <li><a href="#kubeconfig">Teleport · SSH bastion</a></li>
             <li><a href="#argocd">Argo CD</a></li>
             <li><a href="#gitops">Flux</a></li>
             <li><a href="#crds">Argo Rollouts</a></li>
@@ -248,6 +249,9 @@
             <li><a href="#velero">Velero</a></li>
             <li><a href="#policies">Kyverno · Gatekeeper</a></li>
             <li><a href="#alertmanager">Alertmanager</a></li>
+            <li><a href="#new">PagerDuty · Grafana IRM</a></li>
+            <li><a href="#new">Loki · VictoriaLogs</a></li>
+            <li><a href="#new">Hetzner · OVHcloud · Scaleway</a></li>
             <li><a href="#plugins">Any CRD, as a plugin</a></li>
           </ul>
 
@@ -261,8 +265,127 @@
         </section>
 
         <section id="new" aria-labelledby="new-title">
-          <p class="eyebrow">New in 1.22 to 1.41</p>
+          <p class="eyebrow">New in 1.42 to 1.77</p>
           <h2 id="new-title">
+            Build the cluster, reach it anywhere, hear about it first.
+          </h2>
+          <p class="intro">
+            A new Talos cluster from a machine booted from the ISO, nodes at six
+            cloud hosts, Teleport and SSH bastions, alerts pushed from your own
+            cluster, on-call pages acknowledged from the notification, and an
+            AI that explains a failing pod and turns its fix into a runbook.
+          </p>
+
+          <ul class="alsonew" aria-label="New">
+            <li>
+              <h3>A new cluster, from the phone</h3>
+              <p>
+                Turn a machine booted from the Talos ISO into the first control
+                plane of a new cluster, or create it at Hetzner with nothing but
+                the phone. Add nodes at Hetzner, OVHcloud, AWS, Azure, Google
+                Cloud or Scaleway, with the price shown first and the Talos
+                image made from the phone.
+              </p>
+            </li>
+            <li>
+              <h3>Managed node groups</h3>
+              <p>
+                EKS managed node groups and GKE node pools on the Autoscaling
+                screen. Resize an EKS node group, upgrade it, or move its
+                control plane up one minor, from the phone.
+              </p>
+            </li>
+            <li>
+              <h3>Teleport, SSH bastions and proxies</h3>
+              <p>
+                Sign in to a Teleport proxy with SSO and add its clusters by
+                name. Reach an API server or a Talos cluster through an SSH
+                bastion with a pinned host key, or through the HTTP or SOCKS5
+                proxy of the kubeconfig.
+              </p>
+            </li>
+            <li>
+              <h3>Alerts pushed, and kept quiet at night</h3>
+              <p>
+                ichor-relay pushes Alertmanager alerts to paired phones within
+                seconds. Quiet hours, a minimum severity and a digest per
+                cluster; flapping alerts folded, critical ones repeated until
+                acknowledged, and a warning before a node runs out of memory.
+              </p>
+            </li>
+            <li>
+              <h3>On call, from the notification</h3>
+              <p>
+                PagerDuty and Grafana IRM: an alert shows its open incident,
+                and its sheet or notification acknowledges or resolves it.
+              </p>
+            </li>
+            <li>
+              <h3>Ask the AI what broke</h3>
+              <p>
+                Explain a failing pod, a firing alert or a checkup finding,
+                with Claude, an OpenAI model, a model downloaded to the phone or
+                the cluster's own Ollama. Names are masked, tokens stripped, and
+                the fix becomes a runbook you review and confirm.
+              </p>
+            </li>
+            <li>
+              <h3>Logs you can search</h3>
+              <p>
+                Search Loki or VictoriaLogs with a label picker and saved
+                queries. Read every pod of a workload at once, see the top
+                repeated messages, with ANSI colours and logrus or zerolog
+                levels drawn.
+              </p>
+            </li>
+            <li>
+              <h3>Updates, as pull requests</h3>
+              <p>
+                The images and charts the cluster runs that have a newer
+                version, with the file and line that pin them. Select several
+                and open one pull request, or propose a Renovate or Dependabot
+                configuration.
+              </p>
+            </li>
+            <li>
+              <h3>Talos 1.15, node by node</h3>
+              <p>
+                Talos virtual machines and containers run without Kubernetes,
+                native BGP sessions, the switch and port of each cable from
+                LLDP, etcd membership, NUMA nodes. Browse a node's files, rotate
+                the cluster CA and export its secrets.yaml.
+              </p>
+            </li>
+            <li>
+              <h3>Your tunnels and exposures</h3>
+              <p>
+                What Tailscale exposes on the tailnet, and plugins for
+                Cloudflare Tunnel, NetBird, Twingate, ngrok and draino, shown
+                only when their operator is installed.
+              </p>
+            </li>
+            <li>
+              <h3>The wrist and the home screen</h3>
+              <p>
+                A Wear OS and an Apple Watch app with each cluster and its
+                nodes, a fleet widget, a Quick Settings tile, and running
+                operations as a Live Update on Android 16.
+              </p>
+            </li>
+            <li>
+              <h3>Share, back up, lock down</h3>
+              <p>
+                Share a cluster with another phone as QR codes, back up only
+                the clusters you choose, tag clusters, and let a panic app such
+                as Ripple lock Ichor or delete its configs.
+              </p>
+            </li>
+          </ul>
+        </section>
+
+        <section id="new-1-41" aria-labelledby="new-1-41-title">
+          <p class="eyebrow">New in 1.22 to 1.41</p>
+          <h2 id="new-1-41-title">
             Your operators, your Git, your day two. All on the phone.
           </h2>
           <p class="intro">
@@ -1575,79 +1698,6 @@ kubectl label cronjob wipe-staging ichor.levis.name/trigger=false</code></pre>
           </p>
         </section>
 
-        <section id="beta" aria-labelledby="beta-title">
-          <h2 id="beta-title">Become a Play Store beta tester</h2>
-          <p class="intro">
-            Ichor is in closed testing on Google Play before it goes public.
-            Only accounts on the tester list can install it, so it takes two
-            steps.
-          </p>
-          <ol class="steps">
-            <li>
-              <h3>Get on the tester list</h3>
-              <p>
-                Join the testers on <a href="https://discord.com/channels/1557446655312404500/1557446751869214810">Discord</a>, or send the email of the Google
-                account your phone uses for the Play Store.
-              </p>
-              <form
-                class="site-form"
-                id="beta-form"
-                action="mailto:ichorformobile@proton.me?subject=Ichor%20Play%20Store%20beta"
-                method="post"
-                enctype="text/plain">
-                <div class="field">
-                  <label for="beta-name">Name</label>
-                  <input id="beta-name" name="name" type="text" autocomplete="name" />
-                </div>
-                <div class="field">
-                  <label for="beta-email">Google account email</label>
-                  <input
-                    id="beta-email"
-                    name="email"
-                    type="email"
-                    autocomplete="email"
-                    required />
-                </div>
-                <div class="field wide">
-                  <label for="beta-device">Phone and Android version</label>
-                  <input id="beta-device" name="device" type="text" />
-                </div>
-                <div class="field wide">
-                  <label for="beta-message">Message</label>
-                  <textarea id="beta-message" name="message"></textarea>
-                </div>
-                <div class="field wide">
-                  <div class="actions">
-                    <button class="button primary" type="submit">Send by mail</button>
-                  </div>
-                  <p class="note">
-                    This opens your mail app with the message ready to send to
-                    <a href="mailto:ichorformobile@proton.me" translate="no"
-                      >ichorformobile@proton.me</a
-                    >; nothing goes through this site.
-                  </p>
-                </div>
-              </form>
-            </li>
-            <li>
-              <h3>Install from Google Play</h3>
-              <p>
-                Once your account is on the list, open the Play Store link on
-                your Android phone and install Ichor.
-              </p>
-              <div class="actions">
-                <a class="button primary" data-i18n href="https://play.google.com/store/apps/details?id=name.levis.ichor"
-                  >Open in Google Play</a
-                >
-              </div>
-              <p class="note">
-                Not on your phone?
-                <a href="https://play.google.com/apps/internaltest/4700386183016339646">Join the test on the web</a>
-                with the same Google account.
-              </p>
-            </li>
-          </ol>
-        </section>
         <section id="plugin-request" aria-labelledby="plugin-request-title">
           <h2 id="plugin-request-title">Ask for a plugin from its CRD</h2>
           <p class="intro">
@@ -1713,9 +1763,8 @@ talosctl --talosconfig talosconfig-phone config node &lt;node-1&gt; &lt;node-2&g
             <li>
               <h3>Install the app</h3>
               <p>
-                On Android, join the
-                <a href="#beta">Play Store beta</a> and install Ichor from
-                Google Play.
+                On Android, install Ichor from
+                <a href="https://play.google.com/store/apps/details?id=name.levis.ichor">Google Play</a>.
               </p>
             </li>
             <li>
@@ -1731,11 +1780,11 @@ talosctl --talosconfig talosconfig-phone config node &lt;node-1&gt; &lt;node-2&g
             <div>
               <h3>Android</h3>
               <p>
-                Android 8 and later, from Google Play while Ichor is in beta.
-                Updates come through the Play Store.
+                Android 8 and later, from Google Play. Updates come through
+                the Play Store.
               </p>
-              <a class="button" data-i18n href="#beta"
-                >Join the beta</a
+              <a class="button" data-i18n href="https://play.google.com/store/apps/details?id=name.levis.ichor"
+                >Open in Google Play</a
               >
             </div>
             <div>
@@ -1882,14 +1931,14 @@ talosctl --talosconfig talosconfig-phone config node &lt;node-1&gt; &lt;node-2&g
         <section class="end" id="get-it" aria-labelledby="cta-title">
           <h2 id="cta-title">Your cluster has a pulse. Carry it with you.</h2>
           <div class="badges">
-          <a class="badge" href="features.html#beta">
+          <a class="badge" href="https://play.google.com/store/apps/details?id=name.levis.ichor">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#00d7fe" d="M3.6 1.8 13.4 12 3.6 22.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1Z" />
               <path fill="#ffce00" d="m16.8 15.4-3.4-3.4 3.4-3.4 3.9 2.2c1 .6 1 1.8 0 2.4l-3.9 2.2Z" />
               <path fill="#ff3a44" d="M16.8 15.4 13.4 12 3.6 22.2c.4.2.9.2 1.4-.1l11.8-6.7Z" />
               <path fill="#00f076" d="M16.8 8.6 5 1.9c-.5-.3-1-.3-1.4-.1L13.4 12l3.4-3.4Z" />
             </svg>
-            <span data-i18n><small>BETA ON</small><strong>Google Play</strong></span>
+            <span data-i18n><small>GET IT ON</small><strong>Google Play</strong></span>
           </a>
           <a class="badge" href="https://github.com/cyrinux/ichor/releases/latest">
             <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
@@ -1899,11 +1948,6 @@ talosctl --talosconfig talosconfig-phone config node &lt;node-1&gt; &lt;node-2&g
             <span data-i18n><small>DOWNLOAD FOR</small><strong>iPhone</strong></span>
           </a>
         </div>
-          <p class="call">
-          Looking for <strong>Play Store beta testers</strong>: join on
-          <a href="https://discord.com/channels/1557446655312404500/1557446751869214810">Discord</a> or
-          <a href="#beta">sign up by mail</a>.
-        </p>
         </section>
 
         <section id="support" aria-labelledby="support-title">
@@ -2021,29 +2065,6 @@ talosctl --talosconfig talosconfig-phone config node &lt;node-1&gt; &lt;node-2&g
     <script src="site.js"></script>
     <script src="copy.js"></script>
     <script>
-      // The beta form has no server: it writes the mail and hands it to the mail app.
-      var betaForm = document.getElementById("beta-form");
-      if (betaForm) {
-        betaForm.addEventListener("submit", function (event) {
-          event.preventDefault();
-          var value = function (id) {
-            return document.getElementById(id).value.trim();
-          };
-          var body = [
-            "Name: " + value("beta-name"),
-            "Google account: " + value("beta-email"),
-            "Phone and Android version: " + value("beta-device"),
-            "",
-            value("beta-message"),
-          ].join("\n");
-          location.href =
-            "mailto:ichorformobile@proton.me?subject=" +
-            encodeURIComponent("Ichor Play Store beta") +
-            "&body=" +
-            encodeURIComponent(body);
-        });
-      }
-
       // The plugin request form opens GitHub's prefilled issue form: the same link the
       // browser builds without the script, plus the title, without the empty fields.
       var pluginForm = document.getElementById("plugin-form");

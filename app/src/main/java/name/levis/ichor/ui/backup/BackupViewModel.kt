@@ -56,10 +56,11 @@ class BackupViewModel(private val manager: BackupManager) : ViewModel() {
         _state.value = BackupState.NewPassphrase
     }
 
-    fun seal(seal: BackupSeal, includeSecrets: Boolean = false) {
+    /** [clusters]: the context names to back up, null for every cluster. */
+    fun seal(seal: BackupSeal, includeSecrets: Boolean = false, clusters: Set<String>? = null) {
         _state.value = BackupState.Sealing
         viewModelScope.launch {
-            _state.value = runCatching { manager.create(seal, includeSecrets) }.fold(
+            _state.value = runCatching { manager.create(seal, includeSecrets, clusters) }.fold(
                 onSuccess = { BackupState.ReadyToSave(it, seal.format, recipientsOnly = seal is BackupSeal.AgeRecipients) },
                 onFailure = { BackupState.Failed(it.uiText()) },
             )

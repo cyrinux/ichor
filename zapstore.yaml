@@ -1,0 +1,13 @@
+# Zapstore listing (https://zapstore.dev), published by the zapstore job of
+# .github/workflows/release.yml with zsp. The listing is the FOSS build
+# (name.levis.ichor.foss): the signed arm64 APK of each GitHub release. Name, descriptions,
+# icon and screenshots come from fastlane/metadata/android, the notes from the release.
+repository: https://github.com/cyrinux/ichor
+release_source: https://github.com/cyrinux/ichor
+release_filter: '^v[0-9]+\.[0-9]+\.[0-9]+$'
+# Zapstore takes arm64-v8a only; the anchor leaves out the -unsigned and wear APKs.
+match: '^ichor-v[0-9.]+-arm64-v8a\.apk$'
+license: Apache-2.0
+website: https://cyrinux.github.io/ichor/
+tags: [kubernetes, devops, monitoring]
+metadata_sources: [fastlane, github]

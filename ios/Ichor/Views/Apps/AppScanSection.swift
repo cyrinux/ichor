@@ -9,17 +9,17 @@ struct AppScanSection: View {
     let target: ImageScanTarget
     /// Why what to scan could not be read (a workload's images), shown first.
     let targetError: String?
-    /// Opens a pod of the report: the sheet presenting it closes first. Nil: plain pod names.
-    let openPod: ((Route) -> Void)?
+    /// The report's pods open their pod sheet (a `podActionsHost` above); false: plain pod names.
+    let opensPods: Bool
 
-    init(app: InventoryApp, openPod: ((Route) -> Void)? = nil) {
-        self.init(target: ImageScanTarget(app: app), openPod: openPod)
+    init(app: InventoryApp, opensPods: Bool = false) {
+        self.init(target: ImageScanTarget(app: app), opensPods: opensPods)
     }
 
-    init(target: ImageScanTarget, targetError: String? = nil, openPod: ((Route) -> Void)? = nil) {
+    init(target: ImageScanTarget, targetError: String? = nil, opensPods: Bool = false) {
         self.target = target
         self.targetError = targetError
-        self.openPod = openPod
+        self.opensPods = opensPods
     }
 
     @Environment(AppModel.self) private var model
@@ -69,7 +69,7 @@ struct AppScanSection: View {
                     }
                     NavigationLink {
                         ImageScanReportView(
-                            report: current, reportJSON: scan.reportJSON, appName: target.name, openPod: openPod)
+                            report: current, reportJSON: scan.reportJSON, appName: target.name, opensPods: opensPods)
                     } label: {
                         Label("View", systemImage: "doc.text.magnifyingglass")
                     }
@@ -85,7 +85,8 @@ struct AppScanSection: View {
                     SeverityChips(summary: report.summary)
                     Text(verbatim: reportSourceText(report)).font(.caption).foregroundStyle(.secondary)
                     NavigationLink {
-                        ImageScanReportView(report: report, reportJSON: "", appName: target.name, openPod: openPod)
+                        ImageScanReportView(
+                            report: report, reportJSON: "", appName: target.name, opensPods: opensPods)
                     } label: {
                         Label("Open report", systemImage: "doc.text.magnifyingglass")
                     }

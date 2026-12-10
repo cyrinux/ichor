@@ -10,9 +10,9 @@ struct ImageScanReportView: View {
     /// The core's own report ("" for the operator's, encoded again for the export).
     let reportJSON: String
     let appName: String
-    /// Opens a pod running an image: the presenter closes its sheet, then pushes the route. Nil:
-    /// the pods are plain text.
-    var openPod: ((Route) -> Void)?
+    /// A pod running an image opens its pod sheet, a long press its actions (a `podActionsHost`
+    /// above); false: the pods are plain text.
+    var opensPods = false
 
     @State private var fixableOnly = true
     @State private var newOnly = false
@@ -53,7 +53,7 @@ struct ImageScanReportView: View {
                 }
             }
             ForEach(Array(report.images.enumerated()), id: \.offset) { _, image in
-                ImageSection(image: image, filter: filter, openPod: openPod)
+                ImageSection(image: image, filter: filter, opensPods: opensPods)
             }
         }
         .themedBackground()
@@ -91,11 +91,11 @@ struct ImageScanReportView: View {
 }
 
 /// One image: its name, OS and digest, pods, then its counts and findings, or why it was not scanned.
-/// With `openPod`, each pod ("namespace/pod") is a row that opens its logs and actions.
+/// With `opensPods`, each pod ("namespace/pod") is a row that opens its pod sheet.
 private struct ImageSection: View {
     let image: ScannedImage
     let filter: VulnFilter
-    let openPod: ((Route) -> Void)?
+    let opensPods: Bool
 
     var body: some View {
         Section {
@@ -107,9 +107,9 @@ private struct ImageSection: View {
                 Text("Previous scan \(dateTimeText(image.previousScannedAt))").font(.caption).foregroundStyle(
                     .secondary)
             }
-            if let openPod {
+            if opensPods {
                 ForEach(image.pods, id: \.self) { pod in
-                    ImagePodRow(value: pod, open: openPod)
+                    ImagePodRow(value: pod)
                 }
             } else if !image.pods.isEmpty {
                 Text("Pods: \(image.pods.joined(separator: ", "))").font(.caption).foregroundStyle(.secondary)
@@ -143,11 +143,10 @@ private struct ImageSection: View {
     }
 }
 
-/// "Pod" and a pod running the image ("namespace/pod"), which opens it; plain when the value is
-/// not one.
+/// "Pod" and a pod running the image ("namespace/pod"), which opens its pod sheet; plain when
+/// the value is not one.
 private struct ImagePodRow: View {
     let value: String
-    let open: (Route) -> Void
 
     var body: some View {
         let line = LabeledContent("Pod") {
@@ -155,7 +154,7 @@ private struct ImagePodRow: View {
         }
         .font(.caption)
         if let ref = PodRef(path: value) {
-            PodLink(namespace: ref.namespace, name: ref.name, open: open) {
+            PodLink(namespace: ref.namespace, name: ref.name) {
                 line
             }
         } else {

@@ -256,9 +256,6 @@ class ConfigRepository(
         added.context
     }
 
-    /** The position of the context on screen (contexts keep their order whether masked or not). */
-    fun activeIndex(): Int = _config.value?.let { it.summary.indexOf(it.activeContext) } ?: -1
-
     /**
      * Removes the cluster [name] (a context and its credentials) from the config holding it,
      * showing its neighbour if it was the active one. Removing the last one deletes the

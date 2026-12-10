@@ -22,6 +22,14 @@ enum class KubeAction(val wire: String) {
     SANITIZE_PODS("sanitizePods"),
     EXEC_POD("execPod"),
     DEBUG_POD("debugPod"),
+    /** A pod's log and its previous run's (get pods/log). */
+    POD_LOGS("podLogs"),
+    /** A pod's events (list events). */
+    POD_EVENTS("podEvents"),
+    /** A port-forward to a pod (create pods/portforward). */
+    PORT_FORWARD_POD("portForwardPod"),
+    /** A pod's YAML (get pods). */
+    GET_POD("getPod"),
     DEBUG_NODE("debugNode"),
     SUSPEND_CRON_JOB("suspendCronJob"),
     TRIGGER_CRON_JOB("triggerCronJob"),

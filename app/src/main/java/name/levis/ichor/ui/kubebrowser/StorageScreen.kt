@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import name.levis.ichor.ui.pod.PodLinkText
 import name.levis.ichor.ui.design.IchorAssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -49,7 +50,6 @@ import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.UsageBar
 import name.levis.ichor.ui.factory
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.ui.workloads.PodLinkText
 import name.levis.ichor.util.formatBytes
 
 /** The claims of a namespace (null for every one), with their volume, pods and fill. */

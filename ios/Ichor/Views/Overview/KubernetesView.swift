@@ -194,7 +194,7 @@ struct KubernetesView: View {
             // Clean up dead pods for the namespace listed (every namespace when none is picked).
             case .pods:
                 PodsList(
-                    list: pods, control: scopeControl, query: query, onFlows: podFlows, focus: focus,
+                    list: pods, control: scopeControl, query: query, focus: focus,
                     onCleanUp: { sanitizing = true })
             case .cronJobs: CronJobsList(list: cronJobs, control: scopeControl, query: query, focus: focus)
             case .network: NetPerfView(session: netPerf)
@@ -324,12 +324,6 @@ struct KubernetesView: View {
         let listed = try? await client.namespaces()
         guard !Task.isCancelled else { return }
         namespaces = listed
-    }
-
-    /// Opens a pod's live flows from the Pods list: with Cilium only.
-    private var podFlows: ((KubePod) -> Void)? {
-        guard cilium?.installed == true else { return nil }
-        return { pod in netScreen = .flows(HubbleFilter(namespace: pod.namespace, pod: pod.name)) }
     }
 }
 

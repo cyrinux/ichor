@@ -228,6 +228,26 @@ func sessionCredentials(state kubeAuthState, prefix string) (awsCredentials, boo
 	return awsCredentials{state.session(prefix + "Key"), state.session(prefix + "Secret"), state.session(prefix + "Token")}, true
 }
 
+// withoutSessionCredentials is state without the credentials cached under prefixes.
+func withoutSessionCredentials(state kubeAuthState, prefixes ...string) kubeAuthState {
+	cleared := map[string]string{}
+
+	for _, p := range prefixes {
+		for _, k := range []string{"Key", "Secret", "Token", "Expiry"} {
+			cleared[p+k] = ""
+		}
+	}
+
+	return state.withSession(cleared)
+}
+
+// refused drops the role credentials the API server's refused token was signed with: the next
+// token asks IAM Identity Center for them again, which says so when its session is over. The
+// keys entered by hand are kept: they are what the user gave.
+func (m *eksMethod) refused(state kubeAuthState) kubeAuthState {
+	return withoutSessionCredentials(state, "role", "assumed")
+}
+
 func withSessionCredentials(state kubeAuthState, prefix string, c awsCredentials, expiry time.Time) kubeAuthState {
 	return state.withSession(map[string]string{
 		prefix + "Key": c.accessKeyID, prefix + "Secret": c.secretAccessKey, prefix + "Token": c.sessionToken,

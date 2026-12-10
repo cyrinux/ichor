@@ -1,6 +1,5 @@
 package name.levis.ichor.ui.nav
 
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
@@ -37,8 +36,6 @@ import name.levis.ichor.ui.health.HealthScreen
 import name.levis.ichor.ui.images.ImagesScreen
 import name.levis.ichor.ui.issueconfig.IssueConfigScreen
 import name.levis.ichor.ui.rotateca.RotateCAScreen
-import name.levis.ichor.ui.kubebrowser.KubeLinks
-import name.levis.ichor.ui.kubebrowser.LocalKubeLinks
 import name.levis.ichor.ui.kubespan.KubeSpanScreen
 import name.levis.ichor.ui.logs.LogsScreen
 import name.levis.ichor.ui.machineconfig.MachineConfigScreen
@@ -68,7 +65,7 @@ import name.levis.ichor.ui.node.NodeFilesScreen
 import name.levis.ichor.ui.upgrade.UpgradeScreen
 
 /** The Talos screens: a node and its tabs, logs, storage, resources, shells, events, KubeSpan, etcd, health. */
-internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp, kubeLinks: KubeLinks) {
+internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
     composable(Routes.NODES, arguments = listOf(navArgument("filter") { type = NavType.StringType; defaultValue = "" })) { entry ->
         // The overview's data and refresh: only ever opened from it, so it is below on the stack.
         val home = remember(entry) { nav.getBackStackEntry(Routes.OVERVIEW) }
@@ -135,18 +132,16 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp, k
     ) { entry ->
         val addr = entry.arguments?.getString("addr").orEmpty()
         val host = entry.arguments?.getString("host") ?: addr
-        CompositionLocalProvider(LocalKubeLinks provides kubeLinks, LocalOpenPod provides nav::openPod) {
-            NodeTabsScreen(
-                node = addr,
-                hostname = host,
-                initialTab = entry.arguments?.getInt("tab") ?: 0,
-                onBack = { nav.popBackStack() },
-                onLogs = { service -> nav.navigate(Routes.logs(addr, host, service)) },
-                onContainerLogs = { c ->
-                    nav.navigate(Routes.containerLogs(addr, host, c.namespace, c.id, containerLogTitle(c), containerLogSubtitle(c)))
-                },
-            )
-        }
+        NodeTabsScreen(
+            node = addr,
+            hostname = host,
+            initialTab = entry.arguments?.getInt("tab") ?: 0,
+            onBack = { nav.popBackStack() },
+            onLogs = { service -> nav.navigate(Routes.logs(addr, host, service)) },
+            onContainerLogs = { c ->
+                nav.navigate(Routes.containerLogs(addr, host, c.namespace, c.id, containerLogTitle(c), containerLogSubtitle(c)))
+            },
+        )
     }
     composable(
         Routes.MACHINE_CONFIG,

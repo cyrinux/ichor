@@ -15,15 +15,21 @@ enum AppBackup {
     /// and Git tokens go in only with `includeSecrets`. The payload is never logged.
     /// As an age file (`format` .age), it is sealed with either `passphrase` or `recipients`
     /// (age1… public keys, one per line), the other one empty.
+    /// `clusters` (context names) keeps only those clusters and their options; nil keeps them all.
     static func create(
         model: AppModel, ai: AISettings, gitHosts: GitHostStore, passphrase: String,
         includeSecrets: Bool, format: BackupFileFormat = .ichor,
-        recipients: String = ""
+        recipients: String = "", clusters: Set<String>? = nil
     ) async throws -> Data {
         guard model.hasConfig, let summary = model.summary else {
             throw TalosError(message: String(localized: "No talosconfig is stored."))
         }
-        let fingerprints = summary.contexts.map(\.fingerprint)
+        let contexts = backupContexts(summary.contexts, keeping: clusters)
+        guard !contexts.isEmpty else {
+            throw TalosError(message: String(localized: "Choose at least one cluster to back up."))
+        }
+        let configs = try await backupConfigs(model: model, contexts: contexts, all: summary.contexts.count)
+        let fingerprints = contexts.map(\.fingerprint)
         let aiBackup = await ai.backup(includeKeys: includeSecrets)
         // The pull requests opened from the phone: format 4 only when there are some.
         let proposals = backupProposals(model.git.proposals, fingerprints: fingerprints)
@@ -35,9 +41,9 @@ enum AppBackup {
             format: backupPayloadFormat(hasProposals: proposals != nil, hasPlugins: plugins != nil),
             platform: "ios",
             createdAt: Int64(Date().timeIntervalSince1970),
-            talosconfig: model.yaml ?? "",
-            kubeconfig: model.kubeYAML,
-            activeContextIndex: summary.contexts.firstIndex { $0.name == model.activeContext },
+            talosconfig: configs.talos,
+            kubeconfig: configs.kube,
+            activeContextIndex: contexts.firstIndex { $0.name == model.activeContext },
             settings: backupSettings(model: model, fingerprints: fingerprints),
             clusters: backupClusters(
                 fingerprints: fingerprints,
@@ -52,7 +58,9 @@ enum AppBackup {
                 oncallSet: Set(fingerprints.filter { OnCallStore.read($0).isSet }),
                 tags: model.clusterTags
             ),
-            kubeAuth: backupKubeAuth(fingerprints: model.signInFingerprints),
+            kubeAuth: backupKubeAuth(
+                fingerprints: authStoreFingerprints(
+                    talos: contexts.filter { !$0.isKube }, kube: contexts.filter(\.isKube))),
             // iOS pins nothing in screenshot mode: the stored pins are all of the real scope.
             pins: backupPins(fingerprints: fingerprints) { PinStore.shared.pins(for: $0) },
             gitHosts: gitHosts.hosts.isEmpty ? nil : gitHosts.hosts,
@@ -186,6 +194,18 @@ enum AppBackup {
         BackgroundMonitor.storageThresholds = StorageThresholds(
             warn: settings?.storageWarnPercent ?? current.warn,
             crit: settings?.storageCriticalPercent ?? current.crit)
+    }
+
+    /// The stored talosconfig and kubeconfig, or (some of the `all` clusters chosen) only the
+    /// contexts of `contexts`: a store left with none of them is "" (talosconfig) or nil.
+    private static func backupConfigs(model: AppModel, contexts: [ContextSummary], all: Int) async throws
+        -> (talos: String, kube: String?)
+    {
+        guard contexts.count < all else { return (model.yaml ?? "", model.kubeYAML) }
+        let names = backupContextNamesJSON(contexts)
+        let talos = try await TalosClient.keepTalosContexts(stored: model.yaml ?? "", namesJSON: names)
+        let kube = try await TalosClient.keepKubeContexts(stored: model.kubeYAML ?? "", namesJSON: names)
+        return (talos, kube.isEmpty ? nil : kube)
     }
 
     /// The sign-ins of the kubeconfig and Omni clusters as a backup keeps them (what the user entered,

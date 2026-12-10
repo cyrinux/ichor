@@ -72,12 +72,21 @@ internal fun newBackupSeal(input: NewBackupInput): BackupSeal = when {
     else -> BackupSeal.AgePassphrase(input.passphrase)
 }
 
-/** Asks the file format, the passphrase or age keys, and whether the secrets go in, for a new backup. */
+/**
+ * Asks the clusters to back up (when there are several), the file format, the passphrase or age
+ * keys, and whether the secrets go in, for a new backup. [onConfirm] gets the cluster names, null for all.
+ */
 @Composable
-internal fun NewBackupDialog(onConfirm: (BackupSeal, Boolean) -> Unit, onDismiss: () -> Unit) {
+internal fun NewBackupDialog(
+    clusters: List<BackupClusterChoice>,
+    onConfirm: (BackupSeal, Boolean, Set<String>?) -> Unit,
+    onDismiss: () -> Unit,
+) {
     var input by remember { mutableStateOf(NewBackupInput()) }
     // Off by default, asked again for every backup.
     var includeSecrets by remember { mutableStateOf(false) }
+    // Every cluster by default: the backup as it always was.
+    var selected by remember { mutableStateOf(clusters.map { it.name }.toSet()) }
     val error = newBackupError(input)
     val showError = if (input.usesRecipients) input.recipients.isNotBlank() else input.again.isNotEmpty()
     IchorAlertDialog(
@@ -85,6 +94,7 @@ internal fun NewBackupDialog(onConfirm: (BackupSeal, Boolean) -> Unit, onDismiss
         title = { Text(stringResource(R.string.backup_create_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (clusters.size > 1) BackupClusterPicker(clusters, selected) { selected = it }
                 Text(stringResource(R.string.backup_format), style = MaterialTheme.typography.labelLarge)
                 Column(Modifier.selectableGroup()) {
                     ChoiceRow(input.format == BackupFileFormat.ICHOR, stringResource(R.string.backup_format_ichor)) {
@@ -114,7 +124,10 @@ internal fun NewBackupDialog(onConfirm: (BackupSeal, Boolean) -> Unit, onDismiss
             }
         },
         confirmButton = {
-            IchorTextButton(onClick = { onConfirm(newBackupSeal(input), includeSecrets) }, enabled = error == null) {
+            IchorTextButton(
+                onClick = { onConfirm(newBackupSeal(input), includeSecrets, backupSelectionOf(clusters, selected)) },
+                enabled = error == null && (clusters.isEmpty() || selected.isNotEmpty()),
+            ) {
                 Text(stringResource(R.string.backup_create_confirm))
             }
         },

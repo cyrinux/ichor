@@ -7,7 +7,8 @@ import IchorCore
 /// (numbered, searchable, copy and share) without managedFields, and Edit when the kind may be
 /// updated. A Secret's
 /// values stay hidden until asked for, behind Face ID / the passcode when the app lock is on,
-/// and it cannot be edited while they are hidden. A pod also opens its logs and a port-forward.
+/// and it cannot be edited while they are hidden. A pod also has "Pod actions": the pod actions
+/// menu of the pod component, its whole catalogue (logs, shell, port forward, live flows…).
 /// A pod or a Deployment, StatefulSet or DaemonSet scans its images (KubeObjectScanSection).
 /// Delete confirms with what the deletion would touch, then goes back (`onDeleted` first).
 struct KubeObjectView: View {
@@ -39,8 +40,6 @@ struct KubeObjectView: View {
     @State private var query = ""
     @State private var message: String?
     @State private var editing: KubeEditTarget?
-    @State private var logsPod: KubePod?
-    @State private var forwarding = false
     @State private var confirmingDelete = false
     @State private var scaling = false
     /// What refuses the scale, once asked; nil while asking, when allowed, unknown or not scalable.
@@ -87,7 +86,6 @@ struct KubeObjectView: View {
                 }
             }
         }
-        .sheet(item: $logsPod) { PodLogsSheet(pod: $0) }
         .sheet(isPresented: $confirmingDelete, onDismiss: leaveIfDeleted) {
             KubeObjectDeleteSheet(resource: resource, namespace: namespace, name: name, denial: deleteDenial) {
                 deleted = true
@@ -101,15 +99,14 @@ struct KubeObjectView: View {
                 }
             }
         }
-        .navigationDestination(isPresented: $forwarding) {
-            PortForwardView(namespace: namespace, pod: name)
-        }
         .messageAlert($message)
         .task(id: "\(kubeNamespacesKey(model))|\(reveal)") { await load() }
         .task(id: kubeNamespacesKey(model)) { await loadSummary() }
         .task(id: "\(kubeNamespacesKey(model))|\(scenePhase == .active)") { await followSummary() }
         .task(id: kubeNamespacesKey(model)) { await loadDeleteAccess() }
         .task(id: kubeNamespacesKey(model)) { await loadScaleAccess() }
+        // A pod's actions menu, and the pod sheet it leads to, are presented from here.
+        .podActionsHost()
     }
 
     @ViewBuilder private var header: some View {
@@ -175,16 +172,7 @@ struct KubeObjectView: View {
                     }
                 }
                 if resource.isPod {
-                    Button {
-                        logsPod = KubePod(namespace: namespace, name: name)
-                    } label: {
-                        Label("Logs", systemImage: "doc.text")
-                    }
-                    Button {
-                        forwarding = true
-                    } label: {
-                        Label("Port forward", systemImage: "arrow.left.arrow.right.circle")
-                    }
+                    PodActionsMenuButton(pod: KubePod(namespace: namespace, name: name))
                 }
                 if resource.scalable {
                     if let scaleDenial {
@@ -334,4 +322,20 @@ struct KubeEditTarget: Identifiable {
     let yaml: String
 
     var id: String { "\(resource.id)/\(namespace)/\(name)" }
+}
+
+/// "Pod actions" of a pod's object screen: the pod actions menu, the same as a long press on the
+/// pod anywhere else.
+private struct PodActionsMenuButton: View {
+    let pod: KubePod
+
+    @Environment(PodActionsModel.self) private var actions: PodActionsModel?
+
+    var body: some View {
+        Button {
+            actions?.showMenu(pod)
+        } label: {
+            Label("Pod actions", systemImage: "ellipsis.circle")
+        }
+    }
 }

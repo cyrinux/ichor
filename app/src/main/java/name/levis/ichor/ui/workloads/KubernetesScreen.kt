@@ -267,7 +267,6 @@ fun KubernetesScreen(
                             scope,
                             query,
                             onQuery = { query = it },
-                            onFlows = if (hasFlows) ({ pod -> onFlows(pod.namespace, pod.name) }) else null,
                             vm = pods,
                             focusKey = focusKey(page),
                             onFocused = onFocused,

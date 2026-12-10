@@ -64,6 +64,13 @@ final class ContractTests: XCTestCase {
             XCTAssertTrue($0.redacted && !$0.binary && $0.text.contains("<redacted>"))
         },
         "kube-top-pod": ContractTests.row(KubeTopPods.self) { XCTAssertEqual($0.pods.first?.containers.count, 2) },
+        "pod-actions": ContractTests.row(PodActionList.self) {
+            XCTAssertEqual($0.actions.map(\.id), [.shell, .openOwner, .delete])
+            XCTAssertEqual($0.action(.shell)?.denied?.isDenied, true)
+            XCTAssertEqual($0.action(.openOwner)?.target?.kind, "Deployment")
+            XCTAssertEqual($0.action(.delete)?.why, "terminating")
+            XCTAssertEqual($0.pod?.restarts, 14)
+        },
         "log-entry": ContractTests.row(LogEntry.self) { XCTAssertEqual($0.spans.first?.fgRgb, "#ff8700") },
         "argocd": ContractTests.row(ArgoStatus.self),
         "flux": ContractTests.row(FluxStatus.self),

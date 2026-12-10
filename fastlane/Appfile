@@ -1,0 +1,4 @@
+# The Play package every lane talks to. The service account credentials are never named here:
+# upload_to_play_store reads the key file's path from SUPPLY_JSON_KEY (in CI, the file the
+# google-github-actions/auth step writes; see PLAY_CONSOLE.md).
+package_name("name.levis.ichor")

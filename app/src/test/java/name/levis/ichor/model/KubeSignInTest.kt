@@ -107,6 +107,34 @@ class KubeSignInTest {
     }
 
     @Test
+    fun retrySignsInOnlyOnEks() {
+        assertTrue(retrySignsIn(METHOD_EKS))
+        assertFalse(retrySignsIn("oidc"))
+        assertFalse(retrySignsIn("gke"))
+        assertFalse(retrySignsIn(""))
+    }
+
+    @Test
+    fun renewalSubmitsTheRememberedIdentityCenterSignIn() {
+        val sso = listOf(AWS_SSO_START_URL, AWS_SSO_REGION, AWS_ACCOUNT_ID, AWS_ROLE_NAME)
+        val keys = listOf("awsAccessKeyId", "awsSecretAccessKey")
+        val remembered = mapOf(
+            AWS_SSO_START_URL to "https://example.awsapps.com/start", AWS_SSO_REGION to "eu-west-1",
+            AWS_ACCOUNT_ID to "123456789012", AWS_ROLE_NAME to "ReadOnly",
+        )
+        val signedIn = KubeSignInInfo(method = METHOD_EKS, kind = KubeSignInInfo.KIND_CREDENTIALS, options = listOf(keys, sso), values = remembered)
+        assertEquals(sso, signedIn.renewalFields())
+
+        // Access keys: the secret is never remembered, the form asks for it.
+        val withKeys = signedIn.copy(values = mapOf("awsAccessKeyId" to "AKIAEXAMPLE"))
+        assertNull(withKeys.renewalFields())
+        // Never signed in: nothing to renew.
+        assertNull(signedIn.copy(values = emptyMap()).renewalFields())
+        // A role to pick: the list shows instead.
+        assertNull(signedIn.copy(choices = listOf(SsoRoleChoice("123456789012", "Production", "ReadOnly"))).renewalFields())
+    }
+
+    @Test
     fun identityCenterNeedsOnlyStartUrlAndRegion() {
         val sso = listOf(AWS_SSO_START_URL, AWS_SSO_REGION, AWS_ACCOUNT_ID, AWS_ROLE_NAME)
         assertTrue(credentialsComplete(sso, mapOf(AWS_SSO_START_URL to "https://example.awsapps.com/start", AWS_SSO_REGION to "eu-west-1")))

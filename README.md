@@ -83,6 +83,8 @@ proxying behave exactly like `talosctl`.
 
 **Install on Android:**
 
+- **[Google Play](https://play.google.com/store/apps/details?id=name.levis.ichor)**: the paid
+  build, with updates through the Play Store; buying it funds the project.
 - **[Obtainium](https://obtainium.imranr.dev)** installs and updates the app straight from this
   repository's GitHub releases. The button above pre-fills it, with a filter that skips
   unsigned APKs.
@@ -183,6 +185,8 @@ The Google Play version can't show those links (Play's payment rules). Instead,
 **Settings → About → Fund features** lets you back the features you want next, with Google
 Play purchases. The list is [`docs/roadmap.json`](docs/roadmap.json); the maintainer side is
 in [fastlane/PLAY_CONSOLE.md](fastlane/PLAY_CONSOLE.md#feature-funding-in-app-products).
+The Play version also offers **Ichor Plus**, an optional subscription that unlocks extra perks
+(Settings → About → Ichor Plus); the open-source builds have none.
 
 ## License
 

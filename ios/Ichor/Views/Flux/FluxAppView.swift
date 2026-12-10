@@ -60,6 +60,8 @@ struct FluxAppView: View {
         .sensoryFeedback(.success, trigger: succeeded)
         .loadsKubeActionAccess(namespace: namespace)
         .onChange(of: NotificationRouter.shared.alertActionRequest) { _, _ in takeAlertAction() }
+        // Its pods not ready open their pod sheet over the screen.
+        .podActionsHost { await load() }
     }
 
     private func content(_ app: FluxApp, status: FluxStatus) -> some View {

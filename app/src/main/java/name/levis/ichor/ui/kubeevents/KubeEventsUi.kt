@@ -35,21 +35,31 @@ import name.levis.ichor.model.LiveKubeEvent
 import name.levis.ichor.ui.checkup.ageSince
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.Tag
+import name.levis.ichor.ui.pod.LocalPodActions
+import name.levis.ichor.ui.pod.podTarget
 import name.levis.ichor.ui.theme.LocalStatusColors
 
 /**
  * One coalesced event: its reason (amber for a Warning, with an icon so colour is not the
  * only sign), the object it is about, how often and when last, and its message on two
- * lines. [onClick] null: the object's kind is unknown, the row does not open anything.
+ * lines. An event about a pod opens the pod (tap: its sheet, long press: its actions); else
+ * [onClick], null when the object's kind is unknown and the row opens nothing.
  */
 @Composable
 internal fun KubeEventItem(e: LiveKubeEvent, now: Long, showNamespace: Boolean, onClick: (() -> Unit)?) {
     val colors = LocalStatusColors.current
     val tint = if (e.isWarning) colors.warn else colors.muted
     val target = e.regarding.let { if (showNamespace || it.namespace.isEmpty()) it.label else "${it.kind} ${it.name}" }
+    // An event about a pod is the pod: tap for its sheet, long press for its actions.
+    val pod = e.regarding.podTarget.takeIf { LocalPodActions.current != null }
+    val tap = when {
+        pod != null -> Modifier.podTarget(pod.first, pod.second)
+        onClick != null -> Modifier.clickable(onClickLabel = stringResource(R.string.kube_events_open_object), onClick = onClick)
+        else -> Modifier
+    }
     Column(
         Modifier.fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClickLabel = stringResource(R.string.kube_events_open_object), onClick = onClick) else Modifier)
+            .then(tap)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {

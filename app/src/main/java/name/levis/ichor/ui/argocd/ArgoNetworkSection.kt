@@ -51,7 +51,7 @@ import name.levis.ichor.ui.components.netmap.NetMapGraph
 import name.levis.ichor.ui.components.netmap.NetMapLegend
 import name.levis.ichor.ui.dataservices.CauseBanner
 import name.levis.ichor.ui.factory
-import name.levis.ichor.ui.nav.LocalOpenPod
+import name.levis.ichor.ui.pod.LocalPodActions
 
 /**
  * The app detail's "Network" section: how traffic reaches the app, as a layered graph with the
@@ -105,6 +105,8 @@ private fun NetworkBody(
     val inFlight by vm.deleting.collectAsStateWithLifecycle()
     // A box gone after a reload (a deleted pod) takes its highlight with it.
     val node = selected?.let { network.node(it) }
+    // A pod box opens the pod sheet over the screen, or its actions menu.
+    val pods = LocalPodActions.current
 
     network.problem?.let { CauseBanner(problemText(it)) }
     NetMapGraph(network, selected = node?.id, onSelect = { selected = it })
@@ -118,7 +120,8 @@ private fun NetworkBody(
             node = hostname?.let { h -> talosNodes.firstOrNull { it.hostname == h } },
             onNode = onNode,
             onDeletePod = if (shown.canDelete && "${shown.namespace}/${shown.name}" !in inFlight && deleteDenial == null) ({ deleting = shown }) else null,
-            onOpenPod = LocalOpenPod.current,
+            onOpenPod = pods?.let { p -> { ns: String, name: String -> p.open(ns, name) } },
+            onPodMenu = pods?.let { p -> { ns: String, name: String -> p.menu(ns, name) } },
         )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ArgoNetDetails(shown, podNode, actions, onClose = { selected = null })

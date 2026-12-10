@@ -62,6 +62,8 @@ import name.levis.ichor.model.EksUpgradeState
 import name.levis.ichor.model.state
 import name.levis.ichor.model.LogEntry
 import name.levis.ichor.model.OnCallIncidents
+import name.levis.ichor.model.PodActionId
+import name.levis.ichor.model.PodActionList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -111,6 +113,13 @@ class ContractTest {
         },
         "node-file-read" to Row(NodeFileText.serializer()) { assertTrue(it.redacted && !it.binary && it.text.contains("<redacted>")) },
         "kube-top-pod" to Row(KubeTopPods.serializer()) { assertEquals(2, it.pods.single().containers.size) },
+        "pod-actions" to Row(PodActionList.serializer()) {
+            assertEquals(listOf(PodActionId.SHELL, PodActionId.OPEN_OWNER, PodActionId.DELETE), it.actions.map { a -> a.action })
+            assertTrue(it.action(PodActionId.SHELL)?.denied?.denied == true)
+            assertEquals("Deployment", it.action(PodActionId.OPEN_OWNER)?.target?.kind)
+            assertEquals("terminating", it.action(PodActionId.DELETE)?.why)
+            assertEquals(14, it.pod?.restarts)
+        },
         "argocd" to Row(ArgoStatus.serializer()) { assertTrue(it.installed && it.apps.isNotEmpty()) },
         "flux" to Row(FluxStatus.serializer()) { assertTrue(it.installed) },
         "alerts" to Row(AmAlerts.serializer()) { assertTrue(it.groups.isNotEmpty()) },

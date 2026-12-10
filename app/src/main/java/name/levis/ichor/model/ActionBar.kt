@@ -2,12 +2,16 @@ package name.levis.ichor.model
 
 /**
  * One screen's app-bar actions ([entries], in their default order) and how many of them show as
- * icons by default; the rest are in its menu.
+ * icons by default; the rest are in its menu. [renamed] reads the names of actions a later
+ * release replaced (a saved bar keeps its place for the action replacing them).
  */
-class ActionBarKind<A : Enum<A>>(val entries: List<A>, val defaultIcons: Int) {
+class ActionBarKind<A : Enum<A>>(val entries: List<A>, val defaultIcons: Int, private val renamed: Map<String, A> = emptyMap()) {
     val default: ActionBar<A> get() = ActionBar(this, entries, defaultIcons)
 
-    /** Reads [ActionBar.encode]'s form; unknown or repeated names are skipped, missing actions go last in the menu. */
+    /**
+     * Reads [ActionBar.encode]'s form; unknown or repeated names are skipped (a [renamed] one is
+     * read as its replacement), missing actions go last in the menu.
+     */
     fun parse(text: String?): ActionBar<A> {
         if (text.isNullOrBlank() || SEPARATOR !in text) return default
         val (iconPart, menuPart) = text.split(SEPARATOR, limit = 2)
@@ -17,7 +21,10 @@ class ActionBarKind<A : Enum<A>>(val entries: List<A>, val defaultIcons: Int) {
         return ActionBar(this, known + entries.filter { it !in known }, icons.size)
     }
 
-    private fun names(part: String): List<A> = part.split(',').mapNotNull { raw -> entries.firstOrNull { it.name == raw.trim() } }
+    private fun names(part: String): List<A> = part.split(',').mapNotNull { raw ->
+        val name = raw.trim()
+        entries.firstOrNull { it.name == name } ?: renamed[name]
+    }
 
     internal companion object {
         const val SEPARATOR = '|'
