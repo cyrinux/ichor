@@ -3,7 +3,7 @@ module github.com/cyrinux/ichor/go
 go 1.27.1
 
 require (
-	filippo.io/age v1.3.2
+	filippo.io/age v1.4.0
 	github.com/ProtonMail/gopenpgp/v3 v3.5.2
 	github.com/SherClockHolmes/webpush-go v1.4.0
 	github.com/cosi-project/runtime v1.17.1
