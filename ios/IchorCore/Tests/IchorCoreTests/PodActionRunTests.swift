@@ -98,4 +98,27 @@ final class PodActionRunTests: XCTestCase {
         XCTAssertEqual(list.action(.delete)?.terminating, true)
         XCTAssertNil(list.action(.delete)?.effect)
     }
+
+    func testAPodNamedElsewhereIsReadByTheCore() {
+        let named = KubePod(namespace: "web", name: "api-7d9f-x2k")
+        XCTAssertTrue(named.isNameOnly)
+        XCTAssertNil(named.catalogueInput)
+        let listed = KubePod(namespace: "web", name: "api-7d9f-x2k", status: "Running", node: "worker-1", created: 1)
+        XCTAssertFalse(listed.isNameOnly)
+        XCTAssertEqual(listed.catalogueInput?.id, listed.id)
+    }
+
+    func testAGonePodIsSaid() throws {
+        let gone = try TalosJSON.decode(
+            PodActionList.self,
+            from: """
+                {"namespace":"demo","name":"worker-1","found":false,"actions":[
+                  {"id":"events","group":"observe","enabled":true}
+                ]}
+                """)
+        XCTAssertTrue(gone.isGone)
+        XCTAssertNil(gone.pod)
+        XCTAssertEqual(gone.action(.events)?.effect, .sheet(.events))
+        XCTAssertFalse(PodActionList(namespace: "demo", name: "worker-1").isGone)
+    }
 }

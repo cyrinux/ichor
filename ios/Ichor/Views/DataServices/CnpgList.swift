@@ -103,6 +103,8 @@ struct CnpgList: View {
             }.loadsKubeActionAccess(namespace: target.cluster.namespace)
         }
         .messageAlert($resultMessage)
+        // An instance's pod opens its pod sheet over the list.
+        .podActionsHost { await refresh() }
     }
 
     private func promote(_ cluster: CnpgCluster, instance: String) async {
@@ -223,7 +225,7 @@ private struct ClusterRow: View {
         }
         if !cluster.instancePods.isEmpty || !cluster.missingInstances.isEmpty {
             Text("Instances").font(.caption).foregroundStyle(.secondary)
-            // A row per instance: its pod opens its logs and actions; a missing one has no pod.
+            // A row per instance: its pod opens its pod sheet; a missing one has no pod.
             ForEach(cluster.instancePods) { pod in
                 PodLink(namespace: cluster.namespace, name: pod.name) {
                     HStack(spacing: 6) {

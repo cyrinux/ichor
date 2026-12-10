@@ -30,6 +30,8 @@ struct KubeStorageView: View {
         ) { storage, scope, reload in
             list(storage, showNamespace: scope.namespace == nil, scope: scope, reload: reload)
         }
+        // A volume's pods open their pod sheet over the screen.
+        .podActionsHost()
     }
 
     private func list(_ storage: KubeStorage, showNamespace: Bool, scope: KubeScope, reload: @escaping () async -> Void)

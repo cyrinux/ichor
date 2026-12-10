@@ -96239,6 +96239,20 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Pod 已在终止中" } }
       }
     },
+    "This pod no longer exists: its events say why." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Dieser Pod existiert nicht mehr: seine Ereignisse sagen, warum." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Este pod ya no existe: sus eventos dicen por qué." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ce pod n’existe plus : ses événements disent pourquoi." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Questo pod non esiste più: i suoi eventi dicono perché." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "この Pod はもう存在しません。理由はイベントで確認できます。" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Este pod não existe mais: seus eventos dizem por quê." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Этого пода больше нет: причина — в его событиях." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Цього пода більше немає: причина — у його подіях." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此 Pod 已不存在：其事件说明了原因。" } }
+      }
+    },
     "Delete pod…" : {
       "extractionState" : "manual",
       "localizations" : {

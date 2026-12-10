@@ -10,9 +10,9 @@ struct AppDetailSheet: View {
     let hostnames: [String: String]
     /// The inventory shows Argo CD: the Applications deploying the app are shown.
     var argoCD = false
-    /// Opens a pod's logs and actions: the presenter closes the sheet, then pushes the route (a
-    /// push from inside a sheet is dropped). Nil: pods are plain rows.
-    var openPod: ((Route) -> Void)?
+    /// A pod row opens the pod sheet over this one, a long press its actions (a role allowed to
+    /// open workloads); false: pods are plain rows.
+    var opensPods = false
 
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -39,7 +39,7 @@ struct AppDetailSheet: View {
                     if app.id == fluxCatalogID { AppFluxSection() }
                     AppRoutesSection(app: app)
                     AppWorkloadsSection(app: app)
-                    if !app.pods.isEmpty { AppScanSection(app: app, openPod: openPod) }
+                    if !app.pods.isEmpty { AppScanSection(app: app, opensPods: opensPods) }
                 }
                 if !app.images.isEmpty {
                     Section("Images") {
@@ -51,8 +51,8 @@ struct AppDetailSheet: View {
                     Section("Pods") {
                         ForEach(app.pods) { pod in
                             let line = PodLine(pod: pod, hostname: hostnames[pod.node] ?? pod.node)
-                            if let openPod {
-                                PodLink(namespace: pod.namespace, name: pod.pod, open: openPod) {
+                            if opensPods {
+                                PodLink(namespace: pod.namespace, name: pod.pod) {
                                     line
                                 }
                             } else {
@@ -68,6 +68,8 @@ struct AppDetailSheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
+        // A pod sheet asked from inside this sheet is presented from here.
+        .podActionsHost()
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }

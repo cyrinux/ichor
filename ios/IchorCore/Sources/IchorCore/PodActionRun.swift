@@ -102,4 +102,19 @@ public func podActionGroups(_ actions: [PodActionItem]) -> [[PodActionItem]] {
 extension KubePod {
     /// Deleting it now does nothing more: it is already going away.
     public var isTerminating: Bool { status == "Terminating" }
+
+    /// Only its namespace and name are known (a pod named on another screen, a link): the core
+    /// reads it rather than trusting the rest, and says when it no longer exists.
+    public var isNameOnly: Bool {
+        status.isEmpty && created == 0 && node.isEmpty && containers == 0 && containerNames.isEmpty
+    }
+
+    /// What the core is given with the pod's catalogue: the pod itself when a list read it, nil
+    /// when only its name is known (the core reads it then).
+    public var catalogueInput: KubePod? { isNameOnly ? nil : self }
+}
+
+extension PodActionList {
+    /// The pod no longer exists: the sheet says so and shows its events.
+    public var isGone: Bool { !found }
 }

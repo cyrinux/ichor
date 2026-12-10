@@ -58,9 +58,6 @@ struct LiveFlowsView: View {
     @State private var tab = Tab.drops
     @State private var follower = HubbleFollower()
     @State private var selected: HubbleDropGroup?
-    /// The pod a drop's sheet asked for: pushed once the sheet is closed.
-    @State private var pendingPod: KubeFocus?
-    @State private var openPod: KubeFocus?
 
     init(cilium: CiliumStatus, filter: HubbleFilter = HubbleFilter()) {
         self.cilium = cilium
@@ -107,15 +104,7 @@ struct LiveFlowsView: View {
         }
         .navigationTitle("Live flows")
         .navigationBarTitleDisplayMode(.inline)
-        .modifier(dropSheet)
-    }
-
-    /// The drop's sheet, and the pod it asked for (a peer's, a policy's), pushed once the sheets
-    /// are closed. Kept out of `body`: the type checker gives up on it otherwise.
-    private var dropSheet: PodSheet<HubbleDropGroup, DropGroupSheet> {
-        PodSheet(selected: $selected, pendingPod: $pendingPod, openPod: $openPod) { group, open in
-            DropGroupSheet(group: group, openPod: model.allows(.workloads) ? open : nil)
-        }
+        .modifier(DropSheet(selected: $selected, opensPods: model.allows(.workloads)))
     }
 
     private var tabBar: some View {
@@ -327,5 +316,16 @@ private struct HubbleFlowRow: View {
                 }
             }
         }
+    }
+}
+
+/// A drop's sheet, its pods (a peer's, a policy's) opening their pod sheet over it. Kept out of
+/// `body`: the type checker gives up on it otherwise.
+private struct DropSheet: ViewModifier {
+    @Binding var selected: HubbleDropGroup?
+    let opensPods: Bool
+
+    func body(content: Content) -> some View {
+        content.sheet(item: $selected) { DropGroupSheet(group: $0, opensPods: opensPods) }
     }
 }
