@@ -86,11 +86,13 @@ func decryptFile(t *testing.T, path, identity, passphrase string) ([]byte, error
 }
 
 func TestSnapshotDecryptRoundTrip(t *testing.T) {
+	//lint:ignore SA1019 tests encrypt to the classic X25519 keys users already hold
 	id, err := age.GenerateX25519Identity()
 	if err != nil {
 		t.Fatal(err)
 	}
 
+	//lint:ignore SA1019 tests encrypt to the classic X25519 keys users already hold
 	other, err := age.GenerateX25519Identity()
 	if err != nil {
 		t.Fatal(err)
@@ -143,6 +145,7 @@ func TestSnapshotDecryptRoundTrip(t *testing.T) {
 }
 
 func TestSnapshotDecryptArmored(t *testing.T) {
+	//lint:ignore SA1019 tests encrypt to the classic X25519 keys users already hold
 	id, err := age.GenerateX25519Identity()
 	if err != nil {
 		t.Fatal(err)
@@ -177,6 +180,7 @@ func TestSnapshotDecryptArmored(t *testing.T) {
 }
 
 func TestSnapshotInspect(t *testing.T) {
+	//lint:ignore SA1019 tests encrypt to the classic X25519 keys users already hold
 	id, err := age.GenerateX25519Identity()
 	if err != nil {
 		t.Fatal(err)

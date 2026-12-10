@@ -20,6 +20,7 @@ const (
 func newTestAgeIdentity(t *testing.T) *age.X25519Identity {
 	t.Helper()
 
+	//lint:ignore SA1019 tests encrypt to the classic X25519 keys users already hold
 	id, err := age.GenerateX25519Identity()
 	if err != nil {
 		t.Fatal(err)

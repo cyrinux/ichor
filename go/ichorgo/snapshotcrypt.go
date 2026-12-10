@@ -102,6 +102,7 @@ func parseSnapshotRecipient(line string) (age.Recipient, snapshotRecipient, erro
 	}
 
 	if strings.HasPrefix(line, "ssh-") {
+		//lint:ignore SA1019 SSH recipients stay supported: users encrypt snapshots to their existing SSH keys
 		r, err := agessh.ParseRecipient(line)
 		if err != nil {
 			return nil, snapshotRecipient{}, fmt.Errorf("not a supported SSH public key (ssh-ed25519 or ssh-rsa): %w", err)
@@ -121,6 +122,7 @@ func parseSnapshotRecipient(line string) (age.Recipient, snapshotRecipient, erro
 	case strings.HasPrefix(line, "age1tag1"), strings.HasPrefix(line, "age1tagpq1"):
 		// The public side of a key held in hardware (a YubiKey through age-plugin-yubikey):
 		// age encrypts to it natively, the plugin is only needed to decrypt.
+		//lint:ignore SA1019 age1tag1 (P-256) hardware keys stay supported next to age1tagpq1
 		r, err := tag.ParseRecipient(line)
 		if err != nil {
 			return nil, snapshotRecipient{}, fmt.Errorf("not a valid hardware key recipient: %w", err)
@@ -141,6 +143,7 @@ func parseSnapshotRecipient(line string) (age.Recipient, snapshotRecipient, erro
 
 		return r, snapshotRecipient{Type: "age-pq"}, nil
 	case strings.HasPrefix(line, "age1"):
+		//lint:ignore SA1019 classic age1 recipients stay supported next to age1pq1
 		r, err := age.ParseX25519Recipient(line)
 		if err != nil {
 			return nil, snapshotRecipient{}, fmt.Errorf("not a valid age public key: %w", err)
