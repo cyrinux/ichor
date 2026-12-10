@@ -158,6 +158,11 @@ deadcode:
 a11y-check:
     python3 scripts/check-accessibility.py
 
+# Every pod on screen goes through the shared pod component (Android ui/pod/, iOS Views/Pod/):
+# fails naming file and line of a screen opening the pod sheet, a shell or a deletion itself.
+pod-rows-check:
+    python3 scripts/check-pod-rows.py
+
 # No Go, Kotlin or Swift source file over 800 lines (tests 1,200), Android and iOS.
 length-check:
     python3 scripts/check-file-length.py

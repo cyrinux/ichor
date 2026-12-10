@@ -68,6 +68,7 @@ import name.levis.ichor.model.LogFilter
 import name.levis.ichor.model.WORKLOAD_LOG_COLORS
 import name.levis.ichor.model.WORKLOAD_LOG_TAILS
 import name.levis.ichor.model.WorkloadLogLine
+import name.levis.ichor.model.WorkloadLogPod
 import name.levis.ichor.model.WorkloadLogs
 import name.levis.ichor.model.asText
 import name.levis.ichor.model.podSuffix
@@ -85,6 +86,8 @@ import name.levis.ichor.ui.components.upwardScrollStaysInSheet
 import name.levis.ichor.ui.factory
 import name.levis.ichor.ui.logs.AnsiLine
 import name.levis.ichor.ui.logs.rememberLogPalette
+import name.levis.ichor.ui.pod.ClosesOnPodNavigation
+import name.levis.ichor.ui.pod.podTarget
 import name.levis.ichor.ui.uiText
 
 /** What the sheet reads: the filter, and the lines per pod. */
@@ -118,8 +121,9 @@ class WorkloadLogsViewModel(private val kube: KubeRepository) : ViewModel() {
 }
 
 /**
- * The logs of [workload]'s pods merged by time, like `kubectl logs -l`, a chip per pod, with a
- * filter, a time range, copy and share.
+ * The logs of [workload]'s pods merged by time, like `kubectl logs -l`, a chip per pod (on the pod
+ * component: tap for the pod's sheet, long press for its actions), with a filter, a time range,
+ * copy and share.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -154,6 +158,8 @@ fun WorkloadLogsSheet(
             deleteSharedLogs(context)
         }
     }
+    // A pod chip opens its sheet above this one; a pod action leading to another screen closes it.
+    ClosesOnPodNavigation(onDismiss)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxHeight(0.92f).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.padding(start = 16.dp, end = 4.dp)) {
@@ -191,6 +197,7 @@ fun WorkloadLogsSheet(
                     }
                 }
             }
+            logs?.pods?.takeIf { it.isNotEmpty() }?.let { PodChips(workload.namespace, it) }
             Box(Modifier.weight(1f).upwardScrollStaysInSheet()) {
                 when (val s = state) {
                     UiState.Loading -> LoadingBox(style = SkeletonStyle.TEXT)
@@ -199,6 +206,30 @@ fun WorkloadLogsSheet(
                 }
             }
             if (logs != null) LogFooter(logs, Modifier.padding(horizontal = 16.dp))
+        }
+    }
+}
+
+/** A chip per pod in its colour, as the lines tag them: tap for the pod's sheet, long press for its actions. */
+@Composable
+private fun PodChips(namespace: String, pods: List<WorkloadLogPod>) {
+    val shown = remember(pods) { pods.distinctBy { it.name } }
+    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        items(shown, key = { "pod-${it.name}" }) { pod ->
+            val label = stringResource(R.string.workload_logs_pod, pod.name)
+            Text(
+                pod.name.substringAfterLast('-'),
+                style = MaterialTheme.typography.labelLarge,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .background(PodColors[pod.color.mod(WORKLOAD_LOG_COLORS)].copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                    .podTarget(namespace, pod.name)
+                    .semantics { contentDescription = label }
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+            )
         }
     }
 }

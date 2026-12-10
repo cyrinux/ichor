@@ -168,6 +168,7 @@ build_inside() {
     python3 "$ROOT/scripts/check-accessibility.py"
     python3 "$ROOT/scripts/check-file-length.py"
     python3 "$ROOT/scripts/check-contract.py"
+    python3 "$ROOT/scripts/check-pod-rows.py"
     python3 "$ROOT/scripts/check-panics.py"
     python3 "$ROOT/scripts/check-section-lifecycle.py"
     python3 "$ROOT/scripts/check-play-listing.py"

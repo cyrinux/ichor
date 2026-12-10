@@ -1,8 +1,9 @@
 import SwiftUI
 import IchorCore
 
-/// The pools with a target down, most down first; each down target opens its pod or Service,
-/// the pool its ServiceMonitor, PodMonitor, Probe or ScrapeConfig.
+/// The pools with a target down, most down first; each down target opens its pod (on the pod
+/// component: tap for its sheet, long press for its actions) or Service, the pool its
+/// ServiceMonitor, PodMonitor, Probe or ScrapeConfig.
 struct PromTargetsList: View {
     let targets: PromTargets
     let source: PromSource
@@ -38,7 +39,11 @@ struct PromTargetsList: View {
                         KubeObjectLinkRow(link: monitor) { KubeObjectLinkLabel(link: monitor) }
                     }
                     ForEach(pool.targets) { target in
-                        KubeObjectLinkRow(link: target.link(in: pool)) { PromTargetRow(target: target) }
+                        if !target.namespace.isEmpty, !target.pod.isEmpty {
+                            PodLink(namespace: target.namespace, name: target.pod) { PromTargetRow(target: target) }
+                        } else {
+                            KubeObjectLinkRow(link: target.link(in: pool)) { PromTargetRow(target: target) }
+                        }
                     }
                 } header: {
                     HStack {
@@ -53,6 +58,7 @@ struct PromTargetsList: View {
                 }
             }
         }
+        .podActionsHost()
     }
 }
 
