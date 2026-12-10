@@ -229,6 +229,55 @@ func TestEKSRefusedCachedTokenIsRenewedOnce(t *testing.T) {
 	}
 }
 
+// A token the API server refused (401) must not be minted again from the same cached role
+// credentials: the next one asks IAM Identity Center for them, so a session it ended asks
+// for a sign-in instead of failing the same way on every retry.
+func TestEKSRefusedTokenDropsCachedRoleCredentials(t *testing.T) {
+	f := newSSORenewal(t)
+	m := &eksMethod{cluster: "prod", region: "eu-west-3", http: f.Client()}
+
+	const key = "test-eks-refused"
+
+	kubeAuth.save(key, signedInSSO("sso-access-cached"))
+	t.Cleanup(func() { kubeAuth.forget(key) })
+
+	source := kubeAuth.source(key, m)
+	if _, err := source.get(context.Background()); err != nil {
+		t.Fatalf("first token: %v", err)
+	}
+
+	if _, creds := f.counts(); creds != 1 {
+		t.Fatalf("role credentials asked %d times, want 1", creds)
+	}
+
+	// IAM Identity Center ended the session: the role credentials are refused from now on.
+	f.mu.Lock()
+	f.role = func(w http.ResponseWriter, _ int) bool {
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = io.WriteString(w, `{"message":"Session token not found or invalid"}`)
+
+		return true
+	}
+	f.mu.Unlock()
+
+	source.refuse()
+
+	if state := kubeAuth.load(key); state.session("roleKey") != "" || state.session("roleExpiry") != "" {
+		t.Fatalf("role credentials kept: %v", state.Session)
+	}
+
+	_, err := source.get(context.Background())
+
+	var needSignIn *errSignInRequired
+	if !errors.As(err, &needSignIn) {
+		t.Fatalf("err %v, want a sign-in", err)
+	}
+
+	if state := kubeAuth.load(key); state.secret(awsFieldSSOStartURL) == "" {
+		t.Errorf("sign-in fields lost: %v", state.Secrets)
+	}
+}
+
 func TestAWSSessionOver(t *testing.T) {
 	for code, want := range map[string]bool{
 		"expired_token": true, "invalid_grant": true, "invalid_client": true, "unauthorized_client": true, "access_denied": true,

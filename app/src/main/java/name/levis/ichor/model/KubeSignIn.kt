@@ -122,6 +122,25 @@ fun signInMethodName(method: String): Int? = when (method) {
     else -> null
 }
 
+/** The EKS sign-in method: IAM Identity Center or access keys (go/ichorgo/kube_auth_eks.go). */
+const val METHOD_EKS = "eks"
+
+/**
+ * Retry on a cluster that cannot be reached signs in again instead: an EKS session (IAM
+ * Identity Center) ends without the API server saying so in words the core can tell apart.
+ */
+fun retrySignsIn(method: String): Boolean = method == METHOD_EKS
+
+/**
+ * The fields to submit at once to renew the last IAM Identity Center sign-in, so the AWS page
+ * opens without a form to confirm; null when there is a choice to make or a field to type.
+ */
+fun KubeSignInInfo.renewalFields(): List<String>? {
+    if (choices.isNotEmpty()) return null
+    val fields = fieldSets.getOrNull(rememberedOption) ?: return null
+    return fields.takeIf { AWS_SSO_START_URL in it && credentialsComplete(it, values) }
+}
+
 /** The Teleport sign-in method (a kubeconfig written by tsh kube login). */
 const val METHOD_TELEPORT = "teleport"
 

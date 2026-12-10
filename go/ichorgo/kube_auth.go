@@ -219,12 +219,36 @@ func presentCertificate(source *authTokenSource) func(*tls.CertificateRequestInf
 	}
 }
 
+// refusingMethod is a method that caches what it mints from in the stored session (EKS keeps
+// its role credentials): a token the API server refused must not be minted again from it.
+type refusingMethod interface {
+	signInMethod
+	// refused is state without what the refused token was minted from.
+	refused(state kubeAuthState) kubeAuthState
+}
+
 // invalidate drops the cached token: the API server refused it.
 func (s *authTokenSource) invalidate() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	s.token, s.expiry, s.pair = "", time.Time{}, nil
+}
+
+// refuse drops the cached token the API server refused (401) and, for a refusingMethod, the
+// credentials it was minted from: the next token comes from the sign-in itself, or asks for a
+// new one, instead of being refused the same way on every retry.
+func (s *authTokenSource) refuse() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.token, s.expiry, s.pair = "", time.Time{}, nil
+
+	if m, ok := s.method.(refusingMethod); ok {
+		if state := kubeAuth.load(s.key); state.Method == m.name() {
+			kubeAuth.save(s.key, m.refused(state))
+		}
+	}
 }
 
 // authRegistry holds the store and one token source per cluster, kept across clients: a
