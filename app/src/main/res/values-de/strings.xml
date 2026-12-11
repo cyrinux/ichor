@@ -6414,7 +6414,6 @@
     <string name="workload_logs_truncated">gekürzt</string>
     <string name="workload_logs_pod">Pod %1$s</string>
     <string name="oncall_title">Bereitschaft</string>
-    <string name="oncall_row_desc">Den PagerDuty-Vorfall hinter den Alarmen dieses Clusters sehen und vom Telefon aus bestätigen.</string>
     <string name="oncall_provider">Anbieter</string>
     <string name="oncall_pagerduty">PagerDuty</string>
     <string name="oncall_token">API-Token</string>

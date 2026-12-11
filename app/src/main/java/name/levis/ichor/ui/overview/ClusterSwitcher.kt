@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.FolderCopy
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.NotificationImportant
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Router
@@ -270,6 +271,8 @@ fun ClusterSheet(
     onTags: ((ContextSummary, String) -> Unit)? = null,
     /** Shows a cluster as QR codes for another phone; null: not offered. */
     onShare: ((ContextSummary) -> Unit)? = null,
+    /** Opens a cluster's on-call account (the alerts' incidents); null: not offered. */
+    onOnCall: ((ContextSummary) -> Unit)? = null,
 ) {
     var tagging by remember { mutableStateOf<ContextSummary?>(null) }
     var removing by remember { mutableStateOf<ContextSummary?>(null) }
@@ -324,6 +327,8 @@ fun ClusterSheet(
                     onActivity = onActivity?.let { open -> { open(context) } },
                     // The demo's repository is built in.
                     onRepository = onRepository?.let { open -> { open(context) } }?.takeIf { context.fingerprint.isNotBlank() && !context.demo },
+                    // The demo has its sample incidents without settings.
+                    onOnCall = onOnCall?.let { open -> { open(context) } }?.takeIf { context.fingerprint.isNotBlank() && !context.demo },
                     // The demo has nothing to share.
                     onShare = onShare?.let { share -> { share(context) } }?.takeIf { !context.demo },
                     // Not in screenshot mode (the dialog shows the real address), nor for the demo, nor
@@ -471,6 +476,7 @@ private fun ClusterRow(
     beingRemoved: Boolean,
     onActivity: (() -> Unit)?,
     onRepository: (() -> Unit)?,
+    onOnCall: (() -> Unit)?,
     onShare: (() -> Unit)?,
     /** The API address set on this device, shown under the endpoints; null: the kubeconfig's. */
     kubeServer: String?,
@@ -535,6 +541,7 @@ private fun ClusterRow(
                 account = account,
                 onActivity = onActivity,
                 onRepository = onRepository,
+                onOnCall = onOnCall,
                 onShare = onShare,
                 onKubeServer = onKubeServer,
                 onBastion = onBastion,
@@ -569,6 +576,7 @@ private fun ClusterRowMenu(
     account: Pair<Int, () -> Unit>?,
     onActivity: (() -> Unit)?,
     onRepository: (() -> Unit)?,
+    onOnCall: (() -> Unit)?,
     onShare: (() -> Unit)?,
     onKubeServer: (() -> Unit)?,
     onBastion: (() -> Unit)?,
@@ -665,6 +673,14 @@ private fun ClusterRowMenu(
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.repo_settings_title)) },
                     leadingIcon = { Icon(Icons.Outlined.FolderCopy, contentDescription = null) },
+                    onClick = item(it),
+                )
+            }
+            // After the repository, as on iOS.
+            onOnCall?.let {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.oncall_title)) },
+                    leadingIcon = { Icon(Icons.Outlined.NotificationImportant, contentDescription = null) },
                     onClick = item(it),
                 )
             }

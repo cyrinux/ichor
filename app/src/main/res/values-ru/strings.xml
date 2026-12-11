@@ -6688,7 +6688,6 @@
     <string name="workload_logs_truncated">обрезано</string>
     <string name="workload_logs_pod">Под %1$s</string>
     <string name="oncall_title">Дежурство</string>
-    <string name="oncall_row_desc">Показывает инцидент PagerDuty за оповещениями этого кластера и позволяет подтвердить его с телефона.</string>
     <string name="oncall_provider">Поставщик</string>
     <string name="oncall_pagerduty">PagerDuty</string>
     <string name="oncall_token">API-токен</string>

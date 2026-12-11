@@ -30,12 +30,13 @@ import name.levis.ichor.ui.importconfig.ServiceAccountHelpDialog
 import name.levis.ichor.ui.kubeauth.KubeAccessDialog
 import name.levis.ichor.ui.kubeauth.SignInAccountDialog
 import name.levis.ichor.ui.kubeauth.SignInSheet
+import name.levis.ichor.ui.settings.OnCallSheet
 import name.levis.ichor.ui.share.ShareClusterQrFlow
 import name.levis.ichor.ui.userMessage
 
 /**
  * The cluster sheet as both homes (Talos overview, Kubernetes home) open it: pick, rename,
- * color, VPN only, background watch, sign-in or Kubernetes access, activity, cluster repository, share as QR codes, remove, add. [onEndpoints] edits a Talos
+ * color, VPN only, background watch, sign-in or Kubernetes access, activity, cluster repository, on-call, share as QR codes, remove, add. [onEndpoints] edits a Talos
  * cluster's endpoints, when offered.
  */
 @Composable
@@ -66,6 +67,8 @@ fun ManageClustersSheet(
     var repository by remember { mutableStateOf<ContextSummary?>(null) }
     // The row's cluster, not the active one: any stored cluster can be shared from its menu.
     var sharing by remember { mutableStateOf<ContextSummary?>(null) }
+    // The row's cluster too: its on-call account, whichever cluster is on screen.
+    var onCall by remember { mutableStateOf<ContextSummary?>(null) }
     var signingIn by remember { mutableStateOf<String?>(null) }
     // Removals still writing the stored config: their rows show a spinner until they are gone.
     var removingNames by remember { mutableStateOf(emptySet<String>()) }
@@ -132,6 +135,7 @@ fun ManageClustersSheet(
         onAuditEvents = app::setAuditEvents,
         onRepository = { repository = it },
         onShare = { sharing = it },
+        onOnCall = { onCall = it },
         kubeServers = kubeServers,
         // An open Kubernetes screen reloads its lists through the new address.
         onKubeServer = { cluster, server -> app.setKubeServer(cluster.fingerprint, server) },
@@ -154,6 +158,8 @@ fun ManageClustersSheet(
     }
 
     sharing?.let { ShareClusterQrFlow(it, labels.of(it)) { sharing = null } }
+
+    onCall?.let { OnCallSheet(app, it.fingerprint) { onCall = null } }
 
     account?.let { cluster ->
         if (cluster.isKube && cluster.signIn.isEmpty()) {

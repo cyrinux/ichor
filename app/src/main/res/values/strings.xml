@@ -6430,7 +6430,6 @@
     <string name="workload_logs_truncated">truncated</string>
     <string name="workload_logs_pod">Pod %1$s</string>
     <string name="oncall_title">On-call</string>
-    <string name="oncall_row_desc">See the PagerDuty incident behind this cluster\'s alerts, and acknowledge it from the phone.</string>
     <string name="oncall_provider">Provider</string>
     <string name="oncall_pagerduty">PagerDuty</string>
     <string name="oncall_token">API token</string>

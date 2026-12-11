@@ -6419,7 +6419,6 @@
     <string name="workload_logs_truncated">truncado</string>
     <string name="workload_logs_pod">Pod %1$s</string>
     <string name="oncall_title">Plantão</string>
-    <string name="oncall_row_desc">Veja o incidente do PagerDuty por trás dos alertas deste cluster e reconheça-o pelo telefone.</string>
     <string name="oncall_provider">Provedor</string>
     <string name="oncall_pagerduty">PagerDuty</string>
     <string name="oncall_token">Token de API</string>
