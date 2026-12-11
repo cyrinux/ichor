@@ -296,61 +296,61 @@
         }
       }
     },
-    "The QR code holds the credentials of %@: anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. A screenshot would keep it too. To give someone their own certificate, with chosen roles and an expiry, switch to this cluster and use Settings › Clusters & backup › Create a config for another device instead." : {
+    "The QR code holds the credentials of %@: anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. A screenshot would keep it too. To give someone their own certificate, with chosen roles and an expiry, switch to this cluster, tap its name at the top and use Create a config for another device instead." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der QR-Code enthält die Zugangsdaten von %@: Wer ihn scannt, erhält deinen Zugriff. Zeige ihn nur einer vertrauenswürdigen Person und dort, wo niemand sonst ihn fotografieren kann. Auch ein Bildschirmfoto würde ihn festhalten. Um jemandem ein eigenes Zertifikat mit gewählten Rollen und Ablaufdatum zu geben, wechsle zu diesem Cluster und verwende stattdessen Einstellungen › Cluster & Sicherung › „Konfiguration für ein anderes Gerät erstellen“."
+            "value" : "Der QR-Code enthält die Zugangsdaten von %@: Wer ihn scannt, erhält deinen Zugriff. Zeige ihn nur einer vertrauenswürdigen Person und dort, wo niemand sonst ihn fotografieren kann. Auch ein Bildschirmfoto würde ihn festhalten. Um jemandem ein eigenes Zertifikat mit gewählten Rollen und Ablaufdatum zu geben, wechsle zu diesem Cluster, tippe oben auf seinen Namen und verwende stattdessen „Konfiguration für ein anderes Gerät erstellen“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El código QR contiene las credenciales de %@: quien lo escanee obtiene tu acceso. Muéstralo solo a alguien de confianza, donde nadie más pueda fotografiarlo. Una captura de pantalla también lo guardaría. Para darle su propio certificado, con roles elegidos y una caducidad, cambia a este clúster y usa Ajustes › Clústeres y copia de seguridad › Crear una config para otro dispositivo."
+            "value" : "El código QR contiene las credenciales de %@: quien lo escanee obtiene tu acceso. Muéstralo solo a alguien de confianza, donde nadie más pueda fotografiarlo. Una captura de pantalla también lo guardaría. Para darle su propio certificado, con roles elegidos y una caducidad, cambia a este clúster, toca su nombre arriba y usa Crear una config para otro dispositivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le QR code contient les identifiants de %@ : quiconque le scanne obtient votre accès. Ne le montrez qu’à une personne de confiance, là où personne d’autre ne peut le photographier. Une capture d’écran le garderait aussi. Pour lui donner son propre certificat, avec des rôles choisis et une expiration, passez sur ce cluster et utilisez plutôt Réglages › Clusters et sauvegarde › Créer une config pour un autre appareil."
+            "value" : "Le QR code contient les identifiants de %@ : quiconque le scanne obtient votre accès. Ne le montrez qu’à une personne de confiance, là où personne d’autre ne peut le photographier. Une capture d’écran le garderait aussi. Pour lui donner son propre certificat, avec des rôles choisis et une expiration, passez sur ce cluster, touchez son nom en haut et utilisez plutôt Créer une config pour un autre appareil."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il codice QR contiene le credenziali di %@: chiunque lo scansioni ottiene il tuo accesso. Mostralo solo a una persona di fiducia, dove nessun altro possa fotografarlo. Anche uno screenshot lo conserverebbe. Per darle un certificato tutto suo, con ruoli scelti e una scadenza, passa a questo cluster e usa invece Impostazioni › Cluster e backup › Crea una config per un altro dispositivo."
+            "value" : "Il codice QR contiene le credenziali di %@: chiunque lo scansioni ottiene il tuo accesso. Mostralo solo a una persona di fiducia, dove nessun altro possa fotografarlo. Anche uno screenshot lo conserverebbe. Per darle un certificato tutto suo, con ruoli scelti e una scadenza, passa a questo cluster, tocca il suo nome in alto e usa invece Crea una config per un altro dispositivo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この QR コードには %@ の認証情報が含まれています。スキャンした人は誰でもあなたのアクセス権を得ます。信頼できる相手にだけ、他の人に撮影されない場所で見せてください。スクリーンショットにも残ります。役割と有効期限を選んだ専用の証明書を渡すには、このクラスターに切り替えて、代わりに「設定 › クラスターとバックアップ › 別のデバイス用の構成を作成」を使ってください。"
+            "value" : "この QR コードには %@ の認証情報が含まれています。スキャンした人は誰でもあなたのアクセス権を得ます。信頼できる相手にだけ、他の人に撮影されない場所で見せてください。スクリーンショットにも残ります。役割と有効期限を選んだ専用の証明書を渡すには、このクラスターに切り替え、上部のクラスター名をタップして、代わりに「別のデバイス用の構成を作成」を使ってください。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O código QR contém as credenciais de %@: quem o escanear obtém o seu acesso. Mostre-o apenas a alguém de confiança, onde ninguém mais possa fotografá-lo. Uma captura de tela também o guardaria. Para dar a alguém um certificado próprio, com papéis escolhidos e uma validade, mude para este cluster e use Configurações › Clusters e backup › Criar uma configuração para outro dispositivo."
+            "value" : "O código QR contém as credenciais de %@: quem o escanear obtém o seu acesso. Mostre-o apenas a alguém de confiança, onde ninguém mais possa fotografá-lo. Uma captura de tela também o guardaria. Para dar a alguém um certificado próprio, com papéis escolhidos e uma validade, mude para este cluster, toque no nome dele no topo e use Criar uma configuração para outro dispositivo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QR-код содержит учётные данные %@: любой, кто его отсканирует, получит ваш доступ. Показывайте его только тому, кому доверяете, и там, где никто другой не сможет его сфотографировать. Снимок экрана тоже его сохранит. Чтобы выдать кому-то собственный сертификат с выбранными ролями и сроком действия, переключитесь на этот кластер и используйте вместо этого «Настройки › Кластеры и резервное копирование › Создать конфигурацию для другого устройства»."
+            "value" : "QR-код содержит учётные данные %@: любой, кто его отсканирует, получит ваш доступ. Показывайте его только тому, кому доверяете, и там, где никто другой не сможет его сфотографировать. Снимок экрана тоже его сохранит. Чтобы выдать кому-то собственный сертификат с выбранными ролями и сроком действия, переключитесь на этот кластер, нажмите на его имя вверху и используйте вместо этого «Создать конфигурацию для другого устройства»."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QR-код містить облікові дані %@: будь-хто, хто його відсканує, отримає ваш доступ. Показуйте його лише тому, кому довіряєте, і там, де ніхто інший не зможе його сфотографувати. Знімок екрана теж його збереже. Щоб видати комусь власний сертифікат із вибраними ролями та терміном дії, перейдіть на цей кластер і скористайтеся натомість «Параметри › Кластери й резервні копії › Створити конфіг для іншого пристрою»."
+            "value" : "QR-код містить облікові дані %@: будь-хто, хто його відсканує, отримає ваш доступ. Показуйте його лише тому, кому довіряєте, і там, де ніхто інший не зможе його сфотографувати. Знімок екрана теж його збереже. Щоб видати комусь власний сертифікат із вибраними ролями та терміном дії, перейдіть на цей кластер, торкніться його назви вгорі й скористайтеся натомість «Створити конфіг для іншого пристрою»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "二维码包含 %@ 的凭据：任何扫描它的人都会获得你的访问权限。只向你信任的人展示，并确保没有其他人能拍到它。截屏也会保留它。若要给对方一个独立的证书（可选角色和有效期），请切换到此集群，改用“设置 › 集群和备份 › 为其他设备创建配置”。"
+            "value" : "二维码包含 %@ 的凭据：任何扫描它的人都会获得你的访问权限。只向你信任的人展示，并确保没有其他人能拍到它。截屏也会保留它。若要给对方一个独立的证书（可选角色和有效期），请切换到此集群，点按顶部的集群名称，改用“为其他设备创建配置”。"
           }
         }
       }
@@ -67413,43 +67413,63 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Отладочная оболочка узла, экспорт kubeconfig" } }
       }
     },
-    "Add, renew, back up, delete" : {
+    "Add, back up, restore, delete" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hinzufügen, erneuern, sichern, löschen"
+            "value" : "Hinzufügen, sichern, wiederherstellen, löschen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añadir, renovar, copia de seguridad, eliminar"
+            "value" : "Añadir, copia de seguridad, restaurar, eliminar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter, renouveler, sauvegarder, supprimer"
+            "value" : "Ajouter, sauvegarder, restaurer, supprimer"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi, rinnova, backup, elimina"
+            "value" : "Aggiungi, backup, ripristina, elimina"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Додати, оновити, зберегти копію, видалити"
+            "value" : "Додати, зберегти копію, відновити, видалити"
           }
         },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "添加、续期、备份、删除" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "追加、更新、バックアップ、削除" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar, renovar, fazer backup, excluir" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Добавить, обновить, сохранить копию, удалить" } }
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加、备份、恢复、删除"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加、バックアップ、復元、削除"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar, fazer backup, restaurar, excluir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить, сохранить копию, восстановить, удалить"
+          }
+        }
       }
     },
     "Support bundle, activity log, report a bug" : {
@@ -201181,45 +201201,6 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "「クラスターを追加」で talosconfig または kubeconfig をインポートします。保存済みのクラスターはそのまま残ります。" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "“Adicionar um cluster” importa um talosconfig ou um kubeconfig. Os clusters já salvos são mantidos." } },
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "«Добавить кластер» импортирует talosconfig или kubeconfig. Уже сохранённые кластеры остаются." } }
-      }
-    },
-    "Renew this context's client certificate, or issue a restricted talosconfig for another device." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renouvelez le certificat client de ce contexte, ou émettez un talosconfig restreint pour un autre appareil."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renueva el certificado de cliente de este contexto o emite un talosconfig restringido para otro dispositivo."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erneuere das Client-Zertifikat dieses Kontexts oder stelle eine eingeschränkte talosconfig für ein anderes Gerät aus."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rinnova il certificato client di questo contesto o emetti un talosconfig limitato per un altro dispositivo."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оновіть клієнтський сертифікат цього контексту або видайте обмежений talosconfig для іншого пристрою."
-          }
-        },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "续期此上下文的客户端证书，或为其他设备签发受限的 talosconfig。" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "このコンテキストのクライアント証明書を更新するか、別の端末用に制限付きの talosconfig を発行します。" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Renove o certificado de cliente deste contexto ou emita um talosconfig restrito para outro dispositivo." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Обновить клиентский сертификат этого контекста или выпустить ограниченный talosconfig для другого устройства." } }
       }
     },
     "Configs are stored in the iOS Keychain, which keeps them after the app is uninstalled. Delete them here to remove them from this device." : {

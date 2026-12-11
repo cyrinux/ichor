@@ -28,6 +28,7 @@ func screenCatalog(model: AppModel, nodes: [NodeOverview]) -> [ScreenSpec] {
     let talos = !context.isKube
     let kube = model.allows(.workloads)
     let upgrade = model.allows(.upgrade)
+    let issue = model.allows(.issueConfig)
     let cluster = String(localized: "Overview")
     let operate = String(localized: "Operate")
     let hostnames = Dictionary(nodes.map { ($0.node, $0.hostname) }, uniquingKeysWith: { first, _ in first })
@@ -64,6 +65,15 @@ func screenCatalog(model: AppModel, nodes: [NodeOverview]) -> [ScreenSpec] {
         "upgrade-kubernetes", String(localized: "Upgrade Kubernetes"), operate, "shippingbox", .k8sUpgrade,
         when: upgrade)
     add("join-node", String(localized: "Add a node"), operate, "plus.circle", .joinNode, when: talos)
+    add(
+        "rotate-ca", menuTitle(String(localized: "Rotate the cluster CA…")), operate,
+        "arrow.triangle.2.circlepath", .rotateCA, when: issue)
+    add(
+        "renew-certificate", menuTitle(String(localized: "Renew my certificate…")), operate, "checkmark.seal",
+        .issueConfig(renew: true), when: issue)
+    add(
+        "issue-config", menuTitle(String(localized: "Create a config for another device…")), operate,
+        "person.badge.key", .issueConfig(renew: false), when: issue)
     add("updates", String(localized: "Updates"), operate, "arrow.up.square", .updates)
     add("runbooks", menuTitle(String(localized: "Runbooks…")), operate, "list.bullet.rectangle", .runbooks)
     let settings = String(localized: "Settings")
@@ -163,7 +173,7 @@ extension SettingsPage {
             String(localized: "A token per Git host, to read and change the repositories Argo CD and Flux deploy from.")
         case .plugins: String(localized: "Built-in and imported CRD plugins")
         case .kubernetes: String(localized: "Node debug shell, kubeconfig export")
-        case .clusters: String(localized: "Add, renew, back up, delete")
+        case .clusters: String(localized: "Add, back up, restore, delete")
         case .support: String(localized: "Support bundle, activity log, report a bug")
         case .about: String(localized: "Version, what's new, licenses, updates")
         }

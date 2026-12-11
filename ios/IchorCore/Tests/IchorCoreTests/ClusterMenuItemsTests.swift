@@ -10,14 +10,24 @@ final class ClusterMenuItemsTests: XCTestCase {
             clusterMenuGroups(context: admin, canSwitch: true),
             [
                 [.switchCluster, .fleet, .manage],
-                [.upgradeCluster, .upgradeKubernetes, .addNode, .updates, .runbooks],
+                [.upgradeCluster, .upgradeKubernetes, .addNode, .rotateCA, .updates, .runbooks],
+                [.renewCertificate, .issueConfig],
                 share,
             ])
     }
 
-    func testTalosReaderCannotUpgrade() {
+    func testTalosReaderCannotUpgradeNorIssue() {
         let reader = ContextSummary(name: "reader@lab", roles: ["os:reader"])
-        XCTAssertEqual(clusterMenuGroups(context: reader, canSwitch: true)[1], [.addNode, .updates, .runbooks])
+        let groups = clusterMenuGroups(context: reader, canSwitch: true)
+        XCTAssertEqual(groups[1], [.addNode, .updates, .runbooks])
+        XCTAssertEqual(groups[2], share)
+    }
+
+    func testTalosOperatorHasNoCredentialEntries() {
+        let operatorContext = ContextSummary(name: "operator@lab", roles: ["os:operator"])
+        let groups = clusterMenuGroups(context: operatorContext, canSwitch: false)
+        XCTAssertEqual(groups.count, 3)
+        XCTAssertFalse(groups.joined().contains { [.rotateCA, .renewCertificate, .issueConfig].contains($0) })
     }
 
     func testOmniUpgradesAndAddsANode() {

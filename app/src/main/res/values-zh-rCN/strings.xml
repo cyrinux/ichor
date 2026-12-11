@@ -536,7 +536,7 @@
     <string name="settings_page_alerts_summary">后台检查、监视、阈值</string>
     <string name="settings_page_ai_summary">提供商、API 密钥、模型</string>
     <string name="settings_page_kubernetes_summary">节点调试 Shell、导出 kubeconfig</string>
-    <string name="settings_page_clusters_summary">添加、续期、备份、删除</string>
+    <string name="settings_page_clusters_summary">添加、备份、恢复、删除</string>
     <string name="settings_page_support_summary">支持包、活动日志、报告问题</string>
     <string name="settings_page_about_summary">版本、新功能、许可证、更新</string>
 
@@ -1299,7 +1299,6 @@
     <string name="issue_open_failed">无法写入文件。</string>
     <string name="issue_memory_only">此配置仅保存在内存中，离开此页面时即被清除。</string>
     <string name="issue_done">完成</string>
-    <string name="settings_issue_desc">续期此上下文的客户端证书，或为其他设备签发受限的 talosconfig。</string>
     <string name="settings_issue_open">签发 talosconfig…</string>
     <string name="overview_cert_renew">点按即可续期。</string>
     <string name="overview_cert_ask_admin">向集群管理员申请新的 talosconfig。</string>
@@ -2075,7 +2074,7 @@
     <string name="share_qr_open">通过二维码分享此集群</string>
     <string name="share_qr_show">显示二维码</string>
     <string name="share_qr_auth">分享集群及其凭据</string>
-    <string name="share_qr_warning_talos">二维码包含 %1$s 的凭据：任何扫描它的人都会获得你的访问权限。只向你信任的人展示，并确保没有其他人能拍到它。若要给对方一个独立的证书（可选角色和有效期），请切换到此集群，改用“设置 → 集群和备份 → 签发 talosconfig”。</string>
+    <string name="share_qr_warning_talos">二维码包含 %1$s 的凭据：任何扫描它的人都会获得你的访问权限。只向你信任的人展示，并确保没有其他人能拍到它。若要给对方一个独立的证书（可选角色和有效期），请切换到此集群，点按顶部的集群名称，改用“签发 talosconfig”。</string>
     <string name="share_qr_warning_kube">二维码包含已保存的 %1$s 凭据：任何扫描它的人都会获得你的访问权限。只向你信任的人展示，并确保没有其他人能拍到它。</string>
     <string name="share_qr_description">集群配置的二维码</string>
     <string name="share_qr_too_large">此集群过大，无法放入二维码。</string>

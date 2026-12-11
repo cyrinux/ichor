@@ -567,7 +567,7 @@
     <string name="settings_page_alerts_summary">Background checks, watches, thresholds</string>
     <string name="settings_page_ai_summary">Provider, API key, model</string>
     <string name="settings_page_kubernetes_summary">Node debug shell, kubeconfig export</string>
-    <string name="settings_page_clusters_summary">Add, renew, back up, delete</string>
+    <string name="settings_page_clusters_summary">Add, back up, restore, delete</string>
     <string name="settings_page_support_summary">Support bundle, activity log, report a bug</string>
     <string name="settings_page_about_summary">Version, what\'s new, licenses, updates</string>
 
@@ -1349,7 +1349,6 @@
     <string name="issue_open_failed">Could not write the file.</string>
     <string name="issue_memory_only">The config is only kept in memory, and erased when you leave this screen.</string>
     <string name="issue_done">Done</string>
-    <string name="settings_issue_desc">Renew this context\'s client certificate, or issue a restricted talosconfig for another device.</string>
     <string name="settings_issue_open">Issue talosconfig…</string>
     <string name="overview_cert_renew">Tap to renew it.</string>
     <string name="overview_cert_ask_admin">Ask a cluster admin for a new talosconfig.</string>
@@ -2142,7 +2141,7 @@
     <string name="share_qr_open">Share this cluster as a QR code</string>
     <string name="share_qr_show">Show the QR code</string>
     <string name="share_qr_auth">Share a cluster and its credentials</string>
-    <string name="share_qr_warning_talos">The QR code holds the credentials of %1$s: anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. To give someone their own certificate, with chosen roles and an expiry, switch to this cluster and use Settings → Clusters &amp; backup → Issue talosconfig instead.</string>
+    <string name="share_qr_warning_talos">The QR code holds the credentials of %1$s: anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. To give someone their own certificate, with chosen roles and an expiry, switch to this cluster, tap its name at the top and use Issue talosconfig instead.</string>
     <string name="share_qr_warning_kube">The QR code holds the credentials of %1$s as stored: anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it.</string>
     <string name="share_qr_description">QR code of the cluster config</string>
     <string name="share_qr_too_large">This cluster is too large for a QR code.</string>

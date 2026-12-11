@@ -536,7 +536,7 @@
     <string name="settings_page_alerts_summary">バックグラウンドチェック、監視、しきい値</string>
     <string name="settings_page_ai_summary">プロバイダー、API キー、モデル</string>
     <string name="settings_page_kubernetes_summary">ノードのデバッグシェル、kubeconfig のエクスポート</string>
-    <string name="settings_page_clusters_summary">追加、更新、バックアップ、削除</string>
+    <string name="settings_page_clusters_summary">追加、バックアップ、復元、削除</string>
     <string name="settings_page_support_summary">サポートバンドル、アクティビティログ、バグ報告</string>
     <string name="settings_page_about_summary">バージョン、新機能、ライセンス、アップデート</string>
 
@@ -1299,7 +1299,6 @@
     <string name="issue_open_failed">ファイルを書き込めませんでした。</string>
     <string name="issue_memory_only">構成はメモリ上にのみ保持され、この画面を離れると消去されます。</string>
     <string name="issue_done">完了</string>
-    <string name="settings_issue_desc">このコンテキストのクライアント証明書を更新するか、別の端末用に制限付きの talosconfig を発行します。</string>
     <string name="settings_issue_open">talosconfig を発行…</string>
     <string name="overview_cert_renew">タップして更新します。</string>
     <string name="overview_cert_ask_admin">クラスターの管理者に新しい talosconfig を依頼してください。</string>
@@ -2075,7 +2074,7 @@
     <string name="share_qr_open">このクラスターを QR コードで共有</string>
     <string name="share_qr_show">QR コードを表示</string>
     <string name="share_qr_auth">クラスターと認証情報を共有</string>
-    <string name="share_qr_warning_talos">この QR コードには %1$s の認証情報が含まれています。スキャンした人は誰でもあなたのアクセス権を得ます。信頼できる相手にだけ、他の人に撮影されない場所で見せてください。役割と有効期限を選んだ専用の証明書を渡すには、このクラスターに切り替えて、代わりに「設定 → クラスターとバックアップ → talosconfig を発行」を使ってください。</string>
+    <string name="share_qr_warning_talos">この QR コードには %1$s の認証情報が含まれています。スキャンした人は誰でもあなたのアクセス権を得ます。信頼できる相手にだけ、他の人に撮影されない場所で見せてください。役割と有効期限を選んだ専用の証明書を渡すには、このクラスターに切り替え、上部のクラスター名をタップして、代わりに「talosconfig を発行」を使ってください。</string>
     <string name="share_qr_warning_kube">この QR コードには保存されている %1$s の認証情報が含まれています。スキャンした人は誰でもあなたのアクセス権を得ます。信頼できる相手にだけ、他の人に撮影されない場所で見せてください。</string>
     <string name="share_qr_description">クラスター設定の QR コード</string>
     <string name="share_qr_too_large">このクラスターは QR コードには大きすぎます。</string>

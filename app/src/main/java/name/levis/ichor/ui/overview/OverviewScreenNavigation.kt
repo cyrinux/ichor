@@ -28,6 +28,8 @@ class OverviewScreenNavigation(
     val onSettings: () -> Unit,
     val onFunding: () -> Unit,
     val onIssueConfig: () -> Unit,
+    /** "Rotate the cluster CA…" from the cluster title menu. */
+    val onRotateCA: () -> Unit,
     val onUpgrade: (NodeOverview, String) -> Unit,
     /** Every node to the version given ("": the newest stable release). */
     val onUpgradeCluster: (String) -> Unit,

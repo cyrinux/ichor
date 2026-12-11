@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Layers
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.Upgrade
 import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -41,6 +43,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import name.levis.ichor.R
+import name.levis.ichor.model.TalosFeature
+import name.levis.ichor.ui.components.rememberClusterSupport
 import name.levis.ichor.data.StoredConfig
 import name.levis.ichor.data.activeSummary
 import name.levis.ichor.model.ClusterLabels
@@ -59,7 +63,7 @@ import name.levis.ichor.ui.incident.IncidentSummarySheet
  * "Manage clusters…" stays in reach without a scroll however many clusters there are.
  * Compose menus do not nest, so the submenu takes the menu's place, with a way back.
  * "Share incident summary…" opens its sheet from here, so every cluster home gets it.
- * Grouped by intent ([clusterMenuGroups]): which cluster, operate it, share it.
+ * Grouped by intent ([clusterMenuGroups]): which cluster, operate it, its access, share it.
  */
 @Composable
 fun ClusterMenu(
@@ -82,6 +86,10 @@ fun ClusterMenu(
     onRunbooks: () -> Unit,
     /** "Updates…": the images and charts with a newer version. */
     onUpdates: () -> Unit,
+    /** "Rotate the cluster CA…": shown with os:admin on a Talos cluster. */
+    onRotateCA: () -> Unit = {},
+    /** "Issue talosconfig…" (renew this phone's certificate or one for another device): os:admin. */
+    onIssueConfig: () -> Unit = {},
 ) {
     var switching by remember(expanded) { mutableStateOf(false) }
     var expandedCluster by remember(expanded) { mutableStateOf<String?>(null) }
@@ -145,6 +153,8 @@ fun ClusterMenu(
         } else {
             // On a tablet the rail lists the clusters: one way to switch, not two.
             val groups = clusterMenuGroups(current, canSwitch = contexts.size > 1 && !LocalClusterRail.current)
+            // A Talos version without the calls: the entries stay, greyed, as the Settings buttons did.
+            val issueSupported = rememberClusterSupport(TalosFeature.ISSUE_CONFIG).supported
             groups.forEachIndexed { index, group ->
                 if (index > 0) HorizontalDivider()
                 group.forEach { item ->
@@ -160,9 +170,11 @@ fun ClusterMenu(
                         ClusterMenuItem.UPGRADE_CLUSTER -> Box(Modifier.testTag(SMOKE_CLUSTER_UPGRADE)) { Entry(R.string.cluster_upgrade_menu, Icons.Outlined.SystemUpdateAlt, onDismiss, onUpgradeCluster) }
                         ClusterMenuItem.UPGRADE_KUBERNETES -> Entry(R.string.k8s_upgrade_menu, Icons.Outlined.Upgrade, onDismiss, onUpgradeKubernetes)
                         ClusterMenuItem.ADD_NODE -> Entry(R.string.join_node_menu, Icons.Outlined.AddCircleOutline, onDismiss, onAddNode)
+                        ClusterMenuItem.ROTATE_CA -> Entry(R.string.settings_rotate_ca_open, Icons.Outlined.Autorenew, onDismiss, onRotateCA, enabled = issueSupported)
                         ClusterMenuItem.UPDATES -> Entry(R.string.updates_menu, Icons.Outlined.Update, onDismiss, onUpdates)
                         ClusterMenuItem.RUNBOOKS -> Entry(R.string.runbooks_menu, Icons.Outlined.Checklist, onDismiss, onRunbooks)
-                        ClusterMenuItem.INCIDENT_SUMMARY -> Entry(R.string.incident_summary_menu, Icons.Outlined.Share, onDismiss) { incident = true }
+                        ClusterMenuItem.ISSUE_CONFIG -> Entry(R.string.settings_issue_open, Icons.Outlined.VerifiedUser, onDismiss, onIssueConfig, enabled = issueSupported)
+                        ClusterMenuItem.INCIDENT_SUMMARY -> Entry(R.string.incident_summary_menu, Icons.Outlined.Share, onDismiss, onClick = { incident = true })
                         ClusterMenuItem.SHARE_LINK -> ShareLinkMenuItem(ShareTarget.screen(ShareTarget.CLUSTER), onClick = onDismiss)
                         // No label: the cluster names the shortcut.
                         ClusterMenuItem.ADD_TO_HOME -> AddToHomeMenuItem(ShareTarget.screen(ShareTarget.CLUSTER), label = "", onClick = onDismiss)
@@ -213,10 +225,11 @@ private fun ClusterChoice(
 
 /** A menu item that closes the menu, then runs [onClick]. */
 @Composable
-private fun Entry(@StringRes label: Int, icon: ImageVector, onDismiss: () -> Unit, onClick: () -> Unit) {
+private fun Entry(@StringRes label: Int, icon: ImageVector, onDismiss: () -> Unit, onClick: () -> Unit, enabled: Boolean = true) {
     DropdownMenuItem(
         text = { Text(stringResource(label)) },
         leadingIcon = { Icon(icon, contentDescription = null) },
+        enabled = enabled,
         onClick = {
             onDismiss()
             onClick()

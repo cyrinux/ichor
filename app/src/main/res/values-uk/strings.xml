@@ -620,7 +620,7 @@
     <string name="settings_page_alerts_summary">Фонові перевірки, спостереження, пороги</string>
     <string name="settings_page_ai_summary">Провайдер, ключ API, модель</string>
     <string name="settings_page_kubernetes_summary">Налагоджувальна оболонка вузлів, експорт kubeconfig</string>
-    <string name="settings_page_clusters_summary">Додати, оновити, зберегти копію, видалити</string>
+    <string name="settings_page_clusters_summary">Додати, зберегти копію, відновити, видалити</string>
     <string name="settings_page_support_summary">Пакет підтримки, журнал дій, повідомити про помилку</string>
     <string name="settings_page_about_summary">Версія, що нового, ліцензії, оновлення</string>
 
@@ -1435,7 +1435,6 @@
     <string name="issue_open_failed">Не вдалося записати файл.</string>
     <string name="issue_memory_only">Конфігурація зберігається лише в пам’яті й стирається, коли ви залишаєте цей екран.</string>
     <string name="issue_done">Готово</string>
-    <string name="settings_issue_desc">Оновіть клієнтський сертифікат цього контексту або видайте обмежений talosconfig для іншого пристрою.</string>
     <string name="settings_issue_open">Видати talosconfig…</string>
     <string name="overview_cert_renew">Торкніться, щоб оновити.</string>
     <string name="overview_cert_ask_admin">Попросіть адміністратора кластера про новий talosconfig.</string>
@@ -2259,7 +2258,7 @@
     <string name="share_qr_open">Поділитися цим кластером через QR-код</string>
     <string name="share_qr_show">Показати QR-код</string>
     <string name="share_qr_auth">Поділитися кластером і його обліковими даними</string>
-    <string name="share_qr_warning_talos">QR-код містить облікові дані %1$s: будь-хто, хто його відсканує, отримає ваш доступ. Показуйте його лише тому, кому довіряєте, і там, де ніхто інший не зможе його сфотографувати. Щоб видати комусь власний сертифікат із вибраними ролями та терміном дії, перейдіть на цей кластер і скористайтеся натомість «Налаштування → Кластери й резервні копії → Видати talosconfig».</string>
+    <string name="share_qr_warning_talos">QR-код містить облікові дані %1$s: будь-хто, хто його відсканує, отримає ваш доступ. Показуйте його лише тому, кому довіряєте, і там, де ніхто інший не зможе його сфотографувати. Щоб видати комусь власний сертифікат із вибраними ролями та терміном дії, перейдіть на цей кластер, торкніться його назви вгорі й скористайтеся натомість «Видати talosconfig».</string>
     <string name="share_qr_warning_kube">QR-код містить збережені облікові дані %1$s: будь-хто, хто його відсканує, отримає ваш доступ. Показуйте його лише тому, кому довіряєте, і там, де ніхто інший не зможе його сфотографувати.</string>
     <string name="share_qr_description">QR-код конфігурації кластера</string>
     <string name="share_qr_too_large">Цей кластер завеликий для QR-коду.</string>

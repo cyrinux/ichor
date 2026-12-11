@@ -38,8 +38,8 @@ private struct ShareClusterQR: ViewModifier {
             .messageAlert($error)
     }
 
-    /// A Talos cluster can get the friend a certificate of their own instead (Create a config, on
-    /// the cluster on screen only). iOS cannot block a screenshot: the warning says so.
+    /// A Talos cluster can get the friend a certificate of their own instead (Create a config, in
+    /// the title menu of the cluster on screen). iOS cannot block a screenshot: the warning says so.
     private func warning(for shared: ContextSummary) -> String {
         let label = model.labels.of(shared)
         return shared.isKube
@@ -49,7 +49,7 @@ private struct ShareClusterQR: ViewModifier {
             )
             : String(
                 localized:
-                    "The QR code holds the credentials of \(label): anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. A screenshot would keep it too. To give someone their own certificate, with chosen roles and an expiry, switch to this cluster and use Settings › Clusters & backup › Create a config for another device instead."
+                    "The QR code holds the credentials of \(label): anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. A screenshot would keep it too. To give someone their own certificate, with chosen roles and an expiry, switch to this cluster, tap its name at the top and use Create a config for another device instead."
             )
     }
 

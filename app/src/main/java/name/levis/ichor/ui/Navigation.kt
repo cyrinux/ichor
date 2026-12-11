@@ -390,6 +390,7 @@ fun Navigation(
                             onSettings = { nav.navigate(Routes.SETTINGS) },
                             onFunding = { nav.navigate(Routes.FUNDING) },
                             onIssueConfig = { nav.navigate(Routes.ISSUE_CONFIG) },
+                            onRotateCA = { nav.navigate(Routes.ROTATE_CA) },
                             onUpgrade = { n, version -> nav.navigate(Routes.upgrade(n.node, n.hostname, version)) },
                             onUpgradeCluster = { version -> nav.navigate(Routes.clusterUpgrade(version)) },
                             onUpgradeKubernetes = { nav.navigate(Routes.K8S_UPGRADE) },

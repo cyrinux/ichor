@@ -320,7 +320,7 @@ Part of the [Ichor documentation](../README.md#documentation).
   finished within five minutes is reported as still billed, never as done. The one case that
   needs the Google Cloud console is a delete that fails: the message names each resource left
   and the zone.
-- **Rotating the Talos CA (Settings → Clusters & backup → Rotate the cluster CA…, `os:admin`):**
+- **Rotating the Talos CA (the cluster menu → Rotate the cluster CA…, `os:admin`):**
   replaces the CA that signs every Talos API certificate, in the order of
   `talosctl rotate-ca --kubernetes=false`. Rotate it when a talosconfig leaked or a phone was
   lost: a client certificate cannot be revoked any other way.
