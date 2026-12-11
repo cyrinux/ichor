@@ -1,0 +1,6 @@
+• IOS pod links open the pod sheet in place, long press for every action
+• A pod named on any screen opens its sheet right there, with every action
+• One iOS pod component for rows, the actions menu and the pod sheet
+• A pod offers the same actions everywhere: tap for its sheet, long-press for every action
+• One pod action catalogue in the Go core, with its permissions
+• Ichor Plus subscription and its entitlement in the Play build
