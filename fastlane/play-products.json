@@ -1,0 +1,587 @@
+{
+  "_comment": [
+    "Google Play products, applied by `fastlane android products` (fastlane/PLAY_CONSOLE.md).",
+    "Checked offline by `just play-products-check`. Every id docs/roadmap.json offers must be in one_time.",
+    "One-time prices are the Console's default price. A subscription price is the base plan's",
+    "tax-exclusive price for other regions (EUR or USD); Play converts it for every region.",
+    "\"placeholder\": true marks a price the owner has not set yet: the lane will not apply the file then."
+  ],
+  "one_time": [
+    {
+      "id": "tip_2",
+      "price": {
+        "currency": "EUR",
+        "amount": "2.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "Tip: €2",
+          "description": "Not for one feature: a tip for the project as a whole."
+        },
+        "fr-FR": {
+          "name": "Pourboire : 2 €",
+          "description": "Pas pour une fonctionnalité précise : un pourboire pour l'ensemble du projet."
+        },
+        "de-DE": {
+          "name": "Trinkgeld: 2 €",
+          "description": "Nicht für eine bestimmte Funktion: ein Trinkgeld für das ganze Projekt."
+        },
+        "es-ES": {
+          "name": "Propina: 2 €",
+          "description": "No para una función concreta: una propina para el proyecto en general."
+        },
+        "it-IT": {
+          "name": "Mancia: 2 €",
+          "description": "Non per una funzione precisa: una mancia per il progetto nel suo insieme."
+        },
+        "uk": {
+          "name": "Чайові: 2 €",
+          "description": "Не для конкретної функції: чайові для всього проєкту."
+        }
+      }
+    },
+    {
+      "id": "tip_5",
+      "price": {
+        "currency": "EUR",
+        "amount": "5.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "Tip: €5",
+          "description": "Not for one feature: a tip for the project as a whole."
+        },
+        "fr-FR": {
+          "name": "Pourboire : 5 €",
+          "description": "Pas pour une fonctionnalité précise : un pourboire pour l'ensemble du projet."
+        },
+        "de-DE": {
+          "name": "Trinkgeld: 5 €",
+          "description": "Nicht für eine bestimmte Funktion: ein Trinkgeld für das ganze Projekt."
+        },
+        "es-ES": {
+          "name": "Propina: 5 €",
+          "description": "No para una función concreta: una propina para el proyecto en general."
+        },
+        "it-IT": {
+          "name": "Mancia: 5 €",
+          "description": "Non per una funzione precisa: una mancia per il progetto nel suo insieme."
+        },
+        "uk": {
+          "name": "Чайові: 5 €",
+          "description": "Не для конкретної функції: чайові для всього проєкту."
+        }
+      }
+    },
+    {
+      "id": "tip_10",
+      "price": {
+        "currency": "EUR",
+        "amount": "10.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "Tip: €10",
+          "description": "Not for one feature: a tip for the project as a whole."
+        },
+        "fr-FR": {
+          "name": "Pourboire : 10 €",
+          "description": "Pas pour une fonctionnalité précise : un pourboire pour l'ensemble du projet."
+        },
+        "de-DE": {
+          "name": "Trinkgeld: 10 €",
+          "description": "Nicht für eine bestimmte Funktion: ein Trinkgeld für das ganze Projekt."
+        },
+        "es-ES": {
+          "name": "Propina: 10 €",
+          "description": "No para una función concreta: una propina para el proyecto en general."
+        },
+        "it-IT": {
+          "name": "Mancia: 10 €",
+          "description": "Non per una funzione precisa: una mancia per il progetto nel suo insieme."
+        },
+        "uk": {
+          "name": "Чайові: 10 €",
+          "description": "Не для конкретної функції: чайові для всього проєкту."
+        }
+      }
+    },
+    {
+      "id": "fund_relay_2",
+      "price": {
+        "currency": "EUR",
+        "amount": "2.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "Instant alert push: €2",
+          "description": "Backing a feature supports its development. It doesn't buy the feature or a delivery date."
+        },
+        "fr-FR": {
+          "name": "Alertes poussées instantanément : 2 €",
+          "description": "Soutenir une fonctionnalité aide à son développement. Cela n'achète ni la fonctionnalité ni une date de sortie."
+        },
+        "de-DE": {
+          "name": "Sofortige Alarm-Push-Nachrichten: 2 €",
+          "description": "Eine Funktion zu unterstützen fördert ihre Entwicklung. Damit kaufst du weder die Funktion noch einen Liefertermin."
+        },
+        "es-ES": {
+          "name": "Alertas push al instante: 2 €",
+          "description": "Apoyar una función ayuda a su desarrollo. No compra la función ni una fecha de entrega."
+        },
+        "it-IT": {
+          "name": "Avvisi push istantanei: 2 €",
+          "description": "Sostenere una funzione aiuta il suo sviluppo. Non acquista la funzione né una data di rilascio."
+        },
+        "uk": {
+          "name": "Миттєві push-сповіщення: 2 €",
+          "description": "Підтримка функції допомагає її розробці. Вона не купує саму функцію чи дату випуску."
+        }
+      }
+    },
+    {
+      "id": "fund_relay_5",
+      "price": {
+        "currency": "EUR",
+        "amount": "5.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "Instant alert push: €5",
+          "description": "Backing a feature supports its development. It doesn't buy the feature or a delivery date."
+        },
+        "fr-FR": {
+          "name": "Alertes poussées instantanément : 5 €",
+          "description": "Soutenir une fonctionnalité aide à son développement. Cela n'achète ni la fonctionnalité ni une date de sortie."
+        },
+        "de-DE": {
+          "name": "Sofortige Alarm-Push-Nachrichten: 5 €",
+          "description": "Eine Funktion zu unterstützen fördert ihre Entwicklung. Damit kaufst du weder die Funktion noch einen Liefertermin."
+        },
+        "es-ES": {
+          "name": "Alertas push al instante: 5 €",
+          "description": "Apoyar una función ayuda a su desarrollo. No compra la función ni una fecha de entrega."
+        },
+        "it-IT": {
+          "name": "Avvisi push istantanei: 5 €",
+          "description": "Sostenere una funzione aiuta il suo sviluppo. Non acquista la funzione né una data di rilascio."
+        },
+        "uk": {
+          "name": "Миттєві push-сповіщення: 5 €",
+          "description": "Підтримка функції допомагає її розробці. Вона не купує саму функцію чи дату випуску."
+        }
+      }
+    },
+    {
+      "id": "fund_relay_10",
+      "price": {
+        "currency": "EUR",
+        "amount": "10.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "Instant alert push: €10",
+          "description": "Backing a feature supports its development. It doesn't buy the feature or a delivery date."
+        },
+        "fr-FR": {
+          "name": "Alertes poussées instantanément : 10 €",
+          "description": "Soutenir une fonctionnalité aide à son développement. Cela n'achète ni la fonctionnalité ni une date de sortie."
+        },
+        "de-DE": {
+          "name": "Sofortige Alarm-Push-Nachrichten: 10 €",
+          "description": "Eine Funktion zu unterstützen fördert ihre Entwicklung. Damit kaufst du weder die Funktion noch einen Liefertermin."
+        },
+        "es-ES": {
+          "name": "Alertas push al instante: 10 €",
+          "description": "Apoyar una función ayuda a su desarrollo. No compra la función ni una fecha de entrega."
+        },
+        "it-IT": {
+          "name": "Avvisi push istantanei: 10 €",
+          "description": "Sostenere una funzione aiuta il suo sviluppo. Non acquista la funzione né una data di rilascio."
+        },
+        "uk": {
+          "name": "Миттєві push-сповіщення: 10 €",
+          "description": "Підтримка функції допомагає її розробці. Вона не купує саму функцію чи дату випуску."
+        }
+      }
+    },
+    {
+      "id": "fund_plugins_2",
+      "price": {
+        "currency": "EUR",
+        "amount": "2.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "Plugins for your own CRDs: €2",
+          "description": "Backing a feature supports its development. It doesn't buy the feature or a delivery date."
+        },
+        "fr-FR": {
+          "name": "Plugins pour vos propres CRD : 2 €",
+          "description": "Soutenir une fonctionnalité aide à son développement. Cela n'achète ni la fonctionnalité ni une date de sortie."
+        },
+        "de-DE": {
+          "name": "Plugins für eigene CRDs: 2 €",
+          "description": "Eine Funktion zu unterstützen fördert ihre Entwicklung. Damit kaufst du weder die Funktion noch einen Liefertermin."
+        },
+        "es-ES": {
+          "name": "Plugins para tus propios CRD: 2 €",
+          "description": "Apoyar una función ayuda a su desarrollo. No compra la función ni una fecha de entrega."
+        },
+        "it-IT": {
+          "name": "Plugin per i tuoi CRD: 2 €",
+          "description": "Sostenere una funzione aiuta il suo sviluppo. Non acquista la funzione né una data di rilascio."
+        },
+        "uk": {
+          "name": "Плагіни для власних CRD: 2 €",
+          "description": "Підтримка функції допомагає її розробці. Вона не купує саму функцію чи дату випуску."
+        }
+      }
+    },
+    {
+      "id": "fund_plugins_5",
+      "price": {
+        "currency": "EUR",
+        "amount": "5.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "Plugins for your own CRDs: €5",
+          "description": "Backing a feature supports its development. It doesn't buy the feature or a delivery date."
+        },
+        "fr-FR": {
+          "name": "Plugins pour vos propres CRD : 5 €",
+          "description": "Soutenir une fonctionnalité aide à son développement. Cela n'achète ni la fonctionnalité ni une date de sortie."
+        },
+        "de-DE": {
+          "name": "Plugins für eigene CRDs: 5 €",
+          "description": "Eine Funktion zu unterstützen fördert ihre Entwicklung. Damit kaufst du weder die Funktion noch einen Liefertermin."
+        },
+        "es-ES": {
+          "name": "Plugins para tus propios CRD: 5 €",
+          "description": "Apoyar una función ayuda a su desarrollo. No compra la función ni una fecha de entrega."
+        },
+        "it-IT": {
+          "name": "Plugin per i tuoi CRD: 5 €",
+          "description": "Sostenere una funzione aiuta il suo sviluppo. Non acquista la funzione né una data di rilascio."
+        },
+        "uk": {
+          "name": "Плагіни для власних CRD: 5 €",
+          "description": "Підтримка функції допомагає її розробці. Вона не купує саму функцію чи дату випуску."
+        }
+      }
+    },
+    {
+      "id": "fund_plugins_10",
+      "price": {
+        "currency": "EUR",
+        "amount": "10.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "Plugins for your own CRDs: €10",
+          "description": "Backing a feature supports its development. It doesn't buy the feature or a delivery date."
+        },
+        "fr-FR": {
+          "name": "Plugins pour vos propres CRD : 10 €",
+          "description": "Soutenir une fonctionnalité aide à son développement. Cela n'achète ni la fonctionnalité ni une date de sortie."
+        },
+        "de-DE": {
+          "name": "Plugins für eigene CRDs: 10 €",
+          "description": "Eine Funktion zu unterstützen fördert ihre Entwicklung. Damit kaufst du weder die Funktion noch einen Liefertermin."
+        },
+        "es-ES": {
+          "name": "Plugins para tus propios CRD: 10 €",
+          "description": "Apoyar una función ayuda a su desarrollo. No compra la función ni una fecha de entrega."
+        },
+        "it-IT": {
+          "name": "Plugin per i tuoi CRD: 10 €",
+          "description": "Sostenere una funzione aiuta il suo sviluppo. Non acquista la funzione né una data di rilascio."
+        },
+        "uk": {
+          "name": "Плагіни для власних CRD: 10 €",
+          "description": "Підтримка функції допомагає її розробці. Вона не купує саму функцію чи дату випуску."
+        }
+      }
+    },
+    {
+      "id": "fund_data_actions_2",
+      "price": {
+        "currency": "EUR",
+        "amount": "2.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "Act on data services: €2",
+          "description": "Backing a feature supports its development. It doesn't buy the feature or a delivery date."
+        },
+        "fr-FR": {
+          "name": "Agir sur les services de données : 2 €",
+          "description": "Soutenir une fonctionnalité aide à son développement. Cela n'achète ni la fonctionnalité ni une date de sortie."
+        },
+        "de-DE": {
+          "name": "Aktionen für Datendienste: 2 €",
+          "description": "Eine Funktion zu unterstützen fördert ihre Entwicklung. Damit kaufst du weder die Funktion noch einen Liefertermin."
+        },
+        "es-ES": {
+          "name": "Acciones sobre los servicios de datos: 2 €",
+          "description": "Apoyar una función ayuda a su desarrollo. No compra la función ni una fecha de entrega."
+        },
+        "it-IT": {
+          "name": "Azioni sui servizi dati: 2 €",
+          "description": "Sostenere una funzione aiuta il suo sviluppo. Non acquista la funzione né una data di rilascio."
+        },
+        "uk": {
+          "name": "Дії зі службами даних: 2 €",
+          "description": "Підтримка функції допомагає її розробці. Вона не купує саму функцію чи дату випуску."
+        }
+      }
+    },
+    {
+      "id": "fund_data_actions_5",
+      "price": {
+        "currency": "EUR",
+        "amount": "5.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "Act on data services: €5",
+          "description": "Backing a feature supports its development. It doesn't buy the feature or a delivery date."
+        },
+        "fr-FR": {
+          "name": "Agir sur les services de données : 5 €",
+          "description": "Soutenir une fonctionnalité aide à son développement. Cela n'achète ni la fonctionnalité ni une date de sortie."
+        },
+        "de-DE": {
+          "name": "Aktionen für Datendienste: 5 €",
+          "description": "Eine Funktion zu unterstützen fördert ihre Entwicklung. Damit kaufst du weder die Funktion noch einen Liefertermin."
+        },
+        "es-ES": {
+          "name": "Acciones sobre los servicios de datos: 5 €",
+          "description": "Apoyar una función ayuda a su desarrollo. No compra la función ni una fecha de entrega."
+        },
+        "it-IT": {
+          "name": "Azioni sui servizi dati: 5 €",
+          "description": "Sostenere una funzione aiuta il suo sviluppo. Non acquista la funzione né una data di rilascio."
+        },
+        "uk": {
+          "name": "Дії зі службами даних: 5 €",
+          "description": "Підтримка функції допомагає її розробці. Вона не купує саму функцію чи дату випуску."
+        }
+      }
+    },
+    {
+      "id": "fund_data_actions_10",
+      "price": {
+        "currency": "EUR",
+        "amount": "10.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "Act on data services: €10",
+          "description": "Backing a feature supports its development. It doesn't buy the feature or a delivery date."
+        },
+        "fr-FR": {
+          "name": "Agir sur les services de données : 10 €",
+          "description": "Soutenir une fonctionnalité aide à son développement. Cela n'achète ni la fonctionnalité ni une date de sortie."
+        },
+        "de-DE": {
+          "name": "Aktionen für Datendienste: 10 €",
+          "description": "Eine Funktion zu unterstützen fördert ihre Entwicklung. Damit kaufst du weder die Funktion noch einen Liefertermin."
+        },
+        "es-ES": {
+          "name": "Acciones sobre los servicios de datos: 10 €",
+          "description": "Apoyar una función ayuda a su desarrollo. No compra la función ni una fecha de entrega."
+        },
+        "it-IT": {
+          "name": "Azioni sui servizi dati: 10 €",
+          "description": "Sostenere una funzione aiuta il suo sviluppo. Non acquista la funzione né una data di rilascio."
+        },
+        "uk": {
+          "name": "Дії зі службами даних: 10 €",
+          "description": "Підтримка функції допомагає її розробці. Вона не купує саму функцію чи дату випуску."
+        }
+      }
+    },
+    {
+      "id": "fund_data_more_2",
+      "price": {
+        "currency": "EUR",
+        "amount": "2.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "More data services: €2",
+          "description": "Backing a feature supports its development. It doesn't buy the feature or a delivery date."
+        },
+        "fr-FR": {
+          "name": "Plus de services de données : 2 €",
+          "description": "Soutenir une fonctionnalité aide à son développement. Cela n'achète ni la fonctionnalité ni une date de sortie."
+        },
+        "de-DE": {
+          "name": "Mehr Datendienste: 2 €",
+          "description": "Eine Funktion zu unterstützen fördert ihre Entwicklung. Damit kaufst du weder die Funktion noch einen Liefertermin."
+        },
+        "es-ES": {
+          "name": "Más servicios de datos: 2 €",
+          "description": "Apoyar una función ayuda a su desarrollo. No compra la función ni una fecha de entrega."
+        },
+        "it-IT": {
+          "name": "Più servizi dati: 2 €",
+          "description": "Sostenere una funzione aiuta il suo sviluppo. Non acquista la funzione né una data di rilascio."
+        },
+        "uk": {
+          "name": "Більше служб даних: 2 €",
+          "description": "Підтримка функції допомагає її розробці. Вона не купує саму функцію чи дату випуску."
+        }
+      }
+    },
+    {
+      "id": "fund_data_more_5",
+      "price": {
+        "currency": "EUR",
+        "amount": "5.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "More data services: €5",
+          "description": "Backing a feature supports its development. It doesn't buy the feature or a delivery date."
+        },
+        "fr-FR": {
+          "name": "Plus de services de données : 5 €",
+          "description": "Soutenir une fonctionnalité aide à son développement. Cela n'achète ni la fonctionnalité ni une date de sortie."
+        },
+        "de-DE": {
+          "name": "Mehr Datendienste: 5 €",
+          "description": "Eine Funktion zu unterstützen fördert ihre Entwicklung. Damit kaufst du weder die Funktion noch einen Liefertermin."
+        },
+        "es-ES": {
+          "name": "Más servicios de datos: 5 €",
+          "description": "Apoyar una función ayuda a su desarrollo. No compra la función ni una fecha de entrega."
+        },
+        "it-IT": {
+          "name": "Più servizi dati: 5 €",
+          "description": "Sostenere una funzione aiuta il suo sviluppo. Non acquista la funzione né una data di rilascio."
+        },
+        "uk": {
+          "name": "Більше служб даних: 5 €",
+          "description": "Підтримка функції допомагає її розробці. Вона не купує саму функцію чи дату випуску."
+        }
+      }
+    },
+    {
+      "id": "fund_data_more_10",
+      "price": {
+        "currency": "EUR",
+        "amount": "10.00"
+      },
+      "listings": {
+        "en-US": {
+          "name": "More data services: €10",
+          "description": "Backing a feature supports its development. It doesn't buy the feature or a delivery date."
+        },
+        "fr-FR": {
+          "name": "Plus de services de données : 10 €",
+          "description": "Soutenir une fonctionnalité aide à son développement. Cela n'achète ni la fonctionnalité ni une date de sortie."
+        },
+        "de-DE": {
+          "name": "Mehr Datendienste: 10 €",
+          "description": "Eine Funktion zu unterstützen fördert ihre Entwicklung. Damit kaufst du weder die Funktion noch einen Liefertermin."
+        },
+        "es-ES": {
+          "name": "Más servicios de datos: 10 €",
+          "description": "Apoyar una función ayuda a su desarrollo. No compra la función ni una fecha de entrega."
+        },
+        "it-IT": {
+          "name": "Più servizi dati: 10 €",
+          "description": "Sostenere una funzione aiuta il suo sviluppo. Non acquista la funzione né una data di rilascio."
+        },
+        "uk": {
+          "name": "Більше служб даних: 10 €",
+          "description": "Підтримка функції допомагає її розробці. Вона не купує саму функцію чи дату випуску."
+        }
+      }
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": "plus",
+      "listings": {
+        "en-US": {
+          "title": "Ichor Plus",
+          "benefits": [
+            "Funds Ichor's development",
+            "Perks for subscribers",
+            "Everything else stays included"
+          ],
+          "description": "Ichor Plus is a subscription of the Google Play version. It unlocks extra perks and pays for the project's development. Everything the app already does stays included."
+        },
+        "fr-FR": {
+          "title": "Ichor Plus",
+          "benefits": [
+            "Finance le développement d'Ichor",
+            "Des avantages pour les abonnés",
+            "Le reste de l'app reste inclus"
+          ],
+          "description": "Ichor Plus est un abonnement de la version Google Play. Il débloque des avantages en plus et finance le développement du projet. Tout ce que l'app fait déjà reste inclus."
+        },
+        "de-DE": {
+          "title": "Ichor Plus",
+          "benefits": [
+            "Finanziert die Entwicklung von Ichor",
+            "Extras für Abonnenten",
+            "Alles andere bleibt enthalten"
+          ],
+          "description": "Ichor Plus ist ein Abo der Google-Play-Version. Es schaltet zusätzliche Extras frei und finanziert die Entwicklung des Projekts. Alles, was die App schon kann, bleibt enthalten."
+        },
+        "es-ES": {
+          "title": "Ichor Plus",
+          "benefits": [
+            "Financia el desarrollo de Ichor",
+            "Ventajas para suscriptores",
+            "Todo lo demás sigue incluido"
+          ],
+          "description": "Ichor Plus es una suscripción de la versión de Google Play. Desbloquea ventajas adicionales y financia el desarrollo del proyecto. Todo lo que la app ya hace sigue incluido."
+        },
+        "it-IT": {
+          "title": "Ichor Plus",
+          "benefits": [
+            "Finanzia lo sviluppo di Ichor",
+            "Vantaggi per gli abbonati",
+            "Tutto il resto resta incluso"
+          ],
+          "description": "Ichor Plus è un abbonamento della versione Google Play. Sblocca vantaggi extra e finanzia lo sviluppo del progetto. Tutto ciò che l'app fa già resta incluso."
+        },
+        "uk": {
+          "title": "Ichor Plus",
+          "benefits": [
+            "Оплачує розробку Ichor",
+            "Можливості для підписників",
+            "Усе інше лишається доступним"
+          ],
+          "description": "Ichor Plus — підписка у версії з Google Play. Вона відкриває додаткові можливості й оплачує розробку проєкту. Усе, що застосунок уже вміє, лишається доступним."
+        }
+      },
+      "base_plans": [
+        {
+          "id": "monthly",
+          "period": "P1M",
+          "price": {
+            "currency": "EUR",
+            "amount": "2.99",
+            "placeholder": true
+          }
+        },
+        {
+          "id": "yearly",
+          "period": "P1Y",
+          "price": {
+            "currency": "EUR",
+            "amount": "29.99",
+            "placeholder": true
+          }
+        }
+      ]
+    }
+  ]
+}

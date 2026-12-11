@@ -174,6 +174,23 @@ play-lanes:
     ruby -c fastlane/Appfile
     fastlane lanes
 
+# fastlane/play-products.json is well formed, offline: ids, prices, listing lengths and
+# locales, and every product docs/roadmap.json offers. Also runs in `./build.sh check`.
+play-products-check:
+    python3 scripts/check-play-products.py
+
+# The products lane's diff and request bodies (fastlane/lib/play_products.rb), against a fake
+# Play API. Plain Ruby, no fastlane or credentials needed; CI's "Fastlane lanes" job runs it.
+play-products-test:
+    ruby -Ifastlane/lib fastlane/test/play_products_test.rb
+
+# The Play products in fastlane/play-products.json against the Play Console: prints create,
+# update or unchanged per product and writes nothing. `apply:true` writes, `activate:true`
+# also activates new products and base plans. Needs SUPPLY_JSON_KEY (a key file with the
+# "Manage store presence" and financial permissions; see fastlane/PLAY_CONSOLE.md).
+play-products *flags:
+    fastlane android products {{flags}}
+
 # Every UI string translated (fr, es, uk, de, it) with matching placeholders, Android and iOS,
 # every iOS key with a placeholder formatted with its arguments, every Android key read
 # somewhere, and every website string in docs-i18n/.
