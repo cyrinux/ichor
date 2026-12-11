@@ -694,6 +694,15 @@
     <string name="plus_manage">在 Google Play 中管理</string>
     <string name="plus_thanks">谢谢！Ichor Plus 已开通。</string>
     <string name="plus_failed">订阅未完成：%1$s</string>
+    <string name="plus_icon_title">应用图标</string>
+    <string name="plus_icon_desc">Ichor Plus 订阅者可以选择其他图标。离开应用后才会切换；启动器可能需要一点时间才会显示。</string>
+    <string name="plus_icon_default">默认</string>
+    <string name="plus_icon_midnight">午夜</string>
+    <string name="plus_icon_ember">余烬</string>
+    <string name="plus_icon_paper">纸张</string>
+    <string name="plus_icon_locked">需要 Ichor Plus</string>
+    <string name="plus_badge">Plus</string>
+    <string name="plus_perk_icons">备选应用图标和支持者徽章</string>
     <string name="about_donate_btc">以比特币捐赠</string>
     <string name="about_donate_eth">以以太坊捐赠</string>
     <string name="about_donate_copy">复制地址</string>

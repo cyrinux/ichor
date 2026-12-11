@@ -10,6 +10,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import name.levis.ichor.data.AiForwardRepository
+import name.levis.ichor.data.AppIconSwitcher
 import name.levis.ichor.data.KubePermissions
 import name.levis.ichor.data.UpdateLookupConsent
 import name.levis.ichor.data.UpdatesRepository
@@ -703,6 +704,7 @@ class TalosApp : Application() {
             }
         }
         publishClusterShortcuts()
+        if (BuildConfig.PLUS) AppIconSwitcher.applyWhenLeaving(this) { plusStore.entitled.value }
         reloadWhenVpnConnects()
         syncOfflineCache()
         // Process-wide foreground/background, so moving between our own screens never relocks.
@@ -753,7 +755,7 @@ class TalosApp : Application() {
      * Keeps a launcher shortcut per cluster, labelled and colored like in the app. Until the
      * config is loaded (generation 0, e.g. before the first unlock) the previous ones stay;
      * once every cluster is removed, so are they. Home screen shortcuts to a screen stay while
-     * their cluster is on the phone.
+     * their cluster is on the phone. Published again after a launcher icon switch (they follow it).
      */
     private fun publishClusterShortcuts() {
         val sources = combine(
@@ -774,8 +776,8 @@ class TalosApp : Application() {
             }
         }
         ProcessLifecycleOwner.get().lifecycleScope.launch(Dispatchers.Default) {
-            sources.filterNotNull().distinctUntilChanged().collect { (specs, known, clusters) ->
-                ClusterShortcuts.publish(this@TalosApp, specs, known, clusters)
+            combine(sources.filterNotNull(), AppIconSwitcher.changes) { source, n -> source to n }.distinctUntilChanged().collect { (source, _) ->
+                ClusterShortcuts.publish(this@TalosApp, source.first, source.second, source.third)
             }
         }
     }

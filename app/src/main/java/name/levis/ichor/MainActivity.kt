@@ -116,7 +116,8 @@ class MainActivity : FragmentActivity() {
             lifecycleScope.launch {
                 lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                     if (BuildConfig.FEATURE_FUNDING) app.featureStore.finishPurchases()
-                    // Acknowledges a new subscription, and notices one cancelled and ended.
+                    // Acknowledges a new subscription, and notices one cancelled and ended (an
+                    // alternate launcher icon then goes back to the default, see AppIconSwitcher).
                     if (BuildConfig.PLUS) app.plusStore.refresh()
                 }
             }

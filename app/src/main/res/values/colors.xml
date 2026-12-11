@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#FF101418</color>
+    <!-- Ichor Plus launcher icons (data/AppIcon.kt): the same foreground and monochrome layers on
+         another background. The gold of the foreground stays at 3:1 or more on the dark ones,
+         and its dark body reads on paper. -->
+    <color name="ic_launcher_midnight_background">#FF0B1A33</color>
+    <color name="ic_launcher_ember_background">#FF4A1A10</color>
+    <color name="ic_launcher_paper_background">#FFF2ECE0</color>
 </resources>

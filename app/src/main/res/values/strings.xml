@@ -729,6 +729,15 @@
     <string name="plus_manage">Manage in Google Play</string>
     <string name="plus_thanks">Thank you! Ichor Plus is on.</string>
     <string name="plus_failed">The subscription did not go through: %1$s</string>
+    <string name="plus_icon_title">App icon</string>
+    <string name="plus_icon_desc">Ichor Plus subscribers can pick another icon. It changes once you leave the app; the launcher may take a moment to show it.</string>
+    <string name="plus_icon_default">Default</string>
+    <string name="plus_icon_midnight">Midnight</string>
+    <string name="plus_icon_ember">Ember</string>
+    <string name="plus_icon_paper">Paper</string>
+    <string name="plus_icon_locked">Needs Ichor Plus</string>
+    <string name="plus_badge">Plus</string>
+    <string name="plus_perk_icons">Alternate app icons and a backer badge</string>
     <string name="about_donate_btc">Donate in Bitcoin</string>
     <string name="about_donate_eth">Donate in Ethereum</string>
     <string name="about_donate_copy">Copy address</string>

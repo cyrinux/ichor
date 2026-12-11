@@ -790,6 +790,15 @@
     <string name="plus_manage">Керувати в Google Play</string>
     <string name="plus_thanks">Дякуємо! Ichor Plus увімкнено.</string>
     <string name="plus_failed">Підписку не оформлено: %1$s</string>
+    <string name="plus_icon_title">Значок застосунку</string>
+    <string name="plus_icon_desc">Передплатники Ichor Plus можуть вибрати інший значок. Він зміниться, коли ви вийдете із застосунку; лаунчеру може знадобитися трохи часу, щоб показати його.</string>
+    <string name="plus_icon_default">Типовий</string>
+    <string name="plus_icon_midnight">Північ</string>
+    <string name="plus_icon_ember">Жар</string>
+    <string name="plus_icon_paper">Папір</string>
+    <string name="plus_icon_locked">Потрібна передплата Ichor Plus</string>
+    <string name="plus_badge">Plus</string>
+    <string name="plus_perk_icons">Інші значки застосунку та значок прихильника</string>
     <string name="about_donate_btc">Пожертвувати в Bitcoin</string>
     <string name="about_donate_eth">Пожертвувати в Ethereum</string>
     <string name="about_donate_copy">Копіювати адресу</string>

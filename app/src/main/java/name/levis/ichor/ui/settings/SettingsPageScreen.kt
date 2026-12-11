@@ -66,7 +66,7 @@ fun SettingsPageScreen(page: SettingsPage, stores: SettingsStores, actions: Sett
     val snackbar = remember { SnackbarHostState() }
     SettingsPageScaffold(page, snackbar, onBack) {
         when (page) {
-            SettingsPage.APPEARANCE -> AppearanceSection(stores.uiPreferences)
+            SettingsPage.APPEARANCE -> AppearanceSection(stores.uiPreferences, actions.onPlus)
             SettingsPage.SECURITY -> {
                 KeyFallbackNotice(stores.configs, snackbar)
                 SecuritySection(stores.appLock, stores.uiPreferences, required = lockRequired(config?.summary?.contexts.orEmpty()))
