@@ -184,6 +184,11 @@ play-products-check:
 play-products-test:
     ruby -Ifastlane/lib fastlane/test/play_products_test.rb
 
+# The promote lane's options (fastlane/lib/play_promote.rb), as play-production.yml sent them to
+# `fastlane supply`. Plain Ruby; CI's "Fastlane lanes" job runs it.
+play-lanes-test:
+    ruby -Ifastlane/lib fastlane/test/play_promote_test.rb
+
 # The Play products in fastlane/play-products.json against the Play Console: prints create,
 # update or unchanged per product and writes nothing. `apply:true` writes, `activate:true`
 # also activates new products and base plans. Needs SUPPLY_JSON_KEY (a key file with the
