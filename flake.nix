@@ -45,15 +45,15 @@
 
       shellFor = system:
         let pkgs = import nixpkgs { inherit system; config = nixpkgsConfig; };
-            # Go 1.27.4 fixes GO-2026-6859 (net/http), which govulncheck reports as reachable;
-            # nixos-unstable is still on 1.27.3 (NixOS/nixpkgs#586269). Bump the source until it
-            # lands; once nixpkgs has 1.27.4 or newer this keeps its own Go and does nothing.
-            go = if pkgs.lib.versionOlder pkgs.go_1_27.version "1.27.4"
+            # Go 1.27.5 fixes GO-2026-7037/7038/7039/7049/7051/7052 (net/http, mime/multipart and
+            # others), which govulncheck reports as reachable; nixpkgs is still on 1.27.4. Bump the
+            # source until it lands; once nixpkgs has 1.27.5 or newer this keeps its own Go.
+            go = if pkgs.lib.versionOlder pkgs.go_1_27.version "1.27.5"
               then pkgs.go_1_27.overrideAttrs (finalAttrs: _: {
-                version = "1.27.4";
+                version = "1.27.5";
                 src = pkgs.fetchurl {
                   url = "https://go.dev/dl/go${finalAttrs.version}.src.tar.gz";
-                  hash = "sha256-c8+4VxrsDAEXdofbhxY9Rqog6XeWcncokaoXZU2aYJk=";
+                  hash = "sha256-cri6xmlmaxpycG8HA7q/iTbzFhg6/UzcR5rbKlmzR3k=";
                 };
               })
               else pkgs.go_1_27;

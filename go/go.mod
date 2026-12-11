@@ -13,8 +13,8 @@ require (
 	github.com/siderolabs/go-api-signature v0.4.0
 	github.com/siderolabs/talos/pkg/machinery v1.14.7
 	go.yaml.in/yaml/v4 v4.0.0
-	golang.org/x/crypto v0.59.0
-	golang.org/x/net v0.63.0
+	golang.org/x/crypto v0.60.0
+	golang.org/x/net v0.64.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
 	sigs.k8s.io/kustomize/api v0.21.3
