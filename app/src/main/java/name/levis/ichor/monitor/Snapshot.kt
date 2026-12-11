@@ -143,6 +143,8 @@ data class ClusterSnapshot(
     val firstSeen: Map<String, Long> = emptyMap(),
     /** When each of them was last posted, by alert key: what a repeat counts from (see [withAlertTimes]). */
     val lastNotified: Map<String, Long> = emptyMap(),
+    /** Its firing alerts the rules post again until acknowledged, by key (see [withRepeating]): what the watch offers. */
+    val repeating: List<String> = emptyList(),
 ) {
     val readyCount: Int get() = nodes.values.count { it.health == NodeHealth.READY }
     val notReadyCount: Int get() = nodes.values.count { it.health == NodeHealth.NOT_READY }

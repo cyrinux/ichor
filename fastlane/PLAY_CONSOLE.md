@@ -122,6 +122,10 @@ never entitled.
   the default icon back.
   The release that moved the launcher entry to an alias made an existing home-screen shortcut
   of the app disappear once, on every build: add the icon again from the app drawer.
+  Second perk: the Wear OS app lists the critical alerts the phone posts again until
+  acknowledged, each with Acknowledge (a Data Layer message to the phone's `WearAckService`,
+  which checks the subscription and that the alert still repeats). No running cost: nothing
+  leaves the phone and the watch, and nothing is sent to the cluster.
 - **Managing:** the screen links subscribers to
   `https://play.google.com/store/account/subscriptions?sku=plus&package=name.levis.ichor`.
 - **Testing:** license testers (Settings → License testing) subscribe for free, on Play's

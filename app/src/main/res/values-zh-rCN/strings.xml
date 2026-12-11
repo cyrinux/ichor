@@ -703,6 +703,8 @@
     <string name="plus_icon_locked">需要 Ichor Plus</string>
     <string name="plus_badge">Plus</string>
     <string name="plus_perk_icons">备选应用图标和支持者徽章</string>
+    <string name="plus_perk_watch_ack">在 Wear OS 手表上确认重复提醒</string>
+    <string name="wear_alert_generic">严重警报</string>
     <string name="about_donate_btc">以比特币捐赠</string>
     <string name="about_donate_eth">以以太坊捐赠</string>
     <string name="about_donate_copy">复制地址</string>

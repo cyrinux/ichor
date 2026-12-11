@@ -42,6 +42,9 @@ sealed interface PlusState {
 enum class PlusPerk(@param:StringRes val title: Int) {
     /** Another launcher icon, in Settings → Appearance ([AppIcon]), and the backer badge in About. */
     ALTERNATE_ICONS(R.string.plus_perk_icons),
+
+    /** Acknowledge a repeating critical alert from the Wear OS watch (WearAckService). */
+    WATCH_ACKNOWLEDGE(R.string.plus_perk_watch_ack),
 }
 
 /**

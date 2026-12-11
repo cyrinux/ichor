@@ -12,6 +12,12 @@ const val WEAR_PAYLOAD_KEY = "payload"
 /** At most this many nodes per cluster go to the watch (the ones down first). */
 const val WEAR_MAX_NODES = 30
 
+/** The Message path the watch acknowledges a repeating alert on; the message is its [WearAlert.id]. */
+const val WEAR_ACK_PATH = "/ack"
+
+/** At most this many repeating alerts go to the watch. */
+const val WEAR_MAX_ALERTS = 5
+
 /**
  * What the phone sends the watch after each background check: per cluster its label (already
  * masked in screenshot mode), node counts and its first [WEAR_MAX_NODES] nodes (a short host
@@ -23,6 +29,22 @@ data class WearPayload(
     val clusters: List<WearCluster> = emptyList(),
     /** The whole fleet's tally (null from an older phone app, or before the first check). */
     val fleet: FleetTally? = null,
+    /** The phone has Ichor Plus: the watch offers to acknowledge [repeating] (false from an older phone app). */
+    val plus: Boolean = false,
+    /** Critical alerts posted again until acknowledged, not acknowledged yet; empty without Plus. */
+    val repeating: List<WearAlert> = emptyList(),
+)
+
+/**
+ * A repeating alert on the watch. [id] is opaque (a hash the phone matches back, never the alert's
+ * key, which may name a node's address); [cluster] its label as the clusters', [title] the
+ * notification's title without an address.
+ */
+@Serializable
+data class WearAlert(
+    val id: String,
+    val cluster: String,
+    val title: String,
 )
 
 @Serializable

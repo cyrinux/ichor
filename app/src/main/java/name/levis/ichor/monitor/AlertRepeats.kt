@@ -1,6 +1,9 @@
 package name.levis.ichor.monitor
 
+import name.levis.ichor.model.ALERT_ACTION_MUTE
 import name.levis.ichor.model.ALERT_ACTION_REPEAT
+import name.levis.ichor.model.ALERT_REASON_NOT_DUE
+import name.levis.ichor.model.ALERT_REASON_QUIET
 import name.levis.ichor.model.AlertDecision
 import name.levis.ichor.model.AlertInput
 import name.levis.ichor.model.ContextSummary
@@ -22,6 +25,8 @@ fun withAlertTimes(prev: ClusterSnapshot?, next: ClusterSnapshot, now: Long): Cl
     return next.copy(
         firstSeen = firing.associateWith { known?.firstSeen?.get(it) ?: now },
         lastNotified = known?.lastNotified.orEmpty().filterKeys { it in firing },
+        // Kept until the run's alert rules decide again (see withRepeating): no empty list meanwhile.
+        repeating = known?.repeating.orEmpty().filter { it in firing },
     )
 }
 
@@ -113,4 +118,26 @@ fun withNotified(state: MonitorState, posted: List<ClusterAlerts>, now: Long): M
         if (keys.isEmpty()) snapshot else snapshot.copy(lastNotified = snapshot.lastNotified + keys.associateWith { now })
     }
     return state.copy(clusters = clusters)
+}
+
+/**
+ * The alerts the rules will post again until acknowledged, as (fingerprint, key), from Go's
+ * [decisions] of a run: the ones posted that repeat, and the ongoing ones (from [ongoingFrom] on)
+ * muted only until their repeat is due or the quiet hours end. Never a snoozed, acknowledged or
+ * repeat-off one.
+ */
+fun repeatingAlerts(decisions: List<AlertDecision>, ongoingFrom: Int): Set<Pair<String, String>> =
+    decisions.filterIndexed { i, d ->
+        d.repeats || (i >= ongoingFrom && d.action == ALERT_ACTION_MUTE && d.reason in PAUSED_REPEAT)
+    }.map { it.cluster to it.key }.toSet()
+
+private val PAUSED_REPEAT = setOf(ALERT_REASON_NOT_DUE, ALERT_REASON_QUIET)
+
+/** [state] with each cluster's [ClusterSnapshot.repeating]: its alerts still firing among [repeating] (fingerprint, key). */
+fun withRepeating(state: MonitorState, repeating: Set<Pair<String, String>>): MonitorState {
+    val clusters = state.clusters.mapValues { (_, s) ->
+        val keys = firingAlerts(s).map { it.key }.filter { (s.fingerprint to it) in repeating }
+        if (keys == s.repeating) s else s.copy(repeating = keys)
+    }
+    return if (clusters == state.clusters) state else state.copy(clusters = clusters)
 }

@@ -107,7 +107,7 @@ class AlertActionReceiver : BroadcastReceiver() {
                 snoozes.snooze(cluster, key, now + SNOOZE_MILLIS)
                 NotificationManagerCompat.from(context).cancel(alertNotificationId(cluster, key))
             }
-            ACTION_ACKNOWLEDGE -> (context.applicationContext as TalosApp).alertAcks.acknowledge(cluster, key, System.currentTimeMillis())
+            ACTION_ACKNOWLEDGE -> acknowledgeAlert(context.applicationContext as TalosApp, cluster, key)
             ACTION_ACKNOWLEDGE_PAGE -> enqueuePageAck(context, cluster, key, intent.getStringExtra(KEY_HOST).orEmpty())
             ACTION_WAKE -> {
                 val data = workDataOf(KEY_CLUSTER to cluster, KEY_ALERT to key, KEY_HOST to intent.getStringExtra(KEY_HOST).orEmpty())
@@ -119,6 +119,16 @@ class AlertActionReceiver : BroadcastReceiver() {
             }
         }
     }
+}
+
+/**
+ * Stops the repeats of the alert [key] of the cluster [cluster] (fingerprint): its notification's
+ * Acknowledge, and the watch's (Ichor Plus). The notification and the history stay; the watch is
+ * sent its list without it.
+ */
+fun acknowledgeAlert(app: TalosApp, cluster: String, key: String) {
+    app.alertAcks.acknowledge(cluster, key, System.currentTimeMillis())
+    app.syncWear()
 }
 
 /**
