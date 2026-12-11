@@ -27,9 +27,6 @@ struct AboutSection: View {
             }
             Link(destination: ProjectLinks.website) { Label("Ichor website", systemImage: "arrow.up.right.square") }
             NavigationLink(value: Route.licenses) { Label("Open-source licenses", systemImage: "doc.text") }
-            NavigationLink(value: Route.supportedIntegrations) {
-                Label("Integrations", systemImage: "puzzlepiece.extension")
-            }
             if Distribution.donations {
                 Link(destination: ProjectLinks.sponsor) { Label("Sponsor on GitHub", systemImage: "heart") }
                 ForEach(Donation.allCases) { coin in

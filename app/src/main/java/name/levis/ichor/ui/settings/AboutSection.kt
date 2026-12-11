@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.NewReleases
@@ -52,7 +51,6 @@ private const val LICENSE_PATH = "/blob/main/LICENSE"
 fun AboutSection(
     onChangelog: () -> Unit,
     onLicenses: () -> Unit,
-    onSupportedIntegrations: () -> Unit,
     onFunding: () -> Unit,
     onPlus: () -> Unit,
     onReplayTour: suspend () -> Unit,
@@ -73,7 +71,6 @@ fun AboutSection(
             Link(Icons.Outlined.Code, stringResource(R.string.about_source)) { openUrl(context, REPO_URL_BASE + BuildConfig.UPDATE_REPO) }
             Link(Icons.Outlined.Gavel, stringResource(R.string.about_license)) { openUrl(context, REPO_URL_BASE + BuildConfig.UPDATE_REPO + LICENSE_PATH) }
             Link(Icons.Outlined.Description, stringResource(R.string.about_licenses), onLicenses)
-            Link(Icons.Outlined.Extension, stringResource(R.string.supported_integrations_title), onSupportedIntegrations)
             Link(Icons.Outlined.Tour, stringResource(R.string.tour_replay)) {
                 scope.launch {
                     try {

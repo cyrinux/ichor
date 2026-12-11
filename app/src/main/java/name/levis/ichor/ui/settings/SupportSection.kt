@@ -39,13 +39,12 @@ import name.levis.ichor.ui.components.text
 /** GitHub's issue chooser: bug report or integration request. */
 private val REPORT_BUG_URL = "$REPO_URL_BASE${BuildConfig.UPDATE_REPO}/issues/new/choose"
 
-/** Settings → Support: support bundle, activity log, integration requests and bug reports. */
+/** Settings → Support: support bundle, activity log and bug reports (integration requests: Plugins). */
 @Composable
 fun SupportSection(
     summary: ContextSummary?,
     onSupportBundle: () -> Unit,
     onActivity: () -> Unit,
-    onIntegrations: () -> Unit,
     onDiagnostics: () -> Unit,
 ) {
     SectionTitle(stringResource(R.string.settings_section_support))
@@ -65,13 +64,6 @@ fun SupportSection(
     MutedText(stringResource(R.string.activity_settings_desc))
     IchorOutlinedButton(onClick = onActivity, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.activity_open))
-    }
-    // Listing the cluster's API groups needs the admin kubeconfig.
-    if (summary?.allows(Feature.WORKLOADS) == true) {
-        MutedText(stringResource(R.string.settings_integrations_desc))
-        IchorOutlinedButton(onClick = onIntegrations, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.settings_integrations_open))
-        }
     }
     val context = LocalContext.current
     IchorOutlinedButton(onClick = { openInBrowser(context, REPORT_BUG_URL) }, modifier = Modifier.fillMaxWidth()) {

@@ -3,8 +3,10 @@ import IchorCore
 
 /// Settings → Plugins: the plugins the user imported, each with a switch (off with its reason
 /// when this app no longer reads it) and Remove, Import (PluginImportSheet), then the built-in
-/// plugins, read-only. Same page as Android's PluginsScreen.kt.
+/// plugins, read-only. Same page as Android's PluginsScreen.kt. Then where to look when an
+/// operator is missing: Integrations, and Request an integration… when the cluster reads Kubernetes.
 struct PluginsSettingsView: View {
+    @Environment(AppModel.self) private var model
     /// docs/plugins.md, published by the website workflow (scripts/site-reference.py).
     private let pluginDocsURL = URL(string: "https://cyrinux.github.io/ichor/plugins/")!
     /// The plugin index to browse; "": the project's.
@@ -105,6 +107,21 @@ struct PluginsSettingsView: View {
             Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("Its file is deleted from this phone and its tab disappears.")
+        }
+        Section {
+            NavigationLink(value: Route.supportedIntegrations) {
+                Label("Integrations", systemImage: "puzzlepiece.extension")
+            }
+            // Listing the cluster's API groups needs the Kubernetes API.
+            if model.allows(.workloads) {
+                NavigationLink(value: Route.integrations) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Request an integration…")
+                        Text("Ask for an operator this cluster runs that Ichor does not show yet.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
         }
     }
 

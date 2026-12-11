@@ -6218,7 +6218,7 @@
     <string name="plugin_param_too_long">Не більше 1024 байтів.</string>
     <string name="plugin_param_pick">Виберіть одне зі значень.</string>
     <string name="plugin_param_unsupported">Застосунок не може заповнити це значення.</string>
-    <string name="settings_page_plugins_summary">Вбудовані та імпортовані плагіни CRD</string>
+    <string name="settings_page_plugins_summary">Вбудовані та імпортовані плагіни CRD, інтеграції</string>
     <string name="plugins_title">Плагіни</string>
     <string name="plugins_desc">Плагін показує сімейство користувацьких ресурсів у вигляді карток. Вбудовані плагіни входять до застосунку; можна імпортувати власний файл YAML.</string>
     <string name="plugins_builtin">Вбудовані</string>

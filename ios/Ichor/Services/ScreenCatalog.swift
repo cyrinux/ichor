@@ -171,7 +171,7 @@ extension SettingsPage {
         case .ai: String(localized: "Provider, API key, model")
         case .gitHosts:
             String(localized: "A token per Git host, to read and change the repositories Argo CD and Flux deploy from.")
-        case .plugins: String(localized: "Built-in and imported CRD plugins")
+        case .plugins: String(localized: "Built-in and imported CRD plugins, integrations")
         case .kubernetes: String(localized: "Node debug shell, vulnerability scanner")
         case .clusters: String(localized: "Add, back up, restore, delete")
         case .support: String(localized: "Support bundle, activity log, report a bug")

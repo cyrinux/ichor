@@ -5826,7 +5826,7 @@
     <string name="plugin_param_too_long">最大1,024バイトです。</string>
     <string name="plugin_param_pick">いずれかの値を選択してください。</string>
     <string name="plugin_param_unsupported">このアプリではこの値を入力できません。</string>
-    <string name="settings_page_plugins_summary">組み込みおよびインポートした CRD プラグイン</string>
+    <string name="settings_page_plugins_summary">組み込みおよびインポートした CRD プラグイン、連携</string>
     <string name="plugins_title">プラグイン</string>
     <string name="plugins_desc">プラグインは、カスタムリソースのファミリーをカードとして表示します。組み込みプラグインはアプリに付属しています。独自の YAML ファイルをインポートすることもできます。</string>
     <string name="plugins_builtin">組み込み</string>

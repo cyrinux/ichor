@@ -5826,7 +5826,7 @@
     <string name="plugin_param_too_long">最多 1,024 字节。</string>
     <string name="plugin_param_pick">请从这些值中选择一个。</string>
     <string name="plugin_param_unsupported">此应用无法填写该值。</string>
-    <string name="settings_page_plugins_summary">内置和导入的 CRD 插件</string>
+    <string name="settings_page_plugins_summary">内置和导入的 CRD 插件、集成</string>
     <string name="plugins_title">插件</string>
     <string name="plugins_desc">插件以卡片形式显示一类自定义资源。内置插件随应用提供；你也可以导入自己的 YAML 文件。</string>
     <string name="plugins_builtin">内置</string>

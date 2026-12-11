@@ -42,6 +42,9 @@ import name.levis.ichor.ui.components.LoadFailureRow
 import name.levis.ichor.R
 import name.levis.ichor.data.PluginRepository
 import name.levis.ichor.data.UiPreferences
+import name.levis.ichor.model.ContextSummary
+import name.levis.ichor.model.Feature
+import name.levis.ichor.model.allows
 import name.levis.ichor.model.PluginCatalogItem
 import name.levis.ichor.model.PluginUserItem
 import name.levis.ichor.ui.components.MutedText
@@ -55,9 +58,18 @@ private const val PLUGIN_DOCS_URL = "https://cyrinux.github.io/ichor/plugins/"
  * Settings → Plugins: the built-in CRD plugins (read-only) and the ones the user imported, each
  * with a switch and Remove; Import opens [PluginImportSheet] (paste, file or https URL, then the
  * consent sheet). An imported plugin the core no longer reads is shown off with its reason.
+ * Then where to look when an operator is missing: "Integrations" (what Ichor reads, detected or
+ * not on the cluster on screen) and, when [summary] reads the Kubernetes API, "Request an integration…".
  */
 @Composable
-fun PluginsSection(plugins: PluginRepository, preferences: UiPreferences, onBrowse: () -> Unit) {
+fun PluginsSection(
+    plugins: PluginRepository,
+    preferences: UiPreferences,
+    onBrowse: () -> Unit,
+    summary: ContextSummary?,
+    onSupportedIntegrations: () -> Unit,
+    onRequestIntegration: () -> Unit,
+) {
     val indexUrl by preferences.pluginIndexUrl.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
@@ -142,6 +154,16 @@ fun PluginsSection(plugins: PluginRepository, preferences: UiPreferences, onBrow
                     MutedText(stringResource(R.string.plugins_reads, item.resources.joinToString(", ") { it.resource }))
                 }
             }
+        }
+    }
+    IchorOutlinedButton(onClick = onSupportedIntegrations, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.supported_integrations_title))
+    }
+    // Listing the cluster's API groups needs the Kubernetes API.
+    if (summary?.allows(Feature.WORKLOADS) == true) {
+        MutedText(stringResource(R.string.settings_integrations_desc))
+        IchorOutlinedButton(onClick = onRequestIntegration, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.settings_integrations_open))
         }
     }
 
