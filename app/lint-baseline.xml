@@ -639,27 +639,6 @@
             column="78"/>
     </issue>
 
-    <issue
-        id="LocalContextGetResourceValueCall"
-        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
-        errorLine1="            when (val auth = authenticate(activity, context.getString(R.string.settings_kube_auth))) {"
-        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/name/levis/ichor/ui/settings/KubeconfigSection.kt"
-            line="97"
-            column="53"/>
-    </issue>
-
-    <issue
-        id="LocalContextGetResourceValueCall"
-        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
-        errorLine1="            when (val auth = authenticate(activity, context.getString(R.string.settings_node_debug_shell))) {"
-        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/name/levis/ichor/ui/settings/KubeconfigSection.kt"
-            line="171"
-            column="53"/>
-    </issue>
 
     <issue
         id="LocalContextGetResourceValueCall"

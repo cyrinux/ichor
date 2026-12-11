@@ -83,6 +83,7 @@ private fun NodeDebugShellSetting(appLock: AppLock) {
     val prefs = (context.applicationContext as TalosApp).uiPreferences
     val enabled by prefs.nodeDebugShell.collectAsStateWithLifecycle()
     var error by remember { mutableStateOf<String?>(null) }
+    val authTitle = stringResource(R.string.settings_node_debug_shell)
 
     fun set(on: Boolean) {
         error = null
@@ -92,7 +93,7 @@ private fun NodeDebugShellSetting(appLock: AppLock) {
             return
         }
         scope.launch {
-            when (val auth = authenticate(activity, context.getString(R.string.settings_node_debug_shell))) {
+            when (val auth = authenticate(activity, authTitle)) {
                 AuthResult.Success -> prefs.setNodeDebugShell(true)
                 is AuthResult.Failure -> error = auth.message
             }
