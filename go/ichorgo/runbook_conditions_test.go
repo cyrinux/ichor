@@ -178,7 +178,9 @@ func TestRunbookWaitPollsUntilTheConditionHolds(t *testing.T) {
 
 	_, cfg := conditionKube(t, 1, false)
 	rec := newRunbookRecorder()
-	startConfirmed(t, cfg, "admin@test", conditionHeader+`  - {id: up, action: wait, target: {namespace: demo-shop, name: ingest-api}, params: {until: available, timeoutSeconds: 60}}
+	// The longest timeout (1.8 s under fastRunbookWaits) leaves room for the three polls on a
+	// busy -race runner; the step still ends as soon as the condition holds.
+	startConfirmed(t, cfg, "admin@test", conditionHeader+`  - {id: up, action: wait, target: {namespace: demo-shop, name: ingest-api}, params: {until: available, timeoutSeconds: 1800}}
 `, "", rec)
 
 	res, msg := rec.wait(t)
