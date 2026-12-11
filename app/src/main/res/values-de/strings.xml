@@ -726,6 +726,15 @@
     <string name="plus_manage">In Google Play verwalten</string>
     <string name="plus_thanks">Danke! Ichor Plus ist aktiv.</string>
     <string name="plus_failed">Das Abo wurde nicht abgeschlossen: %1$s</string>
+    <string name="plus_icon_title">App-Symbol</string>
+    <string name="plus_icon_desc">Abonnenten von Ichor Plus können ein anderes Symbol wählen. Es wechselt, sobald du die App verlässt; der Launcher braucht eventuell einen Moment, um es anzuzeigen.</string>
+    <string name="plus_icon_default">Standard</string>
+    <string name="plus_icon_midnight">Mitternacht</string>
+    <string name="plus_icon_ember">Glut</string>
+    <string name="plus_icon_paper">Papier</string>
+    <string name="plus_icon_locked">Erfordert Ichor Plus</string>
+    <string name="plus_badge">Plus</string>
+    <string name="plus_perk_icons">Alternative App-Symbole und ein Unterstützer-Abzeichen</string>
     <string name="about_donate_btc">Mit Bitcoin spenden</string>
     <string name="about_donate_eth">Mit Ethereum spenden</string>
     <string name="about_donate_copy">Adresse kopieren</string>

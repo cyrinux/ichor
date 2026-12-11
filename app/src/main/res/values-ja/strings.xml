@@ -694,6 +694,15 @@
     <string name="plus_manage">Google Play で管理</string>
     <string name="plus_thanks">ありがとうございます！Ichor Plus が有効になりました。</string>
     <string name="plus_failed">サブスクリプションを完了できませんでした：%1$s</string>
+    <string name="plus_icon_title">アプリアイコン</string>
+    <string name="plus_icon_desc">Ichor Plus の購読者は別のアイコンを選べます。アプリを離れると切り替わります。ランチャーに反映されるまで少し時間がかかることがあります。</string>
+    <string name="plus_icon_default">デフォルト</string>
+    <string name="plus_icon_midnight">ミッドナイト</string>
+    <string name="plus_icon_ember">エンバー</string>
+    <string name="plus_icon_paper">ペーパー</string>
+    <string name="plus_icon_locked">Ichor Plus が必要です</string>
+    <string name="plus_badge">Plus</string>
+    <string name="plus_perk_icons">代替アプリアイコンと支援者バッジ</string>
     <string name="about_donate_btc">Bitcoin で寄付</string>
     <string name="about_donate_eth">Ethereum で寄付</string>
     <string name="about_donate_copy">アドレスをコピー</string>

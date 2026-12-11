@@ -6,6 +6,7 @@ import androidx.annotation.StringRes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import name.levis.ichor.R
 
 /** The Ichor Plus subscription's product id in the Play Console. */
 const val PLUS_PRODUCT_ID = "plus"
@@ -37,8 +38,11 @@ sealed interface PlusState {
     data class Subscribed(val autoRenewing: Boolean) : PlusState
 }
 
-/** What Ichor Plus unlocks. None yet: the screen says the first perks are on their way. */
-enum class PlusPerk(@param:StringRes val title: Int)
+/** What Ichor Plus unlocks, listed on the Plus screen. */
+enum class PlusPerk(@param:StringRes val title: Int) {
+    /** Another launcher icon, in Settings → Appearance ([AppIcon]), and the backer badge in About. */
+    ALTERNATE_ICONS(R.string.plus_perk_icons),
+}
 
 /**
  * The Ichor Plus subscription (Google Play Billing in the Play build, nothing in the

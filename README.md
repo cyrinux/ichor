@@ -186,7 +186,8 @@ The Google Play version can't show those links (Play's payment rules). Instead,
 Play purchases. The list is [`docs/roadmap.json`](docs/roadmap.json); the maintainer side is
 in [fastlane/PLAY_CONSOLE.md](fastlane/PLAY_CONSOLE.md#feature-funding-in-app-products).
 The Play version also offers **Ichor Plus**, an optional subscription that unlocks extra perks
-(Settings → About → Ichor Plus); the open-source builds have none.
+(Settings → About → Ichor Plus); the open-source builds have none. The first perk: another
+launcher icon (Settings → Appearance → App icon) and a backer badge in About.
 
 ## License
 

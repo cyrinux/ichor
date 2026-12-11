@@ -9,6 +9,7 @@ import androidx.compose.material3.RadioButton
 import name.levis.ichor.ui.design.IchorTextButton
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import name.levis.ichor.BuildConfig
 import name.levis.ichor.R
 import name.levis.ichor.i18n.AppLocale
 import androidx.compose.foundation.layout.Row
@@ -48,7 +49,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppearanceSection(prefs: UiPreferences) {
+fun AppearanceSection(prefs: UiPreferences, onPlus: () -> Unit) {
     val mode by prefs.themeMode.collectAsStateWithLifecycle()
     SectionTitle(stringResource(R.string.settings_section_appearance))
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -60,6 +61,7 @@ fun AppearanceSection(prefs: UiPreferences) {
             ) { Text(stringResource(option.label)) }
         }
     }
+    if (BuildConfig.PLUS) AppIconSetting(onPlus)
     UiStyleSetting(prefs)
     LanguageSetting(prefs)
     LiveClusterStatsSetting(prefs)
