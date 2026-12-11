@@ -564,7 +564,7 @@
     <string name="settings_page_alerts_summary">Hintergrundprüfungen, Überwachungen, Schwellenwerte</string>
     <string name="settings_page_ai_summary">Anbieter, API-Schlüssel, Modell</string>
     <string name="settings_page_kubernetes_summary">Debug-Shell für Nodes, kubeconfig-Export</string>
-    <string name="settings_page_clusters_summary">Hinzufügen, erneuern, sichern, löschen</string>
+    <string name="settings_page_clusters_summary">Hinzufügen, sichern, wiederherstellen, löschen</string>
     <string name="settings_page_support_summary">Support-Bundle, Aktivitätsprotokoll, Fehler melden</string>
     <string name="settings_page_about_summary">Version, Neuigkeiten, Lizenzen, Updates</string>
 
@@ -1343,7 +1343,6 @@
     <string name="issue_open_failed">Die Datei konnte nicht geschrieben werden.</string>
     <string name="issue_memory_only">Die Config wird nur im Arbeitsspeicher gehalten und beim Verlassen dieses Bildschirms gelöscht.</string>
     <string name="issue_done">Fertig</string>
-    <string name="settings_issue_desc">Erneuere das Client-Zertifikat dieses Kontexts oder stelle eine eingeschränkte talosconfig für ein anderes Gerät aus.</string>
     <string name="settings_issue_open">talosconfig ausstellen…</string>
     <string name="overview_cert_renew">Zum Erneuern tippen.</string>
     <string name="overview_cert_ask_admin">Bitte einen Cluster-Admin um eine neue talosconfig.</string>
@@ -2135,7 +2134,7 @@
     <string name="share_qr_open">Diesen Cluster per QR-Code teilen</string>
     <string name="share_qr_show">QR-Code anzeigen</string>
     <string name="share_qr_auth">Einen Cluster und seine Zugangsdaten teilen</string>
-    <string name="share_qr_warning_talos">Der QR-Code enthält die Zugangsdaten von %1$s: Wer ihn scannt, erhält deinen Zugriff. Zeige ihn nur einer vertrauenswürdigen Person und dort, wo niemand sonst ihn fotografieren kann. Um jemandem ein eigenes Zertifikat mit gewählten Rollen und Ablaufdatum zu geben, wechsle zu diesem Cluster und verwende stattdessen Einstellungen → Cluster &amp; Sicherung → „talosconfig ausstellen“.</string>
+    <string name="share_qr_warning_talos">Der QR-Code enthält die Zugangsdaten von %1$s: Wer ihn scannt, erhält deinen Zugriff. Zeige ihn nur einer vertrauenswürdigen Person und dort, wo niemand sonst ihn fotografieren kann. Um jemandem ein eigenes Zertifikat mit gewählten Rollen und Ablaufdatum zu geben, wechsle zu diesem Cluster, tippe oben auf seinen Namen und verwende stattdessen „talosconfig ausstellen“.</string>
     <string name="share_qr_warning_kube">Der QR-Code enthält die Zugangsdaten von %1$s wie gespeichert: Wer ihn scannt, erhält deinen Zugriff. Zeige ihn nur einer vertrauenswürdigen Person und dort, wo niemand sonst ihn fotografieren kann.</string>
     <string name="share_qr_description">QR-Code der Cluster-Konfiguration</string>
     <string name="share_qr_too_large">Dieser Cluster ist zu groß für einen QR-Code.</string>

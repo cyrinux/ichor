@@ -361,6 +361,8 @@ internal fun OverviewTopBar(
                         onAddNode = nav.onAddNode,
                         onRunbooks = nav.onRunbooks,
                         onUpdates = nav.onUpdates,
+                        onRotateCA = nav.onRotateCA,
+                        onIssueConfig = nav.onIssueConfig,
                     )
                 }
             }

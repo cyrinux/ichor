@@ -20,29 +20,19 @@ import kotlinx.coroutines.withContext
 import name.levis.ichor.R
 import name.levis.ichor.data.ConfigRepository
 import name.levis.ichor.data.KeyProtection
-import name.levis.ichor.data.activeSummary
-import name.levis.ichor.model.Feature
-import name.levis.ichor.model.TalosFeature
-import name.levis.ichor.model.allows
-import name.levis.ichor.model.notice
 import name.levis.ichor.ui.backup.BackupSection
 import name.levis.ichor.ui.backup.backupViewModel
 import name.levis.ichor.ui.backup.rememberBackupAction
-import name.levis.ichor.ui.components.InfoNotice
 import name.levis.ichor.ui.components.InfoRow
-import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SectionTitle
-import name.levis.ichor.ui.components.rememberClusterSupport
-import name.levis.ichor.ui.components.text
 import name.levis.ichor.ui.node.HostnameConfirmDialog
 
 /**
- * Settings → Clusters & backup: the encryption key, adding a cluster, renewing the certificate or
- * issuing a config for another device (os:admin), back up / restore,
- * and deleting every cluster.
+ * Settings → Clusters & backup: what concerns every cluster, the encryption key, adding a cluster,
+ * back up / restore and deleting every cluster. What acts on one cluster is in its menus.
  */
 @Composable
-fun ClustersSection(configs: ConfigRepository, onReimport: () -> Unit, onIssueConfig: () -> Unit, onRotateCA: () -> Unit, onCleared: () -> Unit) {
+fun ClustersSection(configs: ConfigRepository, onReimport: () -> Unit, onCleared: () -> Unit) {
     val config by configs.config.collectAsStateWithLifecycle()
     // Keystore calls: read off the main thread, again only when the stored config changes.
     val keyProtection by produceState<KeyProtection?>(null, config) { value = withContext(Dispatchers.IO) { configs.keyProtection() } }
@@ -52,18 +42,6 @@ fun ClustersSection(configs: ConfigRepository, onReimport: () -> Unit, onIssueCo
     val backup = rememberBackupAction(backupVm)
 
     SectionTitle(stringResource(R.string.settings_section_config))
-    if (config?.activeSummary?.allows(Feature.ISSUE_CONFIG) == true) {
-        MutedText(stringResource(R.string.settings_issue_desc))
-        val issue = rememberClusterSupport(TalosFeature.ISSUE_CONFIG)
-        IchorOutlinedButton(onClick = onIssueConfig, enabled = issue.supported, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.settings_issue_open))
-        }
-        issue.notice?.let { InfoNotice(it.text()) }
-        // Omni holds an Omni cluster's CA: Go refuses it with the reason, the button stays.
-        IchorOutlinedButton(onClick = onRotateCA, enabled = issue.supported, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.settings_rotate_ca_open))
-        }
-    }
     keyProtection?.let {
         InfoRow(stringResource(R.string.settings_encryption_key), stringResource(R.string.settings_encryption_value, stringResource(it.label)))
     }

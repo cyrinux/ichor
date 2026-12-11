@@ -1,9 +1,8 @@
 import SwiftUI
 import IchorCore
 
-/// Settings → Clusters & backup: the encryption key, adding a cluster, renewing the certificate
-/// or issuing a config for another device (os:admin), back up / restore, and deleting every
-/// cluster.
+/// Settings → Clusters & backup: what concerns every cluster, the encryption key, adding a
+/// cluster, back up / restore and deleting every cluster. What acts on one cluster is in its menus.
 struct ClustersSection: View {
     @Environment(AppModel.self) private var model
     @State private var confirmDelete = false
@@ -20,11 +19,6 @@ struct ClustersSection: View {
                 model.kubeYAML == nil
                     ? LocalizedStringKey("Add a cluster (import a talosconfig or a kubeconfig)") : "Add a cluster",
                 value: Route.importConfig)
-            if model.allows(.issueConfig) {
-                NavigationLink("Renew my certificate…", value: Route.issueConfig(renew: true))
-                NavigationLink("Create a config for another device…", value: Route.issueConfig(renew: false))
-                NavigationLink("Rotate the cluster CA…", value: Route.rotateCA)
-            }
             // Both stores go: with kubeconfig clusters stored, say so.
             Button(
                 model.kubeYAML == nil ? LocalizedStringKey("Delete stored talosconfig") : "Delete all clusters",
@@ -37,11 +31,6 @@ struct ClustersSection: View {
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Add a cluster imports a talosconfig or a kubeconfig. The clusters already stored are kept.")
-                if model.allows(.issueConfig) {
-                    Text(
-                        "Renew this context's client certificate, or issue a restricted talosconfig for another device."
-                    )
-                }
                 // README "Leftover data": the Keychain outlives the app.
                 Text(
                     "Configs are stored in the iOS Keychain, which keeps them after the app is uninstalled. Delete them here to remove them from this device."

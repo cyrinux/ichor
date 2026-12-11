@@ -36,8 +36,6 @@ import name.levis.ichor.ui.components.pageContent
 /** Where the settings pages lead: the screens they open, and what follows deleting every cluster. */
 class SettingsActions(
     val onReimport: () -> Unit,
-    val onIssueConfig: () -> Unit,
-    val onRotateCA: () -> Unit,
     val onSupportBundle: () -> Unit,
     val onActivity: () -> Unit,
     val onDiagnostics: () -> Unit,
@@ -84,7 +82,7 @@ fun SettingsPageScreen(page: SettingsPage, stores: SettingsStores, actions: Sett
             SettingsPage.KUBERNETES ->
                 summary?.takeIf { it.allows(Feature.KUBECONFIG) }?.let { KubeconfigSection(stores.talos, stores.appLock, it) }
             SettingsPage.CLUSTERS ->
-                ClustersSection(stores.configs, actions.onReimport, actions.onIssueConfig, actions.onRotateCA, actions.onCleared)
+                ClustersSection(stores.configs, actions.onReimport, actions.onCleared)
             SettingsPage.SUPPORT ->
                 SupportSection(summary, actions.onSupportBundle, actions.onActivity, actions.onIntegrations, actions.onDiagnostics)
             SettingsPage.ABOUT -> {

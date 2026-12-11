@@ -64,7 +64,7 @@ extension SettingsPage {
         case .gitHosts: "A token per Git host, to read and change the repositories Argo CD and Flux deploy from."
         case .plugins: "Built-in and imported CRD plugins"
         case .kubernetes: "Node debug shell, kubeconfig export"
-        case .clusters: "Add, renew, back up, delete"
+        case .clusters: "Add, back up, restore, delete"
         case .support: "Support bundle, activity log, report a bug"
         case .about: "Version, what's new, licenses, updates"
         }

@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ListAlt
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Favorite
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.Upgrade
+import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.ui.graphics.vector.ImageVector
 import name.levis.ichor.R
@@ -70,6 +72,7 @@ fun screenCatalog(cluster: ContextSummary, nodes: List<NodeOverview> = emptyList
     val talos = !cluster.isKube
     val kube = cluster.allows(Feature.WORKLOADS)
     val upgrade = cluster.allows(Feature.UPGRADE)
+    val issue = cluster.allows(Feature.ISSUE_CONFIG)
     val c = ScreenSection.CLUSTER
     val o = ScreenSection.OPERATE
     val clusterScreens = listOfNotNull(
@@ -95,6 +98,8 @@ fun screenCatalog(cluster: ContextSummary, nodes: List<NodeOverview> = emptyList
         ScreenSpec("upgrade-cluster", R.string.cluster_upgrade_menu, o, Icons.Outlined.SystemUpdateAlt) { Routes.clusterUpgrade() }.takeIf { upgrade },
         ScreenSpec("upgrade-kubernetes", R.string.k8s_upgrade_menu, o, Icons.Outlined.Upgrade) { Routes.K8S_UPGRADE }.takeIf { upgrade },
         ScreenSpec("join-node", R.string.join_node_menu, o, Icons.Outlined.AddCircleOutline) { Routes.JOIN_NODE }.takeIf { talos },
+        ScreenSpec("rotate-ca", R.string.settings_rotate_ca_open, o, Icons.Outlined.Autorenew) { Routes.ROTATE_CA }.takeIf { issue },
+        ScreenSpec("issue-config", R.string.settings_issue_open, o, Icons.Outlined.VerifiedUser) { Routes.ISSUE_CONFIG }.takeIf { issue },
         ScreenSpec("updates", R.string.updates_title, o, Icons.Outlined.Update) { Routes.UPDATES },
         ScreenSpec("runbooks", R.string.runbooks_menu, o, Icons.Outlined.Checklist) { Routes.RUNBOOKS },
     )

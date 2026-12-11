@@ -571,7 +571,7 @@
     <string name="settings_page_alerts_summary">Comprobaciones en segundo plano, vigilancias, umbrales</string>
     <string name="settings_page_ai_summary">Proveedor, clave de API, modelo</string>
     <string name="settings_page_kubernetes_summary">Shell de depuración de nodos, exportar kubeconfig</string>
-    <string name="settings_page_clusters_summary">Añadir, renovar, copia de seguridad, eliminar</string>
+    <string name="settings_page_clusters_summary">Añadir, copia de seguridad, restaurar, eliminar</string>
     <string name="settings_page_support_summary">Paquete de soporte, registro de actividad, informar de un error</string>
     <string name="settings_page_about_summary">Versión, novedades, licencias, actualizaciones</string>
 
@@ -1350,7 +1350,6 @@
     <string name="issue_open_failed">No se pudo escribir el archivo.</string>
     <string name="issue_memory_only">La config solo se guarda en memoria y se borra al salir de esta pantalla.</string>
     <string name="issue_done">Hecho</string>
-    <string name="settings_issue_desc">Renueva el certificado de cliente de este contexto o emite un talosconfig restringido para otro dispositivo.</string>
     <string name="settings_issue_open">Emitir talosconfig…</string>
     <string name="overview_cert_renew">Toca para renovarlo.</string>
     <string name="overview_cert_ask_admin">Pide un talosconfig nuevo a un administrador del clúster.</string>
@@ -2143,7 +2142,7 @@
     <string name="share_qr_open">Compartir este clúster con un código QR</string>
     <string name="share_qr_show">Mostrar el código QR</string>
     <string name="share_qr_auth">Compartir un clúster y sus credenciales</string>
-    <string name="share_qr_warning_talos">El código QR contiene las credenciales de %1$s: quien lo escanee obtiene tu acceso. Muéstralo solo a alguien de confianza, donde nadie más pueda fotografiarlo. Para darle su propio certificado, con roles elegidos y una caducidad, cambia a este clúster y usa Ajustes → Clústeres y copia de seguridad → Emitir talosconfig.</string>
+    <string name="share_qr_warning_talos">El código QR contiene las credenciales de %1$s: quien lo escanee obtiene tu acceso. Muéstralo solo a alguien de confianza, donde nadie más pueda fotografiarlo. Para darle su propio certificado, con roles elegidos y una caducidad, cambia a este clúster, toca su nombre arriba y usa Emitir talosconfig.</string>
     <string name="share_qr_warning_kube">El código QR contiene las credenciales de %1$s tal como están guardadas: quien lo escanee obtiene tu acceso. Muéstralo solo a alguien de confianza, donde nadie más pueda fotografiarlo.</string>
     <string name="share_qr_description">Código QR de la configuración del clúster</string>
     <string name="share_qr_too_large">Este clúster es demasiado grande para un código QR.</string>

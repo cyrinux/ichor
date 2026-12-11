@@ -2,7 +2,7 @@ import SwiftUI
 import IchorCore
 
 /// The cluster menu of both homes, grouped by intent (`clusterMenuGroups`): which cluster,
-/// operate it, share it. Shown by the title once it is inline, and under ⋯ → Cluster before.
+/// operate it, its access, share it. Shown by the title once it is inline, and under ⋯ → Cluster before.
 struct ClusterTitleMenu: View {
     @Binding var path: [Route]
     let shareIncident: () -> Void
@@ -68,6 +68,12 @@ struct ClusterTitleMenu: View {
             } label: {
                 Label("Add a node…", systemImage: "plus.circle")
             }
+        case .rotateCA:
+            Button {
+                path.append(.rotateCA)
+            } label: {
+                Label("Rotate the cluster CA…", systemImage: "arrow.triangle.2.circlepath")
+            }
         case .updates:
             Button {
                 path.append(.updates)
@@ -79,6 +85,18 @@ struct ClusterTitleMenu: View {
                 path.append(.runbooks)
             } label: {
                 Label("Runbooks…", systemImage: "list.bullet.rectangle")
+            }
+        case .renewCertificate:
+            Button {
+                path.append(.issueConfig(renew: true))
+            } label: {
+                Label("Renew my certificate…", systemImage: "checkmark.seal")
+            }
+        case .issueConfig:
+            Button {
+                path.append(.issueConfig(renew: false))
+            } label: {
+                Label("Create a config for another device…", systemImage: "person.badge.key")
             }
         case .incidentSummary:
             Button(action: shareIncident) { Label("Share incident summary…", systemImage: "square.and.arrow.up") }
