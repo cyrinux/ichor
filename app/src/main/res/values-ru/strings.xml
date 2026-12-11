@@ -2258,11 +2258,10 @@
     <string name="backup_format">Формат файла</string>
     <string name="backup_clusters">Кластеры для резервной копии</string>
     <string name="backup_clusters_all">Все кластеры</string>
-    <string name="share_qr_desc">Показывает текущий кластер в виде QR-кодов, чтобы друг добавил его в Ichor на своём телефоне (Импорт → QR-код).</string>
     <string name="share_qr_open">Поделиться этим кластером через QR-код</string>
     <string name="share_qr_show">Показать QR-код</string>
     <string name="share_qr_auth">Поделиться кластером и его учётными данными</string>
-    <string name="share_qr_warning_talos">QR-код содержит учётные данные %1$s: любой, кто его отсканирует, получит ваш доступ. Показывайте его только тому, кому доверяете, и там, где никто другой не сможет его сфотографировать. Чтобы выдать кому-то собственный сертификат с выбранными ролями и сроком действия, используйте вместо этого «Выпустить talosconfig».</string>
+    <string name="share_qr_warning_talos">QR-код содержит учётные данные %1$s: любой, кто его отсканирует, получит ваш доступ. Показывайте его только тому, кому доверяете, и там, где никто другой не сможет его сфотографировать. Чтобы выдать кому-то собственный сертификат с выбранными ролями и сроком действия, переключитесь на этот кластер и используйте вместо этого «Настройки → Кластеры и резервное копирование → Выпустить talosconfig».</string>
     <string name="share_qr_warning_kube">QR-код содержит сохранённые учётные данные %1$s: любой, кто его отсканирует, получит ваш доступ. Показывайте его только тому, кому доверяете, и там, где никто другой не сможет его сфотографировать.</string>
     <string name="share_qr_description">QR-код конфигурации кластера</string>
     <string name="share_qr_too_large">Этот кластер слишком велик для QR-кода.</string>
@@ -6606,6 +6605,7 @@
     <string name="fleet_demo_hint">Вымышленные кластеры демо: касание возвращает в демо.</string>
     <string name="fleet_one_cluster">Список растёт с каждым добавленным кластером.</string>
     <string name="clusters_menu_tags">Теги…</string>
+    <string name="clusters_menu_share_qr">Поделиться QR-кодом</string>
     <string name="cluster_tags_title">Теги %1$s</string>
     <string name="cluster_tags_label">Теги</string>
     <string name="cluster_tags_hint">Через запятую. Хранятся на этом устройстве и в резервных копиях, но не в конфигурации.</string>

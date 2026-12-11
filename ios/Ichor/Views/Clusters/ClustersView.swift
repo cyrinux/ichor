@@ -101,6 +101,8 @@ struct ClustersView: View {
     @State private var editingOnCall: ContextSummary?
     /// The cluster whose Kubernetes API address is being set.
     @State private var editingServer: ContextSummary?
+    /// The cluster being shared as QR codes.
+    @State private var sharing: ContextSummary?
     /// The cluster whose action audit log is open.
     @State private var activityOf: String?
     @State private var scanning = false
@@ -167,6 +169,7 @@ struct ClustersView: View {
         .endpointTools(editing: $editingEndpoints, scanning: $scanning)
         .sheet(item: $signingIn) { KubeSignInSheet(target: $0) }
         .kubeServerAlert(for: $editingServer)
+        .shareClusterQR(for: $sharing)
         .sheet(item: $editingBastion) { target in
             KubeBastionSheet(target: target) { model.reloadKubernetes() }
         }
@@ -219,7 +222,7 @@ struct ClustersView: View {
                     "VPN only: without a VPN connected the app does not try the cluster, and background checks wait for it."
                 )
             }
-            Text("Touch and hold a cluster for its endpoints and the VPN only setting.")
+            Text("Touch and hold a cluster for its endpoints, the VPN only setting and to share it as a QR code.")
         }
     }
 
@@ -439,6 +442,14 @@ struct ClustersView: View {
                 editingOnCall = context
             } label: {
                 Label("On-call", systemImage: "bell.and.waves.left.and.right")
+            }
+        }
+        // This row's cluster, not the active one; the demo has nothing to share.
+        if !context.demo {
+            Button {
+                sharing = context
+            } label: {
+                Label("Share as QR code", systemImage: "qrcode")
             }
         }
         // An Omni cluster's Kubernetes goes through Omni, with its sign-in: no link.

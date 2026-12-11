@@ -2139,11 +2139,10 @@
     <string name="backup_format">File format</string>
     <string name="backup_clusters">Clusters to back up</string>
     <string name="backup_clusters_all">All clusters</string>
-    <string name="share_qr_desc">Show the cluster on screen as QR codes, for a friend to add it to Ichor on their phone (Import → QR code).</string>
     <string name="share_qr_open">Share this cluster as a QR code</string>
     <string name="share_qr_show">Show the QR code</string>
     <string name="share_qr_auth">Share a cluster and its credentials</string>
-    <string name="share_qr_warning_talos">The QR code holds the credentials of %1$s: anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. To give someone their own certificate, with chosen roles and an expiry, use Issue talosconfig instead.</string>
+    <string name="share_qr_warning_talos">The QR code holds the credentials of %1$s: anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it. To give someone their own certificate, with chosen roles and an expiry, switch to this cluster and use Settings → Clusters &amp; backup → Issue talosconfig instead.</string>
     <string name="share_qr_warning_kube">The QR code holds the credentials of %1$s as stored: anyone who scans it gets your access to it. Show it only to someone you trust, where nobody else can photograph it.</string>
     <string name="share_qr_description">QR code of the cluster config</string>
     <string name="share_qr_too_large">This cluster is too large for a QR code.</string>
@@ -6349,6 +6348,7 @@
     <string name="fleet_demo_hint">The demo\'s made-up clusters: a tap goes back to the demo.</string>
     <string name="fleet_one_cluster">The list grows with each cluster you add.</string>
     <string name="clusters_menu_tags">Tags…</string>
+    <string name="clusters_menu_share_qr">Share as QR code</string>
     <string name="cluster_tags_title">Tags of %1$s</string>
     <string name="cluster_tags_label">Tags</string>
     <string name="cluster_tags_hint">Separated by commas. Kept on this device and in backups, never in the config.</string>

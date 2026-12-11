@@ -2,8 +2,8 @@ import SwiftUI
 import IchorCore
 
 /// Settings → Clusters & backup: the encryption key, adding a cluster, renewing the certificate
-/// or issuing a config for another device (os:admin), sharing the cluster as QR codes, back up /
-/// restore, and deleting every cluster.
+/// or issuing a config for another device (os:admin), back up / restore, and deleting every
+/// cluster.
 struct ClustersSection: View {
     @Environment(AppModel.self) private var model
     @State private var confirmDelete = false
@@ -20,10 +20,6 @@ struct ClustersSection: View {
                 model.kubeYAML == nil
                     ? LocalizedStringKey("Add a cluster (import a talosconfig or a kubeconfig)") : "Add a cluster",
                 value: Route.importConfig)
-            // The cluster on screen, to a friend's phone: the demo has nothing to share.
-            if let shared = model.activeSummary, !shared.demo {
-                ShareClusterQRButton(cluster: shared, label: model.labels.of(shared))
-            }
             if model.allows(.issueConfig) {
                 NavigationLink("Renew my certificate…", value: Route.issueConfig(renew: true))
                 NavigationLink("Create a config for another device…", value: Route.issueConfig(renew: false))
@@ -41,11 +37,6 @@ struct ClustersSection: View {
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Add a cluster imports a talosconfig or a kubeconfig. The clusters already stored are kept.")
-                if model.activeSummary?.demo == false {
-                    Text(
-                        "Share this cluster shows it on screen as QR codes, for a friend to add it to Ichor on their phone (Add a cluster › QR code)."
-                    )
-                }
                 if model.allows(.issueConfig) {
                     Text(
                         "Renew this context's client certificate, or issue a restricted talosconfig for another device."

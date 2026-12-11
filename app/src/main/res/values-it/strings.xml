@@ -2140,11 +2140,10 @@
     <string name="backup_format">Formato del file</string>
     <string name="backup_clusters">Cluster da salvare</string>
     <string name="backup_clusters_all">Tutti i cluster</string>
-    <string name="share_qr_desc">Mostra il cluster sullo schermo come codici QR, perché un amico lo aggiunga a Ichor sul suo telefono (Importa → Codice QR).</string>
     <string name="share_qr_open">Condividi questo cluster con un codice QR</string>
     <string name="share_qr_show">Mostra il codice QR</string>
     <string name="share_qr_auth">Condividi un cluster e le sue credenziali</string>
-    <string name="share_qr_warning_talos">Il codice QR contiene le credenziali di %1$s: chiunque lo scansioni ottiene il tuo accesso. Mostralo solo a una persona di fiducia, dove nessun altro possa fotografarlo. Per darle un certificato tutto suo, con ruoli scelti e una scadenza, usa invece Emetti talosconfig.</string>
+    <string name="share_qr_warning_talos">Il codice QR contiene le credenziali di %1$s: chiunque lo scansioni ottiene il tuo accesso. Mostralo solo a una persona di fiducia, dove nessun altro possa fotografarlo. Per darle un certificato tutto suo, con ruoli scelti e una scadenza, passa a questo cluster e usa invece Impostazioni → Cluster e backup → Emetti talosconfig.</string>
     <string name="share_qr_warning_kube">Il codice QR contiene le credenziali di %1$s così come sono salvate: chiunque lo scansioni ottiene il tuo accesso. Mostralo solo a una persona di fiducia, dove nessun altro possa fotografarlo.</string>
     <string name="share_qr_description">Codice QR della configurazione del cluster</string>
     <string name="share_qr_too_large">Questo cluster è troppo grande per un codice QR.</string>
@@ -6346,6 +6345,7 @@
     <string name="fleet_demo_hint">I cluster inventati della demo: un tocco torna alla demo.</string>
     <string name="fleet_one_cluster">L\'elenco cresce con ogni cluster che aggiungi.</string>
     <string name="clusters_menu_tags">Etichette…</string>
+    <string name="clusters_menu_share_qr">Condividi come codice QR</string>
     <string name="cluster_tags_title">Etichette di %1$s</string>
     <string name="cluster_tags_label">Etichette</string>
     <string name="cluster_tags_hint">Separate da virgole. Restano su questo dispositivo e nei backup, mai nella configurazione.</string>

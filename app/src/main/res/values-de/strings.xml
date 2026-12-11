@@ -2132,11 +2132,10 @@
     <string name="backup_format">Dateiformat</string>
     <string name="backup_clusters">Zu sichernde Cluster</string>
     <string name="backup_clusters_all">Alle Cluster</string>
-    <string name="share_qr_desc">Zeigt den Cluster auf dem Bildschirm als QR-Codes, damit ein Freund ihn auf seinem Telefon zu Ichor hinzufügen kann (Importieren → QR-Code).</string>
     <string name="share_qr_open">Diesen Cluster per QR-Code teilen</string>
     <string name="share_qr_show">QR-Code anzeigen</string>
     <string name="share_qr_auth">Einen Cluster und seine Zugangsdaten teilen</string>
-    <string name="share_qr_warning_talos">Der QR-Code enthält die Zugangsdaten von %1$s: Wer ihn scannt, erhält deinen Zugriff. Zeige ihn nur einer vertrauenswürdigen Person und dort, wo niemand sonst ihn fotografieren kann. Um jemandem ein eigenes Zertifikat mit gewählten Rollen und Ablaufdatum zu geben, verwende stattdessen „talosconfig ausstellen“.</string>
+    <string name="share_qr_warning_talos">Der QR-Code enthält die Zugangsdaten von %1$s: Wer ihn scannt, erhält deinen Zugriff. Zeige ihn nur einer vertrauenswürdigen Person und dort, wo niemand sonst ihn fotografieren kann. Um jemandem ein eigenes Zertifikat mit gewählten Rollen und Ablaufdatum zu geben, wechsle zu diesem Cluster und verwende stattdessen Einstellungen → Cluster &amp; Sicherung → „talosconfig ausstellen“.</string>
     <string name="share_qr_warning_kube">Der QR-Code enthält die Zugangsdaten von %1$s wie gespeichert: Wer ihn scannt, erhält deinen Zugriff. Zeige ihn nur einer vertrauenswürdigen Person und dort, wo niemand sonst ihn fotografieren kann.</string>
     <string name="share_qr_description">QR-Code der Cluster-Konfiguration</string>
     <string name="share_qr_too_large">Dieser Cluster ist zu groß für einen QR-Code.</string>
@@ -6336,6 +6335,7 @@
     <string name="fleet_demo_hint">Die erfundenen Cluster der Demo: Ein Tippen führt zurück zur Demo.</string>
     <string name="fleet_one_cluster">Die Liste wächst mit jedem Cluster, den du hinzufügst.</string>
     <string name="clusters_menu_tags">Tags…</string>
+    <string name="clusters_menu_share_qr">Als QR-Code teilen</string>
     <string name="cluster_tags_title">Tags von %1$s</string>
     <string name="cluster_tags_label">Tags</string>
     <string name="cluster_tags_hint">Durch Kommas getrennt. Bleiben auf diesem Gerät und in Backups, nie in der Konfiguration.</string>
