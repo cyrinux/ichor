@@ -95,14 +95,20 @@ jobs:
         with:
           ruby-version: "3.4"
 
+      # The products lane's diff and request bodies, against a fake Play API (no fastlane needed).
+      - name: Products lane test
+        run: ruby -Ifastlane/lib fastlane/test/play_products_test.rb
+
       - name: Fastfile syntax and lanes
         run: |
           gem install --no-document fastlane -v '>= 2.240'
           ruby -c fastlane/Fastfile
           ruby -c fastlane/Appfile
+          ruby -c fastlane/lib/play_products.rb
+          ruby -c fastlane/lib/play_products_api.rb
           lanes="$(fastlane lanes)"
           echo "$lanes"
-          for lane in "android upload" "android validate"; do
+          for lane in "android upload" "android validate" "android products"; do
             printf '%s\n' "$lanes" | command grep -q -- "$lane" || { echo "missing lane: $lane" >&2; exit 1; }
           done
 

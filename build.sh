@@ -171,6 +171,7 @@ build_inside() {
     python3 "$ROOT/scripts/check-panics.py"
     python3 "$ROOT/scripts/check-section-lifecycle.py"
     python3 "$ROOT/scripts/check-play-listing.py"
+    python3 "$ROOT/scripts/check-play-products.py"
     python3 "$ROOT/scripts/site-i18n.py" --check
     python3 "$ROOT/scripts/local-models.py" --check
     python3 -m unittest discover -s "$ROOT/scripts" -p 'test_*.py'

@@ -73,14 +73,17 @@ list comes from `docs/roadmap.json` on the website, and what each feature raised
 the Play Console reports.
 
 - **Products:** one-time, *consumable* products (the app consumes each purchase at once, so
-  it can be bought again and is acknowledged in time). Create each id `docs/roadmap.json`
-  lists under Monetize with Play → Products → In-app products, and activate it. An id missing
-  in the Console, or inactive, simply shows no button. Ids used now:
+  it can be bought again and is acknowledged in time). Every id `docs/roadmap.json` lists is
+  in `fastlane/play-products.json`, and the products lane creates it (see **Products from the
+  repository** below). An id missing in the Console, or inactive, simply shows no button. Ids
+  used now:
   `tip_2`, `tip_5`, `tip_10`, and `fund_<feature>_2`, `_5`, `_10` per feature (open now:
   `fund_relay_*`, `fund_plugins_*`).
   Name a product after its feature ("Act on data services: €5"), as Play shows that name on
   the payment sheet and the receipt.
-- **Adding a feature:** create its products, add an entry to `docs/roadmap.json` (title and
+- **Adding a feature:** add its three products to `fastlane/play-products.json` and create them
+  with the products lane (`just play-products-check` fails until the file has every id the
+  roadmap offers), add an entry to `docs/roadmap.json` (title and
   description per language, `goal` in whole `currency` units, `status` `open`,
   `in_progress` or `shipped` with `shippedIn`, optional https `issue` link) and push: the
   website deploys it and the app picks it up the next time the screen opens.
@@ -99,10 +102,10 @@ Unlike the funding products it unlocks perks, read on the phone from what Play a
 is no server and no purchase verification. The open-source builds have no Plus screen and are
 never entitled.
 
-- **Product:** Monetize with Play → Products → Subscriptions → create the product id `plus`,
-  with two base plans, `monthly` (billing period 1 month) and `yearly` (1 year), both
-  auto-renewing, then activate them. The app shows one button per active base plan, cheapest
-  first; offers (free trials, intro prices) are not shown yet.
+- **Product:** the subscription `plus`, with two auto-renewing base plans, `monthly` (billing
+  period 1 month) and `yearly` (1 year), is in `fastlane/play-products.json`; the products
+  lane creates it and, with `activate`, activates the base plans. The app shows one button per
+  active base plan, cheapest first; offers (free trials, intro prices) are not shown yet.
 - **Missing or inactive:** while `plus` has no active base plan, the screen says "Ichor Plus is
   not on sale yet" and shows no button, so the app can ship before the product exists.
 - **Acknowledging:** the app acknowledges a new subscription at once, and again on the next
@@ -115,6 +118,50 @@ never entitled.
 - **Testing:** license testers (Settings → License testing) subscribe for free, on Play's
   accelerated renewal periods (a month lasts minutes). Purchases only work in a build installed
   from Play (any track).
+
+## Products from the repository
+
+The one-time products and the subscription are a file, `fastlane/play-products.json`, and the
+`android products` lane (`fastlane/Fastfile`, logic in `fastlane/lib/play_products.rb`) applies
+it through the Google Play Developer API. fastlane's `supply` has no action for products; the
+lane uses the same credentials.
+
+- **The file:** `one_time` (id, `price` `{currency, amount}`, `name` and `description` per
+  locale) and `subscriptions` (id, `title`, `benefits` and `description` per locale, and
+  `base_plans` with an id, a `period` such as `P1M`, and a price). Locales are those of
+  `fastlane/metadata/android/`; `en-US` is required. A one-time price is the Console's default
+  price; Play converts the other regions from it. A subscription price is the base plan's
+  tax-exclusive price for "other regions", in EUR or USD; Play converts it for every region
+  (`pricing:convertRegionPrices`, used as is). `"placeholder": true` marks a price nobody has
+  set yet: the Plus prices start that way, and the lane refuses to apply the file until they
+  are set.
+- **Checked offline:** `just play-products-check` (also in `./build.sh check`): ids unique and
+  valid, prices well formed, Play's length limits, known locales, and every product id of
+  `docs/roadmap.json` present. `just play-products-test` runs the lane's logic against a fake
+  API (CI's "Fastlane lanes" job).
+- **The workflow:** Actions → *Play products* (`.github/workflows/play-products.yml`), with the
+  `release` environment's Workload Identity Federation. Its default run prints one line per
+  product, `create`, `update` with every field that differs, or `unchanged`, and writes
+  nothing:
+
+  ```sh
+  gh workflow run play-products.yml                                  # the diff only
+  gh workflow run play-products.yml -f apply=true                    # create and update
+  gh workflow run play-products.yml -f apply=true -f activate=true   # and activate new ones
+  ```
+
+  Locally: `SUPPLY_JSON_KEY=<key file> just play-products` (`apply:true`, `activate:true`).
+- **Activating:** `activate` activates the products and base plans the run creates, and base
+  plans still in draft. A product or base plan someone deactivated in the Console stays
+  inactive; the lane only reports it.
+- **What it never does:** delete or deactivate a product or a base plan (a subscription id or a
+  base plan id can never be reused once created, so check the diff before `apply`), or change
+  the price of a product that exists. It prints the old and new price instead; existing
+  subscribers keep theirs, so change a price in the Console when it is meant.
+- **Still by hand:** the payments profile and tax forms, license testers (Settings → License
+  testing), and the service account's permission: invite it with the Console permission that
+  covers in-app products and subscriptions for this app, on top of the release permissions in
+  **One-time setup**. Until then Play answers 403 and the workflow fails before printing a diff.
 
 ## Main store listing
 

@@ -1,5 +1,6 @@
 # Store operations, one entry point each. `fastlane lanes` lists them; `just play-lanes` checks
-# this file without credentials. Lanes run from the repository root, so paths are relative to it.
+# this file without credentials. Actions run from the repository root, so their path options are
+# relative to it; a lane's own Ruby and `sh` run inside fastlane/.
 # fastlane 2.240+ is required: it reads the external_account credentials Workload Identity
 # Federation writes. The key file comes from SUPPLY_JSON_KEY, never from this directory.
 
@@ -37,5 +38,31 @@ platform :android do
   desc "Options: as upload"
   lane :validate do |options|
     upload_to_play_store(**play_upload_options(options), validate_only: true)
+  end
+
+  # fastlane/play-products.json against the Play Console (fastlane/lib/play_products.rb).
+  # The offline check runs first and stops the lane when it fails; apply also refuses while a
+  # price is still a placeholder. Never deletes or deactivates, and never changes the price of
+  # a product that exists.
+  desc "Compare fastlane/play-products.json with the Play Console: one line per product, create, update or unchanged"
+  desc "Options: apply (false; true writes), activate (false; true activates new products and base plans)"
+  lane :products do |options|
+    apply = options[:apply].to_s == "true"
+    activate = options[:activate].to_s == "true"
+    # A lane's own code runs inside fastlane/ (only actions step back to the root), so every
+    # path here is built from the repository root.
+    root = File.basename(Dir.pwd) == "fastlane" ? File.dirname(Dir.pwd) : Dir.pwd
+    sh("python3", File.join(root, "scripts/check-play-products.py"))
+
+    require File.join(root, "fastlane/lib/play_products")
+    require File.join(root, "fastlane/lib/play_products_api")
+    spec = PlayProducts.load(File.join(root, "fastlane/play-products.json"))
+    marked = PlayProducts.placeholders(spec)
+    UI.user_error!("placeholder prices in fastlane/play-products.json: #{marked.join(", ")}; set them before apply:true") if apply && marked.any?
+
+    require "supply"
+    service = Supply::Client.make_from_config(params: { json_key: ENV.fetch("SUPPLY_JSON_KEY", nil), timeout: 300 }).client
+    api = PlayProductsApi.new(service, CredentialsManager::AppfileConfig.try_fetch_value(:package_name))
+    PlayProducts.run(spec, api, apply: apply, activate: activate, say: ->(line) { UI.message(line) })
   end
 end

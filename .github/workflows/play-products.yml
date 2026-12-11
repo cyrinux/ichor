@@ -1,0 +1,67 @@
+name: Play products
+
+# Compares fastlane/play-products.json with the Play Console through the `android products`
+# lane (fastlane/Fastfile) and prints one line per product: create, update or unchanged.
+# Run it by hand:
+#   gh workflow run play-products.yml                          # the diff only, writes nothing
+#   gh workflow run play-products.yml -f apply=true            # create and update
+#   gh workflow run play-products.yml -f apply=true -f activate=true   # and activate new ones
+# The lane never deletes or deactivates a product and never changes the price of one that
+# exists. It refuses apply while a price in the file is still a placeholder.
+#
+# The service account needs the Play Console permissions to manage in-app products and
+# subscriptions for this app (see fastlane/PLAY_CONSOLE.md); without them Play answers 403.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Write to the Play Console (false prints the diff only)"
+        required: false
+        default: false
+        type: boolean
+      activate:
+        description: "Also activate new products and draft base plans (needs apply; never re-activates a deactivated one)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-products
+  cancel-in-progress: false
+
+jobs:
+  products:
+    runs-on: ubuntu-latest
+    environment: release # WIF_PROVIDER and SERVICE_ACCOUNT are environment secrets
+    permissions:
+      contents: read
+      id-token: write # OIDC token exchanged for Google credentials
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Offline first: a broken file never reaches Play (the lane runs it again itself).
+      - run: python3 scripts/check-play-products.py
+
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.SERVICE_ACCOUNT }}
+
+      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+        with:
+          ruby-version: "3.4"
+
+      - name: Products lane
+        env:
+          SUPPLY_JSON_KEY: ${{ steps.auth.outputs.credentials_file_path }}
+          APPLY: ${{ inputs.apply }}
+          ACTIVATE: ${{ inputs.activate }}
+        run: |
+          gem install --no-document fastlane -v '>= 2.240'
+          fastlane android products apply:"$APPLY" activate:"$ACTIVATE"
