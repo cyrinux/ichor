@@ -120,6 +120,7 @@ internal fun NavGraphBuilder.appGraph(nav: NavHostController, app: TalosApp, kub
 private fun settingsActions(nav: NavHostController, app: TalosApp) = SettingsActions(
     onReimport = { nav.navigate(Routes.IMPORT) },
     onSupportBundle = { nav.navigate(Routes.SUPPORT_BUNDLE) },
+    onCaptures = { nav.navigate(Routes.CAPTURES) },
     onActivity = { nav.navigate(Routes.activity()) },
     onDiagnostics = { nav.navigate(Routes.DIAGNOSTICS) },
     onIntegrations = { nav.navigate(Routes.INTEGRATIONS) },

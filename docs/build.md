@@ -124,7 +124,8 @@ models, formatting, lock state and power-request rules.
   while the device is locked, because the config cannot be decrypted then; with a security key
   required, also after iOS closed the app, until it is unlocked again.
 - **Leftover data:** Keychain items survive uninstalling the app. Use Settings → Clusters & backup → Delete to
-  remove the config.
+  remove the config. Saved packet captures and support bundles stay on the phone after their
+  cluster is removed: Settings → Privacy lists them, to share or delete them.
 - **Widget:** shares the last check with the app through an App Group, which a free Apple ID
   may not support when sideloading. In that case the widget stays empty.
 - **Apple Watch:** a watch face complication (the open cluster's health, "N not ready", etcd

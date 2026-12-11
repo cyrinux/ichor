@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -25,18 +26,28 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import name.levis.ichor.R
 import name.levis.ichor.TalosApp
+import name.levis.ichor.data.hasSavedFiles
+import name.levis.ichor.model.isCaptureFileName
+import name.levis.ichor.model.isSupportBundleName
+import name.levis.ichor.ui.design.IchorOutlinedButton
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SectionTitle
 
 /** Typing pauses this long before the extra words apply (each change refetches everything). */
 private const val WORDS_DEBOUNCE_MS = 800L
 
-/** Screenshot mode: the Go core masks addresses, names and extra words in all it returns. */
+/**
+ * Screenshot mode: the Go core masks addresses, names and extra words in all it returns. Then the
+ * files the app keeps on the phone that can hold secrets (packet captures, support bundles): a
+ * door to each list once there is one, whatever cluster is on screen or was removed since.
+ */
 @Composable
-fun PrivacySection(app: TalosApp) {
+fun PrivacySection(app: TalosApp, onCaptures: () -> Unit, onSupportBundle: () -> Unit) {
     val mask by app.uiPreferences.privacyMask.collectAsStateWithLifecycle()
     // No second flip while the first one is switching names.
     val switching by app.maskTransition.collectAsStateWithLifecycle()
@@ -77,6 +88,28 @@ fun PrivacySection(app: TalosApp) {
     }
     RemoteAppIconsSetting(app)
     OfflineCacheSetting(app)
+    SavedFilesRows(app, onCaptures, onSupportBundle)
+}
+
+/** "Saved captures" and "Saved bundles", each only when its folder holds a finished file. */
+@Composable
+private fun SavedFilesRows(app: TalosApp, onCaptures: () -> Unit, onSupportBundle: () -> Unit) {
+    val captures by produceState(false) {
+        value = withContext(Dispatchers.IO) { hasSavedFiles(app.captureRepository.dir, ::isCaptureFileName) }
+    }
+    val bundles by produceState(false) {
+        value = withContext(Dispatchers.IO) { hasSavedFiles(app.supportBundleRepository.dir, ::isSupportBundleName) }
+    }
+    if (captures) {
+        IchorOutlinedButton(onClick = onCaptures, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.captures_title))
+        }
+    }
+    if (bundles) {
+        IchorOutlinedButton(onClick = onSupportBundle, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.support_bundle_files))
+        }
+    }
 }
 
 /** Opt-in: icons the app does not bundle are downloaded by their public name only. */
