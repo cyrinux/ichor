@@ -121,6 +121,9 @@ const val ALERT_REASON_QUIET = "quiet"
 const val ALERT_REASON_DIGEST = "digest"
 const val ALERT_REASON_FLAPPING = "flapping"
 
+/** An ongoing alert muted until its repeat is due: it still repeats. */
+const val ALERT_REASON_NOT_DUE = "notDue"
+
 /**
  * What to do with one alert; [until] (unix ms) the end of the quiet window that muted it, else
  * 0. [repeats]: posted, it will be posted again while it fires, until acknowledged.

@@ -735,6 +735,8 @@
     <string name="plus_icon_locked">Erfordert Ichor Plus</string>
     <string name="plus_badge">Plus</string>
     <string name="plus_perk_icons">Alternative App-Symbole und ein Unterstützer-Abzeichen</string>
+    <string name="plus_perk_watch_ack">Wiederholte Warnungen auf der Wear-OS-Uhr bestätigen</string>
+    <string name="wear_alert_generic">Kritische Warnung</string>
     <string name="about_donate_btc">Mit Bitcoin spenden</string>
     <string name="about_donate_eth">Mit Ethereum spenden</string>
     <string name="about_donate_copy">Adresse kopieren</string>

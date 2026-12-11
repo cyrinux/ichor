@@ -102,7 +102,7 @@ import name.levis.ichor.security.PrefsLockSettings
 import name.levis.ichor.update.UpdateManager
 import name.levis.ichor.update.createStoreUpdater
 import name.levis.ichor.wear.createWearSnapshotSync
-import name.levis.ichor.wear.wearPayload
+import name.levis.ichor.wear.wearPayloadOf
 import name.levis.ichor.ui.debug.DebugShells
 import name.levis.ichor.ui.OperationService
 import name.levis.ichor.ui.operations.OperationKind
@@ -441,20 +441,13 @@ class TalosApp : Application() {
 
     /**
      * Sends the Wear OS tile what the widget shows, with the same names (masked in screenshot
-     * mode), and redraws the Quick Settings tile from it. The watch part is a no-op in the
-     * open-source builds and without Google Play services.
+     * mode), and the repeating alerts with Ichor Plus (see [wearPayloadOf]); redraws the Quick
+     * Settings tile from it. The watch part is a no-op in the open-source builds and without
+     * Google Play services.
      */
     fun syncWear() {
         ClusterTileService.refresh(this)
-        val stored = configRepository.config.value
-        val payload = wearPayload(
-            monitorStore.state.value,
-            stored?.summary,
-            stored?.activeContext,
-            clusterNames.names.value,
-            uiPreferences.privacyMask.value.enabled,
-        )
-        wearSync.send(payload)
+        wearSync.send(wearPayloadOf(this))
     }
 
     /** Bundled app icons, and downloaded ones when the user allowed it (Settings → Privacy). */

@@ -97,7 +97,7 @@ an F-Droid repository that ships the signed release APKs. Release APKs are rebui
 tag and compared in CI (`just verify-release`, see
 [Reproducible builds](CONTRIBUTING.md#reproducible-builds)). The release also carries
 `ichor-wear-v<version>.apk`, the Wear OS app (clusters and their nodes, tiles and
-complications): it only works with the Google Play phone build
+complications; with Ichor Plus, Acknowledge on a repeating alert): it only works with the Google Play phone build
 (same package and signing key), so it is not meant for F-Droid.
 
 ## Documentation
@@ -187,7 +187,8 @@ Play purchases. The list is [`docs/roadmap.json`](docs/roadmap.json); the mainta
 in [fastlane/PLAY_CONSOLE.md](fastlane/PLAY_CONSOLE.md#feature-funding-in-app-products).
 The Play version also offers **Ichor Plus**, an optional subscription that unlocks extra perks
 (Settings → About → Ichor Plus); the open-source builds have none. The first perk: another
-launcher icon (Settings → Appearance → App icon) and a backer badge in About.
+launcher icon (Settings → Appearance → App icon) and a backer badge in About. The second:
+acknowledge a repeating critical alert from the Wear OS watch, without taking the phone out.
 
 ## License
 

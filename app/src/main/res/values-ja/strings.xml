@@ -703,6 +703,8 @@
     <string name="plus_icon_locked">Ichor Plus が必要です</string>
     <string name="plus_badge">Plus</string>
     <string name="plus_perk_icons">代替アプリアイコンと支援者バッジ</string>
+    <string name="plus_perk_watch_ack">繰り返し通知されるアラートを Wear OS ウォッチで確認</string>
+    <string name="wear_alert_generic">重大なアラート</string>
     <string name="about_donate_btc">Bitcoin で寄付</string>
     <string name="about_donate_eth">Ethereum で寄付</string>
     <string name="about_donate_copy">アドレスをコピー</string>

@@ -12,5 +12,18 @@
         <receiver
             android:name=".update.InstallResultReceiver"
             tools:node="remove" />
+
+        <!-- The watch acknowledges a repeating alert (Ichor Plus, see WearAckService). -->
+        <service
+            android:name=".wear.WearAckService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:host="*"
+                    android:path="/ack"
+                    android:scheme="wear" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

@@ -119,6 +119,10 @@ class MonitorWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             val notified = postAll(app, run.alerts + proposals + signIns.alerts, ongoing, run.state, now, flaps)
             if (notified != run.state) store.saveState(notified)
             store.setSignInNotified(signIns.notified)
+        } else {
+            // Alerts off: nothing repeats, so the watch offers nothing to acknowledge.
+            val cleared = withRepeating(run.state, emptySet())
+            if (cleared != run.state) store.saveState(cleared)
         }
         app.refreshFleetGlance(now, stored.summary)
         updateAllWidgets(applicationContext)
@@ -180,7 +184,8 @@ private suspend fun memoryForecasts(app: TalosApp, reads: List<ClusterRead>, now
  * history, the snoozed ones dropped. The [ongoing] ones (see [ongoingAlerts]) are posted again
  * when Go says their repeat is due. Without rules, or when Go refuses them, every alert not
  * snoozed is posted as before (see [alertPlan]) and nothing repeats: a rules error never drops
- * an alert. Returns [state] with the posted alerts' times (see [withNotified]).
+ * an alert. Returns [state] with the posted alerts' times (see [withNotified]) and the alerts
+ * that repeat (see [withRepeating]).
  */
 private suspend fun postAll(
     app: TalosApp,
@@ -190,7 +195,7 @@ private suspend fun postAll(
     now: Long,
     flaps: Map<String, Map<String, Int>>,
 ): MonitorState {
-    if (clusters.isEmpty() && ongoing.isEmpty()) return state
+    if (clusters.isEmpty() && ongoing.isEmpty()) return withRepeating(state, emptySet())
     val rules = app.monitorStore.alertRules.value
     val snoozed = { cluster: String, key: String -> app.alertSnoozes.isSnoozed(cluster, key, now) }
     val inputs = alertInputs(clusters, flaps, snoozed)
@@ -216,7 +221,9 @@ private suspend fun postAll(
     plan.muted.forEach { app.alertMutes.record(it.context.fingerprint, it.alert.key, AlertMute(it.reason, it.until, now)) }
     val hide = app.appLock.enabled.value
     plan.digests.forEach { postDigest(app, it, clusterLabel(app, it.context), it.context.clusterId, hide) }
-    return withNotified(state, plan.notify + repeats.map { ClusterAlerts(it.context, listOf(it.alert)) }, now)
+    val posted = withNotified(state, plan.notify + repeats.map { ClusterAlerts(it.context, listOf(it.alert)) }, now)
+    // What the watch can acknowledge (Ichor Plus): kept until the next run decides again.
+    return withRepeating(posted, repeatingAlerts(decisions?.decisions.orEmpty(), inputs.size))
 }
 
 private const val TAG = "MonitorWorker"

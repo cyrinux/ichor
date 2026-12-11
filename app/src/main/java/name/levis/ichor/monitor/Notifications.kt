@@ -163,7 +163,8 @@ fun alertNotification(
     return builder
 }
 
-private fun alertTitle(context: Context, alert: Alert): String = when (alert.kind) {
+/** The title [alert] is posted with (also what the watch lists, see wearAlertsOf). */
+fun alertTitle(context: Context, alert: Alert): String = when (alert.kind) {
     AlertKind.NODE_READY -> context.getString(R.string.monitor_node_ready_again, alert.subject)
     AlertKind.NODE_NOT_READY -> context.getString(R.string.monitor_node_not_ready, alert.subject)
     AlertKind.NODE_UNREACHABLE -> context.getString(R.string.monitor_node_unreachable, alert.subject)

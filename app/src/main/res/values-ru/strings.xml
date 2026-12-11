@@ -799,6 +799,8 @@
     <string name="plus_icon_locked">Нужна подписка Ichor Plus</string>
     <string name="plus_badge">Plus</string>
     <string name="plus_perk_icons">Другие значки приложения и значок сторонника</string>
+    <string name="plus_perk_watch_ack">Подтверждайте повторяющиеся оповещения с часов Wear OS</string>
+    <string name="wear_alert_generic">Критическое оповещение</string>
     <string name="about_donate_btc">Пожертвовать в Bitcoin</string>
     <string name="about_donate_eth">Пожертвовать в Ethereum</string>
     <string name="about_donate_copy">Копировать адрес</string>

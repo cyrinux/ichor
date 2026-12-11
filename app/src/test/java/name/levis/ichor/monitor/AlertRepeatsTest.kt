@@ -1,7 +1,11 @@
 package name.levis.ichor.monitor
 
 import name.levis.ichor.model.ALERT_ACTION_MUTE
+import name.levis.ichor.model.ALERT_ACTION_NOTIFY
 import name.levis.ichor.model.ALERT_ACTION_REPEAT
+import name.levis.ichor.model.ALERT_REASON_NOT_DUE
+import name.levis.ichor.model.ALERT_REASON_QUIET
+import name.levis.ichor.model.ALERT_REASON_SNOOZED
 import name.levis.ichor.model.AlertDecision
 import name.levis.ichor.model.ContextSummary
 import name.levis.ichor.model.NodeHealth
@@ -135,5 +139,45 @@ class AlertRepeatsTest {
         val state = MonitorState(mapOf("fp" to snapshot))
         assertEquals(mapOf("fp" to setOf("node:a")), firingKeys(listOf(ClusterRead(prod, snapshot)), state))
         assertTrue(firingKeys(listOf(ClusterRead(prod, null)), state).isEmpty())
+    }
+
+    @Test
+    fun repeatingAlertsAreTheOnesTheRulesPostAgain() {
+        val decisions = listOf(
+            // This run's alerts: one posted that repeats, one posted that does not, one muted by quiet hours.
+            AlertDecision("fp", "node:new", ALERT_ACTION_NOTIFY, repeats = true),
+            AlertDecision("fp", "node:once", ALERT_ACTION_NOTIFY),
+            AlertDecision("fp", "node:quietNew", ALERT_ACTION_MUTE, reason = ALERT_REASON_QUIET),
+            // The ongoing ones: reposted, waiting for their next repeat, in quiet hours, acknowledged, snoozed.
+            AlertDecision("fp", "node:again", ALERT_ACTION_REPEAT, reason = "repeat", repeats = true),
+            AlertDecision("fp", "node:wait", ALERT_ACTION_MUTE, reason = ALERT_REASON_NOT_DUE),
+            AlertDecision("fp", "node:night", ALERT_ACTION_MUTE, reason = ALERT_REASON_QUIET),
+            AlertDecision("fp", "node:acked", ALERT_ACTION_MUTE, reason = "acknowledged"),
+            AlertDecision("fp", "node:snoozed", ALERT_ACTION_MUTE, reason = ALERT_REASON_SNOOZED),
+        )
+        assertEquals(
+            setOf("node:new", "node:again", "node:wait", "node:night").map { "fp" to it }.toSet(),
+            repeatingAlerts(decisions, ongoingFrom = 3),
+        )
+        assertTrue(repeatingAlerts(emptyList(), 0).isEmpty())
+    }
+
+    @Test
+    fun aSnapshotKeepsOnlyItsRepeatingAlertsStillFiring() {
+        val state = MonitorState(mapOf("fp" to snap("a" to NOT_READY, "b" to READY, "c" to UNREACHABLE)))
+        val next = withRepeating(state, setOf("fp" to "node:a", "fp" to "node:b", "other" to "node:c"))
+        // node:b recovered, node:c repeats on another cluster only.
+        assertEquals(listOf("node:a"), next.clusters.getValue("fp").repeating)
+        assertTrue(withRepeating(next, emptySet()).clusters.getValue("fp").repeating.isEmpty())
+        assertEquals(state, withRepeating(state, emptySet()))
+    }
+
+    @Test
+    fun aFreshCheckKeepsTheRepeatingAlertsStillFiringUntilTheRulesDecide() {
+        val prev = snap("a" to NOT_READY, "b" to NOT_READY).copy(repeating = listOf("node:a", "node:b"))
+        val next = withAlertTimes(prev, snap("a" to NOT_READY, "b" to READY), now)
+        assertEquals(listOf("node:a"), next.repeating)
+        // Another context's snapshot is a baseline: nothing carried over.
+        assertTrue(withAlertTimes(prev, snap("a" to NOT_READY, context = "other"), now).repeating.isEmpty())
     }
 }

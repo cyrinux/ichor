@@ -62,4 +62,6 @@
     <string name="wear_no_node_list">Update Ichor on your phone to see the nodes</string>
     <string name="wear_last_check">Last check %1$s</string>
     <string name="wear_refresh_on_phone">Open Ichor on your phone to refresh</string>
+    <string name="wear_alerts_header">Repeating alerts</string>
+    <string name="wear_alert_acknowledge">Acknowledge</string>
 </resources>

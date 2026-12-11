@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,9 +43,13 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import name.levis.ichor.widget.Tone
 import name.levis.ichor.widget.WIDGET_STALE_AFTER_MS
+import name.levis.ichor.widget.WearAlert
 import name.levis.ichor.widget.WearCluster
 import name.levis.ichor.widget.WearNode
 import name.levis.ichor.widget.WearNodeHealth
@@ -85,17 +90,34 @@ private fun WatchApp(start: Int?) {
             value = System.currentTimeMillis()
         }
     }
+    // Acknowledged here and sent: hidden until the phone's next payload, which decides (an alert it
+    // still lists, the acknowledgement was refused, shows again).
+    var sent by remember(payload) { mutableStateOf(emptySet<String>()) }
+    val scope = rememberCoroutineScope()
+    val alerts = watchAlerts(payload, sent)
+    val acknowledge = { alert: WearAlert ->
+        sent = sent + alert.id
+        scope.launch {
+            val taken = withContext(Dispatchers.IO) { WatchAcks.send(context, alert) }
+            if (!taken) sent = sent - alert.id
+        }
+        Unit
+    }
     val nav = rememberSwipeDismissableNavController()
     LaunchedEffect(Unit) {
         if (start != null && start >= 0) nav.navigate("$CLUSTER/$start")
     }
     AppScaffold {
         SwipeDismissableNavHost(navController = nav, startDestination = LIST) {
-            composable(LIST) { ClusterList(payload, now) { nav.navigate("$CLUSTER/$it") } }
+            composable(LIST) { ClusterList(payload, now, alerts, acknowledge) { nav.navigate("$CLUSTER/$it") } }
             composable("$CLUSTER/{index}") { entry ->
                 val index = entry.arguments?.getString("index")?.toIntOrNull() ?: -1
                 val cluster = clusterAt(payload?.clusters.orEmpty(), index)
-                if (cluster == null) ClusterList(payload, now) { nav.navigate("$CLUSTER/$it") } else ClusterPage(cluster, now)
+                if (cluster == null) {
+                    ClusterList(payload, now, alerts, acknowledge) { nav.navigate("$CLUSTER/$it") }
+                } else {
+                    ClusterPage(cluster, now)
+                }
             }
         }
     }
@@ -116,9 +138,17 @@ private fun Page(content: ScalingLazyListScope.() -> Unit) {
 }
 
 @Composable
-private fun ClusterList(payload: WearPayload?, now: Long, open: (Int) -> Unit) {
+private fun ClusterList(payload: WearPayload?, now: Long, alerts: List<WearAlert>, acknowledge: (WearAlert) -> Unit, open: (Int) -> Unit) {
     val clusters = payload?.clusters.orEmpty()
     Page {
+        // Ichor Plus: the critical alerts the phone posts again until acknowledged, first.
+        if (alerts.isNotEmpty()) {
+            item { ListHeader { Text(stringResource(R.string.wear_alerts_header)) } }
+            alerts.forEach { alert ->
+                item { Line(Tone.BAD, alert.title, alert.cluster) }
+                item { AcknowledgeButton { acknowledge(alert) } }
+            }
+        }
         item { ListHeader { Text(stringResource(R.string.wear_clusters_title)) } }
         if (clusters.isEmpty()) {
             item { Note(stringResource(R.string.wear_no_data)) }
@@ -148,6 +178,13 @@ private fun ClusterButton(cluster: WearCluster, now: Long, onClick: () -> Unit) 
         secondaryLabel = { Text(detail, maxLines = 2, overflow = TextOverflow.Ellipsis) },
     ) {
         Text(row.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun AcknowledgeButton(onClick: () -> Unit) {
+    Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.wear_alert_acknowledge), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

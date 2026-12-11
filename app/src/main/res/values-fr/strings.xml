@@ -742,6 +742,8 @@
     <string name="plus_icon_locked">Nécessite Ichor Plus</string>
     <string name="plus_badge">Plus</string>
     <string name="plus_perk_icons">Icônes d\'app alternatives et badge de soutien</string>
+    <string name="plus_perk_watch_ack">Acquitter les alertes répétées depuis votre montre Wear OS</string>
+    <string name="wear_alert_generic">Alerte critique</string>
     <string name="about_donate_btc">Faire un don en Bitcoin</string>
     <string name="about_donate_eth">Faire un don en Ethereum</string>
     <string name="about_donate_copy">Copier l\'adresse</string>
