@@ -6424,7 +6424,6 @@
     <string name="workload_logs_truncated">troncato</string>
     <string name="workload_logs_pod">Pod %1$s</string>
     <string name="oncall_title">Reperibilità</string>
-    <string name="oncall_row_desc">Vedi l\'incidente PagerDuty dietro gli avvisi di questo cluster e confermalo dal telefono.</string>
     <string name="oncall_provider">Provider</string>
     <string name="oncall_pagerduty">PagerDuty</string>
     <string name="oncall_token">Token API</string>

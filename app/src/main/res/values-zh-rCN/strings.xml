@@ -6283,7 +6283,6 @@
     <string name="workload_logs_truncated">已截断</string>
     <string name="workload_logs_pod">Pod %1$s</string>
     <string name="oncall_title">值班</string>
-    <string name="oncall_row_desc">查看此集群告警对应的 PagerDuty 事件，并在手机上确认。</string>
     <string name="oncall_provider">提供方</string>
     <string name="oncall_pagerduty">PagerDuty</string>
     <string name="oncall_token">API 令牌</string>

@@ -6424,7 +6424,6 @@
     <string name="workload_logs_truncated">tronqué</string>
     <string name="workload_logs_pod">Pod %1$s</string>
     <string name="oncall_title">Astreinte</string>
-    <string name="oncall_row_desc">Voir l\'incident PagerDuty derrière les alertes de ce cluster et l\'acquitter depuis le téléphone.</string>
     <string name="oncall_provider">Fournisseur</string>
     <string name="oncall_pagerduty">PagerDuty</string>
     <string name="oncall_token">Jeton d\'API</string>
