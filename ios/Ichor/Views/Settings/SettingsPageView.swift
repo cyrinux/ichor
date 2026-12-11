@@ -60,7 +60,7 @@ extension SettingsPage {
         case .alerts: "Background checks, watches, thresholds"
         case .ai: "Provider, API key, model"
         case .gitHosts: "A token per Git host, to read and change the repositories Argo CD and Flux deploy from."
-        case .plugins: "Built-in and imported CRD plugins"
+        case .plugins: "Built-in and imported CRD plugins, integrations"
         case .kubernetes: "Node debug shell, vulnerability scanner"
         case .clusters: "Add, back up, restore, delete"
         case .support: "Support bundle, activity log, report a bug"

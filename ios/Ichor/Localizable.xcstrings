@@ -37357,43 +37357,63 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Он заменит импортированный плагин с тем же id." } }
       }
     },
-    "Built-in and imported CRD plugins" : {
+    "Built-in and imported CRD plugins, integrations" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Integrierte und importierte CRD-Plugins"
+            "value" : "Integrierte und importierte CRD-Plugins, Integrationen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugins CRD integrados e importados"
+            "value" : "Plugins CRD integrados e importados, integraciones"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugins CRD intégrés et importés"
+            "value" : "Plugins CRD intégrés et importés, intégrations"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin CRD integrati e importati"
+            "value" : "Plugin CRD integrati e importati, integrazioni"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вбудовані та імпортовані плагіни CRD"
+            "value" : "Вбудовані та імпортовані плагіни CRD, інтеграції"
           }
         },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "内置和导入的 CRD 插件" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "組み込みおよびインポートした CRD プラグイン" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Plugins de CRD integrados e importados" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Встроенные и импортированные плагины CRD" } }
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置和导入的 CRD 插件、集成"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "組み込みおよびインポートした CRD プラグイン、連携"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plugins de CRD integrados e importados, integrações"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встроенные и импортированные плагины CRD, интеграции"
+          }
+        }
       }
     },
     "Plugins" : {

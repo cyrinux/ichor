@@ -6222,7 +6222,7 @@
     <string name="plugin_param_too_long">Не более 1024 байт.</string>
     <string name="plugin_param_pick">Выберите одно из значений.</string>
     <string name="plugin_param_unsupported">Это приложение не может заполнить это значение.</string>
-    <string name="settings_page_plugins_summary">Встроенные и импортированные плагины CRD</string>
+    <string name="settings_page_plugins_summary">Встроенные и импортированные плагины CRD, интеграции</string>
     <string name="plugins_title">Плагины</string>
     <string name="plugins_desc">Плагин показывает семейство пользовательских ресурсов в виде карточек. Встроенные плагины поставляются с приложением; можно импортировать собственный файл YAML.</string>
     <string name="plugins_builtin">Встроенные</string>

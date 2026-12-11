@@ -1,8 +1,8 @@
 import SwiftUI
 import IchorCore
 
-/// Support bundle (any role), integration requests (os:admin: they read the API groups) and
-/// bug reports.
+/// Support bundle (any role), the activity log and bug reports. Integration requests are under
+/// Settings › Plugins.
 struct SupportSection: View {
     @Environment(AppModel.self) private var model
     @Environment(NodesStore.self) private var nodes
@@ -36,15 +36,6 @@ struct SupportSection: View {
                     }
                 }
                 .disabled(!support.supported)
-            }
-            if model.allows(.workloads) {
-                NavigationLink(value: Route.integrations) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Request an integration…")
-                        Text("Ask for an operator this cluster runs that Ichor does not show yet.")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                }
             }
             // On this device only, whatever the cluster: no role needed.
             NavigationLink(value: Route.activity(cluster: "")) {

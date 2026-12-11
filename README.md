@@ -14,7 +14,7 @@ moment a node goes down.
 Website: <https://cyrinux.github.io/ichor/>
 
 In the app, **Settings → About → Ichor website** opens the project site.
-**About → Integrations → Platform → Talos Linux** opens the Talos website.
+**Settings → Plugins → Integrations → Platform → Talos Linux** opens the Talos website.
 
 Want to explore without a cluster? Tap **Try demo** on the import screen.
 The built-in demo works offline and shows five sample nodes, live metrics, services,

@@ -5964,7 +5964,7 @@
     <string name="plugin_param_too_long">1 024 octets au maximum.</string>
     <string name="plugin_param_pick">Choisissez l\'une des valeurs.</string>
     <string name="plugin_param_unsupported">L\'app ne sait pas remplir cette valeur.</string>
-    <string name="settings_page_plugins_summary">Plugins CRD intégrés et importés</string>
+    <string name="settings_page_plugins_summary">Plugins CRD intégrés et importés, intégrations</string>
     <string name="plugins_title">Plugins</string>
     <string name="plugins_desc">Un plugin affiche une famille de ressources personnalisées sous forme de cartes. Les plugins intégrés sont fournis avec l\'app ; vous pouvez importer votre propre fichier YAML.</string>
     <string name="plugins_builtin">Intégrés</string>

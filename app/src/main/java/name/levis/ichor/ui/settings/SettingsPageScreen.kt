@@ -75,14 +75,17 @@ fun SettingsPageScreen(page: SettingsPage, stores: SettingsStores, actions: Sett
             SettingsPage.ALERTS -> MonitoringSection(app)
             SettingsPage.AI -> AiSection(app)
             SettingsPage.GIT_HOSTS -> GitHostsSection(app)
-            SettingsPage.PLUGINS -> PluginsSection(app.pluginRepository, stores.uiPreferences, actions.onPluginIndex)
+            SettingsPage.PLUGINS -> PluginsSection(
+                app.pluginRepository, stores.uiPreferences, actions.onPluginIndex,
+                summary, actions.onSupportedIntegrations, actions.onIntegrations,
+            )
             SettingsPage.KUBERNETES -> KubernetesSection(stores.appLock)
             SettingsPage.CLUSTERS ->
                 ClustersSection(stores.configs, actions.onReimport, actions.onCleared)
             SettingsPage.SUPPORT ->
-                SupportSection(summary, actions.onSupportBundle, actions.onActivity, actions.onIntegrations, actions.onDiagnostics)
+                SupportSection(summary, actions.onSupportBundle, actions.onActivity, actions.onDiagnostics)
             SettingsPage.ABOUT -> {
-                AboutSection(actions.onChangelog, actions.onLicenses, actions.onSupportedIntegrations, actions.onFunding, actions.onPlus, actions.onReplayTour)
+                AboutSection(actions.onChangelog, actions.onLicenses, actions.onFunding, actions.onPlus, actions.onReplayTour)
                 UpdatesSection { app.updateManager }
             }
         }
