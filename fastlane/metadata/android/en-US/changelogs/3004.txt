@@ -1,0 +1,6 @@
+• Ichor Plus subscribers acknowledge a repeating alert from the Wear OS watch
+• Ichor Plus subscribers pick another app icon and get a backer badge
+• Play products and the Plus subscription created from a file through a fastlane lane
+• Integrations and Request an integration move to Settings → Plugins
+• Saved captures and support bundles stay reachable from Settings → Privacy
+• A visible ⋯ button on each iOS cluster row opens its menu
