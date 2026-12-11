@@ -433,3 +433,8 @@ gh workflow run play-production.yml -f tag=v1.77.0 -f rollout=1     # finish it
 - The release name is the one Play gave the internal release, `<versionCode> (<version>)`.
 - The service account needs *Release to production, exclude devices, and use Play App
   Signing* for this app, on top of the testing-track permissions above.
+- The workflow runs the `android promote` lane (`fastlane/Fastfile`, options in
+  `fastlane/lib/play_promote.rb`). By hand, with the key file in `SUPPLY_JSON_KEY` and the
+  release notes already in place:
+  `fastlane android promote version_code:1234 rollout:0.2`. A versionCode already in
+  production only gets its rollout changed.

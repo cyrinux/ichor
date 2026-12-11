@@ -99,6 +99,10 @@ jobs:
       - name: Products lane test
         run: ruby -Ifastlane/lib fastlane/test/play_products_test.rb
 
+      # The promote lane's options, as play-production.yml sent them to supply (no fastlane needed).
+      - name: Promote lane test
+        run: ruby -Ifastlane/lib fastlane/test/play_promote_test.rb
+
       - name: Fastfile syntax and lanes
         run: |
           gem install --no-document fastlane -v '>= 2.240'
@@ -106,9 +110,10 @@ jobs:
           ruby -c fastlane/Appfile
           ruby -c fastlane/lib/play_products.rb
           ruby -c fastlane/lib/play_products_api.rb
+          ruby -c fastlane/lib/play_promote.rb
           lanes="$(fastlane lanes)"
           echo "$lanes"
-          for lane in "android upload" "android validate" "android products"; do
+          for lane in "android upload" "android validate" "android products" "android promote"; do
             printf '%s\n' "$lanes" | command grep -q -- "$lane" || { echo "missing lane: $lane" >&2; exit 1; }
           done
 

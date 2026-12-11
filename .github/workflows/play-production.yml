@@ -88,28 +88,14 @@ jobs:
         with:
           ruby-version: "3.4"
 
-      # Without a bundle, supply promotes the internal release of this versionCode (or, when
-      # it is already in production, only changes its rollout share), then writes its notes.
+      # The `promote` lane (fastlane/Fastfile): without a bundle, it promotes the internal
+      # release of this versionCode (or, when it is already in production, only changes its
+      # rollout share), then writes its notes. The package comes from fastlane/Appfile.
       - name: Promote to production
         env:
-          CREDENTIALS: ${{ steps.auth.outputs.credentials_file_path }}
+          SUPPLY_JSON_KEY: ${{ steps.auth.outputs.credentials_file_path }}
           VERSION_CODE: ${{ steps.release.outputs.version_code }}
           ROLLOUT: ${{ inputs.rollout }}
         run: |
           gem install --no-document fastlane -v '>= 2.240'
-          common=(
-            --package_name name.levis.ichor
-            --json_key "$CREDENTIALS"
-            --version_code "$VERSION_CODE"
-            --metadata_path fastlane/metadata/android
-            --skip_upload_apk true --skip_upload_aab true
-            --skip_upload_metadata true --skip_upload_images true --skip_upload_screenshots true
-          )
-          if fastlane run google_play_track_version_codes package_name:name.levis.ichor \
-              json_key:"$CREDENTIALS" track:production 2>/dev/null | grep -qw "$VERSION_CODE"; then
-            echo "versionCode $VERSION_CODE is already in production: setting its rollout to $ROLLOUT"
-            fastlane supply "${common[@]}" --track production --rollout "$ROLLOUT"
-          else
-            fastlane supply "${common[@]}" --track internal --track_promote_to production \
-              --track_promote_release_status completed --rollout "$ROLLOUT"
-          fi
+          fastlane android promote version_code:"$VERSION_CODE" rollout:"$ROLLOUT"

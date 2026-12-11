@@ -40,6 +40,37 @@ platform :android do
     upload_to_play_store(**play_upload_options(options), validate_only: true)
   end
 
+  # play-production.yml's promotion, option for option (fastlane/lib/play_promote.rb): nothing
+  # is rebuilt or uploaded, the bundle Play already has for version_code is promoted and only
+  # its release notes (fastlane/metadata/android/<locale>/changelogs) are written.
+  desc "Promote an internal release to production, or change the rollout of one already there"
+  desc "Options: version_code (required), rollout (1 = everyone, completes a staged rollout; 0.2 = 20%)"
+  lane :promote do |options|
+    root = File.basename(Dir.pwd) == "fastlane" ? File.dirname(Dir.pwd) : Dir.pwd
+    require File.join(root, "fastlane/lib/play_promote")
+    begin
+      code = PlayPromote.version_code(options[:version_code])
+      rollout = PlayPromote.rollout(options[:rollout])
+    rescue ArgumentError => e
+      UI.user_error!(e.message)
+    end
+
+    # As the workflow's `2>/dev/null | grep`: a failed lookup counts as not in production.
+    codes = begin
+      google_play_track_version_codes(track: "production")
+    rescue StandardError => e
+      UI.important("production track not read (#{e.message}): promoting from internal")
+      []
+    end
+    in_production = PlayPromote.in_production?(codes, code)
+    if in_production
+      UI.message("versionCode #{code} is already in production: setting its rollout to #{rollout}")
+    else
+      UI.message("Promoting versionCode #{code} from internal to production, rollout #{rollout}")
+    end
+    upload_to_play_store(**PlayPromote.options(version_code: code, rollout: rollout, in_production: in_production))
+  end
+
   # fastlane/play-products.json against the Play Console (fastlane/lib/play_products.rb).
   # The offline check runs first and stops the lane when it fails; apply also refuses while a
   # price is still a placeholder. Never deletes or deactivates, and never changes the price of
