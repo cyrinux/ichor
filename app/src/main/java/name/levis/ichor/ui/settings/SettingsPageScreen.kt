@@ -23,11 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import name.levis.ichor.TalosApp
 import name.levis.ichor.data.ConfigRepository
-import name.levis.ichor.data.TalosRepository
 import name.levis.ichor.data.UiPreferences
 import name.levis.ichor.data.activeSummary
-import name.levis.ichor.model.Feature
-import name.levis.ichor.model.allows
 import name.levis.ichor.security.AppLock
 import name.levis.ichor.security.lockRequired
 import name.levis.ichor.ui.components.BackButton
@@ -56,7 +53,6 @@ class SettingsStores(
     val configs: ConfigRepository,
     val uiPreferences: UiPreferences,
     val appLock: AppLock,
-    val talos: TalosRepository,
 )
 
 /** One group of Settings on its own page, titled like its row in the list. */
@@ -78,9 +74,7 @@ fun SettingsPageScreen(page: SettingsPage, stores: SettingsStores, actions: Sett
             SettingsPage.AI -> AiSection(app)
             SettingsPage.GIT_HOSTS -> GitHostsSection(app)
             SettingsPage.PLUGINS -> PluginsSection(app.pluginRepository, stores.uiPreferences, actions.onPluginIndex)
-            // The row is hidden without the feature; a stale back stack entry shows an empty page.
-            SettingsPage.KUBERNETES ->
-                summary?.takeIf { it.allows(Feature.KUBECONFIG) }?.let { KubeconfigSection(stores.talos, stores.appLock, it) }
+            SettingsPage.KUBERNETES -> KubernetesSection(stores.appLock)
             SettingsPage.CLUSTERS ->
                 ClustersSection(stores.configs, actions.onReimport, actions.onCleared)
             SettingsPage.SUPPORT ->

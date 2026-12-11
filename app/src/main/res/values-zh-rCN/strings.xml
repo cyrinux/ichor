@@ -500,8 +500,6 @@
     <string name="settings_screenshot_mode_switching">正在切换名称…</string>
     <string name="settings_kube_section">Kubernetes</string>
     <string name="settings_kube_auth">导出 kubeconfig</string>
-    <string name="settings_kube_desc">导出管理员 kubeconfig（需要 os:admin 角色的 talosconfig）。任何持有此文件的人都拥有 Kubernetes 集群的完全访问权限：请妥善保管。</string>
-    <string name="settings_kube_exporting">正在导出…</string>
     <string name="settings_kube_export">导出 kubeconfig…</string>
     <string name="settings_kube_saved">已保存。可配合 kubectl 或任意 Kubernetes 客户端使用。</string>
     <string name="settings_node_debug_shell">节点调试 Shell</string>
@@ -532,10 +530,10 @@
     <string name="settings_section_clusters">集群和备份</string>
     <string name="settings_page_appearance_summary">主题、样式、语言、实时用量</string>
     <string name="settings_page_security_summary">应用锁、安全密钥</string>
-    <string name="settings_page_privacy_summary">截图模式、集群事件、应用图标、上次已知状态</string>
+    <string name="settings_page_privacy_summary">截图模式、应用图标、上次已知状态</string>
     <string name="settings_page_alerts_summary">后台检查、监视、阈值</string>
     <string name="settings_page_ai_summary">提供商、API 密钥、模型</string>
-    <string name="settings_page_kubernetes_summary">节点调试 Shell、导出 kubeconfig</string>
+    <string name="settings_page_kubernetes_summary">节点调试 Shell、漏洞扫描器</string>
     <string name="settings_page_clusters_summary">添加、备份、恢复、删除</string>
     <string name="settings_page_support_summary">支持包、活动日志、报告问题</string>
     <string name="settings_page_about_summary">版本、新功能、许可证、更新</string>
@@ -4130,7 +4128,6 @@
     <string name="help_talos_title">为此手机创建 Talos 身份</string>
     <string name="help_bring_title">将文件传到手机上</string>
     <string name="help_bring_file">将其复制到“下载”，然后在此导入：</string>
-    <string name="settings_kube_desc_imported">按导入时的原样导出此集群的 kubeconfig。任何拥有此文件的人都对该 Kubernetes 集群拥有相同的访问权限：请妥善保管。</string>
     <string name="kube_home_renew">为此集群导入新的 kubeconfig 以替换它们。</string>
     <string name="kube_home_version">Kubernetes %1$s</string>
     <string name="kube_home_nodes_forbidden">这些凭据无法列出节点。其他 Kubernetes 页面仍可在其权限范围内使用。</string>

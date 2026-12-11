@@ -1,11 +1,19 @@
 import SwiftUI
 import IchorCore
 
+/// What the cluster menu asks its home for: a sheet or a file picker that must outlive the menu.
+struct ClusterMenuActions {
+    /// "Share incident summary…": the home presents the sheet.
+    let shareIncident: () -> Void
+    /// "Export kubeconfig…": the home runs `kubeconfigExport(requested:)`.
+    let exportKubeconfig: () -> Void
+}
+
 /// The cluster menu of both homes, grouped by intent (`clusterMenuGroups`): which cluster,
 /// operate it, its access, share it. Shown by the title once it is inline, and under ⋯ → Cluster before.
 struct ClusterTitleMenu: View {
     @Binding var path: [Route]
-    let shareIncident: () -> Void
+    let actions: ClusterMenuActions
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -98,8 +106,14 @@ struct ClusterTitleMenu: View {
             } label: {
                 Label("Create a config for another device…", systemImage: "person.badge.key")
             }
+        case .exportKubeconfig:
+            Button(action: actions.exportKubeconfig) {
+                Label("Export kubeconfig…", systemImage: "square.and.arrow.down")
+            }
         case .incidentSummary:
-            Button(action: shareIncident) { Label("Share incident summary…", systemImage: "square.and.arrow.up") }
+            Button(action: actions.shareIncident) {
+                Label("Share incident summary…", systemImage: "square.and.arrow.up")
+            }
         case .shareLink:
             ShareLinkButton(target: .screen(.cluster))
         }
@@ -109,11 +123,11 @@ struct ClusterTitleMenu: View {
 /// ⋯ → Cluster: the same menu, in reach before the large title collapses.
 struct ClusterSubmenu: View {
     @Binding var path: [Route]
-    let shareIncident: () -> Void
+    let actions: ClusterMenuActions
 
     var body: some View {
         Menu {
-            ClusterTitleMenu(path: $path, shareIncident: shareIncident)
+            ClusterTitleMenu(path: $path, actions: actions)
         } label: {
             Label("Cluster", systemImage: "externaldrive")
         }

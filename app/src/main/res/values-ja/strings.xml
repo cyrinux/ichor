@@ -500,8 +500,6 @@
     <string name="settings_screenshot_mode_switching">名前を切り替え中…</string>
     <string name="settings_kube_section">Kubernetes</string>
     <string name="settings_kube_auth">kubeconfig をエクスポート</string>
-    <string name="settings_kube_desc">管理者用の kubeconfig をエクスポートします（os:admin の talosconfig が必要）。このファイルを持つ人は誰でも Kubernetes クラスターに完全にアクセスできます。厳重に管理してください。</string>
-    <string name="settings_kube_exporting">エクスポート中…</string>
     <string name="settings_kube_export">kubeconfig をエクスポート…</string>
     <string name="settings_kube_saved">保存しました。kubectl または任意の Kubernetes クライアントで使用できます。</string>
     <string name="settings_node_debug_shell">ノードのデバッグシェル</string>
@@ -532,10 +530,10 @@
     <string name="settings_section_clusters">クラスターとバックアップ</string>
     <string name="settings_page_appearance_summary">テーマ、スタイル、言語、ライブ使用量</string>
     <string name="settings_page_security_summary">アプリのロック、セキュリティキー</string>
-    <string name="settings_page_privacy_summary">スクリーンショットモード、クラスターのイベント、アプリアイコン、最後に確認した状態</string>
+    <string name="settings_page_privacy_summary">スクリーンショットモード、アプリアイコン、最後に確認した状態</string>
     <string name="settings_page_alerts_summary">バックグラウンドチェック、監視、しきい値</string>
     <string name="settings_page_ai_summary">プロバイダー、API キー、モデル</string>
-    <string name="settings_page_kubernetes_summary">ノードのデバッグシェル、kubeconfig のエクスポート</string>
+    <string name="settings_page_kubernetes_summary">ノードのデバッグシェル、脆弱性スキャナー</string>
     <string name="settings_page_clusters_summary">追加、バックアップ、復元、削除</string>
     <string name="settings_page_support_summary">サポートバンドル、アクティビティログ、バグ報告</string>
     <string name="settings_page_about_summary">バージョン、新機能、ライセンス、アップデート</string>
@@ -4130,7 +4128,6 @@
     <string name="help_talos_title">この端末用の Talos ID</string>
     <string name="help_bring_title">ファイルを端末に転送</string>
     <string name="help_bring_file">Download にコピーしてから、ここでインポートします:</string>
-    <string name="settings_kube_desc_imported">このクラスターの kubeconfig をインポート時のままエクスポートします。このファイルを持つ人は誰でも Kubernetes クラスターに同じアクセス権を持つため、厳重に管理してください。</string>
     <string name="kube_home_renew">置き換えるには、このクラスターの新しい kubeconfig をインポートしてください。</string>
     <string name="kube_home_version">Kubernetes %1$s</string>
     <string name="kube_home_nodes_forbidden">この認証情報ではノードを一覧できません。ほかの Kubernetes 画面は、許可された範囲内で引き続き利用できます。</string>

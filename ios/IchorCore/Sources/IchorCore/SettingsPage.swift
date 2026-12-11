@@ -30,10 +30,4 @@ public enum SettingsPage: String, CaseIterable, Hashable, Sendable {
         case .about: "info.circle"
         }
     }
-
-    /// The rows of the list: Kubernetes only when the active cluster allows the kubeconfig
-    /// feature, hidden otherwise, like its section was.
-    public static func visible(kubeconfig: Bool) -> [SettingsPage] {
-        allCases.filter { $0 != .kubernetes || kubeconfig }
-    }
 }

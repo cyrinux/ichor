@@ -67257,43 +67257,63 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Блокировка приложения, ключи безопасности" } }
       }
     },
-    "Screenshot mode, cluster events, app icons, last known state" : {
+    "Screenshot mode, app icons, last known state" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Screenshot-Modus, Cluster-Events, App-Symbole, letzter bekannter Zustand"
+            "value" : "Screenshot-Modus, App-Symbole, letzter bekannter Zustand"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo captura, eventos del clúster, iconos de apps, último estado conocido"
+            "value" : "Modo captura, iconos de apps, último estado conocido"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mode capture d'écran, événements du cluster, icônes d'apps, dernier état connu"
+            "value" : "Mode capture d’écran, icônes d’apps, dernier état connu"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modalità screenshot, eventi del cluster, icone delle app, ultimo stato noto"
+            "value" : "Modalità screenshot, icone delle app, ultimo stato noto"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Режим знімків екрана, події кластера, значки застосунків, останній відомий стан"
+            "value" : "Режим знімків екрана, значки застосунків, останній відомий стан"
           }
         },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "截图模式、集群事件、应用图标、上次已知状态" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "スクリーンショットモード、クラスターのイベント、アプリアイコン、最後に確認した状態" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Modo captura de tela, eventos do cluster, ícones de apps, último estado conhecido" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Режим скриншотов, события кластера, значки приложений, последнее известное состояние" } }
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截图模式、应用图标、上次已知状态"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンショットモード、アプリアイコン、最後に確認した状態"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo captura de tela, ícones de apps, último estado conhecido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим скриншотов, значки приложений, последнее известное состояние"
+          }
+        }
       }
     },
     "Background checks, watches, thresholds" : {
@@ -67374,43 +67394,63 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Провайдер, ключ API, модель" } }
       }
     },
-    "Node debug shell, kubeconfig export" : {
+    "Node debug shell, vulnerability scanner" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debug-Shell für Nodes, kubeconfig-Export"
+            "value" : "Debug-Shell für Nodes, Schwachstellenscanner"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shell de depuración de nodos, exportar kubeconfig"
+            "value" : "Shell de depuración de nodos, escáner de vulnerabilidades"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shell de débogage des nœuds, export du kubeconfig"
+            "value" : "Shell de débogage des nœuds, scanner de vulnérabilités"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shell di debug dei nodi, esportazione kubeconfig"
+            "value" : "Shell di debug dei nodi, scanner di vulnerabilità"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Налагоджувальна оболонка вузлів, експорт kubeconfig"
+            "value" : "Налагоджувальна оболонка вузлів, сканер вразливостей"
           }
         },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "节点调试 Shell、导出 kubeconfig" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ノードのデバッグシェル、kubeconfig のエクスポート" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Shell de depuração do nó, exportação do kubeconfig" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Отладочная оболочка узла, экспорт kubeconfig" } }
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "节点调试 Shell、漏洞扫描器"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノードのデバッグシェル、脆弱性スキャナー"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell de depuração do nó, scanner de vulnerabilidades"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отладочная оболочка узла, сканер уязвимостей"
+          }
+        }
       }
     },
     "Add, back up, restore, delete" : {
@@ -105815,45 +105855,6 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Любой, у кого есть файл или QR-код, может его использовать." } }
       }
     },
-    "Anyone with this file has full access to the Kubernetes cluster: keep it private. Use it with kubectl or any Kubernetes client." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wer diese Datei hat, hat vollen Zugriff auf den Kubernetes-Cluster: Halte sie privat. Verwende sie mit kubectl oder einem anderen Kubernetes-Client."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quien tenga este archivo tiene acceso total al clúster de Kubernetes: mantenlo privado. Úsalo con kubectl o cualquier cliente de Kubernetes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toute personne disposant de ce fichier a un accès complet au cluster Kubernetes : gardez-le privé. Utilisez-le avec kubectl ou tout client Kubernetes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chiunque abbia questo file ha accesso completo al cluster Kubernetes: tienilo privato. Usalo con kubectl o con qualsiasi client Kubernetes."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Будь-хто з цим файлом має повний доступ до кластера Kubernetes: зберігайте його приватно. Використовуйте його з kubectl або будь-яким клієнтом Kubernetes."
-          }
-        },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "任何拥有此文件的人都可完全访问该 Kubernetes 集群：请妥善保管。可配合 kubectl 或任何 Kubernetes 客户端使用。" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "このファイルを持つ人は Kubernetes クラスターにフルアクセスできます：他人に渡さないでください。kubectl または任意の Kubernetes クライアントで使用できます。" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Qualquer pessoa com este arquivo tem acesso total ao cluster Kubernetes: mantenha-o privado. Use-o com kubectl ou qualquer cliente Kubernetes." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Любой, у кого есть этот файл, получает полный доступ к кластеру Kubernetes: не передавайте его. Используйте его с kubectl или любым клиентом Kubernetes." } }
-      }
-    },
     "App lock" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -110268,45 +110269,6 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "kubeconfig をエクスポート…" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Exportar kubeconfig…" } },
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Экспортировать kubeconfig…" } }
-      }
-    },
-    "Exporting…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird exportiert…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportando…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esportazione…"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Експорт…"
-          }
-        },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在导出…" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "エクスポート中…" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Exportando…" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Экспорт…" } }
       }
     },
     "Face ID / Touch ID, or the device passcode, to open the app and before reboot or shutdown. Also hides the app in the app switcher." : {
@@ -187008,45 +186970,6 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "すべてのクラスターを削除しますか？" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Excluir todos os clusters?" } },
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Удалить все кластеры?" } }
-      }
-    },
-    "The kubeconfig of this cluster, as it was imported. Anyone with this file has the access it grants: keep it private." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le kubeconfig de ce cluster, tel qu'il a été importé. Quiconque possède ce fichier a l'accès qu'il accorde : gardez-le privé."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El kubeconfig de este clúster, tal como se importó. Quien tenga este archivo tiene el acceso que concede: mantenlo privado."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kubeconfig цього кластера в тому вигляді, в якому його імпортовано. Будь-хто з цим файлом має доступ, який він надає: зберігайте його в таємниці."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die kubeconfig dieses Clusters, wie sie importiert wurde. Wer diese Datei hat, hat den Zugriff, den sie gewährt: halte sie privat."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il kubeconfig di questo cluster, così come è stato importato. Chiunque abbia questo file ha l'accesso che concede: tienilo privato."
-          }
-        },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此集群导入时的 kubeconfig。任何持有此文件的人都拥有其授予的访问权限：请妥善保管。" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "インポートされたままの、このクラスターの kubeconfig です。このファイルを持つ人は誰でも、それが付与するアクセス権を持ちます。外部に漏らさないでください。" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O kubeconfig deste cluster, como foi importado. Quem tiver este arquivo tem o acesso que ele concede: mantenha-o privado." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "kubeconfig этого кластера в том виде, в каком он был импортирован. Любой, у кого есть этот файл, получает предоставляемый им доступ: храните его в тайне." } }
       }
     },
     "Keep only the cluster to add, with its certificates in the file:" : {

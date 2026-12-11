@@ -99,7 +99,6 @@ internal fun NavGraphBuilder.appGraph(nav: NavHostController, app: TalosApp, kub
     }
     composable(Routes.SETTINGS) {
         SettingsScreen(
-            configs = app.configRepository,
             onBack = { nav.popBackStack() },
             onOpen = { page -> nav.navigate(Routes.settingsPage(page)) },
         )
@@ -108,7 +107,7 @@ internal fun NavGraphBuilder.appGraph(nav: NavHostController, app: TalosApp, kub
         val page = SettingsPage.fromRoute(entry.arguments?.getString("page")) ?: SettingsPage.APPEARANCE
         SettingsPageScreen(
             page = page,
-            stores = SettingsStores(app.configRepository, app.uiPreferences, app.appLock, app.talosRepository),
+            stores = SettingsStores(app.configRepository, app.uiPreferences, app.appLock),
             actions = settingsActions(nav, app),
             onBack = { nav.popBackStack() },
         )

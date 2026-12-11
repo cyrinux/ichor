@@ -2,6 +2,7 @@ package name.levis.ichor.model
 
 import name.levis.ichor.model.ClusterMenuItem.ADD_NODE
 import name.levis.ichor.model.ClusterMenuItem.ADD_TO_HOME
+import name.levis.ichor.model.ClusterMenuItem.EXPORT_KUBECONFIG
 import name.levis.ichor.model.ClusterMenuItem.FLEET
 import name.levis.ichor.model.ClusterMenuItem.INCIDENT_SUMMARY
 import name.levis.ichor.model.ClusterMenuItem.ISSUE_CONFIG
@@ -27,7 +28,7 @@ class ClusterMenuItemsTest {
             listOf(
                 listOf(SWITCH, FLEET, MANAGE),
                 listOf(UPGRADE_CLUSTER, UPGRADE_KUBERNETES, ADD_NODE, ROTATE_CA, UPDATES, RUNBOOKS),
-                listOf(ISSUE_CONFIG),
+                listOf(ISSUE_CONFIG, EXPORT_KUBECONFIG),
                 share,
             ),
             clusterMenuGroups(admin, canSwitch = true),
@@ -39,7 +40,7 @@ class ClusterMenuItemsTest {
         val operator = ContextSummary(name = "operator@lab", roles = listOf("os:operator"))
         val groups = clusterMenuGroups(operator, canSwitch = false)
         assertEquals(3, groups.size)
-        assertEquals(emptyList<ClusterMenuItem>(), groups.flatten().filter { it == ROTATE_CA || it == ISSUE_CONFIG })
+        assertEquals(emptyList<ClusterMenuItem>(), groups.flatten().filter { it in setOf(ROTATE_CA, ISSUE_CONFIG, EXPORT_KUBECONFIG) })
     }
 
     @Test
@@ -48,22 +49,28 @@ class ClusterMenuItemsTest {
         val groups = clusterMenuGroups(reader, canSwitch = true)
         assertEquals(listOf(ADD_NODE, UPDATES, RUNBOOKS), groups[1])
         assertEquals(share, groups[2])
+        assertEquals(3, groups.size)
     }
 
     @Test
-    fun omniUpgradesAndAddsANode() {
+    fun omniUpgradesAddsANodeAndExportsTheKubeconfig() {
         val omni = ContextSummary(name = "omni-lab", omni = true)
         assertEquals(
-            listOf(listOf(MANAGE), listOf(UPGRADE_CLUSTER, UPGRADE_KUBERNETES, ADD_NODE, UPDATES, RUNBOOKS), share),
+            listOf(
+                listOf(MANAGE),
+                listOf(UPGRADE_CLUSTER, UPGRADE_KUBERNETES, ADD_NODE, UPDATES, RUNBOOKS),
+                listOf(EXPORT_KUBECONFIG),
+                share,
+            ),
             clusterMenuGroups(omni, canSwitch = false),
         )
     }
 
     @Test
-    fun kubeconfigClusterOperatesWithRunbooksOnly() {
+    fun kubeconfigClusterOperatesWithRunbooksAndExportsItsKubeconfig() {
         val kube = ContextSummary(name = "kind-dev", kind = KIND_KUBE)
         assertEquals(
-            listOf(listOf(SWITCH, FLEET, MANAGE), listOf(UPDATES, RUNBOOKS), share),
+            listOf(listOf(SWITCH, FLEET, MANAGE), listOf(UPDATES, RUNBOOKS), listOf(EXPORT_KUBECONFIG), share),
             clusterMenuGroups(kube, canSwitch = true),
         )
     }

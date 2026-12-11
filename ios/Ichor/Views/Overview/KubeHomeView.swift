@@ -107,9 +107,14 @@ struct KubeHomeView: View {
     @State private var customizing = false
     /// The incident summary sheet, from the cluster menu.
     @State private var sharingIncident = false
+    @State private var exportingKubeconfig = false
     @State private var showingServiceAccountHelp = false
     /// "Since you last looked" (the history ring).
     @State private var look = HistoryLook()
+
+    private var menuActions: ClusterMenuActions {
+        ClusterMenuActions(shareIncident: { sharingIncident = true }, exportKubeconfig: { exportingKubeconfig = true })
+    }
 
     var body: some View {
         LoadStateView(state: state, retry: load, fromMonitor: fromMonitor) { overview in
@@ -143,7 +148,7 @@ struct KubeHomeView: View {
         // The node menus' cordon and drain are cluster-wide.
         .loadsKubeActionAccess(namespace: "")
         // Shown by the title once it is inline (scrolled); before that, under ⋯ → Cluster.
-        .toolbarTitleMenu { ClusterTitleMenu(path: $path, shareIncident: { sharingIncident = true }) }
+        .toolbarTitleMenu { ClusterTitleMenu(path: $path, actions: menuActions) }
         .safeAreaInset(edge: .top, spacing: 0) {
             if (model.summary?.contexts.count ?? 0) > 1 {
                 ClusterBar { path.append(.clusters) }
@@ -193,7 +198,7 @@ struct KubeHomeView: View {
                         }
                     }
                     if !menu.isEmpty { Divider() }
-                    ClusterSubmenu(path: $path, shareIncident: { sharingIncident = true })
+                    ClusterSubmenu(path: $path, actions: menuActions)
                     Button {
                         customizing = true
                     } label: {
@@ -214,6 +219,7 @@ struct KubeHomeView: View {
                 IncidentSummarySheet(context: context.name, cluster: monitorClusterKey(context))
             }
         }
+        .kubeconfigExport(requested: $exportingKubeconfig)
         .navigationDestination(item: $screen) { screen in
             switch screen {
             case .resources: KubeBrowserView()
