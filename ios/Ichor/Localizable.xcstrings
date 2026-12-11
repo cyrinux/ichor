@@ -117872,61 +117872,61 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "iOS может блокировать широковещательные пакеты приложений. Укажите адрес хоста, пересылающего magic packet в сеть узла (например, маршрутизатора), или адрес самого узла." } }
       }
     },
-    "Touch and hold a cluster for its endpoints, the VPN only setting and to share it as a QR code." : {
+    "Options for %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez longuement un cluster pour ses endpoints, le réglage VPN uniquement et pour le partager par QR code."
+            "value" : "Options de %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén pulsado un clúster para ver sus endpoints, el ajuste Solo VPN y para compartirlo como código QR."
+            "value" : "Opciones de %@"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Утримуйте кластер, щоб змінити його endpoints і параметр «Лише VPN» або поділитися ним через QR-код."
+            "value" : "Параметри %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halte einen Cluster gedrückt für seine Endpoints, die Einstellung „Nur VPN“ und um ihn per QR-Code zu teilen."
+            "value" : "Optionen für %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tieni premuto un cluster per i suoi endpoint, l'impostazione Solo VPN e per condividerlo come codice QR."
+            "value" : "Opzioni di %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "长按集群可查看其端点和“仅限 VPN”设置，或以二维码分享它。"
+            "value" : "%@ 的选项"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "クラスターを長押しすると、エンドポイントと「VPN のみ」の設定を表示したり、QR コードで共有したりできます。"
+            "value" : "%@ のオプション"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque e segure um cluster para ver os endpoints, a opção Somente VPN e para compartilhá-lo como código QR."
+            "value" : "Opções de %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коснитесь кластера и удерживайте, чтобы открыть его endpoints и настройку «Только через VPN» или поделиться им через QR-код."
+            "value" : "Параметры %@"
           }
         }
       }

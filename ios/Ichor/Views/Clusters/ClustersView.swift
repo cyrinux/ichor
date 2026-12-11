@@ -222,7 +222,6 @@ struct ClustersView: View {
                     "VPN only: without a VPN connected the app does not try the cluster, and background checks wait for it."
                 )
             }
-            Text("Touch and hold a cluster for its endpoints, the VPN only setting and to share it as a QR code.")
         }
     }
 
@@ -321,6 +320,14 @@ struct ClustersView: View {
                 supportsOpacity: false
             )
             .labelsHidden()
+            // The same menu as touch and hold, in sight (Android has ⋮ on each row).
+            Menu {
+                menu(context)
+            } label: {
+                Image(systemName: "ellipsis.circle")
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(Text("Options for \(model.labels.of(context))"))
         }
         .contextMenu { menu(context) }
         .swipeActions(edge: .trailing) {
