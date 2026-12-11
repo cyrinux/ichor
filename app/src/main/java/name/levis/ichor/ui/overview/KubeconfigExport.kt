@@ -5,6 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -43,6 +44,7 @@ fun rememberKubeconfigExport(contextName: String, onMessage: (UiText) -> Unit): 
         }
     }
     val fileName = "kubeconfig-$contextName.yaml"
+    val authTitle = stringResource(R.string.settings_kube_auth)
     return export@{
         val activity = context.findFragmentActivity()
         if (!app.appLock.enabled.value || activity == null) {
@@ -50,7 +52,7 @@ fun rememberKubeconfigExport(contextName: String, onMessage: (UiText) -> Unit): 
             return@export
         }
         scope.launch {
-            when (val auth = authenticate(activity, context.getString(R.string.settings_kube_auth))) {
+            when (val auth = authenticate(activity, authTitle)) {
                 AuthResult.Success -> saver.launch(fileName)
                 is AuthResult.Failure -> onMessage(UiText.Raw(auth.message))
             }
