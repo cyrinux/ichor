@@ -4,10 +4,14 @@ import IchorCore
 /// Screenshot mode: Go masks IPs, node and context names, plus the extra words. The words
 /// apply when the field is submitted or the screen closes, not on every keystroke. And the
 /// icons of the Apps inventory: off, only the bundled ones are shown (a third-party request).
+/// Then the files kept on the phone that can hold secrets (packet captures, support bundles): a
+/// link to each list once there is one, whatever cluster is on screen or was removed since.
 struct PrivacySection: View {
     @Environment(SettingsStore.self) private var settings
     @AppStorage(AppIconSettings.remoteKey) private var remoteIcons = false
     @State private var words = ""
+    @State private var hasCaptures = false
+    @State private var hasBundles = false
     @FocusState private var editingWords: Bool
 
     var body: some View {
@@ -29,7 +33,11 @@ struct PrivacySection: View {
             // No second flip while the names switch (SettingsStore.maskTransition).
             .disabled(settings.maskTransition)
             // On this row, always shown: a List gives a Section's modifiers to each of its rows.
-            .onAppear { words = settings.privacyWords }
+            .onAppear {
+                words = settings.privacyWords
+                hasCaptures = (try? CaptureStore.list())?.isEmpty == false
+                hasBundles = (try? SupportBundleStore.list())?.isEmpty == false
+            }
             .onChange(of: editingWords) { _, editing in if !editing { commit() } }
             .onDisappear(perform: commit)
             if settings.privacyMask {
@@ -61,6 +69,18 @@ struct PrivacySection: View {
                     )
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                }
+            }
+            if hasCaptures {
+                NavigationLink {
+                    CapturesListView()
+                } label: {
+                    Text("Saved captures")
+                }
+            }
+            if hasBundles {
+                NavigationLink(value: Route.supportBundle) {
+                    Text("Saved bundles")
                 }
             }
         } header: {

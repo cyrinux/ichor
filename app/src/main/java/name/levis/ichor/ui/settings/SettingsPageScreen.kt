@@ -34,6 +34,8 @@ import name.levis.ichor.ui.components.pageContent
 class SettingsActions(
     val onReimport: () -> Unit,
     val onSupportBundle: () -> Unit,
+    /** The saved packet captures, from Settings → Privacy (any cluster, or none). */
+    val onCaptures: () -> Unit,
     val onActivity: () -> Unit,
     val onDiagnostics: () -> Unit,
     val onIntegrations: () -> Unit,
@@ -69,7 +71,7 @@ fun SettingsPageScreen(page: SettingsPage, stores: SettingsStores, actions: Sett
                 KeyFallbackNotice(stores.configs, snackbar)
                 SecuritySection(stores.appLock, stores.uiPreferences, required = lockRequired(config?.summary?.contexts.orEmpty()))
             }
-            SettingsPage.PRIVACY -> PrivacySection(app)
+            SettingsPage.PRIVACY -> PrivacySection(app, actions.onCaptures, actions.onSupportBundle)
             SettingsPage.ALERTS -> MonitoringSection(app)
             SettingsPage.AI -> AiSection(app)
             SettingsPage.GIT_HOSTS -> GitHostsSection(app)

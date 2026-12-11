@@ -17,10 +17,23 @@ struct SupportBundleView: View {
 
     var body: some View {
         Group {
+            // The bundles already saved stay listed (share, delete) when this cluster cannot make one.
             if !model.allows(.supportBundle) {
-                List { RoleNotice(feature: .supportBundle, roles: model.activeSummary?.roles ?? []) }
+                List {
+                    RoleNotice(feature: .supportBundle, roles: model.activeSummary?.roles ?? [])
+                    if !files.isEmpty { filesSection }
+                }
             } else if let notice = nodesStore.clusterSupport(.supportBundle).notice {
-                VersionNoticeView(notice: notice, detail: nodesStore.clusterSupport(.supportBundle).reason)
+                if files.isEmpty {
+                    VersionNoticeView(notice: notice, detail: nodesStore.clusterSupport(.supportBundle).reason)
+                } else {
+                    List {
+                        Section {
+                            VersionNoticeView(notice: notice, detail: nodesStore.clusterSupport(.supportBundle).reason)
+                        }
+                        filesSection
+                    }
+                }
             } else {
                 LoadStateView(state: nodes, retry: loadNodes) { list in content(list) }
             }
