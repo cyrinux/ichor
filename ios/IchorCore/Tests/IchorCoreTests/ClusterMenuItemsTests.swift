@@ -11,7 +11,7 @@ final class ClusterMenuItemsTests: XCTestCase {
             [
                 [.switchCluster, .fleet, .manage],
                 [.upgradeCluster, .upgradeKubernetes, .addNode, .rotateCA, .updates, .runbooks],
-                [.renewCertificate, .issueConfig],
+                [.renewCertificate, .issueConfig, .exportKubeconfig],
                 share,
             ])
     }
@@ -21,31 +21,34 @@ final class ClusterMenuItemsTests: XCTestCase {
         let groups = clusterMenuGroups(context: reader, canSwitch: true)
         XCTAssertEqual(groups[1], [.addNode, .updates, .runbooks])
         XCTAssertEqual(groups[2], share)
+        XCTAssertEqual(groups.count, 3)
     }
 
     func testTalosOperatorHasNoCredentialEntries() {
         let operatorContext = ContextSummary(name: "operator@lab", roles: ["os:operator"])
         let groups = clusterMenuGroups(context: operatorContext, canSwitch: false)
         XCTAssertEqual(groups.count, 3)
-        XCTAssertFalse(groups.joined().contains { [.rotateCA, .renewCertificate, .issueConfig].contains($0) })
+        let credentials: [ClusterMenuItem] = [.rotateCA, .renewCertificate, .issueConfig, .exportKubeconfig]
+        XCTAssertFalse(groups.joined().contains { credentials.contains($0) })
     }
 
-    func testOmniUpgradesAndAddsANode() {
+    func testOmniUpgradesAddsANodeAndExportsTheKubeconfig() {
         let omni = ContextSummary(name: "omni-lab", omni: true)
         XCTAssertEqual(
             clusterMenuGroups(context: omni, canSwitch: false),
             [
                 [.manage],
                 [.upgradeCluster, .upgradeKubernetes, .addNode, .updates, .runbooks],
+                [.exportKubeconfig],
                 share,
             ])
     }
 
-    func testKubeconfigClusterOperatesWithRunbooksOnly() {
+    func testKubeconfigClusterOperatesWithRunbooksAndExportsItsKubeconfig() {
         let kube = ContextSummary(name: "kind-dev", kind: ContextKind.kube)
         XCTAssertEqual(
             clusterMenuGroups(context: kube, canSwitch: true),
-            [[.switchCluster, .fleet, .manage], [.updates, .runbooks], share])
+            [[.switchCluster, .fleet, .manage], [.updates, .runbooks], [.exportKubeconfig], share])
     }
 
     func testNoActiveClusterHasNoIncidentSummary() {

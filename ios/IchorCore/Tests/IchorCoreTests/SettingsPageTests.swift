@@ -12,11 +12,9 @@ final class SettingsPageTests: XCTestCase {
         )
     }
 
-    func testKubernetesNeedsTheKubeconfigFeature() {
-        XCTAssertEqual(SettingsPage.visible(kubeconfig: true), SettingsPage.allCases)
-        let without = SettingsPage.visible(kubeconfig: false)
-        XCTAssertEqual(without.count, 10)
-        XCTAssertFalse(without.contains(.kubernetes))
+    func testKubernetesIsAPageOfItsOwn() {
+        XCTAssertEqual(SettingsPage.allCases.count, 11)
+        XCTAssertTrue(SettingsPage.allCases.contains(.kubernetes))
     }
 
     func testEveryPageHasItsOwnIcon() {

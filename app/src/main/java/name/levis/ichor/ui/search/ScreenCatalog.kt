@@ -36,7 +36,7 @@ import name.levis.ichor.ui.nav.Routes
 import name.levis.ichor.ui.nav.nodeMenuRoute
 import name.levis.ichor.ui.node.NodeMenuEntry
 import name.levis.ichor.ui.node.icon
-import name.levis.ichor.ui.settings.visibleSettingsPages
+import name.levis.ichor.ui.settings.SettingsPage
 
 /** Where a screen sits, shown under its title: the cluster, its operations, Settings, or a node. */
 enum class ScreenSection(@StringRes val title: Int) {
@@ -103,7 +103,7 @@ fun screenCatalog(cluster: ContextSummary, nodes: List<NodeOverview> = emptyList
         ScreenSpec("updates", R.string.updates_title, o, Icons.Outlined.Update) { Routes.UPDATES },
         ScreenSpec("runbooks", R.string.runbooks_menu, o, Icons.Outlined.Checklist) { Routes.RUNBOOKS },
     )
-    val settings = visibleSettingsPages(cluster).map { page ->
+    val settings = SettingsPage.entries.map { page ->
         ScreenSpec("settings/${page.route}", page.title, ScreenSection.SETTINGS, page.icon, subtitle = page.summary) { Routes.settingsPage(page) }
     }
     return clusterScreens + operations + settings + if (talos) nodeScreens(cluster, nodes) else emptyList()

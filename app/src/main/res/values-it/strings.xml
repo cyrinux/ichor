@@ -535,8 +535,6 @@
     <string name="settings_screenshot_mode_switching">Cambio dei nomi in corso…</string>
     <string name="settings_kube_section">Kubernetes</string>
     <string name="settings_kube_auth">Esporta kubeconfig</string>
-    <string name="settings_kube_desc">Esporta un kubeconfig amministratore (richiede un talosconfig os:admin). Chiunque abbia questo file ha accesso completo al cluster Kubernetes: tienilo privato.</string>
-    <string name="settings_kube_exporting">Esportazione…</string>
     <string name="settings_kube_export">Esporta kubeconfig…</string>
     <string name="settings_kube_saved">Salvato. Usalo con kubectl o con qualsiasi client Kubernetes.</string>
     <string name="settings_node_debug_shell">Shell di debug dei nodi</string>
@@ -567,10 +565,10 @@
     <string name="settings_section_clusters">Cluster e backup</string>
     <string name="settings_page_appearance_summary">Tema, stile, lingua, utilizzo in tempo reale</string>
     <string name="settings_page_security_summary">Blocco dell’app, chiavi di sicurezza</string>
-    <string name="settings_page_privacy_summary">Modalità screenshot, eventi del cluster, icone delle app, ultimo stato noto</string>
+    <string name="settings_page_privacy_summary">Modalità screenshot, icone delle app, ultimo stato noto</string>
     <string name="settings_page_alerts_summary">Controlli in background, monitoraggi, soglie</string>
     <string name="settings_page_ai_summary">Provider, chiave API, modello</string>
-    <string name="settings_page_kubernetes_summary">Shell di debug dei nodi, esportazione kubeconfig</string>
+    <string name="settings_page_kubernetes_summary">Shell di debug dei nodi, scanner di vulnerabilità</string>
     <string name="settings_page_clusters_summary">Aggiungi, backup, ripristina, elimina</string>
     <string name="settings_page_support_summary">Bundle di supporto, registro attività, segnala un bug</string>
     <string name="settings_page_about_summary">Versione, novità, licenze, aggiornamenti</string>
@@ -4244,7 +4242,6 @@
     <string name="help_talos_title">Un\'identità Talos per questo telefono</string>
     <string name="help_bring_title">Trasferisci il file sul telefono</string>
     <string name="help_bring_file">Copialo in Download, poi importalo qui:</string>
-    <string name="settings_kube_desc_imported">Esporta il kubeconfig di questo cluster, così come è stato importato. Chiunque abbia questo file ha lo stesso accesso al cluster Kubernetes: tienilo privato.</string>
     <string name="kube_home_renew">Importa un nuovo kubeconfig per questo cluster per sostituirle.</string>
     <string name="kube_home_version">Kubernetes %1$s</string>
     <string name="kube_home_nodes_forbidden">Queste credenziali non possono elencare i nodi. Le altre schermate Kubernetes funzionano, nei limiti di ciò che consentono.</string>

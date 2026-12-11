@@ -1,8 +1,10 @@
 package name.levis.ichor.ui.overview
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import name.levis.ichor.ui.components.SMOKE_CLUSTER_UPGRADE
 import name.levis.ichor.model.ShareTarget
@@ -15,6 +17,7 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Share
@@ -62,7 +65,8 @@ import name.levis.ichor.ui.incident.IncidentSummarySheet
  * The overview title's menu, as on iOS: the clusters behind a "Switch cluster" submenu, so
  * "Manage clusters…" stays in reach without a scroll however many clusters there are.
  * Compose menus do not nest, so the submenu takes the menu's place, with a way back.
- * "Share incident summary…" opens its sheet from here, so every cluster home gets it.
+ * "Share incident summary…" opens its sheet from here, so every cluster home gets it, and
+ * "Export kubeconfig…" its file picker (remembered here, outside the menu, which closes first).
  * Grouped by intent ([clusterMenuGroups]): which cluster, operate it, its access, share it.
  */
 @Composable
@@ -97,6 +101,10 @@ fun ClusterMenu(
     val contexts = config.summary.contexts
     val current = config.activeSummary
     if (incident && current != null) IncidentSummarySheet(current, onDismiss = { incident = false })
+    val androidContext = LocalContext.current
+    val exportKubeconfig = rememberKubeconfigExport(config.activeContext) { message ->
+        Toast.makeText(androidContext, message.resolve(androidContext), Toast.LENGTH_LONG).show()
+    }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (switching) {
             DropdownMenuItem(
@@ -174,6 +182,7 @@ fun ClusterMenu(
                         ClusterMenuItem.UPDATES -> Entry(R.string.updates_menu, Icons.Outlined.Update, onDismiss, onUpdates)
                         ClusterMenuItem.RUNBOOKS -> Entry(R.string.runbooks_menu, Icons.Outlined.Checklist, onDismiss, onRunbooks)
                         ClusterMenuItem.ISSUE_CONFIG -> Entry(R.string.settings_issue_open, Icons.Outlined.VerifiedUser, onDismiss, onIssueConfig, enabled = issueSupported)
+                        ClusterMenuItem.EXPORT_KUBECONFIG -> Entry(R.string.settings_kube_export, Icons.Outlined.FileDownload, onDismiss, exportKubeconfig)
                         ClusterMenuItem.INCIDENT_SUMMARY -> Entry(R.string.incident_summary_menu, Icons.Outlined.Share, onDismiss, onClick = { incident = true })
                         ClusterMenuItem.SHARE_LINK -> ShareLinkMenuItem(ShareTarget.screen(ShareTarget.CLUSTER), onClick = onDismiss)
                         // No label: the cluster names the shortcut.

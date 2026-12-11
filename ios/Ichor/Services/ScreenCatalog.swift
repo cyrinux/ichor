@@ -77,7 +77,7 @@ func screenCatalog(model: AppModel, nodes: [NodeOverview]) -> [ScreenSpec] {
     add("updates", String(localized: "Updates"), operate, "arrow.up.square", .updates)
     add("runbooks", menuTitle(String(localized: "Runbooks…")), operate, "list.bullet.rectangle", .runbooks)
     let settings = String(localized: "Settings")
-    for page in SettingsPage.visible(kubeconfig: model.allows(.kubeconfig)) {
+    for page in SettingsPage.allCases {
         specs.append(
             ScreenSpec(
                 id: "settings/\(page.androidRoute)", title: "\(settings) → \(page.titleString)", section: settings,
@@ -166,13 +166,13 @@ extension SettingsPage {
         switch self {
         case .appearance: String(localized: "Theme, language, live usage")
         case .security: String(localized: "App lock, security keys")
-        case .privacy: String(localized: "Screenshot mode, cluster events, app icons, last known state")
+        case .privacy: String(localized: "Screenshot mode, app icons, last known state")
         case .alerts: String(localized: "Background checks, watches, thresholds")
         case .ai: String(localized: "Provider, API key, model")
         case .gitHosts:
             String(localized: "A token per Git host, to read and change the repositories Argo CD and Flux deploy from.")
         case .plugins: String(localized: "Built-in and imported CRD plugins")
-        case .kubernetes: String(localized: "Node debug shell, kubeconfig export")
+        case .kubernetes: String(localized: "Node debug shell, vulnerability scanner")
         case .clusters: String(localized: "Add, back up, restore, delete")
         case .support: String(localized: "Support bundle, activity log, report a bug")
         case .about: String(localized: "Version, what's new, licenses, updates")

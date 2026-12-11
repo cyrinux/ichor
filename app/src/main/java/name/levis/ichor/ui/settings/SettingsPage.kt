@@ -15,9 +15,6 @@ import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.ui.graphics.vector.ImageVector
 import name.levis.ichor.R
-import name.levis.ichor.model.ContextSummary
-import name.levis.ichor.model.Feature
-import name.levis.ichor.model.allows
 
 /** The groups of Settings, in the order of the top-level list; each opens its own page. */
 enum class SettingsPage(val route: String, @StringRes val title: Int, @StringRes val summary: Int, val icon: ImageVector) {
@@ -39,12 +36,3 @@ enum class SettingsPage(val route: String, @StringRes val title: Int, @StringRes
         fun fromRoute(route: String?): SettingsPage? = entries.firstOrNull { it.route == route }
     }
 }
-
-/** Kubernetes needs the kubeconfig feature of the active cluster: hidden otherwise, like its section was. */
-fun SettingsPage.visible(summary: ContextSummary?): Boolean = when (this) {
-    SettingsPage.KUBERNETES -> summary?.allows(Feature.KUBECONFIG) == true
-    else -> true
-}
-
-/** The rows of the top-level list for the active cluster. */
-fun visibleSettingsPages(summary: ContextSummary?): List<SettingsPage> = SettingsPage.entries.filter { it.visible(summary) }

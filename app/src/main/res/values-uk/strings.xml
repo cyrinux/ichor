@@ -584,8 +584,6 @@
     <string name="settings_screenshot_mode_switching">Перемикання назв…</string>
     <string name="settings_kube_section">Kubernetes</string>
     <string name="settings_kube_auth">Експортувати kubeconfig</string>
-    <string name="settings_kube_desc">Експортувати kubeconfig адміністратора (потрібен talosconfig з os:admin). Будь-хто з цим файлом має повний доступ до кластера Kubernetes: зберігайте його в таємниці.</string>
-    <string name="settings_kube_exporting">Експорт…</string>
     <string name="settings_kube_export">Експортувати kubeconfig…</string>
     <string name="settings_kube_saved">Збережено. Використовуйте його з kubectl або будь-яким клієнтом Kubernetes.</string>
     <string name="settings_node_debug_shell">Налагоджувальна оболонка вузла</string>
@@ -616,10 +614,10 @@
     <string name="settings_section_clusters">Кластери й резервні копії</string>
     <string name="settings_page_appearance_summary">Тема, стиль, мова, використання наживо</string>
     <string name="settings_page_security_summary">Блокування застосунку, ключі безпеки</string>
-    <string name="settings_page_privacy_summary">Режим знімків екрана, події кластера, значки застосунків, останній відомий стан</string>
+    <string name="settings_page_privacy_summary">Режим знімків екрана, значки застосунків, останній відомий стан</string>
     <string name="settings_page_alerts_summary">Фонові перевірки, спостереження, пороги</string>
     <string name="settings_page_ai_summary">Провайдер, ключ API, модель</string>
-    <string name="settings_page_kubernetes_summary">Налагоджувальна оболонка вузлів, експорт kubeconfig</string>
+    <string name="settings_page_kubernetes_summary">Налагоджувальна оболонка вузлів, сканер вразливостей</string>
     <string name="settings_page_clusters_summary">Додати, зберегти копію, відновити, видалити</string>
     <string name="settings_page_support_summary">Пакет підтримки, журнал дій, повідомити про помилку</string>
     <string name="settings_page_about_summary">Версія, що нового, ліцензії, оновлення</string>
@@ -4453,7 +4451,6 @@
     <string name="help_talos_title">Ідентичність Talos для цього телефона</string>
     <string name="help_bring_title">Перенесіть файл на телефон</string>
     <string name="help_bring_file">Скопіюйте його в Завантаження, потім імпортуйте тут:</string>
-    <string name="settings_kube_desc_imported">Експортувати kubeconfig цього кластера в тому вигляді, в якому його імпортовано. Будь-хто з цим файлом має такий самий доступ до кластера Kubernetes: зберігайте його в таємниці.</string>
     <string name="kube_home_renew">Імпортуйте новий kubeconfig для цього кластера, щоб замінити їх.</string>
     <string name="kube_home_version">Kubernetes %1$s</string>
     <string name="kube_home_nodes_forbidden">Ці облікові дані не можуть переглядати список вузлів. Інші екрани Kubernetes працюють у межах їхніх дозволів.</string>

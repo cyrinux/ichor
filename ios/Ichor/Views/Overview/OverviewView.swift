@@ -58,6 +58,7 @@ struct OverviewView: View {
     @State private var customizing = false
     /// The incident summary sheet (CYR-77), from the title menu.
     @State private var sharingIncident = false
+    @State private var exportingKubeconfig = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var visible = false
@@ -66,11 +67,15 @@ struct OverviewView: View {
     /// The demo tour's first coach mark (inline, see DemoTourSwitcherTip) shows now.
     @State private var tourShowsSwitcher = false
 
+    private var menuActions: ClusterMenuActions {
+        ClusterMenuActions(shareIncident: { sharingIncident = true }, exportKubeconfig: { exportingKubeconfig = true })
+    }
+
     var body: some View {
         content
             .navigationTitle(model.activeLabel)
             // Shown by the title once it is inline (scrolled); before that, under ⋯ → Cluster.
-            .toolbarTitleMenu { ClusterTitleMenu(path: $path, shareIncident: { sharingIncident = true }) }
+            .toolbarTitleMenu { ClusterTitleMenu(path: $path, actions: menuActions) }
             .safeAreaInset(edge: .top, spacing: 0) {
                 if (model.summary?.contexts.count ?? 0) > 1 {
                     ClusterBar { path.append(.clusters) }
@@ -86,6 +91,7 @@ struct OverviewView: View {
                     IncidentSummarySheet(context: context.name, cluster: monitorClusterKey(context))
                 }
             }
+            .kubeconfigExport(requested: $exportingKubeconfig)
             // Reloads with the screenshot mode too, dropping what was loaded with the old names.
             .task(id: loadID) { await load() }
             .watchesHistory(look, cluster: model.activeSummary.map(monitorClusterKey) ?? "", id: loadID)
@@ -349,7 +355,7 @@ struct OverviewView: View {
                     .smokeID(action == .settings ? SmokeID.settings : nil)
                 }
                 if !menu.isEmpty { Divider() }
-                ClusterSubmenu(path: $path, shareIncident: { sharingIncident = true })
+                ClusterSubmenu(path: $path, actions: menuActions)
                 Button {
                     customizing = true
                 } label: {

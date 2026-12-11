@@ -4,7 +4,7 @@ import Foundation
 public enum ClusterMenuItem: Hashable, Sendable {
     case switchCluster, fleet, manage
     case upgradeCluster, upgradeKubernetes, addNode, rotateCA, updates, runbooks
-    case renewCertificate, issueConfig
+    case renewCertificate, issueConfig, exportKubeconfig
     case incidentSummary, shareLink
 }
 
@@ -15,8 +15,9 @@ public enum ClusterMenuItem: Hashable, Sendable {
 /// active cluster (nil: none yet); `canSwitch` is false with a single cluster (no switch, no
 /// "All clusters"). A kubeconfig cluster has no Talos API: no upgrades, no Add a node; on Omni,
 /// Add a node opens the boot media. Updates (the images and charts with a newer version) needs
-/// an active cluster. Rotating the CA and the access entries
-/// need os:admin on a Talos cluster (never on Omni, which issues the configs itself).
+/// an active cluster. Rotating the CA and the certificate entries need os:admin on a Talos
+/// cluster (never on Omni, which issues the configs itself); exporting the kubeconfig needs
+/// os:admin, or a kubeconfig cluster (its stored kubeconfig).
 public func clusterMenuGroups(context: ContextSummary?, canSwitch: Bool) -> [[ClusterMenuItem]] {
     let talos = context.map { !$0.isKube } ?? false
     let upgrade = context?.allows(.upgrade) ?? false
@@ -26,7 +27,9 @@ public func clusterMenuGroups(context: ContextSummary?, canSwitch: Bool) -> [[Cl
         (upgrade ? [.upgradeCluster, .upgradeKubernetes] : [])
         + (talos ? [.addNode] : []) + (issue ? [.rotateCA] : [])
         + (context != nil ? [.updates] : []) + [.runbooks]
-    let access: [ClusterMenuItem] = issue ? [.renewCertificate, .issueConfig] : []
+    let access: [ClusterMenuItem] =
+        (issue ? [.renewCertificate, .issueConfig] : [])
+        + (context?.allows(.kubeconfig) == true ? [.exportKubeconfig] : [])
     let share: [ClusterMenuItem] = (context != nil ? [.incidentSummary] : []) + [.shareLink]
     return [clusters, operate, access, share].filter { !$0.isEmpty }
 }

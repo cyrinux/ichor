@@ -531,8 +531,6 @@
     <string name="settings_screenshot_mode_switching">Switching names…</string>
     <string name="settings_kube_section">Kubernetes</string>
     <string name="settings_kube_auth">Export kubeconfig</string>
-    <string name="settings_kube_desc">Export an admin kubeconfig (needs an os:admin talosconfig). Anyone with this file has full access to the Kubernetes cluster: keep it private.</string>
-    <string name="settings_kube_exporting">Exporting…</string>
     <string name="settings_kube_export">Export kubeconfig…</string>
     <string name="settings_kube_saved">Saved. Use it with kubectl or any Kubernetes client.</string>
     <string name="settings_node_debug_shell">Node debug shell</string>
@@ -563,10 +561,10 @@
     <string name="settings_section_clusters">Clusters &amp; backup</string>
     <string name="settings_page_appearance_summary">Theme, style, language, live usage</string>
     <string name="settings_page_security_summary">App lock, security keys</string>
-    <string name="settings_page_privacy_summary">Screenshot mode, cluster events, app icons, last known state</string>
+    <string name="settings_page_privacy_summary">Screenshot mode, app icons, last known state</string>
     <string name="settings_page_alerts_summary">Background checks, watches, thresholds</string>
     <string name="settings_page_ai_summary">Provider, API key, model</string>
-    <string name="settings_page_kubernetes_summary">Node debug shell, kubeconfig export</string>
+    <string name="settings_page_kubernetes_summary">Node debug shell, vulnerability scanner</string>
     <string name="settings_page_clusters_summary">Add, back up, restore, delete</string>
     <string name="settings_page_support_summary">Support bundle, activity log, report a bug</string>
     <string name="settings_page_about_summary">Version, what\'s new, licenses, updates</string>
@@ -4246,7 +4244,6 @@
     <string name="help_talos_title">A Talos identity for this phone</string>
     <string name="help_bring_title">Bring the file to the phone</string>
     <string name="help_bring_file">Copy it to Download, then import it here:</string>
-    <string name="settings_kube_desc_imported">Export this cluster\'s kubeconfig, as it was imported. Anyone with this file has the same access to the Kubernetes cluster: keep it private.</string>
     <string name="kube_home_renew">Import a new kubeconfig for this cluster to replace them.</string>
     <string name="kube_home_version">Kubernetes %1$s</string>
     <string name="kube_home_nodes_forbidden">These credentials cannot list nodes. The other Kubernetes screens still work, within what they allow.</string>

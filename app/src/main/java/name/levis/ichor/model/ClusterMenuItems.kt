@@ -12,6 +12,7 @@ enum class ClusterMenuItem {
     UPDATES,
     RUNBOOKS,
     ISSUE_CONFIG,
+    EXPORT_KUBECONFIG,
     INCIDENT_SUMMARY,
     SHARE_LINK,
     ADD_TO_HOME,
@@ -26,7 +27,8 @@ enum class ClusterMenuItem {
  * then has "All clusters" too). A kubeconfig
  * cluster has no Talos API: no upgrades, no Add a node; on Omni, Add a node opens the boot media.
  * Updates (the images and charts with a newer version) needs an active cluster. Rotating the CA
- * and issuing a talosconfig need os:admin on a Talos cluster (never on Omni, which issues them).
+ * and issuing a talosconfig need os:admin on a Talos cluster (never on Omni, which issues them);
+ * exporting the kubeconfig needs os:admin, or a kubeconfig cluster (its stored kubeconfig).
  */
 fun clusterMenuGroups(context: ContextSummary?, canSwitch: Boolean): List<List<ClusterMenuItem>> {
     val talos = context != null && !context.isKube
@@ -41,7 +43,10 @@ fun clusterMenuGroups(context: ContextSummary?, canSwitch: Boolean): List<List<C
         ClusterMenuItem.UPDATES.takeIf { context != null },
         ClusterMenuItem.RUNBOOKS,
     )
-    val access = listOfNotNull(ClusterMenuItem.ISSUE_CONFIG.takeIf { issue })
+    val access = listOfNotNull(
+        ClusterMenuItem.ISSUE_CONFIG.takeIf { issue },
+        ClusterMenuItem.EXPORT_KUBECONFIG.takeIf { context?.allows(Feature.KUBECONFIG) == true },
+    )
     val share = listOfNotNull(
         ClusterMenuItem.INCIDENT_SUMMARY.takeIf { context != null },
         ClusterMenuItem.SHARE_LINK,
