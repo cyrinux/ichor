@@ -71,7 +71,7 @@ func TestRedactedReadFake(t *testing.T) {
 					ns = config.NamespaceName
 				}
 
-				return s.client.COSI.Get(ctx, resource.NewMetadata(ns, tc.typ, tc.id, resource.VersionUndefined))
+				return s.client.State().Get(ctx, resource.NewMetadata(ns, tc.typ, tc.id, resource.VersionUndefined))
 			})
 
 			if got := status.Code(err); got != tc.want {

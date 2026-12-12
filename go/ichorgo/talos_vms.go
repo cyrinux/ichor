@@ -173,7 +173,7 @@ func readNodeVMsEntry(ctx context.Context, s *session, node string) nodeVMsEntry
 
 	out.nodeVMs = report
 
-	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, s.client.COSI, network.HostnameID); err == nil && hs.TypedSpec().Hostname != "" {
+	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, s.client.State(), network.HostnameID); err == nil && hs.TypedSpec().Hostname != "" {
 		out.Hostname = hs.TypedSpec().Hostname
 	}
 
@@ -204,7 +204,7 @@ func readNodeVMs(ctx context.Context, s *session, node string) (nodeVMs, error) 
 			listCtx = acceptRedacted(ctx)
 		}
 
-		items, err := s.client.COSI.List(listCtx, resource.NewMetadata(hypervisorNamespace, resourceType, "", resource.VersionUndefined))
+		items, err := s.client.State().List(listCtx, resource.NewMetadata(hypervisorNamespace, resourceType, "", resource.VersionUndefined))
 		if err != nil {
 			errs[section] = s.friendly(node, err)
 

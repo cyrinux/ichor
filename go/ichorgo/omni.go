@@ -168,7 +168,7 @@ func learnOmniNodes(ctx context.Context, c *client.Client) ([]hostEntry, error) 
 	ctx, cancel := context.WithTimeout(ctx, nodeTimeout)
 	defer cancel()
 
-	list, err := safe.StateListAll[*cluster.Member](ctx, c.COSI)
+	list, err := safe.StateListAll[*cluster.Member](ctx, c.State())
 	if err != nil {
 		// A sign-in request keeps its code first, for the apps.
 		if needSignIn := (*errSignInRequired)(nil); errors.As(err, &needSignIn) {

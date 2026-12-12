@@ -99,7 +99,7 @@ func nodeMembers(ctx context.Context, c *client.Client, node string) ([]clusterM
 	ctx, cancel := context.WithTimeout(ctx, nodeTimeout)
 	defer cancel()
 
-	list, err := safe.StateListAll[*cluster.Member](client.WithNode(ctx, node), c.COSI)
+	list, err := safe.StateListAll[*cluster.Member](client.WithNode(ctx, node), c.State())
 	if err != nil {
 		return nil, err
 	}
@@ -123,7 +123,7 @@ func targetHostnames(ctx context.Context, c *client.Client, targets []string) []
 		nodeCtx, cancel := context.WithTimeout(ctx, nodeTimeout)
 		defer cancel()
 
-		if hs, err := safe.StateGetByID[*network.HostnameStatus](client.WithNode(nodeCtx, node), c.COSI, network.HostnameID); err == nil {
+		if hs, err := safe.StateGetByID[*network.HostnameStatus](client.WithNode(nodeCtx, node), c.State(), network.HostnameID); err == nil {
 			out[i] = hs.TypedSpec().Hostname
 		}
 	})

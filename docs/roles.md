@@ -75,7 +75,7 @@ reads those roles and explains up front when a feature needs more.
 
 Notes:
 
-- **Source:** the rules come from Talos v1.14 (`internal/app/machined/pkg/system/services/machined.go`).
+- **Source:** the rules come from Talos v1.15 (`internal/app/machined/pkg/system/services/machined.go`, checked at v1.15.0-rc.0). Every call above has the same roles as in v1.14; 1.15 only adds the hypervisor and content library calls.
 - **Health check:** the call itself is allowed for `os:reader`. Talos then runs the check with the
   caller's roles, and the Kubernetes checks need an admin kubeconfig. With a lower role, the
   overview and etcd screens give the same node and etcd picture.

@@ -292,7 +292,7 @@ func fetchLogTail(nodeCtx context.Context, c *client.Client, service string) ser
 }
 
 func fetchKubeNodeState(nodeCtx context.Context, c *client.Client) *kubeNodeState {
-	list, err := safe.StateListAll[*k8s.NodeStatus](nodeCtx, c.COSI)
+	list, err := safe.StateListAll[*k8s.NodeStatus](nodeCtx, c.State())
 	if err != nil {
 		return nil
 	}
@@ -307,7 +307,7 @@ func fetchKubeNodeState(nodeCtx context.Context, c *client.Client) *kubeNodeStat
 }
 
 func fetchStaticPods(nodeCtx context.Context, c *client.Client) []staticPodState {
-	list, err := safe.StateListAll[*k8s.StaticPodStatus](nodeCtx, c.COSI)
+	list, err := safe.StateListAll[*k8s.StaticPodStatus](nodeCtx, c.State())
 	if err != nil {
 		return nil
 	}

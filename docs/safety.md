@@ -3,7 +3,7 @@
 Part of the [Ichor documentation](../README.md#documentation).
 
 
-- **Reboot / shutdown:** the same options as talosctl, from the Talos v1.14 sequencer:
+- **Reboot / shutdown:** the same options as talosctl, from the Talos v1.15 sequencer (unchanged since v1.14):
 
   | Option | What happens |
   |---|---|

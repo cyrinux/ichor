@@ -16,6 +16,7 @@ import (
 	"github.com/siderolabs/talos/pkg/machinery/compatibility/talos112"
 	"github.com/siderolabs/talos/pkg/machinery/compatibility/talos113"
 	"github.com/siderolabs/talos/pkg/machinery/compatibility/talos114"
+	"github.com/siderolabs/talos/pkg/machinery/compatibility/talos115"
 	"github.com/siderolabs/talos/pkg/machinery/compatibility/talos18"
 	"github.com/siderolabs/talos/pkg/machinery/compatibility/talos19"
 	talosconfig "github.com/siderolabs/talos/pkg/machinery/config"
@@ -89,6 +90,7 @@ var k8sSupport = []struct {
 	{talos112.MajorMinor, talos112.MinimumKubernetesVersion.Minor, talos112.MaximumKubernetesVersion.Minor},
 	{talos113.MajorMinor, talos113.MinimumKubernetesVersion.Minor, talos113.MaximumKubernetesVersion.Minor},
 	{talos114.MajorMinor, talos114.MinimumKubernetesVersion.Minor, talos114.MaximumKubernetesVersion.Minor},
+	{talos115.MajorMinor, talos115.MinimumKubernetesVersion.Minor, talos115.MaximumKubernetesVersion.Minor},
 }
 
 // k8sSupportRange is the Kubernetes minors a Talos version supports.
@@ -224,7 +226,7 @@ func readK8sNode(ctx context.Context, s *session, node string) k8sNode {
 
 	nodeCtx = client.WithNode(nodeCtx, node)
 
-	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, s.client.COSI, network.HostnameID); err == nil && hs.TypedSpec().Hostname != "" {
+	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, s.client.State(), network.HostnameID); err == nil && hs.TypedSpec().Hostname != "" {
 		n.hostname = hs.TypedSpec().Hostname
 	}
 
@@ -258,7 +260,7 @@ func readK8sNode(ctx context.Context, s *session, node string) k8sNode {
 func effectiveK8sImages(nodeCtx context.Context, c *client.Client, controlPlane bool) map[string]string {
 	out := map[string]string{}
 
-	if spec, err := safe.StateGetByID[*k8s.KubeletSpec](nodeCtx, c.COSI, k8s.KubeletID); err == nil {
+	if spec, err := safe.StateGetByID[*k8s.KubeletSpec](nodeCtx, c.State(), k8s.KubeletID); err == nil {
 		out[k8sKubelet] = spec.TypedSpec().Image
 	}
 
@@ -266,19 +268,19 @@ func effectiveK8sImages(nodeCtx context.Context, c *client.Client, controlPlane 
 		return out
 	}
 
-	if r, err := safe.StateGetByID[*k8s.APIServerConfig](nodeCtx, c.COSI, k8s.APIServerConfigID); err == nil {
+	if r, err := safe.StateGetByID[*k8s.APIServerConfig](nodeCtx, c.State(), k8s.APIServerConfigID); err == nil {
 		out[k8sAPIServer] = r.TypedSpec().Image
 	}
 
-	if r, err := safe.StateGetByID[*k8s.ControllerManagerConfig](nodeCtx, c.COSI, k8s.ControllerManagerConfigID); err == nil {
+	if r, err := safe.StateGetByID[*k8s.ControllerManagerConfig](nodeCtx, c.State(), k8s.ControllerManagerConfigID); err == nil {
 		out[k8sControllerManager] = r.TypedSpec().Image
 	}
 
-	if r, err := safe.StateGetByID[*k8s.SchedulerConfig](nodeCtx, c.COSI, k8s.SchedulerConfigID); err == nil {
+	if r, err := safe.StateGetByID[*k8s.SchedulerConfig](nodeCtx, c.State(), k8s.SchedulerConfigID); err == nil {
 		out[k8sScheduler] = r.TypedSpec().Image
 	}
 
-	if r, err := safe.StateGetByID[*k8s.BootstrapManifestsConfig](nodeCtx, c.COSI, k8s.BootstrapManifestsConfigID); err == nil {
+	if r, err := safe.StateGetByID[*k8s.BootstrapManifestsConfig](nodeCtx, c.State(), k8s.BootstrapManifestsConfigID); err == nil {
 		out[k8sProxy] = r.TypedSpec().ProxyImage
 	}
 

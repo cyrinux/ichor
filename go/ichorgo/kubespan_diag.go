@@ -178,7 +178,7 @@ func readKubeSpanDiag(nodeCtx context.Context, s *session, node string) kubespan
 	defer cancel()
 
 	in := kubespanDiagInput{node: node, errors: map[string]string{}, now: time.Now()}
-	st := s.client.COSI
+	st := s.client.State()
 
 	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, st, network.HostnameID); err == nil {
 		in.hostname = hs.TypedSpec().Hostname

@@ -438,7 +438,7 @@ func (t *talosK8sSteps) wait(ctx context.Context, w k8sWork) error {
 		callCtx, cancel := context.WithTimeout(ctx, callTimeout)
 		defer cancel()
 
-		list, err := safe.StateListAll[*k8s.StaticPodStatus](client.WithNode(callCtx, w.node), t.s.client.COSI)
+		list, err := safe.StateListAll[*k8s.StaticPodStatus](client.WithNode(callCtx, w.node), t.s.client.State())
 		if err != nil {
 			return false, "the static pods of " + w.hostname
 		}

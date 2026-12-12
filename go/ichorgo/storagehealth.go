@@ -75,7 +75,7 @@ func readNodeStorage(ctx context.Context, s *session, node string) nodeStorage {
 		return out
 	}
 
-	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, s.client.COSI, network.HostnameID); err == nil && hs.TypedSpec().Hostname != "" {
+	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, s.client.State(), network.HostnameID); err == nil && hs.TypedSpec().Hostname != "" {
 		out.Hostname = hs.TypedSpec().Hostname
 	}
 
@@ -91,12 +91,12 @@ func readVolumeNames(ctx context.Context, s *session, node string) map[string]st
 		return nil
 	}
 
-	volumes, err := safe.StateListAll[*block.VolumeStatus](ctx, s.client.COSI)
+	volumes, err := safe.StateListAll[*block.VolumeStatus](ctx, s.client.State())
 	if err != nil {
 		return nil
 	}
 
-	mounts, err := safe.StateListAll[*block.MountStatus](ctx, s.client.COSI)
+	mounts, err := safe.StateListAll[*block.MountStatus](ctx, s.client.State())
 	if err != nil {
 		return nil
 	}
@@ -118,7 +118,7 @@ func readDiskHealth(ctx context.Context, s *session, node string) []diskSMART {
 		return nil
 	}
 
-	list, err := s.client.COSI.List(ctx, resource.NewMetadata(block.NamespaceName, smartStatusType, "", resource.VersionUndefined))
+	list, err := s.client.State().List(ctx, resource.NewMetadata(block.NamespaceName, smartStatusType, "", resource.VersionUndefined))
 	if err != nil {
 		return nil
 	}
@@ -133,7 +133,7 @@ func readDiskHealth(ctx context.Context, s *session, node string) []diskSMART {
 
 	var disks []diskInfo
 
-	if cosiDisks, err := safe.StateListAll[*block.Disk](ctx, s.client.COSI); err == nil {
+	if cosiDisks, err := safe.StateListAll[*block.Disk](ctx, s.client.State()); err == nil {
 		disks = mapBlockDisks(safe.ToSlice(cosiDisks, identity))
 	}
 

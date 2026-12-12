@@ -51,7 +51,7 @@ func TalosSystemImages(configYAML, contextName, node string) (out string, err er
 	}
 
 	return withNodeSession(configYAML, contextName, node, callTimeout, func(ctx context.Context, s *session) (string, error) {
-		mc, err := safe.StateGetByID[*config.MachineConfig](client.WithNode(ctx, node), s.client.COSI, config.ActiveID)
+		mc, err := safe.StateGetByID[*config.MachineConfig](client.WithNode(ctx, node), s.client.State(), config.ActiveID)
 		if err != nil {
 			return "", s.friendlyErr(node, err)
 		}
@@ -96,8 +96,8 @@ func configImages(p talosconfig.Config) []roleImage {
 		return out
 	}
 
-	if c := p.Cluster(); c != nil && c.Etcd() != nil {
-		add(systemImageEtcd, c.Etcd().Image())
+	if e := p.EtcdMemberConfig(); e != nil {
+		add(systemImageEtcd, e.Image())
 	}
 
 	if a := p.K8sAPIServerConfig(); a != nil {

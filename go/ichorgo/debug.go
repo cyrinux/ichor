@@ -149,7 +149,7 @@ func (d *DebugSession) run(ctx context.Context, configYAML, contextName, node, i
 
 	d.listener.OnStatus("Starting " + strings.Join(args, " ") + "…")
 
-	stream, err := s.client.DebugClient.ContainerRun(nodeCtx,
+	stream, err := s.client.DebugService().ContainerRun(nodeCtx,
 		grpc.MaxCallRecvMsgSize(4*1024*1024), grpc.MaxCallSendMsgSize(4*1024*1024))
 	if err != nil {
 		d.exit(-1, s.friendly(node, err))
@@ -241,7 +241,7 @@ func (d *DebugSession) receive(ctx context.Context, stream machineapi.DebugServi
 // pullImage pulls ref on the node (Talos skips layers it already has) and returns the
 // resolved image name to run.
 func pullImage(ctx context.Context, c *client.Client, ref string) (string, error) {
-	stream, err := c.ImageClient.Pull(ctx, &machineapi.ImageServicePullRequest{Containerd: debugContainerd, ImageRef: ref})
+	stream, err := c.ImageService().Pull(ctx, &machineapi.ImageServicePullRequest{Containerd: debugContainerd, ImageRef: ref})
 	if err != nil {
 		return "", err
 	}

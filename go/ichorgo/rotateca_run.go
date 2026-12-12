@@ -299,7 +299,7 @@ func boolCompare(a, b bool) int {
 func (r *caRotation) generate(ctx context.Context, s *session) error {
 	now := time.Now()
 
-	ca, err := secrets.NewTalosCA(now)
+	ca, err := newRotationCA(now, r.currentCA)
 	if err != nil {
 		return fmt.Errorf("generate the new CA: %w", err)
 	}
@@ -493,7 +493,7 @@ func patchNodeConfigOnce(ctx context.Context, c *client.Client, node string, pat
 	ctx, cancel := context.WithTimeout(client.WithNode(ctx, node), callTimeout)
 	defer cancel()
 
-	mc, err := safe.StateGetByID[*config.MachineConfig](ctx, c.COSI, config.ActiveID)
+	mc, err := safe.StateGetByID[*config.MachineConfig](ctx, c.State(), config.ActiveID)
 	if err != nil {
 		return err
 	}

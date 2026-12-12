@@ -164,7 +164,7 @@ func parseNewClusterSpec(spec newClusterSpec) (newClusterRequest, error) {
 	}
 
 	if req.kubernetesVersion == "" {
-		req.kubernetesVersion = constants.DefaultKubernetesVersion
+		req.kubernetesVersion = defaultKubernetesVersion(constants.DefaultKubernetesVersion)
 	}
 
 	if req.talosVersion != "" && !strings.HasPrefix(req.talosVersion, "v") {
@@ -214,6 +214,21 @@ func hostOnly(address string) string {
 	}
 
 	return strings.Trim(address, "[]")
+}
+
+// lastStableKubernetes is the default Kubernetes version of machinery v1.14.7, the last
+// stable one: a machinery release candidate defaults to a Kubernetes release candidate.
+const lastStableKubernetes = "1.37.1"
+
+// defaultKubernetesVersion is the version a new cluster gets when the spec names none:
+// machinery's default, unless that is a pre-release (1.38.0-rc.0 in v1.15.0-rc.0), which a
+// phone should never pick on its own.
+func defaultKubernetesVersion(machineryDefault string) string {
+	if kubeVersionOK(machineryDefault) {
+		return machineryDefault
+	}
+
+	return lastStableKubernetes
 }
 
 // kubeVersionOK: 1.x or 1.x.y, digits only.

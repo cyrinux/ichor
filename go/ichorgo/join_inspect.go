@@ -132,7 +132,7 @@ func inspectMaintenanceNode(ctx context.Context, c *client.Client) (maintenanceI
 		out.Platform = msg.GetPlatform().GetName()
 	}
 
-	st := c.COSI
+	st := c.State()
 
 	if si, err := safe.StateGetByID[*hardware.SystemInformation](ctx, st, hardware.SystemInformationID); err != nil {
 		out.Errors["system"] = friendlyError(err)

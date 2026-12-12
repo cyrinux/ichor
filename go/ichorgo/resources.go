@@ -126,7 +126,7 @@ func ResourceList(configYAML, contextName, node, namespace, resourceType string)
 			namespace = rd.DefaultNamespace
 		}
 
-		list, err := s.client.COSI.List(acceptRedacted(ctx), resource.NewMetadata(namespace, rd.Type, "", resource.VersionUndefined))
+		list, err := s.client.State().List(acceptRedacted(ctx), resource.NewMetadata(namespace, rd.Type, "", resource.VersionUndefined))
 		if err != nil {
 			return "", s.friendlyErr(node, err)
 		}
@@ -187,7 +187,7 @@ func ResourceGet(configYAML, contextName, node, namespace, resourceType, id stri
 			namespace = rd.DefaultNamespace
 		}
 
-		r, err := s.client.COSI.Get(acceptRedacted(ctx), resource.NewMetadata(namespace, rd.Type, id, resource.VersionUndefined))
+		r, err := s.client.State().Get(acceptRedacted(ctx), resource.NewMetadata(namespace, rd.Type, id, resource.VersionUndefined))
 		if err != nil {
 			if state.IsNotFoundError(err) {
 				return "", fmt.Errorf("%s %q not found in namespace %s", rd.Type, id, namespace)

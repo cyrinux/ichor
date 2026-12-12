@@ -75,7 +75,7 @@ func listTalosContainers(ctx context.Context, s *session, node string) ([]contai
 		return nil, err
 	}
 
-	items, err := s.client.COSI.List(ctx, resource.NewMetadata(talosContainersNamespace, containerStatusType, "", resource.VersionUndefined))
+	items, err := s.client.State().List(ctx, resource.NewMetadata(talosContainersNamespace, containerStatusType, "", resource.VersionUndefined))
 	if err != nil {
 		return nil, err
 	}
@@ -219,7 +219,7 @@ func learnTalosContainerNames(list []containerInfo) []containerInfo {
 // current instance when id is a ContainerConfig name with a status, else id as given (an
 // instance id). ctx targets the node.
 func resolveTalosRestartID(ctx context.Context, c *client.Client, id string) (string, error) {
-	r, err := c.COSI.Get(ctx, resource.NewMetadata(talosContainersNamespace, containerStatusType, id, resource.VersionUndefined))
+	r, err := c.State().Get(ctx, resource.NewMetadata(talosContainersNamespace, containerStatusType, id, resource.VersionUndefined))
 	if err != nil {
 		if state.IsNotFoundError(err) {
 			return id, nil

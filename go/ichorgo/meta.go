@@ -81,7 +81,7 @@ func NodeMetaKeys(configYAML, contextName, node string) (out string, err error) 
 	}
 
 	return withNodeSession(configYAML, contextName, node, callTimeout, func(ctx context.Context, s *session) (string, error) {
-		keys, err := safe.StateListAll[*runtime.MetaKey](acceptRedacted(ctx), s.client.COSI)
+		keys, err := safe.StateListAll[*runtime.MetaKey](acceptRedacted(ctx), s.client.State())
 		if err != nil {
 			return "", s.friendlyErr(node, err)
 		}
@@ -99,7 +99,7 @@ func NodeMetaKeys(configYAML, contextName, node string) (out string, err error) 
 			list.Keys = append(list.Keys, key)
 		}
 
-		loaded, err := safe.StateGetByID[*runtime.MetaLoaded](ctx, s.client.COSI, runtime.MetaLoadedID)
+		loaded, err := safe.StateGetByID[*runtime.MetaLoaded](ctx, s.client.State(), runtime.MetaLoadedID)
 		list.Loaded = err == nil && loaded.TypedSpec().Done
 
 		slices.SortFunc(list.Keys, func(a, b metaKey) int { return a.Key - b.Key })

@@ -280,7 +280,7 @@ func probeEndpoint(ctx context.Context, cfgCtx *clientconfig.Context, endpoint s
 	}
 
 	// Best effort: the role only orders the matches.
-	if mt, err := safe.StateGetByID[*config.MachineType](ctx, c.COSI, config.MachineTypeID); err == nil {
+	if mt, err := safe.StateGetByID[*config.MachineType](ctx, c.State(), config.MachineTypeID); err == nil {
 		probe.Role = mt.MachineType().String()
 	}
 

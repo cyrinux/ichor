@@ -168,7 +168,7 @@ func runNetTool(ctx context.Context, configYAML, contextName, node string, cmd n
 	runCtx, cancel := context.WithTimeout(ctx, cmd.timeout)
 	defer cancel()
 
-	raw, code, err := runDebugCommand(client.WithNode(runCtx, node), s.client.DebugClient, imageName, cmd.argv, listener.OnOutput)
+	raw, code, err := runDebugCommand(client.WithNode(runCtx, node), s.client.DebugService(), imageName, cmd.argv, listener.OnOutput)
 	if err != nil {
 		if errors.Is(runCtx.Err(), context.DeadlineExceeded) {
 			return netToolResult{}, fmt.Errorf("%s did not finish within %s", cmd.tool, cmd.timeout)

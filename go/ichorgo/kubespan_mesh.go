@@ -69,7 +69,7 @@ func observeMesh(ctx context.Context, c *client.Client, node string) topologyObs
 
 	o := topologyObservation{node: node}
 
-	hostname, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, c.COSI, network.HostnameID)
+	hostname, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, c.State(), network.HostnameID)
 	if err != nil {
 		o.err = err
 
@@ -78,7 +78,7 @@ func observeMesh(ctx context.Context, c *client.Client, node string) topologyObs
 
 	o.hostname = hostname.TypedSpec().Hostname
 
-	peers, err := safe.StateListAll[*kubespan.PeerStatus](nodeCtx, c.COSI)
+	peers, err := safe.StateListAll[*kubespan.PeerStatus](nodeCtx, c.State())
 	if err != nil {
 		o.err = err
 

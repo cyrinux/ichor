@@ -192,19 +192,19 @@ func probeNodeWithin(ctx context.Context, c *client.Client, node string, version
 		p.version = resp.GetMessages()[0]
 	}
 
-	if ms, err := safe.StateGetByID[*runtime.MachineStatus](nodeCtx, c.COSI, runtime.MachineStatusID); err != nil {
+	if ms, err := safe.StateGetByID[*runtime.MachineStatus](nodeCtx, c.State(), runtime.MachineStatusID); err != nil {
 		p.statusErr = err
 	} else {
 		p.status = ms.TypedSpec()
 	}
 
-	if mt, err := safe.StateGetByID[*config.MachineType](nodeCtx, c.COSI, config.MachineTypeID); err != nil {
+	if mt, err := safe.StateGetByID[*config.MachineType](nodeCtx, c.State(), config.MachineTypeID); err != nil {
 		p.typeErr = err
 	} else {
 		p.machineType = mt.MachineType()
 	}
 
-	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, c.COSI, network.HostnameID); err != nil {
+	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, c.State(), network.HostnameID); err != nil {
 		p.hostnameErr = err
 	} else {
 		p.hostname, p.domain = hs.TypedSpec().Hostname, hs.TypedSpec().Domainname
@@ -215,7 +215,7 @@ func probeNodeWithin(ctx context.Context, c *client.Client, node string, version
 		p.memory = first(mem.GetMessages())
 	}
 
-	if cpu, err := c.MachineClient.CPUInfo(nodeCtx, &emptypb.Empty{}); err == nil {
+	if cpu, err := c.MachineService().CPUInfo(nodeCtx, &emptypb.Empty{}); err == nil {
 		p.cpu = first(cpu.GetMessages())
 	}
 

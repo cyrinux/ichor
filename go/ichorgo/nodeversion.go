@@ -91,7 +91,7 @@ func (s *session) resourceDefinitions(ctx context.Context, node string) ([]*meta
 	rt := v.(*resourceTypes) //nolint:forcetypeassert
 
 	rt.once.Do(func() {
-		list, err := safe.StateListAll[*meta.ResourceDefinition](client.WithNode(ctx, node), s.client.COSI)
+		list, err := safe.StateListAll[*meta.ResourceDefinition](client.WithNode(ctx, node), s.client.State())
 		if err != nil {
 			rt.err = err
 

@@ -103,7 +103,7 @@ func sampleCounters(ctx context.Context, c *client.Client, node string) *nodeCou
 
 	nodeCtx := client.WithNode(ctx, node)
 
-	stat, err := c.MachineClient.SystemStat(nodeCtx, &emptypb.Empty{})
+	stat, err := c.MachineService().SystemStat(nodeCtx, &emptypb.Empty{})
 	if err != nil {
 		return nil
 	}

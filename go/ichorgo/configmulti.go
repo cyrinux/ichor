@@ -435,11 +435,11 @@ func (t talosMultiConfig) describe(ctx context.Context, node string) (string, bo
 	nodeCtx := client.WithNode(ctx, node)
 	hostname, cp := "", false
 
-	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, t.s.client.COSI, network.HostnameID); err == nil {
+	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, t.s.client.State(), network.HostnameID); err == nil {
 		hostname = hs.TypedSpec().Hostname
 	}
 
-	if mt, err := safe.StateGetByID[*config.MachineType](nodeCtx, t.s.client.COSI, config.MachineTypeID); err == nil {
+	if mt, err := safe.StateGetByID[*config.MachineType](nodeCtx, t.s.client.State(), config.MachineTypeID); err == nil {
 		cp = mt.MachineType().IsControlPlane()
 	}
 

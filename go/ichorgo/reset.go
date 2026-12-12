@@ -207,12 +207,12 @@ func nodeUserDisks(ctx context.Context, s *session) ([]string, error) {
 		return out, nil
 	}
 
-	disks, err := safe.StateListAll[*block.Disk](ctx, s.client.COSI)
+	disks, err := safe.StateListAll[*block.Disk](ctx, s.client.State())
 	if err != nil {
 		return nil, err
 	}
 
-	system, err := safe.StateGetByID[*block.SystemDisk](ctx, s.client.COSI, block.SystemDiskID)
+	system, err := safe.StateGetByID[*block.SystemDisk](ctx, s.client.State(), block.SystemDiskID)
 	if err != nil {
 		return nil, fmt.Errorf("cannot tell the system disk: %w", err)
 	}

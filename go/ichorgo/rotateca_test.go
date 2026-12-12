@@ -11,6 +11,7 @@ import (
 
 	"github.com/siderolabs/crypto/x509"
 	clientconfig "github.com/siderolabs/talos/pkg/machinery/client/config"
+	machineryconfig "github.com/siderolabs/talos/pkg/machinery/config"
 	"github.com/siderolabs/talos/pkg/machinery/config/generate/secrets"
 	secretsres "github.com/siderolabs/talos/pkg/machinery/resources/secrets"
 )
@@ -257,7 +258,7 @@ func TestTalosCARotationPlanHalfRotated(t *testing.T) {
 	f, cfg, _ := caCluster(t)
 
 	// cp-2 already issues with another CA, as after a rotation stopped during the swap.
-	other, err := secrets.NewTalosCA(time.Now())
+	other, err := secrets.NewTalosCA(time.Now(), machineryconfig.TalosVersion1_14)
 	if err != nil {
 		t.Fatal(err)
 	}

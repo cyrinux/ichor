@@ -121,6 +121,15 @@ func untypedResource(t *testing.T, resourceType, id, specYAML string) resource.R
 		t.Fatal(err)
 	}
 
+	// A type machinery registers (the 1.15 ones since v1.15.0-rc.0) is decoded from the
+	// protobuf spec, which a node sends next to the YAML one: the fixture has only the YAML,
+	// so the typed spec is filled from it instead.
+	if _, untyped := out.(*protobuf.Resource); !untyped {
+		if err := yaml.Unmarshal([]byte(specYAML), out.Spec()); err != nil {
+			t.Fatalf("%s fixture: %v", resourceType, err)
+		}
+	}
+
 	return out
 }
 
