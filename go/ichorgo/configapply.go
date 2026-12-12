@@ -105,7 +105,7 @@ func (a nodeConfigApplier) current(ctx context.Context) (configSnapshot, error) 
 	ctx, cancel := context.WithTimeout(ctx, callTimeout)
 	defer cancel()
 
-	mc, err := safe.StateGetByID[*config.MachineConfig](client.WithNode(ctx, a.node), a.s.client.COSI, config.ActiveID)
+	mc, err := safe.StateGetByID[*config.MachineConfig](client.WithNode(ctx, a.node), a.s.client.State(), config.ActiveID)
 	if err != nil {
 		return configSnapshot{}, a.s.friendlyErr(a.node, err)
 	}

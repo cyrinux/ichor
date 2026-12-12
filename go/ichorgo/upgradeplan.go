@@ -188,7 +188,7 @@ func planConfig(ctx context.Context, c *client.Client, node string) (string, []c
 	ctx, cancel := context.WithTimeout(ctx, nodeTimeout)
 	defer cancel()
 
-	mc, err := safe.StateGetByID[*config.MachineConfig](client.WithNode(ctx, node), c.COSI, config.ActiveID)
+	mc, err := safe.StateGetByID[*config.MachineConfig](client.WithNode(ctx, node), c.State(), config.ActiveID)
 	if err != nil {
 		return "", nil, friendlyError(err)
 	}

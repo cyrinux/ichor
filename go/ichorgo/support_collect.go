@@ -264,7 +264,7 @@ func bundleResource(spec *meta.ResourceDefinitionSpec) bool {
 }
 
 func dumpResources(ctx context.Context, s *session, node string, spec *meta.ResourceDefinitionSpec) ([]byte, error) {
-	list, err := s.client.COSI.List(client.WithNode(ctx, node), resource.NewMetadata(spec.DefaultNamespace, spec.Type, "", resource.VersionUndefined))
+	list, err := s.client.State().List(client.WithNode(ctx, node), resource.NewMetadata(spec.DefaultNamespace, spec.Type, "", resource.VersionUndefined))
 	if err != nil {
 		return nil, friendlyErr(err)
 	}

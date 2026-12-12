@@ -92,7 +92,7 @@ func observeTopology(ctx context.Context, c *client.Client, node string) topolog
 
 	o := topologyObservation{node: node}
 
-	hostname, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, c.COSI, network.HostnameID)
+	hostname, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, c.State(), network.HostnameID)
 	if err != nil {
 		o.err = err
 
@@ -101,20 +101,20 @@ func observeTopology(ctx context.Context, c *client.Client, node string) topolog
 
 	o.hostname = hostname.TypedSpec().Hostname
 
-	if peers, err := safe.StateListAll[*kubespan.PeerStatus](nodeCtx, c.COSI); err == nil {
+	if peers, err := safe.StateListAll[*kubespan.PeerStatus](nodeCtx, c.State()); err == nil {
 		for res := range peers.All() {
 			o.peers = append(o.peers, kubespanPeerInput{id: res.Metadata().ID(), created: res.Metadata().Created(), spec: *res.TypedSpec()})
 		}
 	}
 
 	// Talos keeps the status of its own Kubernetes node only, labels included.
-	if statuses, err := safe.StateListAll[*k8s.NodeStatus](nodeCtx, c.COSI); err == nil {
+	if statuses, err := safe.StateListAll[*k8s.NodeStatus](nodeCtx, c.State()); err == nil {
 		for res := range statuses.All() {
 			o.labels = res.TypedSpec().Labels
 		}
 	}
 
-	if md, err := safe.StateGetByID[*runtime.PlatformMetadata](nodeCtx, c.COSI, runtime.PlatformMetadataID); err == nil {
+	if md, err := safe.StateGetByID[*runtime.PlatformMetadata](nodeCtx, c.State(), runtime.PlatformMetadataID); err == nil {
 		o.platformZone, o.platformRegion = md.TypedSpec().Zone, md.TypedSpec().Region
 	}
 

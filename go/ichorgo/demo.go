@@ -71,7 +71,7 @@ func isTalosDemoContext(yaml, name string) bool {
 }
 
 // demoTalosVersion is the Talos version the demo nodes say they run.
-const demoTalosVersion = "v1.14.7"
+const demoTalosVersion = "v1.15.0"
 
 func demoNodes() []nodeOverview {
 	nodes := make([]nodeOverview, 5)
@@ -191,9 +191,6 @@ func demoRead(operation, yaml, name, node string, args ...string) (string, error
 		plan := clusterUpgradePlan{Version: version, Nodes: []clusterPlanNode{}, Blockers: []string{}, Warnings: []string{}, Notes: []string{}}
 		for i, n := range nodes {
 			up := upgradePlan{Hostname: n.Hostname, ControlPlane: n.Role == "controlplane", CurrentVersion: n.Version}
-			if i == 3 { // the first worker exposes containerd metrics the version 3 way
-				up.cri = []criDoc{{name: "enable-metrics", content: "[metrics]\n  address = \"0.0.0.0:11234\"\n"}}
-			}
 			plan.Nodes = append(plan.Nodes, clusterNodeOf(n.Node, up, version, i == 0)) // a1, demo-cp-1, leads etcd
 		}
 		plan.Nodes = orderClusterNodes(plan.Nodes)
@@ -302,7 +299,7 @@ func demoRead(operation, yaml, name, node string, args ...string) (string, error
 	case "NodeVirtualMachines":
 		return toJSON(demoNodeVMs(n))
 	case "NodeDiskHealth":
-		return `{"supported":false,"reason":"Disk health data is unavailable in the demo cluster","disks":[]}`, nil
+		return toJSON(demoDiskHealth(n))
 	case "KubeSpanStatus":
 		return toJSON(demoKubeSpan())
 	case "KubeSpanDiagnostics":

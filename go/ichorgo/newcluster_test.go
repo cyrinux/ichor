@@ -89,7 +89,7 @@ func TestNewClusterPrepare(t *testing.T) {
 		t.Error("the preview carries a key")
 	}
 
-	if d.KubernetesVersion != constants.DefaultKubernetesVersion || d.TalosVersion != "v1.14.2" || d.Size != len(entry.full) || len(d.Warnings) < 3 {
+	if d.KubernetesVersion != defaultKubernetesVersion(constants.DefaultKubernetesVersion) || d.TalosVersion != "v1.14.2" || d.Size != len(entry.full) || len(d.Warnings) < 3 {
 		t.Errorf("draft: %+v", d)
 	}
 }

@@ -26,7 +26,7 @@ type featureRule struct {
 const oldestCOSI = "v1.3"
 
 // featureRules is the version table behind NodeFeatures. Each minimum is the first Talos
-// release tag (v1.0.0 ... v1.14.0, plus main for 1.15) whose sources have the RPC in
+// release tag (v1.0.0 ... v1.14.0, plus v1.15.0-rc.0 for 1.15) whose sources have the RPC in
 // api/machine/*.proto or the resource type in pkg/machinery/resources, found with
 // `git grep` on github.com/siderolabs/talos; the comment of each entry names what was looked
 // up. Entries without a minimum are in v1.0.0 already. Should the table be wrong for some
@@ -66,8 +66,8 @@ var featureRules = []featureRule{
 	// rpc EtcdStatus, EtcdAlarmList, EtcdAlarmDisarm, EtcdDefragment (machine.proto): first in
 	// v1.4.0 (EtcdMemberList is in v1.0.0: on older nodes EtcdStatus still lists the members).
 	{name: "etcd", min: "v1.4", hint: "the etcd status API"},
-	// EtcdMembershipStatuses.etcd.talos.dev: not in v1.14, first in v1.15.0-beta.1 (pkg/machinery/
-	// resources/etcd/membership_status.go). EtcdStatus adds each node's phase when the node has
+	// EtcdMembershipStatuses.etcd.talos.dev: not in v1.14, first in v1.15.0 (pkg/machinery/
+	// resources/etcd/membership_status.go at v1.15.0-rc.0). EtcdStatus adds each node's phase when the node has
 	// the type; the apps read that rather than this row.
 	{name: "etcdMembership", min: "v1.15", hint: "the etcd membership phase"},
 	// rpc EtcdSnapshot (machine.proto): v1.0.0.
@@ -78,16 +78,16 @@ var featureRules = []featureRule{
 	{name: "resourceBrowser", min: oldestCOSI, hint: "the COSI resource API"},
 	// Built from logs, dmesg, mounts, processes and resources; degrades file by file.
 	{name: "supportBundle"},
-	// SMARTStatuses.block.talos.dev and the DiskSMARTConfig document: not in v1.14.0, on main
-	// (1.15, "Disk SMART Status" in hack/release.toml).
+	// SMARTStatuses.block.talos.dev and the DiskSMARTConfig document: not in v1.14.0, first in
+	// v1.15.0 (pkg/machinery/resources/block/smart_status.go at v1.15.0-rc.0).
 	{name: "diskHealth", min: "v1.15", hint: "the SMARTStatus resource"},
 	// VirtualMachineStatuses, VirtualMachineSpecs, VirtualMachineDiskStatuses and
 	// ContentLibraryStatuses .hypervisor.talos.dev: pkg/machinery/resources/hypervisor is not
-	// in v1.14.0, first in v1.15.0-beta.1 (read untyped, talos_vms.go).
+	// in v1.14.0, first in v1.15.0 (checked at v1.15.0-rc.0; talos_vms.go).
 	{name: "hypervisor", min: "v1.15", hint: "the Talos hypervisor resources"},
 	// ContainerStatuses.containers.talos.dev and the taloscontainers containerd namespace:
-	// pkg/machinery/resources/containers/status.go is not in v1.14.7, first in v1.15.0-beta.1
-	// (read untyped, talos_containers.go). NodeContainers lists them only when the node knows
+	// pkg/machinery/resources/containers/status.go is not in v1.14.7, first in v1.15.0
+	// (checked at v1.15.0-rc.0; talos_containers.go). NodeContainers lists them only when the node knows
 	// the type; the apps read the list rather than this row.
 	{name: "talosContainers", min: "v1.15", hint: "Talos containers (ContainerConfig)"},
 	// rpc GenerateClientConfiguration (machine.proto): v1.0.0.
@@ -95,12 +95,12 @@ var featureRules = []featureRule{
 	// LinkStatuses/AddressStatuses/RouteStatuses/ResolverStatuses/TimeServerStatuses
 	// .net.talos.dev: v1.0.0, read through the COSI API.
 	{name: "network", min: oldestCOSI},
-	// LLDPNeighborStatuses.net.talos.dev: not in v1.14.0, first in v1.15 (pkg/machinery/
-	// resources/network/lldp_neighbor_status.go at v1.15.0-beta.1). NodeNetwork reports it as
+	// LLDPNeighborStatuses.net.talos.dev: not in v1.14.0, first in v1.15.0 (pkg/machinery/
+	// resources/network/lldp_neighbor_status.go at v1.15.0-rc.0). NodeNetwork reports it as
 	// neighborsSupported; the apps read that rather than this row.
 	{name: "lldp", min: "v1.15", hint: "LLDP neighbours"},
 	// BGPPeerStatuses.net.talos.dev: first in v1.14 (pkg/machinery/resources/network/
-	// bgp_peer_status.go at v1.14.7; gracefulRestart and peerRestarting from v1.15.0-beta.1).
+	// bgp_peer_status.go at v1.14.7; gracefulRestart and peerRestarting from v1.15.0).
 	// NodeNetwork reports it as bgpSupported; the apps read that rather than this row.
 	{name: "bgp", min: "v1.14", hint: "native BGP"},
 	// rpc Netstat (machine.proto): first in v1.4.0.
@@ -112,12 +112,12 @@ var featureRules = []featureRule{
 	// v1.8.0 (before: the Disks API). All read through the COSI API; a section missing on a
 	// version is reported in NodeHardware's "errors", not as a failure.
 	{name: "hardware", min: oldestCOSI},
-	// NUMATopologies.hardware.talos.dev: not in v1.14.7, first in v1.15.0-beta.1 (pkg/machinery/
-	// resources/hardware/numa_topology.go, read untyped, hardware_cpu.go). NodeHardware lists the
+	// NUMATopologies.hardware.talos.dev: not in v1.14.7, first in v1.15.0 (pkg/machinery/
+	// resources/hardware/numa_topology.go at v1.15.0-rc.0, hardware_cpu.go). NodeHardware lists the
 	// NUMA nodes only when the node knows the type; the apps read the list rather than this row.
 	{name: "numa", min: "v1.15", hint: "the NUMA topology"},
 	// CPUScalingStatuses and CPUScalingSpecs .hardware.talos.dev and the CPUScalingConfig
-	// document: first in v1.15.0-beta.1 (cpu_scaling_status.go, read untyped). NodeHardware lists
+	// document: first in v1.15.0 (cpu_scaling_status.go at v1.15.0-rc.0). NodeHardware lists
 	// the cpufreq policies only when the node knows the type; the apps read the list.
 	{name: "cpuScaling", min: "v1.15", hint: "the CPU scaling policies"},
 	// rpc CPUFreqStats (machine.proto): first in v1.5.0; rpc Read and List (hwmon, thermal

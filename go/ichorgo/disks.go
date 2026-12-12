@@ -103,12 +103,12 @@ func readNodeDisks(ctx context.Context, s *session, node string) (diskLayoutList
 		}, nil
 	}
 
-	disks, err := safe.StateListAll[*block.Disk](ctx, s.client.COSI)
+	disks, err := safe.StateListAll[*block.Disk](ctx, s.client.State())
 	if err != nil {
 		return diskLayoutList{}, s.friendlyErr(node, err)
 	}
 
-	discovered, err := safe.StateListAll[*block.DiscoveredVolume](ctx, s.client.COSI)
+	discovered, err := safe.StateListAll[*block.DiscoveredVolume](ctx, s.client.State())
 	if err != nil {
 		return diskLayoutList{}, s.friendlyErr(node, err)
 	}
@@ -121,15 +121,15 @@ func readNodeDisks(ctx context.Context, s *session, node string) (diskLayoutList
 		systemDisk string
 	)
 
-	if list, err := safe.StateListAll[*block.VolumeStatus](ctx, s.client.COSI); err == nil {
+	if list, err := safe.StateListAll[*block.VolumeStatus](ctx, s.client.State()); err == nil {
 		volumes = safe.ToSlice(list, identity)
 	}
 
-	if list, err := safe.StateListAll[*block.MountStatus](ctx, s.client.COSI); err == nil {
+	if list, err := safe.StateListAll[*block.MountStatus](ctx, s.client.State()); err == nil {
 		mounts = safe.ToSlice(list, identity)
 	}
 
-	if sd, err := safe.StateGetByID[*block.SystemDisk](ctx, s.client.COSI, block.SystemDiskID); err == nil {
+	if sd, err := safe.StateGetByID[*block.SystemDisk](ctx, s.client.State(), block.SystemDiskID); err == nil {
 		systemDisk = sd.TypedSpec().DiskID
 	}
 

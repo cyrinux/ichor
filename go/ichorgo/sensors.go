@@ -127,7 +127,7 @@ func NodeSensors(configYAML, contextName, node string) (out string, err error) {
 	return withNodeSession(configYAML, contextName, node, callTimeout, func(ctx context.Context, s *session) (string, error) {
 		out := readSensors(ctx, s, node)
 
-		if pci, e := safe.StateListAll[*hardware.PCIDevice](ctx, s.client.COSI); e != nil {
+		if pci, e := safe.StateListAll[*hardware.PCIDevice](ctx, s.client.State()); e != nil {
 			out.Errors["pci"] = s.friendly(node, e)
 		} else {
 			out.PCI = mapPCIDevices(safe.ToSlice(pci, identity))
@@ -151,7 +151,7 @@ func readSensors(ctx context.Context, s *session, node string) nodeSensors {
 
 	var freqs []*machineapi.CPUFreqStats
 
-	if resp, e := s.client.MachineClient.CPUFreqStats(ctx, &emptypb.Empty{}); e != nil {
+	if resp, e := s.client.MachineService().CPUFreqStats(ctx, &emptypb.Empty{}); e != nil {
 		if !isMissingPath(e) {
 			errs["cpuFreq"] = s.friendly(node, e)
 		}

@@ -77,7 +77,7 @@ func NodeNetwork(configYAML, contextName, node string) (out string, err error) {
 	}
 
 	return withNodeSession(configYAML, contextName, node, callTimeout, func(ctx context.Context, s *session) (string, error) {
-		st := s.client.COSI
+		st := s.client.State()
 		out := nodeNetwork{
 			Links: []linkInfo{}, Addresses: []addressInfo{}, Routes: []routeInfo{},
 			Resolvers: []string{}, TimeServers: []string{}, Neighbors: []lldpNeighbor{}, BGPPeers: []bgpPeer{}, Errors: map[string]string{},

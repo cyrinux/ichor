@@ -250,7 +250,7 @@ func observeNode(ctx context.Context, c *client.Client, node string) upgradeObse
 
 	o := upgradeObservation{reachable: true, version: first(resp.GetMessages()).GetVersion().GetTag()}
 
-	if ms, err := safe.StateGetByID[*runtime.MachineStatus](nodeCtx, c.COSI, runtime.MachineStatusID); err == nil {
+	if ms, err := safe.StateGetByID[*runtime.MachineStatus](nodeCtx, c.State(), runtime.MachineStatusID); err == nil {
 		o.stage, o.ready = ms.TypedSpec().Stage.String(), ms.TypedSpec().Status.Ready
 	}
 

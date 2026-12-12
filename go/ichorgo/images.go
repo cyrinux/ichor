@@ -84,7 +84,7 @@ func listImagesService(ctx context.Context, c *client.Client, ns common.Containe
 		driver = common.ContainerDriver_CRI
 	}
 
-	stream, err := c.ImageClient.List(ctx, &machineapi.ImageServiceListRequest{
+	stream, err := c.ImageService().List(ctx, &machineapi.ImageServiceListRequest{
 		Containerd: &common.ContainerdInstance{Driver: driver, Namespace: ns},
 	})
 	if err != nil {

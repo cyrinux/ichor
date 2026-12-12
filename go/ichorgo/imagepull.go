@@ -193,7 +193,7 @@ func pullWithImageService(ctx context.Context, c *client.Client, ns common.Conta
 		driver = common.ContainerDriver_CRI
 	}
 
-	stream, err := c.ImageClient.Pull(ctx, &machineapi.ImageServicePullRequest{
+	stream, err := c.ImageService().Pull(ctx, &machineapi.ImageServicePullRequest{
 		Containerd: &common.ContainerdInstance{Driver: driver, Namespace: ns},
 		ImageRef:   image,
 	})

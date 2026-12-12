@@ -160,7 +160,7 @@ func (t talosUpgrader) legacyUpgrade(ctx context.Context, image string, stage, f
 }
 
 func (t talosUpgrader) pullImage(ctx context.Context, image string) error {
-	stream, err := t.c.ImageClient.Pull(ctx, &machineapi.ImageServicePullRequest{Containerd: systemContainerd(), ImageRef: image})
+	stream, err := t.c.ImageService().Pull(ctx, &machineapi.ImageServicePullRequest{Containerd: systemContainerd(), ImageRef: image})
 	if err != nil {
 		return err
 	}
@@ -177,7 +177,7 @@ func (t talosUpgrader) pullImage(ctx context.Context, image string) error {
 }
 
 func (t talosUpgrader) lifecycleUpgrade(ctx context.Context, image string, progress func(string)) (int32, error) {
-	stream, err := t.c.LifecycleClient.Upgrade(ctx, &machineapi.LifecycleServiceUpgradeRequest{
+	stream, err := t.c.LifecycleService().Upgrade(ctx, &machineapi.LifecycleServiceUpgradeRequest{
 		Containerd: systemContainerd(),
 		Source:     &machineapi.InstallArtifactsSource{ImageName: image},
 	})

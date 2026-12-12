@@ -147,7 +147,7 @@ func classifyNodes(ctx context.Context, c *client.Client, nodes []string) *clust
 		ctx, cancel := context.WithTimeout(ctx, nodeTimeout)
 		defer cancel()
 
-		mt, err := safe.StateGetByID[*config.MachineType](client.WithNode(ctx, node), c.COSI, config.MachineTypeID)
+		mt, err := safe.StateGetByID[*config.MachineType](client.WithNode(ctx, node), c.State(), config.MachineTypeID)
 		isCP[i] = err == nil && mt.MachineType().IsControlPlane()
 	})
 

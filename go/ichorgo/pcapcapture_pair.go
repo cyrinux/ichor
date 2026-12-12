@@ -235,7 +235,7 @@ func pairNodeInfo(ctx context.Context, configYAML, contextName, node string) (st
 	nodeCtx, cancel := context.WithTimeout(client.WithNode(ctx, node), nodeTimeout)
 	defer cancel()
 
-	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, s.client.COSI, network.HostnameID); err == nil && hs.TypedSpec().Hostname != "" {
+	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, s.client.State(), network.HostnameID); err == nil && hs.TypedSpec().Hostname != "" {
 		hostname = hs.TypedSpec().Hostname
 	}
 

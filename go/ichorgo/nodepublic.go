@@ -25,13 +25,13 @@ var cgnat = netip.MustParsePrefix("100.64.0.0/10")
 func probePublicIPs(ctx context.Context, c *client.Client) []string {
 	var addrs []netip.Addr
 
-	if na, err := safe.StateGetByID[*network.NodeAddress](ctx, c.COSI, network.NodeAddressCurrentID); err == nil {
+	if na, err := safe.StateGetByID[*network.NodeAddress](ctx, c.State(), network.NodeAddressCurrentID); err == nil {
 		for _, p := range na.TypedSpec().Addresses {
 			addrs = append(addrs, p.Addr())
 		}
 	}
 
-	discovered, err := safe.StateList[*network.AddressStatus](ctx, c.COSI,
+	discovered, err := safe.StateList[*network.AddressStatus](ctx, c.State(),
 		resource.NewMetadata(cluster.NamespaceName, network.AddressStatusType, "", resource.VersionUndefined))
 	if err == nil {
 		for a := range discovered.All() {
@@ -45,12 +45,12 @@ func probePublicIPs(ctx context.Context, c *client.Client) []string {
 // announcedEndpoints are the KubeSpan endpoint addresses the node announces to its peers
 // (nil without KubeSpan): its own affiliate, found through its cluster identity.
 func announcedEndpoints(ctx context.Context, c *client.Client) []netip.Addr {
-	id, err := safe.StateGetByID[*cluster.Identity](ctx, c.COSI, cluster.LocalIdentity)
+	id, err := safe.StateGetByID[*cluster.Identity](ctx, c.State(), cluster.LocalIdentity)
 	if err != nil {
 		return nil
 	}
 
-	self, err := safe.StateGetByID[*cluster.Affiliate](ctx, c.COSI, id.TypedSpec().NodeID)
+	self, err := safe.StateGetByID[*cluster.Affiliate](ctx, c.State(), id.TypedSpec().NodeID)
 	if err != nil {
 		return nil
 	}
@@ -67,7 +67,7 @@ func announcedEndpoints(ctx context.Context, c *client.Client) []netip.Addr {
 // to the address this node reaches it at: for a peer behind NAT on another site, its public
 // IP as WireGuard sees it, even with the discovery service off. Nil without KubeSpan.
 func probePeerEndpoints(ctx context.Context, c *client.Client) map[string][]netip.Addr {
-	peers, err := safe.StateListAll[*kubespan.PeerStatus](ctx, c.COSI)
+	peers, err := safe.StateListAll[*kubespan.PeerStatus](ctx, c.State())
 	if err != nil {
 		return nil
 	}

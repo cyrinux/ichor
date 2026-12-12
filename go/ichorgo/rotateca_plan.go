@@ -252,12 +252,12 @@ func describeCARotationNode(ctx context.Context, s *session, n caRotationNode) c
 	defer cancel()
 
 	if n.Role == "" || n.Role == roleUnknown {
-		mt, err := safe.StateGetByID[*config.MachineType](nodeCtx, s.client.COSI, config.MachineTypeID)
+		mt, err := safe.StateGetByID[*config.MachineType](nodeCtx, s.client.State(), config.MachineTypeID)
 		n.Role = roleName(mt.MachineType(), err)
 	}
 
 	if n.Hostname == "" {
-		if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, s.client.COSI, network.HostnameID); err == nil {
+		if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, s.client.State(), network.HostnameID); err == nil {
 			n.Hostname = hs.TypedSpec().Hostname
 		}
 	}
@@ -272,7 +272,7 @@ func describeCARotationNode(ctx context.Context, s *session, n caRotationNode) c
 		return n
 	}
 
-	mc, err := safe.StateGetByID[*config.MachineConfig](nodeCtx, s.client.COSI, config.ActiveID)
+	mc, err := safe.StateGetByID[*config.MachineConfig](nodeCtx, s.client.State(), config.ActiveID)
 	if err != nil {
 		n.Problem = "its config cannot be read: " + friendlyError(err)
 
@@ -289,7 +289,7 @@ func readIssuingCA(ctx context.Context, s *session, node string) (*caRotationCA,
 	nodeCtx, cancel := context.WithTimeout(client.WithNode(ctx, node), nodeTimeout)
 	defer cancel()
 
-	root, err := safe.StateGetByID[*secrets.OSRoot](nodeCtx, s.client.COSI, secrets.OSRootID)
+	root, err := safe.StateGetByID[*secrets.OSRoot](nodeCtx, s.client.State(), secrets.OSRootID)
 	if err != nil {
 		return nil, nil, "the cluster's CA cannot be read: " + friendlyError(err)
 	}

@@ -166,7 +166,9 @@ func TestUpgradePlanVersionNotes(t *testing.T) {
 	}
 }
 
-func TestDemoClusterPlanContainerdWarning(t *testing.T) {
+// The demo runs Talos 1.15: planning v1.15.0 crosses no minor, so neither the SMART note nor
+// the containerd 2 warnings appear (TestUpgradeNotesContainerdV4 covers them across 1.14 -> 1.15).
+func TestDemoClusterPlanOnTalos115HasNoCrossingNotes(t *testing.T) {
 	withDataDir(t)
 
 	demo, err := DemoConfig()
@@ -177,12 +179,12 @@ func TestDemoClusterPlanContainerdWarning(t *testing.T) {
 	out, err := ClusterUpgradePlan(demo, "", "", "v1.15.0")
 	plan := decodeJSON[clusterUpgradePlan](t, out, err)
 
-	if !slices.Contains(plan.Notes, smartNote) {
+	if slices.Contains(plan.Notes, smartNote) {
 		t.Errorf("notes = %q", plan.Notes)
 	}
 
 	for _, n := range plan.Nodes {
-		if got := containsText(n.Warnings, `CRICustomizationConfig "enable-metrics"`); got != (n.Hostname == "demo-worker-1") {
+		if containsText(n.Warnings, "Talos 1.15 ignores") {
 			t.Errorf("%s warnings = %q", n.Hostname, n.Warnings)
 		}
 	}

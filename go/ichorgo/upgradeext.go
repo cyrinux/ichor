@@ -78,7 +78,7 @@ func UpgradeExtensionCheck(configYAML, contextName, node, image string) (out str
 
 // nodeExtensions reads node's system extensions; ctx targets node.
 func nodeExtensions(ctx context.Context, s *session, node string) ([]extensionInfo, error) {
-	exts, err := safe.StateListAll[*runtime.ExtensionStatus](client.WithNode(ctx, node), s.client.COSI)
+	exts, err := safe.StateListAll[*runtime.ExtensionStatus](client.WithNode(ctx, node), s.client.State())
 	if err != nil {
 		return nil, s.friendlyErr(node, err)
 	}

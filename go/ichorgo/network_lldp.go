@@ -63,7 +63,7 @@ func readNeighbors(ctx context.Context, s *session, node string, out *nodeNetwor
 
 	out.NeighborsSupported = true
 
-	list, err := s.client.COSI.List(ctx, resource.NewMetadata(network.NamespaceName, lldpNeighborStatusType, "", resource.VersionUndefined))
+	list, err := s.client.State().List(ctx, resource.NewMetadata(network.NamespaceName, lldpNeighborStatusType, "", resource.VersionUndefined))
 	if err != nil {
 		out.Errors["neighbors"] = s.friendly(node, err)
 

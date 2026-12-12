@@ -141,7 +141,7 @@ func runCapture(
 
 	nodeCtx := client.WithNode(ctx, node)
 
-	lt, err := captureLinkType(nodeCtx, s.client.COSI, opts.iface)
+	lt, err := captureLinkType(nodeCtx, s.client.State(), opts.iface)
 	if err != nil {
 		return captureResult{}, "", err
 	}

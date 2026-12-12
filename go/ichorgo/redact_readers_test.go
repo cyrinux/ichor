@@ -142,7 +142,7 @@ func TestMetaKeysPlainListRefused(t *testing.T) {
 				ctx = acceptRedacted(ctx)
 			}
 
-			return s.client.COSI.List(ctx, resource.NewMetadata(runtime.NamespaceName, runtime.MetaKeyType, "", resource.VersionUndefined))
+			return s.client.State().List(ctx, resource.NewMetadata(runtime.NamespaceName, runtime.MetaKeyType, "", resource.VersionUndefined))
 		})
 
 		if want := map[bool]codes.Code{false: codes.PermissionDenied, true: codes.OK}[accept]; status.Code(err) != want {

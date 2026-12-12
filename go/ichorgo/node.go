@@ -129,7 +129,7 @@ func NodeResources(configYAML, contextName, node string) (out string, err error)
 
 func fetchNodeResources(ctx context.Context, c *client.Client, node string) (nodeResources, error) {
 	nodeCtx := client.WithNode(ctx, node)
-	mc := c.MachineClient
+	mc := c.MachineService()
 	empty := &emptypb.Empty{}
 
 	mem, memErr := c.Memory(nodeCtx)

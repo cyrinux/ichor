@@ -116,7 +116,7 @@ func NodeHardware(configYAML, contextName, node string) (out string, err error) 
 	}
 
 	return withNodeSession(configYAML, contextName, node, callTimeout, func(ctx context.Context, s *session) (string, error) {
-		st := s.client.COSI
+		st := s.client.State()
 		out := nodeHardware{
 			Processors: []processorInfo{}, Memory: []memoryModule{}, Disks: []diskInfo{},
 			Extensions: []extensionInfo{}, NUMA: []numaNode{}, CPUScaling: []cpuScalingPolicy{},

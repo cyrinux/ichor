@@ -46,7 +46,7 @@ func readNodeSensorHealth(ctx context.Context, s *session, node string) nodeSens
 		return out
 	}
 
-	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, s.client.COSI, network.HostnameID); err == nil && hs.TypedSpec().Hostname != "" {
+	if hs, err := safe.StateGetByID[*network.HostnameStatus](nodeCtx, s.client.State(), network.HostnameID); err == nil && hs.TypedSpec().Hostname != "" {
 		out.Hostname = hs.TypedSpec().Hostname
 	}
 

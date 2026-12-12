@@ -154,6 +154,24 @@ func TestBuildK8sPlan(t *testing.T) {
 	}
 }
 
+// Talos 1.15 runs Kubernetes 1.33 to 1.38 (machinery's compatibility/talos115).
+func TestK8sSupportTalos115(t *testing.T) {
+	for _, v := range []string{"v1.15.0", "v1.15.0-rc.0", "v1.15.3"} {
+		if lo, hi, ok := k8sSupportRange(v); !ok || lo != 33 || hi != 38 {
+			t.Errorf("k8sSupportRange(%q) = %d, %d, %v; want 33, 38", v, lo, hi, ok)
+		}
+	}
+
+	plan, err := buildK8sPlan(k8sTestNodes(t, "v1.15.0"), "1.35.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !plan.Supported || plan.SupportedRange != "1.33–1.38" || len(plan.Blockers) != 0 {
+		t.Errorf("plan on 1.15 = %+v", plan)
+	}
+}
+
 func TestBuildK8sPlanBlockers(t *testing.T) {
 	nodes := k8sTestNodes(t, "v1.12.0")
 

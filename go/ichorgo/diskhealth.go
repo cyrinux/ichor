@@ -80,7 +80,7 @@ func NodeDiskHealth(configYAML, contextName, node string) (out string, err error
 			return toJSON(diskHealth{Reason: unsupportedSMARTReason(s.nodeVersion(ctx, node)), Disks: []diskSMART{}})
 		}
 
-		list, err := s.client.COSI.List(ctx, resource.NewMetadata(block.NamespaceName, smartStatusType, "", resource.VersionUndefined))
+		list, err := s.client.State().List(ctx, resource.NewMetadata(block.NamespaceName, smartStatusType, "", resource.VersionUndefined))
 		if err != nil {
 			return "", s.friendlyErr(node, err)
 		}
@@ -99,7 +99,7 @@ func NodeDiskHealth(configYAML, contextName, node string) (out string, err error
 		// Model and serial come from the disk resources; without them the SMART data still shows.
 		var disks []diskInfo
 
-		if cosiDisks, err := safe.StateListAll[*block.Disk](ctx, s.client.COSI); err == nil {
+		if cosiDisks, err := safe.StateListAll[*block.Disk](ctx, s.client.State()); err == nil {
 			disks = mapBlockDisks(safe.ToSlice(cosiDisks, identity))
 		}
 

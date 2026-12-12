@@ -130,7 +130,7 @@ func NodeVolumes(configYAML, contextName, node string) (out string, err error) {
 			})
 		}
 
-		volumes, err := safe.StateListAll[*block.VolumeStatus](ctx, s.client.COSI)
+		volumes, err := safe.StateListAll[*block.VolumeStatus](ctx, s.client.State())
 		if err != nil {
 			return "", s.friendlyErr(node, err)
 		}
@@ -138,7 +138,7 @@ func NodeVolumes(configYAML, contextName, node string) (out string, err error) {
 		// Mount statuses came later than volume statuses: without them, only mountedOn is empty.
 		var mounts []*block.MountStatus
 
-		if list, err := safe.StateListAll[*block.MountStatus](ctx, s.client.COSI); err == nil {
+		if list, err := safe.StateListAll[*block.MountStatus](ctx, s.client.State()); err == nil {
 			mounts = safe.ToSlice(list, identity)
 		}
 

@@ -52,7 +52,7 @@ func NodeStats(configYAML, contextName, node string) (out string, err error) {
 		}
 
 		nodeCtx := client.WithNode(ctx, node)
-		mc := s.client.MachineClient
+		mc := s.client.MachineService()
 		empty := &emptypb.Empty{}
 
 		stat, err := mc.SystemStat(nodeCtx, empty)

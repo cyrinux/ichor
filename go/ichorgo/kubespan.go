@@ -111,7 +111,7 @@ func KubeSpanStatus(configYAML, contextName string) (out string, err error) {
 			nodeCtx, cancel := context.WithTimeout(client.WithNode(ctx, node), nodeTimeout)
 			defer cancel()
 
-			list, err := safe.StateListAll[*kubespan.PeerStatus](nodeCtx, s.client.COSI)
+			list, err := safe.StateListAll[*kubespan.PeerStatus](nodeCtx, s.client.State())
 
 			var peers []kubespanPeerInput
 
