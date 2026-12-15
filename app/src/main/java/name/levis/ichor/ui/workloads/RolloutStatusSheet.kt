@@ -47,6 +47,8 @@ import name.levis.ichor.ui.asString
 import name.levis.ichor.ui.components.InfoNotice
 import name.levis.ichor.ui.components.InlineError
 import name.levis.ichor.ui.components.StatusPill
+import name.levis.ichor.ui.pod.ClosesOnPodNavigation
+import name.levis.ichor.ui.pod.podTarget
 import name.levis.ichor.ui.theme.LocalStatusColors
 
 /** How long the sheet waits before following again a watch that ended (the network). */
@@ -87,6 +89,8 @@ fun RolloutStatusSheet(restarts: WorkloadRestarts) {
         }
     }
 
+    // A pod opens its sheet above this one; a pod action leading to another screen closes it.
+    ClosesOnPodNavigation(restarts::stopFollowing)
     ModalBottomSheet(onDismissRequest = restarts::stopFollowing, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item { Header(workload, status) }
@@ -98,7 +102,7 @@ fun RolloutStatusSheet(restarts: WorkloadRestarts) {
                     item { Text(stringResource(R.string.rollout_no_pods), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 } else {
                     item { HorizontalDivider() }
-                    items(pods, key = { it.name }) { PodRow(it) }
+                    items(pods, key = { it.name }) { PodRow(workload.namespace, it) }
                 }
             }
             item {
@@ -157,13 +161,14 @@ private fun Progress(status: KubeRolloutStatus?) {
     }
 }
 
+/** A pod of the rollout, on the pod component: tap for its sheet, long press for its actions. */
 @Composable
-private fun PodRow(pod: KubeRolloutPod) {
+private fun PodRow(namespace: String, pod: KubeRolloutPod) {
     val colors = LocalStatusColors.current
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().podTarget(namespace, pod.name).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f)) {
-            Text(pod.name, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(pod.name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val details = listOfNotNull(
                 stringResource(R.string.pods_ready_count, pod.ready, pod.containers),
                 pluralStringResource(R.plurals.pods_restarts, pod.restarts, pod.restarts).takeIf { pod.restarts > 0 },

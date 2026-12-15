@@ -285,6 +285,7 @@ fun NodeTabsScreen(
                             onRestart = if (canRestartContainers) ({ confirmingContainer = it }) else null,
                             restartSupport = features.support(TalosFeature.CONTAINER_RESTART),
                             restartBusy = restartState is ContainerRestartState.Running,
+                            podLinks = canKubePods,
                         )
                     }
                 }

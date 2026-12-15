@@ -53,6 +53,8 @@ private struct SanitizeContent: View {
                 if was == true, now == false { Task { await loadPreview() } }
             }
         }
+        // A dead pod opens its sheet over this one; a pod deleted from it reads the preview again.
+        .podActionsHost { await loadPreview() }
     }
 
     /// The running sweep: "12 of 140 pods", a bar, and Stop.
@@ -111,9 +113,7 @@ private struct SanitizeContent: View {
             ForEach(groupSanitizePods(preview.pods)) { group in
                 Section {
                     ForEach(group.pods) { pod in
-                        Toggle(isOn: checked(pod)) {
-                            SanitizeRow(pod: pod, showNamespace: namespace.isEmpty)
-                        }
+                        SanitizePodToggle(pod: pod, showNamespace: namespace.isEmpty, isOn: checked(pod))
                     }
                 } header: {
                     HStack {
@@ -218,6 +218,47 @@ private struct SanitizeContent: View {
         } else {
             failure = String(localized: "A dead pod cleanup is already running")
         }
+    }
+}
+
+/// A dead pod to sweep: the switch toggles it; on the pod component, a long press on the row opens
+/// the pod actions menu and the trailing button its sheet (its previous logs and events tell why
+/// it died). VoiceOver gets both as actions.
+private struct SanitizePodToggle: View {
+    let pod: SanitizePod
+    let showNamespace: Bool
+    @Binding var isOn: Bool
+
+    @Environment(PodActionsModel.self) private var actions: PodActionsModel?
+
+    var body: some View {
+        let target = KubePod(namespace: pod.namespace, name: pod.name)
+        HStack(spacing: 8) {
+            Toggle(isOn: $isOn) {
+                SanitizeRow(pod: pod, showNamespace: showNamespace)
+            }
+            if let actions {
+                Button {
+                    actions.open(target)
+                } label: {
+                    Image(systemName: PodActionID.logs.symbol)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text("Open pod"))
+            }
+        }
+        .contentShape(Rectangle())
+        // Simultaneous: the switch and the button keep their taps.
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.4)
+                .onEnded { _ in
+                    guard let actions else { return }
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    actions.showMenu(target)
+                }
+        )
+        .accessibilityAction(named: Text("Open pod")) { actions?.open(target) }
+        .accessibilityAction(named: Text("Actions")) { actions?.showMenu(target) }
     }
 }
 

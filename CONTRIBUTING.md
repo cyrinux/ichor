@@ -155,6 +155,30 @@ Screens build on one small set, the same names on both apps (`ui/components/` on
 - Red (`bad`, `colorScheme.error`, `.red`) means a cluster state or an invalid input; a read
   that a retry may fix is not red (`just a11y-check` flags red text in a `UiState.Failed` branch).
 
+## Showing a pod
+
+Every pod on screen opens the same actions, on both apps. Four rules:
+
+1. **One catalogue.** The Go core decides which actions a pod has, in which order and whether
+   each may run (`KubePodActions`). No screen builds its own list; a new pod action is added in
+   Go first.
+2. **Permissions.** An action that applies is listed. Refused by RBAC, it stays listed, dimmed,
+   with the reason; never hidden, never a different subset per screen.
+3. **One grammar.** A tap opens the pod sheet, a long press the pod actions menu. A full-width
+   list row also swipes right to the logs and left to Delete (with its confirmation); a pod
+   name inside a text or a card has tap and long press only. TalkBack and VoiceOver get the
+   same as named actions.
+4. **One component.** Every pod goes through the shared component of its platform: on Android
+   `ui/pod/` (`PodListRow`, `PodLinkText`, `Modifier.podTarget`, `LocalPodActions`, provided
+   once by `PodActionsHost`), on iOS `ios/Ichor/Views/Pod/` (`podRow`, `PodLink`, `podTarget`,
+   with `podActionsHost` at the root of each screen or sheet that shows pods).
+
+`just pod-rows-check` (`scripts/check-pod-rows.py`, run by `./build.sh check`) fails, naming
+file and line, when a file outside those folders opens the pod sheet or the actions menu,
+deletes a pod, or opens a pod shell or port-forward itself. Its allowlist holds only the
+definitions (the navigation graph, the clients implementing `deletePod`); a hit is fixed by
+going through the component, not by growing the list.
+
 ## Measuring a cold start
 
 Turn on Settings → Support → "Startup timing" (always on in a debug build), close the app,

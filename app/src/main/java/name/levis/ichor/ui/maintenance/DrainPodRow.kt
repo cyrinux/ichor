@@ -22,18 +22,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import name.levis.ichor.R
 import name.levis.ichor.model.DrainPod
 import name.levis.ichor.model.pdbBlocks
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.StatusPill
+import name.levis.ichor.ui.pod.PodLinkText
 import name.levis.ichor.ui.theme.LocalStatusColors
 
 /**
  * A pod of the plan or the run: name, owner, its budget and emptyDir badges, and during a run
- * its state icon and why it waits.
+ * its state icon and why it waits. The name is on the pod component: tap for the pod's sheet,
+ * long press for its actions (the run keeps going under them).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -52,7 +53,7 @@ fun DrainPodRow(pod: DrainPod) {
             }
         }
         Column(Modifier.weight(1f).padding(start = if (pod.stateLabel != null) 12.dp else 0.dp)) {
-            Text(pod.key, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
+            PodLinkText(pod.namespace, pod.name, style = MaterialTheme.typography.bodyMedium, label = pod.key)
             if (pod.owner.isNotEmpty()) MutedText(pod.owner)
             if (pod.pdb.isNotEmpty() || pod.emptyDir) {
                 FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

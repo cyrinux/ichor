@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.selection.triStateToggleable
 import name.levis.ichor.ui.design.IchorButton
 import androidx.compose.material3.ButtonDefaults
@@ -31,12 +33,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +80,9 @@ import name.levis.ichor.ui.components.KubeDenialNote
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.localizedDuration
 import name.levis.ichor.ui.components.rememberKubeDenial
+import name.levis.ichor.ui.components.TooltipIconButton
+import name.levis.ichor.ui.pod.ClosesOnPodNavigation
+import name.levis.ichor.ui.pod.LocalPodActions
 import name.levis.ichor.ui.factory
 import name.levis.ichor.ui.operations.podSweepTally
 import name.levis.ichor.ui.operations.resolve
@@ -142,6 +152,8 @@ fun SanitizeSheet(namespace: String?, kube: KubeRepository, sweeps: PodSweepMana
         )
     }
 
+    // A dead pod opens its sheet above this one; a pod action leading to another screen closes it.
+    ClosesOnPodNavigation(onDismiss)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item { SanitizeHeader(namespace) }
@@ -250,14 +262,46 @@ private fun GroupHeader(group: SanitizeGroup, checked: Set<String>, onToggle: (B
     }
 }
 
+/**
+ * A dead pod to sweep: a tap toggles its checkbox; on the pod component, a long press opens the
+ * pod actions menu and the trailing button its sheet (its previous logs and events tell why it
+ * died). TalkBack gets both as actions.
+ */
 @Composable
 private fun SanitizeRow(pod: SanitizePod, showNamespace: Boolean, checked: Boolean, onToggle: (Boolean) -> Unit) {
+    val actions = LocalPodActions.current
+    val haptics = LocalHapticFeedback.current
+    val openLabel = stringResource(R.string.pod_open)
+    val menuLabel = stringResource(R.string.row_actions)
+    val open = { actions?.open(pod.namespace, pod.name) }
+    val menu = { actions?.menu(pod.namespace, pod.name) }
     Row(
-        Modifier.fillMaxWidth().toggleable(checked, role = Role.Checkbox, onValueChange = onToggle).padding(start = 16.dp, top = 2.dp, bottom = 2.dp),
+        Modifier.fillMaxWidth()
+            .combinedClickable(
+                role = Role.Checkbox,
+                onClick = { onToggle(!checked) },
+                onLongClickLabel = menuLabel.takeIf { actions != null },
+                onLongClick = actions?.let {
+                    {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        menu()
+                    }
+                },
+            )
+            .semantics {
+                toggleableState = ToggleableState(checked)
+                if (actions != null) {
+                    customActions = listOf(
+                        CustomAccessibilityAction(openLabel) { open(); true },
+                        CustomAccessibilityAction(menuLabel) { menu(); true },
+                    )
+                }
+            }
+            .padding(start = 16.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked = checked, onCheckedChange = null)
-        Column(Modifier.padding(start = 8.dp)) {
+        Column(Modifier.weight(1f).padding(start = 8.dp)) {
             Text(
                 if (showNamespace) pod.key else pod.name,
                 style = MaterialTheme.typography.bodyMedium,
@@ -271,6 +315,7 @@ private fun SanitizeRow(pod: SanitizePod, showNamespace: Boolean, checked: Boole
                 Text(stringResource(R.string.sanitize_fresh_pending), style = MaterialTheme.typography.labelSmall, color = LocalStatusColors.current.warn)
             }
         }
+        if (actions != null) TooltipIconButton(Icons.AutoMirrored.Outlined.Article, openLabel, onClick = { open() })
     }
 }
 

@@ -30,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -54,6 +55,8 @@ import name.levis.ichor.model.LogsResult
 import name.levis.ichor.model.PromSource
 import name.levis.ichor.model.asText
 import name.levis.ichor.model.isDemo
+import name.levis.ichor.ui.pod.PodLinkText
+import name.levis.ichor.ui.pod.logLinePod
 import name.levis.ichor.ui.UiState
 import name.levis.ichor.ui.components.BackButton
 import name.levis.ichor.ui.components.EmptyText
@@ -258,12 +261,21 @@ private fun ResultLines(result: LogsResult) {
     }
 }
 
+/** A hit: its time and pod (on the pod component when its namespace is known, else plain text), then the line. */
 @Composable
 private fun LogLine(line: LogsLine) {
     val palette = rememberLogPalette()
     val pod = line.labels["pod"] ?: line.labels["kubernetes_pod_name"]
+    val target = logLinePod(line.labels)
     Column {
-        MutedText(listOfNotNull(formatLineTime(line.time), pod).joinToString("  ·  "))
+        if (target != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MutedText("${formatLineTime(line.time)}  ·  ")
+                PodLinkText(target.first, target.second)
+            }
+        } else {
+            MutedText(listOfNotNull(formatLineTime(line.time), pod).joinToString("  ·  "))
+        }
         Text(line.text, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = palette.text)
     }
 }

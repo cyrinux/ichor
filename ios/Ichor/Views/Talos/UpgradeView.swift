@@ -64,6 +64,8 @@ struct UpgradeView: View {
         }
         .task(id: [version, loadedPlan?.currentImage ?? ""]) { await computeImage() }
         .task(id: image) { await checkExtensions() }
+        // The drain of an upgrade run lists its pods on the pod component.
+        .podActionsHost()
     }
 
     /// Pulls the installer on every node (another pull already running is shown instead).
