@@ -23,6 +23,8 @@ func demoPromResult(query string, grid promGrid) promResult {
 	var labels []map[string]string
 
 	switch {
+	case strings.Contains(query, "cluster_partitions"):
+		labels = []map[string]string{{"namespace": "storage", "job": "garage"}}
 	case strings.Contains(query, "namespace"):
 		for _, ns := range []string{"kube-system", "monitoring", "argocd", "default"} {
 			labels = append(labels, map[string]string{"namespace": ns})
@@ -39,6 +41,8 @@ func demoPromResult(query string, grid promGrid) promResult {
 	switch {
 	case strings.HasPrefix(query, "100"):
 		base = 40
+	case strings.Contains(query, "queue_length") || strings.Contains(query, "errored_blocks"):
+		base = 640
 	case strings.Contains(query, "bytes"):
 		base = 2 << 30
 	}

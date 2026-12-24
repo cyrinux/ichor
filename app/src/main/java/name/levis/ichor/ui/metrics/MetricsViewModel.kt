@@ -57,7 +57,8 @@ data class MetricsState(
 /**
  * The Metrics screen of the cluster [fingerprint]: its source and panels from [store], each
  * panel queried over the chosen range. On first open it looks for a query API in the
- * cluster and, when it finds one, starts with the built-in panels.
+ * cluster and, when it finds one, starts with the built-in panels. An application the source
+ * has metrics for (Garage) brings its own.
  */
 class MetricsViewModel(
     private val kube: KubeRepository,
@@ -78,7 +79,12 @@ class MetricsViewModel(
             val config = withContext(Dispatchers.IO) { store.read(fingerprint) }
             val presets = kube.promPresets()
             _state.update { it.copy(loaded = true, config = config, presets = presets) }
-            if (config.source == null) discover(autoSelect = true) else refresh()
+            if (config.source == null) {
+                discover(autoSelect = true)
+            } else {
+                refresh()
+                detectPacks(config.source)
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -108,11 +114,35 @@ class MetricsViewModel(
         val panels = current.panels.ifEmpty { _state.value.presets.map { it.copy(id = newId()) } }
         save(current.copy(source = checked, panels = panels))
         refresh()
+        detectPacks(checked)
         null
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
         e.userMessage()
+    }
+
+    /**
+     * Adds the panels of the applications [source] has metrics for (Garage sync), once each, and
+     * offers them as presets. Silent on failure: the panels already say when the source does not
+     * answer, and the next opening asks again.
+     */
+    private fun detectPacks(source: PromSource) = viewModelScope.launch {
+        val packs = try {
+            kube.promDetectPacks(source)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return@launch
+        }
+        val current = _state.value.config
+        if (current.source != source) return@launch
+        val offered = packs.flatMap { it.panels }
+        _state.update { s -> s.copy(presets = s.presets.filter { p -> offered.none { it.id == p.id } } + offered) }
+        val updated = current.adding(packs, ::newId)
+        if (updated == current) return@launch
+        save(updated)
+        updated.panels.drop(current.panels.size).forEach(::refreshPanel)
     }
 
     /** Runs a trivial query against [source]: null when it answers, else why not. */

@@ -49,6 +49,7 @@ import name.levis.ichor.model.PromDiscovery
 import name.levis.ichor.model.PromOperatorStatus
 import name.levis.ichor.model.PromRules
 import name.levis.ichor.model.PromTargets
+import name.levis.ichor.model.PromPack
 import name.levis.ichor.model.PromPanel
 import name.levis.ichor.model.PromResult
 import name.levis.ichor.model.PromSource
@@ -472,6 +473,11 @@ class KubeRepository(go: GoCall) : GoRepository(go) {
     /** The built-in panels. */
     suspend fun promPresets(): List<PromPanel> = withContext(Dispatchers.IO) {
         TalosJson.decodeFromString(ListSerializer(PromPanel.serializer()), Ichorgo.promPresets())
+    }
+
+    /** The application panels (Garage sync) that [source] has metrics for. */
+    suspend fun promDetectPacks(source: PromSource): List<PromPack> = go.kube { cfg, ctx, server ->
+        TalosJson.decodeFromString(ListSerializer(PromPack.serializer()), Ichorgo.promDetectPacks(cfg, ctx, server, source.toGoJson()))
     }
 
     /** [source] checked and cleaned up by Go, its secret kept. */

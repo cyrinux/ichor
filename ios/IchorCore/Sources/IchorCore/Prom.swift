@@ -214,22 +214,52 @@ public struct PromPanel: Codable, Equatable, Hashable, Identifiable, Sendable {
     public static let units = ["", "percent", "bytes", "cores", "persec", "count"]
 }
 
+/// The panels of an application (Garage) whose metrics the source has.
+public struct PromPack: Codable, Equatable, Sendable {
+    public let id: String
+    public let panels: [PromPanel]
+
+    public init(id: String, panels: [PromPanel]) {
+        self.id = id
+        self.panels = panels
+    }
+}
+
 /// A cluster's metrics setup; `source` nil until one is chosen.
 public struct MetricsConfig: Codable, Equatable, Sendable {
     public var source: PromSource?
     public var panels: [PromPanel]
+    /// The `PromPack`s already added: a panel deleted since is not brought back.
+    public var packs: [String]
 
-    public init(source: PromSource? = nil, panels: [PromPanel] = []) {
+    public init(source: PromSource? = nil, panels: [PromPanel] = [], packs: [String] = []) {
         self.source = source
         self.panels = panels
+        self.packs = packs
     }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(source: try c.decodeIfPresent(PromSource.self, forKey: .source), panels: try c.field(.panels, []))
+        self.init(
+            source: try c.decodeIfPresent(PromSource.self, forKey: .source), panels: try c.field(.panels, []),
+            packs: try c.field(.packs, []))
     }
 
-    private enum CodingKeys: String, CodingKey { case source, panels }
+    private enum CodingKeys: String, CodingKey { case source, panels, packs }
+
+    /// With the panels of the `detected` packs it never had, each under a new id.
+    public func adding(_ detected: [PromPack]) -> MetricsConfig {
+        var copy = self
+        for pack in detected where !packs.contains(pack.id) {
+            copy.packs.append(pack.id)
+            for panel in pack.panels where !panels.contains(where: { $0.query == panel.query }) {
+                var added = panel
+                added.id = UUID().uuidString
+                copy.panels.append(added)
+            }
+        }
+        return copy
+    }
 
     /// Adds `panel`, or replaces the one with its id.
     public func saving(_ panel: PromPanel) -> MetricsConfig {

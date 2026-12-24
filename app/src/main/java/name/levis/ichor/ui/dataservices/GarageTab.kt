@@ -144,6 +144,14 @@ private data class RoleRemoval(val instance: GarageInstance, val node: GarageNod
 /** "160,739", or "—" for a count Garage did not give (-1). */
 private fun count(value: Long): String = if (value >= 0) "%,d".format(value) else "—"
 
+/** A cluster-wide counter: "Unknown" when it could not be read, "≥ 12" when it misses a node or a queue. */
+@Composable
+private fun total(value: Long, partial: Boolean): String = when {
+    value < 0 -> stringResource(R.string.garage_status_unknown)
+    partial -> "≥ " + count(value)
+    else -> count(value)
+}
+
 @Composable
 private fun InstanceCard(
     inst: GarageInstance,
@@ -167,7 +175,7 @@ private fun InstanceCard(
         InstanceTiles(inst)
         if (failing) {
             Text(
-                stringResource(R.string.garage_resync_failing, count(inst.resyncQueue), count(inst.resyncErrors)),
+                stringResource(R.string.garage_resync_failing, total(inst.resyncQueue, inst.resyncQueuePartial), total(inst.resyncErrors, inst.resyncErrorsPartial)),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.bad,
             )
@@ -178,9 +186,9 @@ private fun InstanceCard(
         }
         if (details) {
             Column {
-                if (inst.resyncQueue >= 0) InfoRow(stringResource(R.string.garage_resync_queue), count(inst.resyncQueue))
-                if (inst.resyncErrors >= 0) InfoRow(stringResource(R.string.garage_resync_errors), count(inst.resyncErrors))
-                if (inst.tableSyncQueue >= 0) InfoRow(stringResource(R.string.garage_table_queue), count(inst.tableSyncQueue))
+                InfoRow(stringResource(R.string.garage_resync_queue), total(inst.resyncQueue, inst.resyncQueuePartial))
+                InfoRow(stringResource(R.string.garage_resync_errors), total(inst.resyncErrors, inst.resyncErrorsPartial))
+                InfoRow(stringResource(R.string.garage_table_queue), total(inst.tableSyncQueue, inst.tableSyncQueuePartial))
                 InfoRow(stringResource(R.string.garage_pods), stringResource(R.string.pods_ready_count, inst.podsReady, inst.pods))
                 if (inst.pod.isNotEmpty()) GaragePodRow(inst)
                 if (inst.version.isNotEmpty()) InfoRow(stringResource(R.string.garage_version), inst.version, mono = true)

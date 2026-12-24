@@ -356,6 +356,12 @@ private struct InstanceSection: View {
     /// Actions run Garage's CLI in a ready pod, which only a full (cli-json) reading names.
     private var actionable: Bool { instance.detailed && !instance.pod.isEmpty }
 
+    /// A cluster-wide counter: "Unknown" when it could not be read, "≥ 12" when it misses a node or a queue.
+    private func total(_ value: Int64, _ partial: Bool) -> String {
+        guard value >= 0 else { return String(localized: "Unknown") }
+        return (partial ? "≥ " : "") + value.formatted()
+    }
+
     var body: some View {
         Section {
             if !instance.detailed {
@@ -385,10 +391,12 @@ private struct InstanceSection: View {
                 }
             }
             if instance.resyncErrors > 0 {
+                let queue = total(instance.resyncQueue, instance.resyncQueuePartial)
+                let failing = total(instance.resyncErrors, instance.resyncErrorsPartial)
                 Text(
                     verbatim: String(
                         localized:
-                            "Resync queue \(max(0, instance.resyncQueue).formatted()) · failing \(instance.resyncErrors.formatted())"
+                            "Resync queue \(queue) · failing \(failing)"
                     )
                 )
                 .font(.callout)
@@ -405,16 +413,13 @@ private struct InstanceSection: View {
                     LabeledContent("Fully replicated", value: "\(instance.partitionsAllOk)/\(instance.partitions)")
                     LabeledContent("Write quorum", value: "\(instance.partitionsQuorum)/\(instance.partitions)")
                 }
-                if instance.resyncQueue >= 0 { LabeledContent("Resync queue", value: instance.resyncQueue.formatted()) }
-                if instance.resyncErrors >= 0 {
-                    LabeledContent("Blocks failing to resync") {
-                        Text(verbatim: instance.resyncErrors.formatted()).foregroundStyle(
-                            instance.resyncErrors > 0 ? Color.statusBad : Color.secondary)
-                    }
+                LabeledContent("Resync queue", value: total(instance.resyncQueue, instance.resyncQueuePartial))
+                LabeledContent("Blocks failing to resync") {
+                    Text(verbatim: total(instance.resyncErrors, instance.resyncErrorsPartial)).foregroundStyle(
+                        instance.resyncErrors > 0 ? Color.statusBad : Color.secondary)
                 }
-                if instance.tableSyncQueue >= 0 {
-                    LabeledContent("Metadata sync queue", value: instance.tableSyncQueue.formatted())
-                }
+                LabeledContent(
+                    "Metadata sync queue", value: total(instance.tableSyncQueue, instance.tableSyncQueuePartial))
                 LabeledContent("Pods", value: String(localized: "\(instance.podsReady)/\(instance.pods) ready"))
                 // The pod Garage's CLI ran in: opens its pod sheet.
                 if !instance.pod.isEmpty {

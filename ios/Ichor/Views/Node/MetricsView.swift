@@ -223,7 +223,7 @@ struct MetricsView: View {
         presets = (try? await TalosClient.promPresets()) ?? []
         results = [:]
         loaded = true
-        if config.source == nil { await discover(autoSelect: true) }
+        if config.source == nil { await discover(autoSelect: true) } else { await detectPacks() }
     }
 
     private func discover(autoSelect: Bool) async {
@@ -253,10 +253,25 @@ struct MetricsView: View {
             }
             results = [:]
             save(next)
+            Task { await detectPacks() }
             return nil
         } catch {
             return error.localizedDescription
         }
+    }
+
+    /// Adds the panels of the applications the source has metrics for (Garage sync), once each, and
+    /// offers them as presets. Silent on failure: the panels already say when the source does not
+    /// answer, and the next opening asks again.
+    private func detectPacks() async {
+        let cluster = fingerprint
+        guard let client = model.client, let source = config.source,
+            let packs = try? await client.promDetectPacks(source), config.source == source, cluster == fingerprint
+        else { return }
+        let offered = packs.flatMap(\.panels)
+        presets = presets.filter { preset in !offered.contains { $0.id == preset.id } } + offered
+        let updated = config.adding(packs)
+        if updated != config { save(updated) }
     }
 
     private func test(_ source: PromSource) async -> String? {

@@ -27,9 +27,9 @@ const (
 )
 
 // garageCommands are the only commands the app runs in a Garage container: read-only
-// admin API calls through the CLI, which uses the node's own RPC secret (no admin token).
+// calls through the CLI, which uses the node's own RPC secret (no admin token).
 // The image is a static binary on scratch: no shell, absolute path.
-var garageCommands = struct{ health, status, stats, tranquility []string }{
+var garageCommands = struct{ health, status, stats, tranquility, statsText []string }{
 	health: []string{"/garage", "json-api", "GetClusterHealth"},
 	status: []string{"/garage", "json-api", "GetClusterStatus"},
 	// Node-scoped endpoints take a {node, body} envelope, as garageCall sends it; "*" asks
@@ -37,6 +37,8 @@ var garageCommands = struct{ health, status, stats, tranquility []string }{
 	stats: []string{"/garage", "json-api", "GetNodeStatistics", `{"node":"*","body":null}`},
 	// How hard each node's block resync works: 0 is full speed, Garage's default is 2.
 	tranquility: []string{"/garage", "json-api", "GetWorkerVariable", `{"node":"*","body":{"variable":"` + garageTranquilityVar + `"}}`},
+	// The queues of every node as text, on the releases without json-api (before v2).
+	statsText: []string{"/garage", "stats", "-a"},
 }
 
 // garageTranquilityVar is the worker variable that throttles block resync.
@@ -58,27 +60,31 @@ type garageStatus struct {
 }
 
 type garageInstance struct {
-	Namespace        string       `json:"namespace"`
-	Name             string       `json:"name"` // the pods' app.kubernetes.io/name (or controller)
-	Pod              string       `json:"pod"`  // where the CLI ran
-	Pods             int          `json:"pods"`
-	PodsReady        int          `json:"podsReady"`
-	Version          string       `json:"version"`
-	Status           string       `json:"status"` // healthy|degraded|unavailable|unknown
-	Message          string       `json:"message"`
-	ConnectedNodes   int          `json:"connectedNodes"`
-	KnownNodes       int          `json:"knownNodes"`
-	StorageNodes     int          `json:"storageNodes"`
-	StorageNodesUp   int          `json:"storageNodesUp"`
-	Partitions       int          `json:"partitions"`
-	PartitionsQuorum int          `json:"partitionsQuorum"`
-	PartitionsAllOk  int          `json:"partitionsAllOk"`
-	ResyncQueue      int64        `json:"resyncQueue"`    // -1 when unknown
-	ResyncErrors     int64        `json:"resyncErrors"`   // -1 when unknown
-	TableSyncQueue   int64        `json:"tableSyncQueue"` // -1 when unknown
-	LayoutVersion    int64        `json:"layoutVersion"`
-	Nodes            []garageNode `json:"nodes"`
-	Source           string       `json:"source"`
+	Namespace        string `json:"namespace"`
+	Name             string `json:"name"` // the pods' app.kubernetes.io/name (or controller)
+	Pod              string `json:"pod"`  // where the CLI ran
+	Pods             int    `json:"pods"`
+	PodsReady        int    `json:"podsReady"`
+	Version          string `json:"version"`
+	Status           string `json:"status"` // healthy|degraded|unavailable|unknown
+	Message          string `json:"message"`
+	ConnectedNodes   int    `json:"connectedNodes"`
+	KnownNodes       int    `json:"knownNodes"`
+	StorageNodes     int    `json:"storageNodes"`
+	StorageNodesUp   int    `json:"storageNodesUp"`
+	Partitions       int    `json:"partitions"`
+	PartitionsQuorum int    `json:"partitionsQuorum"`
+	PartitionsAllOk  int    `json:"partitionsAllOk"`
+	ResyncQueue      int64  `json:"resyncQueue"`    // -1 when unknown
+	ResyncErrors     int64  `json:"resyncErrors"`   // -1 when unknown
+	TableSyncQueue   int64  `json:"tableSyncQueue"` // -1 when unknown
+	// The counter above misses a node or a queue: it is a lower bound.
+	ResyncQueuePartial    bool         `json:"resyncQueuePartial"`
+	ResyncErrorsPartial   bool         `json:"resyncErrorsPartial"`
+	TableSyncQueuePartial bool         `json:"tableSyncQueuePartial"`
+	LayoutVersion         int64        `json:"layoutVersion"`
+	Nodes                 []garageNode `json:"nodes"`
+	Source                string       `json:"source"`
 }
 
 type garageNode struct {
@@ -241,6 +247,7 @@ func readGarageInstance(ctx context.Context, run execFunc, g garageGroup, fallba
 		inst.Status, inst.Message = fallback(ctx)
 		inst.Message = strings.TrimSpace(inst.Message + " (garage json-api: " + healthErr.Error() + ")")
 		inst.Source = garageSourceHealth
+		readGarageStatsText(ctx, run, t, &inst)
 
 		return inst
 	}
@@ -256,9 +263,12 @@ func readGarageInstance(ctx context.Context, run execFunc, g garageGroup, fallba
 		applyGarageStatus(&inst, status, g.pods)
 	}
 
-	if statsErr == nil {
-		applyGarageStats(&inst, stats)
+	if statsErr != nil {
+		stats = garageMulti[garageNodeStats]{}
 	}
+
+	// Even without statistics: the status may carry the resync queues.
+	applyGarageStats(&inst, stats)
 
 	if varsErr == nil {
 		applyGarageTranquility(&inst, vars.Success)
@@ -278,8 +288,8 @@ func applyGarageHealth(inst *garageInstance, data []byte) error {
 		StorageNodesUp   *int   `json:"storageNodesUp"`
 		StorageNodesOk   *int   `json:"storageNodesOk"` // before v2.3
 		Partitions       int    `json:"partitions"`
-		PartitionsQuorum int    `json:"partitionsQuorum"`
-		PartitionsAllOk  int    `json:"partitionsAllOk"`
+		PartitionsQuorum *int   `json:"partitionsQuorum"`
+		PartitionsAllOk  *int   `json:"partitionsAllOk"`
 	}
 
 	if err := json.Unmarshal(data, &h); err != nil || h.Status == "" {
@@ -287,14 +297,18 @@ func applyGarageHealth(inst *garageInstance, data []byte) error {
 	}
 
 	inst.Status = h.Status
-	inst.KnownNodes, inst.ConnectedNodes, inst.StorageNodes = h.KnownNodes, h.ConnectedNodes, h.StorageNodes
-	inst.Partitions, inst.PartitionsQuorum, inst.PartitionsAllOk = h.Partitions, h.PartitionsQuorum, h.PartitionsAllOk
+	inst.KnownNodes, inst.ConnectedNodes = h.KnownNodes, h.ConnectedNodes
+
+	// A count that is absent is left out with its total: 0 of 256 would be a false alarm.
+	if h.PartitionsQuorum != nil && h.PartitionsAllOk != nil {
+		inst.Partitions, inst.PartitionsQuorum, inst.PartitionsAllOk = h.Partitions, *h.PartitionsQuorum, *h.PartitionsAllOk
+	}
 
 	switch {
 	case h.StorageNodesUp != nil:
-		inst.StorageNodesUp = *h.StorageNodesUp
+		inst.StorageNodes, inst.StorageNodesUp = h.StorageNodes, *h.StorageNodesUp
 	case h.StorageNodesOk != nil:
-		inst.StorageNodesUp = *h.StorageNodesOk
+		inst.StorageNodes, inst.StorageNodesUp = h.StorageNodes, *h.StorageNodesOk
 	}
 
 	return nil
@@ -316,7 +330,7 @@ func applyGarageStatus(inst *garageInstance, data []byte, pods []dsPod) {
 	for _, n := range st.Nodes {
 		node := garageNode{
 			ID: n.ID, Hostname: n.Hostname, KubeNode: nodeOfPod[n.Hostname], Up: n.IsUp, Draining: n.Draining,
-			LastSeenSecs: -1, Tags: []string{}, ResyncQueue: -1, ResyncErrors: -1, TableSyncQueue: -1, Tranquility: -1,
+			LastSeenSecs: -1, Tags: []string{}, ResyncQueue: garageCount(n.ResyncQueueLen), ResyncErrors: -1, TableSyncQueue: -1, Tranquility: -1,
 		}
 
 		if n.LastSeenSecsAgo != nil && !n.IsUp {
@@ -352,41 +366,6 @@ func applyGarageStatus(inst *garageInstance, data []byte, pods []dsPod) {
 
 		return strings.Compare(a.Zone+"/"+a.Hostname, b.Zone+"/"+b.Hostname)
 	})
-}
-
-func applyGarageStats(inst *garageInstance, stats garageMulti[garageNodeStats]) {
-	if len(stats.Success) == 0 && len(stats.Error) == 0 {
-		return
-	}
-
-	inst.ResyncQueue, inst.ResyncErrors, inst.TableSyncQueue = 0, 0, 0
-
-	byID := map[string]int{}
-	for i, n := range inst.Nodes {
-		byID[n.ID] = i
-	}
-
-	for id, s := range stats.Success {
-		var tables int64
-		for _, t := range s.TableStats {
-			tables += t.InsertQueueLen + t.MerkleQueueLen + t.GcQueueLen
-		}
-
-		b := s.BlockManagerStats
-		inst.ResyncQueue += b.ResyncQueueLen
-		inst.ResyncErrors += b.ResyncErrors
-		inst.TableSyncQueue += tables
-
-		if i, ok := byID[id]; ok {
-			inst.Nodes[i].ResyncQueue, inst.Nodes[i].ResyncErrors, inst.Nodes[i].TableSyncQueue = b.ResyncQueueLen, b.ResyncErrors, tables
-		}
-	}
-
-	for id, msg := range stats.Error {
-		if i, ok := byID[id]; ok {
-			inst.Nodes[i].StatsError = msg
-		}
-	}
 }
 
 // applyGarageTranquility reads GetWorkerVariable's success: {nodeId: {variable: value}}.

@@ -81,4 +81,16 @@ class PromTest {
         assertEquals("-12.5", compact(-12.5))
         assertEquals("100/s", formatMetric(100.0, "persec"))
     }
+
+    @Test fun packsAreAddedOnce() {
+        val pack = PromPack("garage", listOf(PromPanel(id = "garage-resync-queue", title = "Q", query = "q")))
+        val added = MetricsConfig(panels = listOf(PromPanel("a", "A", "up"))).adding(listOf(pack)) { "new" }
+        assertEquals(listOf("a", "new"), added.panels.map { it.id })
+        // Deleted by the user: stays deleted, also once stored and read back.
+        val deleted = added.copy(panels = added.panels.dropLast(1))
+        val stored = TalosJson.decodeFromString(MetricsConfig.serializer(), TalosJson.encodeToString(MetricsConfig.serializer(), deleted))
+        assertEquals(deleted, stored.adding(listOf(pack)) { "again" })
+        // A setup saved before the packs existed.
+        assertEquals(1, TalosJson.decodeFromString(MetricsConfig.serializer(), """{"panels":[]}""").adding(listOf(pack)) { "new" }.panels.size)
+    }
 }
