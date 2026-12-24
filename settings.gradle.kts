@@ -1,6 +1,9 @@
 pluginManagement {
     repositories {
         google()
+        // Google's mirror of Maven Central first: Central answers CI's shared addresses with 429
+        // (Too Many Requests), which fails the build. What the mirror lacks comes from Central.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
         gradlePluginPortal()
     }
@@ -10,6 +13,9 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        // Google's mirror of Maven Central first: Central answers CI's shared addresses with 429
+        // (Too Many Requests), which fails the build. What the mirror lacks comes from Central.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
     }
 }

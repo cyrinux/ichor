@@ -1,7 +1,8 @@
 name: Release
 
-# One release per tag, created once with every file: the Android and iOS builds used to
-# create it concurrently and could replace each other's release.
+# One release per tag, created once, by the publish job, with the Android files: the Android and
+# iOS builds used to create it concurrently and could replace each other's release. iOS is not
+# shipped yet, so it holds nothing up: its IPA is added to the release if and when it is built.
 on:
   push:
     tags: ["v*"]
@@ -167,7 +168,7 @@ jobs:
             release_status:"$RELEASE_STATUS"
 
   publish:
-    needs: [android, ios]
+    needs: [android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -179,9 +180,8 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: "*-release"
+          name: android-release
           path: dist
-          merge-multiple: true
 
       - name: List files
         run: ls -l dist
@@ -197,6 +197,25 @@ jobs:
         run: |
           scripts/discord-notes.py --markdown >"$RUNNER_TEMP/notes.md"
           gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+
+  # The unsigned IPA joins the release, draft or already public. A macOS runner that never comes
+  # skips this job and fails the run, not the release; "Re-run failed jobs" adds the IPA later.
+  publish-ios:
+    needs: [ios, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-release
+          path: dist
+
+      - name: Add the IPA to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
 
   # Rebuilds the drafted arm64 APK from the tag (unsigned, in the same Nix shell and with
   # the same Gradle heap as android.yml's release job) and compares it with the one just
