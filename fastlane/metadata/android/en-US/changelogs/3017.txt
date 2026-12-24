@@ -1,0 +1,5 @@
+• Set a custom resync speed on a Garage node (#1071)
+• More app icon colours, in every build (#1070)
+• Garage sync panels when the metrics source has them
+• Let the newest backup outcome decide (#1069)
+• Never show an unread sync counter as 0
