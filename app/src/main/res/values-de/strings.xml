@@ -2457,6 +2457,11 @@
     <string name="garage_tranquility_full_text">Garage pausiert auf diesem Knoten nicht mehr zwischen Blöcken (Ruhe 0): Fehlende Kopien sind schneller wieder da, aber die Neusynchronisierung belastet Festplatte und Netzwerk deutlich stärker, was S3-Anfragen verlangsamen kann. Stelle den Standardwert wieder ein, sobald die Warteschlange leer ist.</string>
     <string name="garage_tranquility_default_title">Standardgeschwindigkeit auf %1$s?</string>
     <string name="garage_tranquility_default_text">Garage pausiert wieder zwischen Blöcken (Ruhe 2, der Standard): Die Neusynchronisierung dauert länger und lässt Festplatte und Netzwerk den S3-Anfragen.</string>
+    <string name="garage_tranquility_set_custom">Eigene Resync-Geschwindigkeit…</string>
+    <string name="garage_tranquility_custom_title">Resync-Geschwindigkeit von %1$s</string>
+    <string name="garage_tranquility_custom_text">Wie lange Garage zwischen Blöcken pausiert: 0 ist volle Geschwindigkeit, 2 der Standard. Ein höherer Wert synchronisiert langsamer und lässt mehr Festplatten- und Netzwerk-I/O den S3-Anfragen.</string>
+    <string name="garage_tranquility_custom_label">Ruhe (0 bis %1$d)</string>
+    <string name="garage_tranquility_value">Resync-Ruhe %1$d</string>
     <string name="garage_tranquility_confirm">Anwenden</string>
     <string name="garage_tranquility_done">Neusynchronisierungs-Ruhe von %1$s auf %2$d gesetzt</string>
     <string name="garage_tranquility_failed">Geschwindigkeit der Neusynchronisierung von %1$s nicht geändert: %2$s</string>

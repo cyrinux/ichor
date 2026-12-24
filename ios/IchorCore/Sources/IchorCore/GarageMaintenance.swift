@@ -4,6 +4,16 @@ import Foundation
 public enum GarageTranquility {
     public static let fullSpeed: Int64 = 0
     public static let standard: Int64 = 2
+    /// The most the core accepts (garageTranquilityMax).
+    public static let max: Int64 = 100
+
+    /// The tranquility typed as `text`, or nil when it is not a whole number the core accepts.
+    public static func parse(_ text: String) -> Int64? {
+        guard let value = Int64(text.trimmingCharacters(in: .whitespaces)), (fullSpeed...max).contains(value) else {
+            return nil
+        }
+        return value
+    }
 }
 
 /// What the blocks failing to resync in a Garage cluster are (KubeGarageBlockErrors): the

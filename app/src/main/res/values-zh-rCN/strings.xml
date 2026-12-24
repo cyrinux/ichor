@@ -2386,6 +2386,11 @@
     <string name="garage_tranquility_full_text">Garage 在此节点上将不再在块之间暂停（tranquility 0）：缺失的副本会更快恢复，但重新同步会占用更多磁盘和网络 IO，可能拖慢 S3 请求。重新同步队列清空后请恢复默认值。</string>
     <string name="garage_tranquility_default_title">在 %1$s 上使用默认重新同步速度？</string>
     <string name="garage_tranquility_default_text">Garage 将再次在块之间暂停（tranquility 2，其默认值）：重新同步耗时更长，但会把磁盘和网络 IO 留给 S3 请求。</string>
+    <string name="garage_tranquility_set_custom">自定义重新同步速度…</string>
+    <string name="garage_tranquility_custom_title">%1$s 的重新同步速度</string>
+    <string name="garage_tranquility_custom_text">Garage 在块之间暂停的时长：0 为全速，2 为默认值。值越大，重新同步越慢，留给 S3 请求的磁盘和网络 IO 越多。</string>
+    <string name="garage_tranquility_custom_label">Tranquility（0 到 %1$d）</string>
+    <string name="garage_tranquility_value">重新同步 tranquility %1$d</string>
     <string name="garage_tranquility_confirm">应用</string>
     <string name="garage_tranquility_done">%1$s 的重新同步 tranquility 已设为 %2$d</string>
     <string name="garage_tranquility_failed">无法更改 %1$s 的重新同步速度：%2$s</string>

@@ -2386,6 +2386,11 @@
     <string name="garage_tranquility_full_text">このノードで Garage はブロック間の待機をやめます（tranquility 0）。欠けているコピーは早く戻りますが、再同期でディスクとネットワークの I/O が大幅に増え、S3 リクエストが遅くなる場合があります。再同期キューが空になったらデフォルトに戻してください。</string>
     <string name="garage_tranquility_default_title">%1$s の再同期速度をデフォルトに戻しますか？</string>
     <string name="garage_tranquility_default_text">Garage は再びブロック間で待機します（tranquility 2、デフォルト）。再同期に時間がかかりますが、ディスクとネットワークの I/O を S3 リクエストに譲ります。</string>
+    <string name="garage_tranquility_set_custom">再同期速度を指定…</string>
+    <string name="garage_tranquility_custom_title">%1$s の再同期速度</string>
+    <string name="garage_tranquility_custom_text">Garage がブロック間で待機する長さです。0 は最大速度、2 はデフォルトです。値を大きくすると再同期は遅くなり、より多くのディスクとネットワークの I/O を S3 リクエストに譲ります。</string>
+    <string name="garage_tranquility_custom_label">Tranquility（0～%1$d）</string>
+    <string name="garage_tranquility_value">再同期 tranquility %1$d</string>
     <string name="garage_tranquility_confirm">適用</string>
     <string name="garage_tranquility_done">%1$s の再同期 tranquility を %2$d に設定しました</string>
     <string name="garage_tranquility_failed">%1$s の再同期速度を変更できませんでした：%2$s</string>

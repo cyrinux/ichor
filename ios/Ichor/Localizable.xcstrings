@@ -148254,6 +148254,76 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Скорость ресинхронизации по умолчанию" } }
       }
     },
+    "Custom resync speed…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vitesse de resynchro personnalisée…" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Velocidad de resincronización personalizada…" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Власна швидкість ресинхронізації…" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Eigene Resync-Geschwindigkeit…" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Velocità di risincronizzazione personalizzata…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自定义重新同步速度…" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "再同期速度を指定…" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Velocidade de ressincronização personalizada…" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Своя скорость ресинхронизации…" } }
+      }
+    },
+    "Resync speed of %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vitesse de resynchro de %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Velocidad de resincronización de %@" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Швидкість ресинхронізації %@" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Resync-Geschwindigkeit von %@" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Velocità di risincronizzazione di %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 的重新同步速度" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ の再同期速度" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Velocidade de ressincronização de %@" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Скорость ресинхронизации %@" } }
+      }
+    },
+    "How long Garage pauses between blocks: 0 is full speed, 2 is its default. A higher value resyncs more slowly and leaves more disk and network IO to S3 requests." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Durée des pauses de Garage entre les blocs : 0 pour la pleine vitesse, 2 par défaut. Une valeur plus élevée ralentit la resynchro et laisse plus de disque et de réseau aux requêtes S3." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cuánto tiempo hace pausa Garage entre bloques: 0 es a toda velocidad, 2 es su valor por defecto. Un valor más alto resincroniza más despacio y deja más disco y red a las peticiones S3." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Наскільки довгі паузи Garage робить між блоками: 0 — повна швидкість, 2 — типове значення. Більше значення сповільнює ресинхронізацію й залишає більше ресурсів диска та мережі запитам S3." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Wie lange Garage zwischen Blöcken pausiert: 0 ist volle Geschwindigkeit, 2 der Standard. Ein höherer Wert synchronisiert langsamer und lässt mehr Festplatten- und Netzwerk-I/O den S3-Anfragen." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Quanto dura la pausa di Garage tra i blocchi: 0 è la piena velocità, 2 il valore predefinito. Un valore più alto risincronizza più lentamente e lascia più disco e rete alle richieste S3." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Garage 在块之间暂停的时长：0 为全速，2 为默认值。值越大，重新同步越慢，留给 S3 请求的磁盘和网络 IO 越多。" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Garage がブロック間で待機する長さです。0 は最大速度、2 はデフォルトです。値を大きくすると再同期は遅くなり、より多くのディスクとネットワークの I/O を S3 リクエストに譲ります。" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Quanto tempo o Garage pausa entre os blocos: 0 é a velocidade máxima, 2 é o padrão dele. Um valor maior ressincroniza mais devagar e deixa mais E/S de disco e de rede para as requisições S3." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Насколько длинные паузы Garage делает между блоками: 0 — полная скорость, 2 — значение по умолчанию. Большее значение замедляет ресинхронизацию и оставляет больше ресурсов диска и сети запросам S3." } }
+      }
+    },
+    "Tranquility (0 to %lld)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tranquillité (0 à %lld)" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tranquilidad (de 0 a %lld)" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Спокій (від 0 до %lld)" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ruhe (0 bis %lld)" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Tranquillità (da 0 a %lld)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Tranquility（0 到 %lld）" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Tranquility（0～%lld）" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Tranquility (0 a %lld)" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Tranquility (от 0 до %lld)" } }
+      }
+    },
+    "Resync tranquility of %@ set to %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tranquillité de resynchro de %@ réglée à %lld" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tranquilidad de resincronización de %@ fijada en %lld" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Спокій ресинхронізації %@ встановлено на %lld" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Resync-Ruhe von %@ auf %lld gesetzt" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Tranquillità di risincronizzazione di %@ impostata a %lld" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 的重新同步 tranquility 已设为 %lld" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ の再同期 tranquility を %lld に設定しました" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Tranquility de ressincronização de %@ definido como %lld" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Tranquility ресинхронизации для %@ установлен в %lld" } }
+      }
+    },
     "The node resyncs missing blocks without pausing between them: faster recovery, but more disk and network IO while it catches up." : {
       "extractionState" : "manual",
       "localizations" : {

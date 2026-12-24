@@ -1,10 +1,25 @@
 package name.levis.ichor.ui.dataservices
 
 import android.content.Context
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -17,15 +32,19 @@ import kotlinx.coroutines.launch
 import name.levis.ichor.R
 import name.levis.ichor.data.DataServicesRepository
 import name.levis.ichor.model.GARAGE_TRANQUILITY_FULL
+import name.levis.ichor.model.GARAGE_TRANQUILITY_MAX
 import name.levis.ichor.model.GarageBlockReport
 import name.levis.ichor.model.GarageInstance
 import name.levis.ichor.model.GarageNode
 import name.levis.ichor.model.GarageRepairOutcome
 import name.levis.ichor.model.GarageRepairResult
+import name.levis.ichor.model.parseGarageTranquility
 import name.levis.ichor.ui.KeyedActions
 import name.levis.ichor.ui.UiText
 import name.levis.ichor.ui.components.ConfirmDialog
 import name.levis.ichor.ui.components.ResultToasts
+import name.levis.ichor.ui.design.IchorAlertDialog
+import name.levis.ichor.ui.design.IchorTextButton
 import name.levis.ichor.ui.theme.LocalStatusColors
 import name.levis.ichor.ui.uiText
 
@@ -192,5 +211,36 @@ fun TranquilityConfirmDialog(node: GarageNode, value: Long, onConfirm: () -> Uni
         onConfirm = onConfirm,
         onDismiss = onDismiss,
         confirmColor = if (full) LocalStatusColors.current.warn else Color.Unspecified,
+    )
+}
+
+/** Asks for [node]'s tranquility, from its current one: Apply waits for a value the core accepts. */
+@Composable
+fun TranquilityInputDialog(node: GarageNode, onConfirm: (Long) -> Unit, onDismiss: () -> Unit) {
+    var input by rememberSaveable(node.id) { mutableStateOf(node.tranquility.toString()) }
+    val value = parseGarageTranquility(input)
+    IchorAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.garage_tranquility_custom_title, node.label)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.garage_tranquility_custom_text), style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { input = it.filter(Char::isDigit).take(3) },
+                    label = { Text(stringResource(R.string.garage_tranquility_custom_label, GARAGE_TRANQUILITY_MAX)) },
+                    isError = input.isNotEmpty() && value == null,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            IchorTextButton(onClick = { value?.let(onConfirm) }, enabled = value != null) {
+                Text(stringResource(R.string.garage_tranquility_confirm))
+            }
+        },
+        dismissButton = { IchorTextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
 }

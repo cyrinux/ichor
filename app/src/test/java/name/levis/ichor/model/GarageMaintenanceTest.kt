@@ -86,4 +86,12 @@ class GarageMaintenanceTest {
         assertEquals(-1L, TalosJson.decodeFromString(GarageNode.serializer(), """{"id":"aa"}""").tranquility)
         assertEquals(0L, TalosJson.decodeFromString(GarageNode.serializer(), """{"id":"aa","tranquility":0}""").tranquility)
     }
+
+    @Test
+    fun typedTranquilityStaysInTheCoresRange() {
+        assertEquals(0L, parseGarageTranquility("0"))
+        assertEquals(10L, parseGarageTranquility(" 10 "))
+        assertEquals(100L, parseGarageTranquility("100"))
+        listOf("", "101", "-1", "2.5", "fast").forEach { assertEquals(it, null, parseGarageTranquility(it)) }
+    }
 }
