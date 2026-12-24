@@ -58,6 +58,20 @@ final class PromTests: XCTestCase {
         XCTAssertEqual(config.saving(PromPanel(id: "c")).panels.count, 3)
     }
 
+    func testPacksAreAddedOnce() throws {
+        let pack = PromPack(id: "garage", panels: [PromPanel(id: "garage-resync-queue", title: "Q", query: "q")])
+        var config = MetricsConfig(panels: [PromPanel(id: "a", query: "up")]).adding([pack])
+        XCTAssertEqual(config.panels.map(\.query), ["up", "q"])
+        XCTAssertNotEqual(config.panels[1].id, "garage-resync-queue")
+        // Deleted by the user: stays deleted, also once stored and read back.
+        config.panels.removeLast()
+        config = try JSONDecoder().decode(MetricsConfig.self, from: JSONEncoder().encode(config))
+        XCTAssertEqual(config.adding([pack]), config)
+        // A setup saved before the packs existed.
+        let old = try JSONDecoder().decode(MetricsConfig.self, from: Data(#"{"panels":[]}"#.utf8))
+        XCTAssertEqual(old.adding([pack]).panels.count, 1)
+    }
+
     func testValuesFormatByUnit() {
         XCTAssertEqual(formatMetric(42.123, unit: "percent"), "42.1%")
         XCTAssertEqual(formatMetric(1.5 * 1024 * 1024 * 1024, unit: "bytes"), "1.5 GiB")

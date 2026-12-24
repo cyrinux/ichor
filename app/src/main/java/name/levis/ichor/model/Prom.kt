@@ -115,7 +115,22 @@ data class PanelSuggestion(
 data class MetricsConfig(
     val source: PromSource? = null,
     val panels: List<PromPanel> = emptyList(),
-)
+    /** The [PromPack]s already added: a panel deleted since is not brought back. */
+    val packs: List<String> = emptyList(),
+) {
+    /** With the panels of the [detected] packs it never had, each under a [newId]. */
+    fun adding(detected: List<PromPack>, newId: () -> String): MetricsConfig {
+        val new = detected.filter { it.id !in packs }
+        return copy(
+            panels = panels + new.flatMap { it.panels }.filter { p -> panels.none { it.query == p.query } }.map { it.copy(id = newId()) },
+            packs = packs + new.map { it.id },
+        )
+    }
+}
+
+/** The panels of an application (Garage) whose metrics the source has. */
+@Serializable
+data class PromPack(val id: String = "", val panels: List<PromPanel> = emptyList())
 
 private val LEGEND_LABEL = Regex("""\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}""")
 

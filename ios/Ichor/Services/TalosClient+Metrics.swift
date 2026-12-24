@@ -48,6 +48,15 @@ extension TalosClient {
         }
     }
 
+    /// The application panels (Garage sync) that `source` has metrics for.
+    func promDetectPacks(_ source: PromSource) async throws -> [PromPack] {
+        let sourceJSON = try Self.encode(source)
+        return try await Self.json {
+            [config = self.kubeConfig, context = self.kubeContext, kubeServer = self.kubeAPIServer] in
+            IchorgoPromDetectPacks(config, context, kubeServer, sourceJSON, $0)
+        }
+    }
+
     /// The built-in panels.
     static func promPresets() async throws -> [PromPanel] {
         try await json { IchorgoPromPresets($0) }

@@ -432,7 +432,8 @@ Part of the [Ichor documentation](../README.md#documentation).
   through Garage's own staging, a node added to the layout or its role changed or removed,
   previewed (partitions moved, usable capacity) and applied by typing the new version number,
   or reverted; the zone redundancy can be staged the same way. A layout the garage-operator
-  declares is shown read-only. Integrations are declarative plugins; see
+  declares is shown read-only. The sync counters are read whatever the Garage version; one the
+  cluster does not tell shows as unknown, one that misses a node as "≥". Integrations are declarative plugins; see
   [docs/plugins.md](plugins.md). On Android and iOS, each plugin the cluster runs gets its tile
   in the Data services card and its own tab, drawn from the tree the Go core renders; a plugin
   of another kind (workloads, networking, policies…) is a tool in that family of the Kubernetes
