@@ -274,7 +274,14 @@ func mapCNPGCluster(c cnpgClusterObject, interval time.Duration, stores map[stri
 	}
 
 	out.Archiving = cnpgArchiving(archiver, conditionStatus(st.Conditions, "ContinuousArchiving"))
-	out.LastBackup = cnpgLastBackup(out, conditionStatus(st.Conditions, "LastBackupSucceeded"), interval, now)
+
+	backup := kubeConditions(st.Conditions).get("LastBackupSucceeded")
+	if backup.Status == "True" {
+		// Only a completed backup turns it True: a success time even when no store records one.
+		out.LastSuccessAt = max(out.LastSuccessAt, unixMilli(backup.LastTransitionTime))
+	}
+
+	out.LastBackup = cnpgLastBackup(out, backup, interval, now)
 
 	// A hibernated cluster has no instance on purpose: idle, not down.
 	if c.Metadata.Annotations["cnpg.io/hibernation"] == "on" || conditionStatus(st.Conditions, "cnpg.io/hibernation") == "True" {
@@ -322,9 +329,15 @@ func cnpgArchiving(configured bool, condition string) string {
 	}
 }
 
-func cnpgLastBackup(c cnpgCluster, condition string, interval time.Duration, now time.Time) string {
+// cnpgLastBackup: the newest outcome wins, so a success clears the failures before it. The
+// LastBackupSucceeded condition only decides without a recorded time to compare: it is also
+// False (reason BackupStarted) while a backup runs, or for good when that run was interrupted.
+func cnpgLastBackup(c cnpgCluster, condition kubeCondition, interval time.Duration, now time.Time) string {
+	failed := condition.Status == "False" && condition.Reason != "BackupStarted"
+
 	switch {
-	case condition == "False", c.LastFailureAt > c.LastSuccessAt:
+	case c.LastFailureAt > c.LastSuccessAt,
+		failed && c.LastFailureAt == 0 && (c.LastSuccessAt == 0 || unixMilli(condition.LastTransitionTime) > c.LastSuccessAt):
 		return "failed"
 	case interval > 0 && (c.LastSuccessAt == 0 || now.Sub(time.UnixMilli(c.LastSuccessAt)) > interval*3/2):
 		return "stale"

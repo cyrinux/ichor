@@ -197,6 +197,43 @@ func TestCNPGBackupStaleAndInTree(t *testing.T) {
 	}
 }
 
+func TestCNPGLastBackupNewestWins(t *testing.T) {
+	const day = 24 * time.Hour
+
+	ago := func(d time.Duration) string { return fixtureNow.Add(-d).Format(time.RFC3339) }
+
+	cases := []struct {
+		name                             string
+		success, failure                 string
+		status, reason, transition, want string
+	}{
+		{"old failure, newer success", ago(day), ago(5 * day), "True", "LastBackupSucceeded", ago(day), "ok"},
+		{"failed condition older than the success", ago(day), ago(5 * day), "False", "LastBackupFailed", ago(5 * day), "ok"},
+		{"backup running", ago(6 * day), "", "False", "BackupStarted", ago(time.Hour), "ok"},
+		{"backup running after a failure", ago(6 * day), ago(day), "False", "BackupStarted", ago(time.Hour), "failed"},
+		{"first backup running", "", "", "False", "BackupStarted", ago(time.Hour), "stale"},
+		{"interrupted, nothing since", ago(12 * day), "", "False", "BackupStarted", ago(5 * day), "stale"},
+		{"newest failed", ago(6 * day), ago(day), "False", "LastBackupFailed", ago(day), "failed"},
+		{"failed, no time recorded", "", "", "False", "LastBackupFailed", "", "failed"},
+		{"failed, only the condition has a time", ago(6 * day), "", "False", "LastBackupFailed", ago(day), "failed"},
+		{"success only in the condition", "", ago(5 * day), "True", "LastBackupSucceeded", ago(day), "ok"},
+	}
+
+	weekly := []cnpgScheduledBackupObject{{}}
+	weekly[0].Spec.Cluster.Name, weekly[0].Spec.Schedule = "pg", "0 0 3 * * 0"
+
+	for _, tc := range cases {
+		var c cnpgClusterObject
+		c.Metadata.Name = "pg"
+		c.Status.LastSuccessfulBackup, c.Status.LastFailedBackup = tc.success, tc.failure
+		c.Status.Conditions = []kubeCondition{{Type: "LastBackupSucceeded", Status: tc.status, Reason: tc.reason, LastTransitionTime: tc.transition}}
+
+		if got := mapCNPG([]cnpgClusterObject{c}, weekly, nil, nil, fixtureNow).Clusters[0].LastBackup; got != tc.want {
+			t.Errorf("%s: got %s, want %s", tc.name, got, tc.want)
+		}
+	}
+}
+
 func TestCNPGSwitchoverAndFailover(t *testing.T) {
 	base := cnpgCluster{Instances: 3, ReadyInstances: 3, CurrentPrimary: "pg-1", TargetPrimary: "pg-2", Archiving: "ok", LastBackup: "ok"}
 
