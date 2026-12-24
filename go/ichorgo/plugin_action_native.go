@@ -13,7 +13,8 @@ import (
 
 // A plugin action with verb native (actions.<id>: {verb: native, run: native:<id>}) is run
 // by one of these Go functions instead of a request the plugin builds: a call no Kubernetes
-// verb can express (Ollama's API through the Service proxy). KubePluginAction keeps
+// verb can express (Ollama's API through the Service proxy), or one on another object than the
+// row's (the master pod of a Dragonfly instance). KubePluginAction keeps
 // everything else of an action: the demo refusal, the params checked against their
 // declaration, enabledWhen checked on the object as read now, the can-I row of its rbac, the
 // audit entry. Only built-in plugins run them: an imported plugin that declares one is
@@ -30,6 +31,8 @@ var pluginNativeActions = map[string]pluginNativeAction{
 	"ollama-load":   runOllamaLoad,
 	"ollama-unload": runOllamaUnload,
 	"ollama-delete": runOllamaDelete,
+	// Dragonfly: fail an instance over by deleting its master pod (plugin_dragonfly_actions.go).
+	"dragonfly-fail-over": runDragonflyFailOver,
 }
 
 // maxNativeTargetName caps a native action's target name: a model name, not a Kubernetes one.

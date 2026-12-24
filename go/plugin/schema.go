@@ -208,6 +208,11 @@ type Section struct {
 	Mono bool `yaml:"mono,omitempty" json:"mono,omitempty"`
 	// From is the data service (dataServices.<name>) or resource a table walks.
 	From string `yaml:"from,omitempty" json:"from,omitempty"`
+	// Where keeps the elements a table shows: $, fields and health are the candidate's, left
+	// is the card row's object.
+	Where Expr `yaml:"where,omitempty" json:"where,omitempty"`
+	// Sort orders a table's rows, as a card's sort.
+	Sort []string `yaml:"sort,omitempty" json:"sort,omitempty"`
 	// Columns are a table's columns.
 	Columns []Column `yaml:"columns,omitempty" json:"columns,omitempty"`
 }

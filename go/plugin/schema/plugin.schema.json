@@ -684,6 +684,13 @@
           "description": "Mono sets a text in a monospace font.",
           "type": "boolean"
         },
+        "sort": {
+          "description": "Sort orders a table's rows, as a card's sort.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "text": {
           "description": "Text is a text section's template, or a gauge's caption.",
           "type": [
@@ -718,6 +725,15 @@
         },
         "value": {
           "description": "Value is a gauge's value.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "where": {
+          "description": "Where keeps the elements a table shows: $, fields and health are the candidate's, left is the card row's object.",
           "type": [
             "string",
             "number",
