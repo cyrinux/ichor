@@ -6,10 +6,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -34,8 +35,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import name.levis.ichor.BuildConfig
 import name.levis.ichor.R
 import name.levis.ichor.TalosApp
 import name.levis.ichor.data.AppIcon
@@ -45,8 +48,8 @@ import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.design.IchorCard
 
 /**
- * Settings → Appearance → App icon (Play build, Ichor Plus perk): the four launcher icons. Not
- * subscribed, the alternates show a lock and open the Plus screen ([onPlus]).
+ * Settings → Appearance → App icon: the launcher icons this build offers. Not subscribed, the
+ * Ichor Plus ones (Play build only) show a lock and open the Plus screen ([onPlus]).
  */
 @Composable
 fun AppIconSetting(onPlus: () -> Unit) {
@@ -60,11 +63,11 @@ fun AppIconSetting(onPlus: () -> Unit) {
     IchorCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(stringResource(R.string.plus_icon_title), style = MaterialTheme.typography.titleMedium)
-            Row(
+            FlowRow(
                 Modifier.fillMaxWidth().padding(vertical = 12.dp).selectableGroup(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                AppIcon.entries.forEach { icon ->
+                AppIcon.offered(BuildConfig.PLUS).forEach { icon ->
                     val locked = icon.needsPlus && !entitled
                     IconChoice(icon, selected = icon == shown, locked = locked) {
                         if (locked) {
@@ -89,6 +92,8 @@ private fun IconChoice(icon: AppIcon, selected: Boolean, locked: Boolean, onClic
         Modifier
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .semantics { if (locked) stateDescription = lockedText }
+            // One width for every label, so that the rows line up.
+            .width(88.dp)
             .padding(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -107,6 +112,6 @@ private fun IconChoice(icon: AppIcon, selected: Boolean, locked: Boolean, onClic
                 )
             }
         }
-        Text(stringResource(icon.label), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+        Text(stringResource(icon.label), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
     }
 }

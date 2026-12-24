@@ -9,7 +9,6 @@ import androidx.compose.material3.RadioButton
 import name.levis.ichor.ui.design.IchorTextButton
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import name.levis.ichor.BuildConfig
 import name.levis.ichor.R
 import name.levis.ichor.i18n.AppLocale
 import androidx.compose.foundation.layout.Row
@@ -61,7 +60,7 @@ fun AppearanceSection(prefs: UiPreferences, onPlus: () -> Unit) {
             ) { Text(stringResource(option.label)) }
         }
     }
-    if (BuildConfig.PLUS) AppIconSetting(onPlus)
+    AppIconSetting(onPlus)
     UiStyleSetting(prefs)
     LanguageSetting(prefs)
     LiveClusterStatsSetting(prefs)

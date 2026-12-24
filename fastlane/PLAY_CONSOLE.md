@@ -113,13 +113,14 @@ never entitled.
 - **Entitlement:** checked on every app resume. A cancelled subscription stays on until its
   paid period ends (Play still returns it, also during a grace period). When Play cannot be
   asked, the last "subscribed" answer holds for 3 days.
-- **Perks:** alternate launcher icons (Settings → Appearance → App icon: Midnight, Ember and
-  Paper, the same artwork on another background) and a "Plus" badge beside the version in
+- **Perks:** the Midnight and Gold launcher icons (Settings → Appearance → App icon; the
+  other backgrounds of the same artwork are free in every build, the black default is the Play
+  build's and the open-source builds, green by default, offer neither Midnight nor Gold) and a "Plus" badge beside the version in
   About. No running cost. Each icon is an `activity-alias` of `MainActivity` (exactly one
   enabled). The switch happens when the app goes to the background (disabling the alias the
   app runs from would close it), and the launcher shortcuts are published again on the new
   alias. Once the subscription has ended, the next time the app goes to the background brings
-  the default icon back.
+  the default icon back if one of those two was chosen.
   The release that moved the launcher entry to an alias made an existing home-screen shortcut
   of the app disappear once, on every build: add the icon again from the app drawer.
   Second perk: the Wear OS app lists the critical alerts the phone posts again until
