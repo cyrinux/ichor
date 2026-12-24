@@ -63,7 +63,7 @@ struct TailscaleNetworkView: View {
                     ) { node in
                         ArgoNetDetails(
                             node: node, nodeRef: nil, pod: nil,
-                            openNode: { _ in }, delete: { _ in nil })
+                            openNode: { _ in }, delete: nil)
                     }
                     .listRowInsets(EdgeInsets())
                 } footer: {

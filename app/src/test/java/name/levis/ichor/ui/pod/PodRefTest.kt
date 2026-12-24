@@ -28,4 +28,21 @@ class PodRefTest {
     fun aNameWithAnotherSlashIsNoPod() {
         assertNull(podRef("shop/cart/extra"))
     }
+
+    @Test
+    fun aLogLineNamesItsPodWithItsNamespace() {
+        assertEquals("shop" to "cart-7d9f-x2k", logLinePod(mapOf("pod" to "cart-7d9f-x2k", "namespace" to "shop")))
+        assertEquals(
+            "shop" to "cart-7d9f-x2k",
+            logLinePod(mapOf("kubernetes_pod_name" to "cart-7d9f-x2k", "kubernetes_namespace_name" to "shop")),
+        )
+    }
+
+    @Test
+    fun aLogLineWithoutItsNamespaceNamesNoPod() {
+        assertNull(logLinePod(mapOf("pod" to "cart-7d9f-x2k")))
+        assertNull(logLinePod(mapOf("namespace" to "shop")))
+        assertNull(logLinePod(mapOf("pod" to "", "namespace" to "shop")))
+        assertNull(logLinePod(emptyMap()))
+    }
 }

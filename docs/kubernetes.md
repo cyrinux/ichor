@@ -109,11 +109,17 @@ on, the debug shell; a tap does what it did.
 A pod named on another screen (an Argo CD or Flux app, the network map, the Apps sheet,
 CloudNativePG and Garage instances, a volume's pods, the image scan report, a network policy's
 pods and a dropped flow's peer, a Kubernetes event about a pod, a checkup finding about a pod —
-crash loop, image pull, unschedulable, stuck starting, not ready, failed, OOM killed — …) opens
+crash loop, image pull, unschedulable, stuck starting, not ready, failed, OOM killed — the pods
+of a rollout in progress, the dead pods of Clean up dead pods, the pods of a drain plan or run,
+the pod chips of a workload's merged log, a log search hit's pod when its namespace label is
+there, the pod header of a node's Containers tab when the role may reach the API server, and a
+monitoring target that is down …) opens
 its pod sheet right there, over the screen, without leaving it and without closing the sheet it
 sits in; a long press opens the pod actions menu. A Flux app's pod row and an Apps sheet's pod
 row keep the node one tap away on the row's trailing button; a pod box of the network map has
-Open pod and Pod actions under the graph. A pin, a share link, a search result and an alert's
+Open pod and Pod actions under the graph, and its Delete pod asks the same confirmation as a pod
+row. In Clean up dead pods a tap still checks or unchecks the pod: a long press opens the pod
+actions menu and the trailing button its sheet (its previous run and events tell why it died). A pin, a share link, a search result and an alert's
 Open pod land on the Pods tab, scoped to the pod's namespace and searched for its name, with the
 same sheet open. A pod that no longer exists opens the sheet anyway: it says so and shows the
 pod's events. The object screen of a pod (resource browser, an owner link, a ConfigMap's or

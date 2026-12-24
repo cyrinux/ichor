@@ -66,7 +66,6 @@ struct ArgoNetworkSection: View {
     /// Something changed (a pod deleted): read again.
     let changed: () -> Void
 
-    @Environment(AppModel.self) private var app
     /// A pod box opens its pod sheet or its actions menu, once its popover is gone.
     @Environment(PodActionsModel.self) private var podActions: PodActionsModel?
     @State private var selected: String?
@@ -117,7 +116,7 @@ struct ArgoNetworkSection: View {
                     presented = nil
                     openNode(ref)
                 },
-                delete: delete,
+                delete: podActions.map { actions in { (pod: KubePod) in afterPopover { actions.askDelete(pod) } } },
                 openPod: podActions.map { actions in { (pod: KubePod) in afterPopover { actions.open(pod) } } },
                 podMenu: podActions.map { actions in { (pod: KubePod) in afterPopover { actions.showMenu(pod) } } })
         }
@@ -155,20 +154,6 @@ struct ArgoNetworkSection: View {
     private func pod(_ node: NetMapNode) -> KubePod {
         pods.first { $0.namespace == node.namespace && $0.name == node.name }
             ?? KubePod(namespace: node.namespace, name: node.name)
-    }
-
-    /// nil once deleted, else why not.
-    private func delete(_ pod: KubePod) async -> String? {
-        guard let client = app.client else { return nil }
-        do {
-            try await client.deletePod(pod)
-            selected = nil
-            presented = nil
-            changed()
-            return nil
-        } catch {
-            return String(localized: "Could not delete \(pod.name): \(error.localizedDescription)")
-        }
     }
 
     /// The likely root cause, in the likely-cause style of the conditions section.
