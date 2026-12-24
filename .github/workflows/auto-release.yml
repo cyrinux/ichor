@@ -6,8 +6,9 @@ name: Auto-release
 # annotated with the changelog, and Google Play's notes are committed as with --yes. chore,
 # ci, docs, test and refactor commits alone release nothing.
 #
-# Only a commit whose Android and iOS builds passed is tagged. The gate job reads both
-# workflows' latest push run on the commit (scripts/release-gate.py): both green -> tag; one
+# Only a commit whose Android build passed is tagged (iOS is not shipped yet: add ios.yml to the
+# gate's loop once it is). The gate job reads the
+# workflow's latest push run on the commit (scripts/release-gate.py): green -> tag; one
 # failed on its first attempt (a stalled simulator, a network blip) -> re-run its failed jobs
 # and let a later run read the result, three runs a day; one failed again -> no tag, and this
 # run fails naming the workflow; still running -> the next run looks again. The gate holds
@@ -80,8 +81,8 @@ jobs:
           echo "version=$next" >>"$GITHUB_OUTPUT"
           echo "head=$(git rev-parse HEAD)" >>"$GITHUB_OUTPUT"
 
-      # The commit's own CI must be green: the tag ships what android.yml and ios.yml built.
-      # They skip website-only commits (their paths-ignore), so the check goes to main's last
+      # The commit's own CI must be green: the tag ships what android.yml built.
+      # It skips website-only commits (its paths-ignore), so the check goes to main's last
       # commit outside the website: the app in HEAD is the one built there.
       - name: Check CI on the commit
         id: ci
@@ -92,7 +93,7 @@ jobs:
           sha="$(git log --first-parent -1 --format=%H HEAD -- . \
             ':!docs' ':!docs-i18n' ':!scripts/site-i18n.py' ':!scripts/site-reference.py' ':!.github/workflows/pages.yml')"
           runs='{}'
-          for workflow in android.yml ios.yml; do
+          for workflow in android.yml; do
             latest="$(gh run list --workflow "$workflow" --commit "$sha" --event push --limit 1 \
               --json databaseId,conclusion,status,attempt,workflowName)"
             runs="$(jq -c --arg w "$workflow" --argjson r "$latest" '. + {($w): $r}' <<<"$runs")"
