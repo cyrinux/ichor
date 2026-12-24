@@ -418,7 +418,8 @@ private struct InstanceSection: View {
                     Text(verbatim: total(instance.resyncErrors, instance.resyncErrorsPartial)).foregroundStyle(
                         instance.resyncErrors > 0 ? Color.statusBad : Color.secondary)
                 }
-                LabeledContent("Metadata sync queue", value: total(instance.tableSyncQueue, instance.tableSyncQueuePartial))
+                LabeledContent(
+                    "Metadata sync queue", value: total(instance.tableSyncQueue, instance.tableSyncQueuePartial))
                 LabeledContent("Pods", value: String(localized: "\(instance.podsReady)/\(instance.pods) ready"))
                 // The pod Garage's CLI ran in: opens its pod sheet.
                 if !instance.pod.isEmpty {
