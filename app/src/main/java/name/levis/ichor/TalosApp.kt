@@ -697,7 +697,7 @@ class TalosApp : Application() {
             }
         }
         publishClusterShortcuts()
-        if (BuildConfig.PLUS) AppIconSwitcher.applyWhenLeaving(this) { plusStore.entitled.value }
+        AppIconSwitcher.applyWhenLeaving(this) { plusStore.entitled.value }
         reloadWhenVpnConnects()
         syncOfflineCache()
         // Process-wide foreground/background, so moving between our own screens never relocks.

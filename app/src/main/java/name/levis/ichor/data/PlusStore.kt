@@ -40,7 +40,7 @@ sealed interface PlusState {
 
 /** What Ichor Plus unlocks, listed on the Plus screen. */
 enum class PlusPerk(@param:StringRes val title: Int) {
-    /** Another launcher icon, in Settings → Appearance ([AppIcon]), and the backer badge in About. */
+    /** The Midnight and Gold launcher icons, in Settings → Appearance ([AppIcon]), and the backer badge in About. */
     ALTERNATE_ICONS(R.string.plus_perk_icons),
 
     /** Acknowledge a repeating critical alert from the Wear OS watch (WearAckService). */

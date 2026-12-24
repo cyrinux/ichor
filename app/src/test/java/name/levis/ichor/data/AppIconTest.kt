@@ -12,14 +12,14 @@ class AppIconTest {
     }
 
     @Test
-    fun withoutPlusEveryIconFallsBackToTheDefault() {
-        AppIcon.entries.forEach { assertEquals(AppIcon.DEFAULT, iconAfter(entitled = false, chosen = it)) }
+    fun withoutPlusOnlyThePlusIconsFallBackToTheDefault() {
+        AppIcon.entries.forEach { assertEquals(if (it.needsPlus) AppIcon.DEFAULT else it, iconAfter(entitled = false, chosen = it)) }
     }
 
     @Test
-    fun onlyTheDefaultIsFreeToPick() {
-        assertEquals(listOf(AppIcon.DEFAULT), AppIcon.entries.filterNot { it.needsPlus })
-        assertEquals(3, AppIcon.entries.count { it.needsPlus })
+    fun onlyThePlayBuildOffersMidnightAndGold() {
+        assertEquals(AppIcon.entries.toList(), AppIcon.offered(plusBuild = true))
+        assertEquals(setOf(AppIcon.MIDNIGHT, AppIcon.GOLD), AppIcon.entries.toSet() - AppIcon.offered(plusBuild = false).toSet())
     }
 
     @Test

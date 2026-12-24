@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#FF101418</color>
-    <!-- Ichor Plus launcher icons (data/AppIcon.kt): the same foreground and monochrome layers on
+    <!-- The default launcher icon: src/foss/res makes it green in the open-source builds. -->
+    <color name="ic_launcher_default_background">@color/ic_launcher_background</color>
+    <!-- The other launcher icons (data/AppIcon.kt): the same foreground and monochrome layers on
          another background. The gold of the foreground stays at 3:1 or more on the dark ones,
-         and its dark body reads on paper. -->
+         and its dark body reads on the light ones and on gold. -->
     <color name="ic_launcher_midnight_background">#FF0B1A33</color>
     <color name="ic_launcher_ember_background">#FF4A1A10</color>
     <color name="ic_launcher_paper_background">#FFF2ECE0</color>
+    <color name="ic_launcher_ocean_background">#FF0F3F73</color>
+    <color name="ic_launcher_sky_background">#FFCFE6F5</color>
+    <color name="ic_launcher_teal_background">#FF0B4A50</color>
+    <color name="ic_launcher_forest_background">#FF1B5E3A</color>
+    <color name="ic_launcher_violet_background">#FF3B1F66</color>
+    <color name="ic_launcher_plum_background">#FF5C1A3F</color>
+    <color name="ic_launcher_slate_background">#FF37424F</color>
+    <color name="ic_launcher_gold_background">#FFD9A21B</color>
 </resources>
