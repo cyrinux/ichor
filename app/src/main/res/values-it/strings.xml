@@ -2474,6 +2474,11 @@
     <string name="garage_tranquility_full_text">Garage smette di fare pause tra i blocchi su questo nodo (tranquillità 0): le copie mancanti tornano prima, ma la risincronizzazione usa molto più disco e rete, il che può rallentare le richieste S3. Ripristina il valore predefinito quando la coda di risincronizzazione è vuota.</string>
     <string name="garage_tranquility_default_title">Velocità di risincronizzazione predefinita su %1$s?</string>
     <string name="garage_tranquility_default_text">Garage torna a fare pause tra i blocchi (tranquillità 2, il suo valore predefinito): la risincronizzazione richiede più tempo e lascia disco e rete alle richieste S3.</string>
+    <string name="garage_tranquility_set_custom">Velocità di risincronizzazione personalizzata…</string>
+    <string name="garage_tranquility_custom_title">Velocità di risincronizzazione di %1$s</string>
+    <string name="garage_tranquility_custom_text">Quanto dura la pausa di Garage tra i blocchi: 0 è la piena velocità, 2 il valore predefinito. Un valore più alto risincronizza più lentamente e lascia più disco e rete alle richieste S3.</string>
+    <string name="garage_tranquility_custom_label">Tranquillità (da 0 a %1$d)</string>
+    <string name="garage_tranquility_value">tranquillità di risincronizzazione %1$d</string>
     <string name="garage_tranquility_confirm">Applica</string>
     <string name="garage_tranquility_done">Tranquillità di risincronizzazione di %1$s impostata a %2$d</string>
     <string name="garage_tranquility_failed">Impossibile cambiare la velocità di risincronizzazione di %1$s: %2$s</string>

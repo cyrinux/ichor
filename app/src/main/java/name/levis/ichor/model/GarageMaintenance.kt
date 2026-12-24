@@ -9,6 +9,13 @@ import kotlinx.serialization.Serializable
 const val GARAGE_TRANQUILITY_FULL = 0L
 const val GARAGE_TRANQUILITY_DEFAULT = 2L
 
+/** The most the core accepts (garageTranquilityMax). */
+const val GARAGE_TRANQUILITY_MAX = 100L
+
+/** The tranquility typed as [text], or null when it is not a whole number the core accepts. */
+fun parseGarageTranquility(text: String): Long? =
+    text.trim().toLongOrNull()?.takeIf { it in GARAGE_TRANQUILITY_FULL..GARAGE_TRANQUILITY_MAX }
+
 @Serializable
 data class GarageBlockReport(
     /** Blocks failing to resync, every node. */

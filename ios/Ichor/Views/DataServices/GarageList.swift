@@ -9,6 +9,7 @@ struct GarageList: View {
 
     @Environment(AppModel.self) private var model
     @State private var confirm: TranquilityRequest?
+    @State private var custom: TranquilityRequest?
     @State private var setting: Set<String> = []
     @State private var removal: RoleRemoval?
     @State private var editing: RoleEdit?
@@ -26,6 +27,7 @@ struct GarageList: View {
                 InstanceSection(
                     instance: instance, setting: setting, managed: managed,
                     onTranquility: { confirm = $0 },
+                    onCustomTranquility: { custom = $0 },
                     onEditRole: { editing = RoleEdit(instance: instance, nodeID: $0.nodeID) },
                     onRemoveRole: { removal = RoleRemoval(instance: instance, node: $0) })
             }
@@ -53,6 +55,7 @@ struct GarageList: View {
                 Text("The node goes back to Garage's default resync pace, lighter on disk and network IO.")
             }
         }
+        .customTranquilityAlert(for: $custom) { request in Task { await setTranquility(request) } }
         .confirmationDialog(
             removal.map { Text("Remove \($0.node.label) from the layout?") } ?? Text(""),
             isPresented: $removal.isPresent(), titleVisibility: .visible, presenting: removal
@@ -91,9 +94,14 @@ struct GarageList: View {
         do {
             try await client.garageSetTranquility(request.instance, node: request.node.nodeID, value: request.value)
             resultMessage =
-                request.fullSpeed
-                ? String(localized: "\(request.node.label) now resyncs at full speed")
-                : String(localized: "\(request.node.label) is back to the default resync speed")
+                switch Int64(request.value) {
+                case GarageTranquility.fullSpeed:
+                    String(localized: "\(request.node.label) now resyncs at full speed")
+                case GarageTranquility.standard:
+                    String(localized: "\(request.node.label) is back to the default resync speed")
+                default:
+                    String(localized: "Resync tranquility of \(request.node.label) set to \(request.value)")
+                }
             await refresh()
         } catch {
             resultMessage = String(
@@ -314,11 +322,12 @@ private struct RoleEdit: Identifiable {
     var id: String { "\(instance.id)|\(nodeID)" }
 }
 
-/// A resync tranquility change asked for one Garage node: 0 is full speed, 2 Garage's default.
-private struct TranquilityRequest: Identifiable {
+/// A resync tranquility change asked for one Garage node: 0 is full speed, 2 Garage's default,
+/// anything else was typed.
+struct TranquilityRequest: Identifiable {
     let instance: GarageInstance
     let node: GarageNode
-    let value: Int
+    var value: Int
 
     var id: String { "\(instance.id)|\(node.id)" }
     var fullSpeed: Bool { Int64(value) == GarageTranquility.fullSpeed }
@@ -329,7 +338,19 @@ private struct TranquilityRequest: Identifiable {
             : String(localized: "Default resync speed on \(node.label)?")
     }
 
-    /// The change a node offers: full speed unless it already resyncs at full speed. Only for an
+    /// The presets the node is not at: `self`, then Garage's default when its speed is a custom one.
+    var presets: [TranquilityRequest] {
+        guard fullSpeed, node.tranquility != GarageTranquility.standard else { return [self] }
+        return [self, with(GarageTranquility.standard)]
+    }
+
+    func with(_ value: Int64) -> TranquilityRequest {
+        var request = self
+        request.value = Int(value)
+        return request
+    }
+
+    /// The change a node offers first: full speed unless it already resyncs at full speed. Only for an
     /// up storage node of a cluster read through its CLI, with a pod to run the command in.
     init?(instance: GarageInstance, node: GarageNode) {
         guard instance.detailed, !instance.pod.isEmpty, node.up, node.storage, !node.nodeID.isEmpty else { return nil }
@@ -350,6 +371,7 @@ private struct InstanceSection: View {
     /// The garage-operator declares the layout: no role is edited from here.
     let managed: Bool
     let onTranquility: (TranquilityRequest) -> Void
+    let onCustomTranquility: (TranquilityRequest) -> Void
     let onEditRole: (GarageNode) -> Void
     let onRemoveRole: (GarageNode) -> Void
 
@@ -472,10 +494,17 @@ private struct InstanceSection: View {
                     }
                     .contextMenu {
                         if let request, !busy {
+                            ForEach(request.presets, id: \.value) { preset in
+                                Button {
+                                    onTranquility(preset)
+                                } label: {
+                                    TranquilityLabel(fullSpeed: preset.fullSpeed)
+                                }
+                            }
                             Button {
-                                onTranquility(request)
+                                onCustomTranquility(request)
                             } label: {
-                                TranquilityLabel(fullSpeed: request.fullSpeed)
+                                Label("Custom resync speed…", systemImage: "gauge.with.dots.needle.50percent")
                             }
                         }
                         if editable {

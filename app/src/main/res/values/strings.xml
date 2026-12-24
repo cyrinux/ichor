@@ -2472,6 +2472,11 @@
     <string name="garage_tranquility_full_text">Garage stops pausing between blocks on this node (tranquility 0): missing copies come back sooner, but the resync uses much more disk and network IO, which can slow S3 requests. Set it back to the default once the resync queue is empty.</string>
     <string name="garage_tranquility_default_title">Default resync speed on %1$s?</string>
     <string name="garage_tranquility_default_text">Garage pauses between blocks again (tranquility 2, its default): the resync takes longer and leaves disk and network IO to S3 requests.</string>
+    <string name="garage_tranquility_set_custom">Custom resync speed…</string>
+    <string name="garage_tranquility_custom_title">Resync speed of %1$s</string>
+    <string name="garage_tranquility_custom_text">How long Garage pauses between blocks: 0 is full speed, 2 is its default. A higher value resyncs more slowly and leaves more disk and network IO to S3 requests.</string>
+    <string name="garage_tranquility_custom_label">Tranquility (0 to %1$d)</string>
+    <string name="garage_tranquility_value">resync tranquility %1$d</string>
     <string name="garage_tranquility_confirm">Apply</string>
     <string name="garage_tranquility_done">Resync tranquility of %1$s set to %2$d</string>
     <string name="garage_tranquility_failed">Could not change the resync speed of %1$s: %2$s</string>

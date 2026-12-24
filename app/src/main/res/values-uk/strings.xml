@@ -2611,6 +2611,11 @@
     <string name="garage_tranquility_full_text">Garage більше не робить пауз між блоками на цьому вузлі (спокій 0): відсутні копії повертаються швидше, але ресинхронізація значно більше навантажує диск і мережу, що може сповільнити запити S3. Поверніть типове значення, коли черга ресинхронізації спорожніє.</string>
     <string name="garage_tranquility_default_title">Типова швидкість ресинхронізації на %1$s?</string>
     <string name="garage_tranquility_default_text">Garage знову робить паузи між блоками (спокій 2, типове значення): ресинхронізація триває довше й залишає диск і мережу запитам S3.</string>
+    <string name="garage_tranquility_set_custom">Власна швидкість ресинхронізації…</string>
+    <string name="garage_tranquility_custom_title">Швидкість ресинхронізації %1$s</string>
+    <string name="garage_tranquility_custom_text">Наскільки довгі паузи Garage робить між блоками: 0 — повна швидкість, 2 — типове значення. Більше значення сповільнює ресинхронізацію й залишає більше ресурсів диска та мережі запитам S3.</string>
+    <string name="garage_tranquility_custom_label">Спокій (від 0 до %1$d)</string>
+    <string name="garage_tranquility_value">спокій ресинхронізації %1$d</string>
     <string name="garage_tranquility_confirm">Застосувати</string>
     <string name="garage_tranquility_done">Спокій ресинхронізації %1$s встановлено на %2$d</string>
     <string name="garage_tranquility_failed">Не вдалося змінити швидкість ресинхронізації %1$s: %2$s</string>

@@ -16,6 +16,13 @@ final class GarageMaintenanceTests: XCTestCase {
           {"id":"9c2f61a0d4e8b7c3","hostname":"","error":"Network error: Not connected","blocks":null}]}
         """#
 
+    func testTypedTranquilityStaysInTheCoresRange() {
+        XCTAssertEqual(GarageTranquility.parse("0"), 0)
+        XCTAssertEqual(GarageTranquility.parse(" 10 "), 10)
+        XCTAssertEqual(GarageTranquility.parse("100"), 100)
+        for text in ["", "101", "-1", "2.5", "fast"] { XCTAssertNil(GarageTranquility.parse(text), text) }
+    }
+
     func testDecodesTheBlockReport() throws {
         let r = try TalosJSON.decode(GarageBlockReport.self, from: report)
         XCTAssertEqual(r.errored, 1294)

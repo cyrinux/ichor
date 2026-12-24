@@ -85,6 +85,7 @@ fun GarageTab(status: GarageStatus, actions: GarageActions, onObject: (KubeObjec
     val layoutSheet by actions.layout.sheet.collectAsStateWithLifecycle()
     val editor by actions.layout.editor.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<TranquilityChange?>(null) }
+    var custom by remember { mutableStateOf<TranquilityInput?>(null) }
     var confirmRemove by remember { mutableStateOf<RoleRemoval?>(null) }
 
     confirm?.let { c ->
@@ -96,6 +97,16 @@ fun GarageTab(status: GarageStatus, actions: GarageActions, onObject: (KubeObjec
                 actions.setTranquility(c.instance, c.node, c.value)
             },
             onDismiss = { confirm = null },
+        )
+    }
+    custom?.let { c ->
+        TranquilityInputDialog(
+            node = c.node,
+            onConfirm = { value ->
+                custom = null
+                actions.setTranquility(c.instance, c.node, value)
+            },
+            onDismiss = { custom = null },
         )
     }
     confirmRemove?.let { r ->
@@ -128,6 +139,7 @@ fun GarageTab(status: GarageStatus, actions: GarageActions, onObject: (KubeObjec
                 onBlocks = { actions.openReport(inst) },
                 onLayout = { actions.layout.open(inst, managed) },
                 onTranquility = { node, value -> confirm = TranquilityChange(inst, node, value) },
+                onCustomTranquility = { node -> custom = TranquilityInput(inst, node) },
                 onEditRole = { node -> actions.layout.editRole(inst, node.id) },
                 onRemoveRole = { node -> confirmRemove = RoleRemoval(inst, node) },
             )
@@ -137,6 +149,9 @@ fun GarageTab(status: GarageStatus, actions: GarageActions, onObject: (KubeObjec
 
 /** A tranquility change waiting for confirmation. */
 private data class TranquilityChange(val instance: GarageInstance, val node: GarageNode, val value: Long)
+
+/** A node whose tranquility is being typed. */
+private data class TranquilityInput(val instance: GarageInstance, val node: GarageNode)
 
 /** A node's removal from the layout waiting for confirmation. */
 private data class RoleRemoval(val instance: GarageInstance, val node: GarageNode)
@@ -160,6 +175,7 @@ private fun InstanceCard(
     onBlocks: () -> Unit,
     onLayout: () -> Unit,
     onTranquility: (GarageNode, Long) -> Unit,
+    onCustomTranquility: (GarageNode) -> Unit,
     onEditRole: (GarageNode) -> Unit,
     onRemoveRole: (GarageNode) -> Unit,
 ) {
@@ -201,11 +217,12 @@ private fun InstanceCard(
             Column {
                 inst.nodes.forEachIndexed { i, node ->
                     if (i > 0) HorizontalDivider()
+                    val tunable = actionable && node.up && node.storage && node.tranquility >= 0
                     NodeRow(
                         node,
                         tuning = GarageActions.tuningKey(inst, node) in tuning,
-                        onTranquility = { value: Long -> onTranquility(node, value) }
-                            .takeIf { actionable && node.up && node.storage && node.tranquility >= 0 },
+                        onTranquility = { value: Long -> onTranquility(node, value) }.takeIf { tunable },
+                        onCustomTranquility = { onCustomTranquility(node) }.takeIf { tunable },
                         // A layout role is given to a connected node, changed or taken from a member; the operator's clusters keep theirs.
                         onEditRole = { onEditRole(node) }.takeIf { actionable && !managed && (node.storage || node.up) && node.id.length == 64 },
                         onRemoveRole = { onRemoveRole(node) }.takeIf { actionable && !managed && node.storage && node.id.length == 64 },
@@ -274,11 +291,19 @@ private fun CountTile(value: String, label: String, part: Int, total: Int, modif
 
 /**
  * A node: where it runs, its data disk as a meter, a warn tag while it has blocks to resync.
- * The ⋮ menu offers what is not null: its resync speed ([onTranquility]), a layout role to
+ * The ⋮ menu offers what is not null: its resync speed ([onTranquility] for a preset,
+ * [onCustomTranquility] for a typed value, set together), a layout role to
  * give or change ([onEditRole]), its removal from the layout ([onRemoveRole]).
  */
 @Composable
-private fun NodeRow(node: GarageNode, tuning: Boolean, onTranquility: ((Long) -> Unit)?, onEditRole: (() -> Unit)?, onRemoveRole: (() -> Unit)?) {
+private fun NodeRow(
+    node: GarageNode,
+    tuning: Boolean,
+    onTranquility: ((Long) -> Unit)?,
+    onCustomTranquility: (() -> Unit)?,
+    onEditRole: (() -> Unit)?,
+    onRemoveRole: (() -> Unit)?,
+) {
     val colors = LocalStatusColors.current
     val down = !node.up && node.storage
     val health = when {
@@ -300,6 +325,7 @@ private fun NodeRow(node: GarageNode, tuning: Boolean, onTranquility: ((Long) ->
         node.takeIf { it.resyncErrors > 0 }?.let { stringResource(R.string.garage_resync_errors) + " " + count(it.resyncErrors) },
         node.statsError.takeIf { it.isNotEmpty() && node.up }?.let { stringResource(R.string.garage_node_stats_error, it) },
         stringResource(R.string.garage_tranquility_full).takeIf { node.tranquility == GARAGE_TRANQUILITY_FULL },
+        node.tranquility.takeIf { it > 0 && it != GARAGE_TRANQUILITY_DEFAULT }?.let { stringResource(R.string.garage_tranquility_value, it) },
         node.takeIf { it.dataTotal > 0 }?.let { "${formatBytes(it.dataTotal - it.dataAvail)} / ${formatBytes(it.dataTotal)}" },
     ).joinToString(" · ").ifEmpty { null }
     ResourceRow(
@@ -309,7 +335,7 @@ private fun NodeRow(node: GarageNode, tuning: Boolean, onTranquility: ((Long) ->
         trailing = {
             if (node.resyncQueue > 0) Tag(stringResource(R.string.garage_resync_tag, count(node.resyncQueue)), colors.warn)
             if (onTranquility != null || onEditRole != null || onRemoveRole != null) {
-                NodeMenu(node, tuning, onTranquility, onEditRole, onRemoveRole)
+                NodeMenu(node, tuning, onTranquility, onCustomTranquility, onEditRole, onRemoveRole)
             }
         },
     ) {
@@ -321,31 +347,48 @@ private fun NodeRow(node: GarageNode, tuning: Boolean, onTranquility: ((Long) ->
 }
 
 /**
- * The node's ⋮ menu: full speed while its resync is throttled, back to Garage's default once
- * it is not; then its layout role (given, changed or removed).
+ * The node's ⋮ menu: the resync speeds it is not at (full, Garage's default) and one to type;
+ * then its layout role (given, changed or removed).
  */
 @Composable
-private fun NodeMenu(node: GarageNode, tuning: Boolean, onTranquility: ((Long) -> Unit)?, onEditRole: (() -> Unit)?, onRemoveRole: (() -> Unit)?) {
+private fun NodeMenu(
+    node: GarageNode,
+    tuning: Boolean,
+    onTranquility: ((Long) -> Unit)?,
+    onCustomTranquility: (() -> Unit)?,
+    onEditRole: (() -> Unit)?,
+    onRemoveRole: (() -> Unit)?,
+) {
     if (tuning) {
         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
         }
         return
     }
-    val full = node.tranquility == GARAGE_TRANQUILITY_FULL
     var open by remember { mutableStateOf(false) }
     // The Box anchors the menu to the button, not to the row's start edge.
     Box {
         TooltipIconButton(Icons.Outlined.MoreVert, stringResource(R.string.common_more), onClick = { open = true })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (onTranquility != null) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(if (full) R.string.garage_tranquility_set_default else R.string.garage_tranquility_set_full)) },
-                    onClick = {
+                if (node.tranquility != GARAGE_TRANQUILITY_FULL) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.garage_tranquility_set_full)) }, onClick = {
                         open = false
-                        onTranquility(if (full) GARAGE_TRANQUILITY_DEFAULT else GARAGE_TRANQUILITY_FULL)
-                    },
-                )
+                        onTranquility(GARAGE_TRANQUILITY_FULL)
+                    })
+                }
+                if (node.tranquility != GARAGE_TRANQUILITY_DEFAULT) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.garage_tranquility_set_default)) }, onClick = {
+                        open = false
+                        onTranquility(GARAGE_TRANQUILITY_DEFAULT)
+                    })
+                }
+            }
+            if (onCustomTranquility != null) {
+                DropdownMenuItem(text = { Text(stringResource(R.string.garage_tranquility_set_custom)) }, onClick = {
+                    open = false
+                    onCustomTranquility()
+                })
             }
             if (onEditRole != null) {
                 DropdownMenuItem(

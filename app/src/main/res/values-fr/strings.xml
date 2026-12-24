@@ -2474,6 +2474,11 @@
     <string name="garage_tranquility_full_text">Garage ne fait plus de pause entre les blocs sur ce nœud (tranquillité 0) : les copies manquantes reviennent plus vite, mais la resynchro sollicite bien plus le disque et le réseau, ce qui peut ralentir les requêtes S3. Remettez la valeur par défaut une fois la file de resynchro vide.</string>
     <string name="garage_tranquility_default_title">Vitesse de resynchro par défaut sur %1$s ?</string>
     <string name="garage_tranquility_default_text">Garage refait des pauses entre les blocs (tranquillité 2, sa valeur par défaut) : la resynchro prend plus de temps et laisse le disque et le réseau aux requêtes S3.</string>
+    <string name="garage_tranquility_set_custom">Vitesse de resynchro personnalisée…</string>
+    <string name="garage_tranquility_custom_title">Vitesse de resynchro de %1$s</string>
+    <string name="garage_tranquility_custom_text">Durée des pauses de Garage entre les blocs : 0 pour la pleine vitesse, 2 par défaut. Une valeur plus élevée ralentit la resynchro et laisse plus de disque et de réseau aux requêtes S3.</string>
+    <string name="garage_tranquility_custom_label">Tranquillité (0 à %1$d)</string>
+    <string name="garage_tranquility_value">tranquillité de resynchro %1$d</string>
     <string name="garage_tranquility_confirm">Appliquer</string>
     <string name="garage_tranquility_done">Tranquillité de resynchro de %1$s réglée à %2$d</string>
     <string name="garage_tranquility_failed">Impossible de changer la vitesse de resynchro de %1$s : %2$s</string>
