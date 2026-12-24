@@ -73,6 +73,23 @@ an issue first so we can agree on the approach before you spend time on it.
   (GPL, AGPL, LGPL for statically linked code); ask in the issue first if unsure.
 - Never commit keystores, credentials, cluster configs or other secrets.
 
+## Mutation tests
+
+Coverage says a line ran, not that a test would notice it being wrong. `just mutation`
+(`scripts/mutation.sh`, [Gremlins](https://gremlins.dev) at a pinned version) changes the Go
+code one operator at a time (`<` to `<=`, `&&` to `||`, `+` to `-`) and runs the tests: a change
+that none of them fails on is reported as `LIVED`, with its line.
+
+- For each one, ask what input would tell the two versions apart. Often it is a missing test,
+  sometimes a bug at that boundary (a size shown as "1024 KiB"), and sometimes nothing: an
+  equivalent mutant, such as a longer timeout or a `<=` where both sides give the same answer.
+  Leave those; don't write a test that only repeats the code.
+- `just mutation --diff origin/main` checks only what your branch changed;
+  `just mutation ./kube/helm` any other package.
+- The packages it runs by default each have a threshold in `go/.gremlins.yaml`. The Mutation
+  tests workflow holds them to it every week and by hand; it does not run on pull requests. To
+  add a package, list it in `scripts/mutation.sh` and give it a threshold.
+
 ## Package layout (Go)
 
 `go/ichorgo` is the gomobile facade: the only package bound for the apps, so every exported

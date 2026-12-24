@@ -1,0 +1,31 @@
+# Mutation tests (`just mutation`, scripts/mutation.sh): Gremlins changes the code one operator
+# at a time and runs the tests; a change no test notices LIVED. CONTRIBUTING.md "Mutation tests".
+unleash:
+  # Every mutant in one test binary, switched on at run time: minutes instead of hours.
+  schemata: true
+  # A mutant that loops for ever is as good as killed: don't wait long for it.
+  timeout-max: 30s
+  # Nor let one that allocates for ever take the machine down (it ends ERRORED).
+  test-memory-limit: 1G
+  # Statuses printed: lived and not covered; the counts have the rest.
+  output-statuses: lc
+  output-diff-statuses: l
+  threshold:
+    # The killed share of the covered mutants, a few points under what each package reaches (the
+    # rest are mostly equivalent mutants and timeouts). Raise one with the tests, never lower it
+    # to get a run green.
+    packages:
+      github.com/cyrinux/ichor/go/internal/cronexpr:
+        efficacy: 90
+      github.com/cyrinux/ichor/go/internal/quantity:
+        efficacy: 100
+      github.com/cyrinux/ichor/go/internal/upstream:
+        efficacy: 82
+      github.com/cyrinux/ichor/go/kube/kubediff:
+        efficacy: 90
+      github.com/cyrinux/ichor/go/kube/netmap:
+        efficacy: 92
+      github.com/cyrinux/ichor/go/plugin/expr:
+        efficacy: 90
+      github.com/cyrinux/ichor/go/relay:
+        efficacy: 84
