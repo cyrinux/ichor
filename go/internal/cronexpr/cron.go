@@ -172,19 +172,17 @@ const cronSearchYears = 8
 // Next is the first run strictly after from, in from's location; zero when the schedule
 // never runs (Feb 31).
 func (s Schedule) Next(from time.Time) time.Time {
-	loc := from.Location()
 	t := from.Truncate(time.Minute).Add(time.Minute)
 	limit := t.AddDate(cronSearchYears, 0, 0)
 
 	for t.Before(limit) {
 		switch {
 		case s.month&(1<<uint(t.Month())) == 0:
-			t = time.Date(t.Year(), t.Month()+1, 1, 0, 0, 0, 0, loc)
+			t = forward(t, t.Month()+1, 1, 0)
 		case !s.dayMatches(t):
-			t = time.Date(t.Year(), t.Month(), t.Day()+1, 0, 0, 0, 0, loc)
+			t = forward(t, t.Month(), t.Day()+1, 0)
 		case s.hour&(1<<uint(t.Hour())) == 0:
-			// Not Truncate: it rounds in UTC, which is off by 30 minutes in India.
-			t = time.Date(t.Year(), t.Month(), t.Day(), t.Hour()+1, 0, 0, 0, loc)
+			t = forward(t, t.Month(), t.Day(), t.Hour()+1)
 		case s.minute&(1<<uint(t.Minute())) == 0:
 			t = t.Add(time.Minute)
 		default:
@@ -198,8 +196,6 @@ func (s Schedule) Next(from time.Time) time.Time {
 // Prev is the last run strictly before from, in from's location; zero when the schedule did
 // not run in the last cronSearchYears years. It walks back as next walks forward.
 func (s Schedule) Prev(from time.Time) time.Time {
-	loc := from.Location()
-
 	t := from.Truncate(time.Minute)
 	if !t.Before(from) {
 		t = t.Add(-time.Minute)
@@ -210,11 +206,11 @@ func (s Schedule) Prev(from time.Time) time.Time {
 	for t.After(limit) {
 		switch {
 		case s.month&(1<<uint(t.Month())) == 0:
-			t = before(time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, loc), t)
+			t = backward(t, t.Month(), 1, 0)
 		case !s.dayMatches(t):
-			t = before(time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, loc), t)
+			t = backward(t, t.Month(), t.Day(), 0)
 		case s.hour&(1<<uint(t.Hour())) == 0:
-			t = before(time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), 0, 0, 0, loc), t)
+			t = backward(t, t.Month(), t.Day(), t.Hour())
 		case s.minute&(1<<uint(t.Minute())) == 0:
 			t = t.Add(-time.Minute)
 		default:
@@ -225,14 +221,36 @@ func (s Schedule) Prev(from time.Time) time.Time {
 	return time.Time{}
 }
 
-// before is the minute before start, the start of a period t is in; t's own previous minute
-// when a clock set back made start the later of two equal wall times.
-func before(start, t time.Time) time.Time {
-	if start.After(t) {
-		return t.Add(-time.Minute)
+// forward is the start of a later hour of t's year (out of range values carry over, as in
+// time.Date), or the next clock change when it comes first: the search goes on from there. It
+// moves by elapsed time because time.Date does not always go forward: it answers a time the
+// clock skips with the hour before in some zones (2:00 is 1:00 in New York, on the day of the
+// change), and a time that comes twice with the second one in others.
+func forward(t time.Time, month time.Month, day, hour int) time.Time {
+	next := t.Add(wallUntil(t, month, day, hour))
+	if _, end := t.ZoneBounds(); !end.IsZero() && next.After(end) {
+		return end
 	}
 
-	return start.Add(-time.Minute)
+	return next
+}
+
+// backward is the minute before the start of the period t is in, or before the last clock
+// change when it is in that period.
+func backward(t time.Time, month time.Month, day, hour int) time.Time {
+	first := t.Add(wallUntil(t, month, day, hour))
+	if start, _ := t.ZoneBounds(); first.Before(start) {
+		first = start
+	}
+
+	return first.Add(-time.Minute)
+}
+
+// wallUntil is what a clock that never changes would count from t to the hour of t's year.
+func wallUntil(t time.Time, month time.Month, day, hour int) time.Duration {
+	wall := time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), 0, 0, time.UTC)
+
+	return time.Date(t.Year(), month, day, hour, 0, 0, 0, time.UTC).Sub(wall)
 }
 
 func (s Schedule) dayMatches(t time.Time) bool {
