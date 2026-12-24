@@ -58,6 +58,10 @@ public struct GarageInstance: Decodable, Equatable, Identifiable, Sendable {
     public let resyncQueue: Int64
     public let resyncErrors: Int64
     public let tableSyncQueue: Int64
+    /// The counter misses a node or a queue: it is a lower bound.
+    public let resyncQueuePartial: Bool
+    public let resyncErrorsPartial: Bool
+    public let tableSyncQueuePartial: Bool
     public let layoutVersion: Int64
     public let nodes: [GarageNode]
     /// cli-json (full picture) or health (status only).
@@ -87,6 +91,9 @@ public struct GarageInstance: Decodable, Equatable, Identifiable, Sendable {
         resyncQueue = try c.field(.resyncQueue, -1)
         resyncErrors = try c.field(.resyncErrors, -1)
         tableSyncQueue = try c.field(.tableSyncQueue, -1)
+        resyncQueuePartial = try c.field(.resyncQueuePartial, false)
+        resyncErrorsPartial = try c.field(.resyncErrorsPartial, false)
+        tableSyncQueuePartial = try c.field(.tableSyncQueuePartial, false)
         layoutVersion = try c.field(.layoutVersion, 0)
         nodes = try c.field(.nodes, [])
         source = try c.field(.source, "")
@@ -95,6 +102,7 @@ public struct GarageInstance: Decodable, Equatable, Identifiable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case namespace, name, pod, pods, podsReady, version, status, message, connectedNodes, knownNodes, storageNodes
         case storageNodesUp, partitions, partitionsQuorum, partitionsAllOk, resyncQueue, resyncErrors, tableSyncQueue
+        case resyncQueuePartial, resyncErrorsPartial, tableSyncQueuePartial
         case layoutVersion, nodes, source
     }
 }

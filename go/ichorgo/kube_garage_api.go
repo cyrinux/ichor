@@ -99,6 +99,7 @@ type garageClusterNode struct {
 	IsUp            bool   `json:"isUp"`
 	LastSeenSecsAgo *int64 `json:"lastSeenSecsAgo"`
 	Draining        bool   `json:"draining"`
+	ResyncQueueLen  *int64 `json:"resyncQueueLen"` // v2.5 on
 	DataPartition   *struct {
 		Available int64 `json:"available"`
 		Total     int64 `json:"total"`
@@ -110,14 +111,17 @@ type garageClusterNode struct {
 }
 
 // garageNodeStats is one node's GetNodeStatistics answer: the block resync and table queues.
+// Read it through counters(): before v2.3 only the text is there, and pointers tell a
+// counter that is absent from one at 0.
 type garageNodeStats struct {
-	BlockManagerStats struct {
-		ResyncErrors   int64 `json:"resyncErrors"`
-		ResyncQueueLen int64 `json:"resyncQueueLen"`
+	Freeform          string `json:"freeform"`
+	BlockManagerStats *struct {
+		ResyncErrors   *int64 `json:"resyncErrors"`
+		ResyncQueueLen *int64 `json:"resyncQueueLen"`
 	} `json:"blockManagerStats"`
 	TableStats []struct {
-		InsertQueueLen int64 `json:"insertQueueLen"`
-		MerkleQueueLen int64 `json:"merkleQueueLen"`
-		GcQueueLen     int64 `json:"gcQueueLen"`
+		InsertQueueLen *int64 `json:"insertQueueLen"`
+		MerkleQueueLen *int64 `json:"merkleQueueLen"`
+		GcQueueLen     *int64 `json:"gcQueueLen"`
 	} `json:"tableStats"`
 }

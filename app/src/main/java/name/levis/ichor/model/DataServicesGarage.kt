@@ -46,6 +46,10 @@ data class GarageInstance(
     val resyncQueue: Long = -1,
     val resyncErrors: Long = -1,
     val tableSyncQueue: Long = -1,
+    /** The counter misses a node or a queue: it is a lower bound. */
+    val resyncQueuePartial: Boolean = false,
+    val resyncErrorsPartial: Boolean = false,
+    val tableSyncQueuePartial: Boolean = false,
     val layoutVersion: Long = 0,
     val nodes: List<GarageNode> = emptyList(),
     /** cli-json (full picture) or health (status only). */
