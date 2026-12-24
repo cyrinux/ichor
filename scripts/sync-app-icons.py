@@ -2,7 +2,7 @@
 """Bundles the app-inventory icons from homarr-labs/dashboard-icons (Apache-2.0), plus a
 few from selfh.st/icons (CC-BY-4.0) that dashboard-icons lacks, and, for the cloud-native
 projects neither has, the project's own logo on GitHub (cncf/artwork, its repository, or its
-organisation's avatar).
+organisation's avatar) or on a forge (the ACIDES projects' logos on forge.tedomum.net).
 
 Reads the curated catalog (go/ichorgo/appcatalog.json), checks it, then:
 
@@ -43,6 +43,11 @@ SELFHST_CDN = "https://raw.githubusercontent.com/selfhst/icons/main"
 GITHUB = "gh:"
 GITHUB_CDN = "https://raw.githubusercontent.com"
 VIEWBOX = "#viewBox="
+# A catalog icon "gl:<group>/<project>@<commit>/<day-path>[|<night-path>]" is a file of a forge
+# (GitLab) repository, pinned to a commit, e.g. the ACIDES project logos on forge.tedomum.net;
+# a night path (for a dark background) is an optional second file of the same project and commit.
+FORGE = "gl:"
+FORGE_CDN = "https://forge.tedomum.net"
 # A catalog icon "avatar:<org>" is the GitHub organisation's avatar, for a project whose
 # repositories ship no logo of their own.
 AVATAR = "avatar:"
@@ -164,6 +169,17 @@ def github_urls(ref: str) -> tuple[str, str] | None:
     return f"{GITHUB_CDN}/{repo}/{path}", NEGATE_IF_DARK
 
 
+def forge_urls(ref: str) -> tuple[str, str | None] | None:
+    """A pinned forge file: <group>/<project>@<commit>/<path>[|<night-path>]."""
+    repo, at, paths = ref.partition("@")
+    commit, slash, path = paths.partition("/")
+    day, bar, night = path.partition("|")
+    if not at or not slash or repo.count("/") != 1 or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        return None
+    base = f"{FORGE_CDN}/{repo}/-/raw/{commit}/"
+    return (base + day, base + night) if bar and night else (base + day, None)
+
+
 def avatar_urls(org: str) -> tuple[str, str] | None:
     if not re.fullmatch(r"[A-Za-z0-9-]+", org):
         return None
@@ -175,6 +191,8 @@ def source_urls(icon: str, meta: dict, selfhst: dict) -> tuple[str, str | None] 
         return selfhst_urls(icon.removeprefix(SELFHST), selfhst)
     if icon.startswith(GITHUB):
         return github_urls(icon.removeprefix(GITHUB))
+    if icon.startswith(FORGE):
+        return forge_urls(icon.removeprefix(FORGE))
     if icon.startswith(AVATAR):
         return avatar_urls(icon.removeprefix(AVATAR))
     return homarr_urls(icon, meta)

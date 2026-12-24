@@ -23,6 +23,8 @@ This product includes third-party software:
 - Project logos of cloud-native software from the CNCF artwork repository
   (github.com/cncf/artwork), from the projects' own GitHub repositories, and from their
   GitHub organisations' avatars; resized, used under the projects' trademark policies.
+- Project logos of the ACIDES software (forge.tedomum.net/acides/website); resized, used under
+  the projects' trademark policies.
 
 Application names and logos are trademarks of their respective owners and are shown
 only to identify the software running in a cluster, or the platform a cluster runs on
