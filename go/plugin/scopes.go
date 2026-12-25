@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"errors"
+	"slices"
 
 	"github.com/cyrinux/ichor/go/plugin/expr"
 )
@@ -62,6 +63,15 @@ func rowScope(fields, dataServices []string) expr.Scope {
 		Fields:       fields,
 		DataServices: nonNil(dataServices),
 	}
+}
+
+// tableWhereScope: a table's where sees the candidate as a row does, and left, the object of
+// the card row the table belongs to.
+func tableWhereScope(row expr.Scope) expr.Scope {
+	row.Names = append(slices.Clone(row.Names), "left")
+	row.Bool = true
+
+	return row
 }
 
 // refScope: a resource's ref sees one object with its fields and health; not the data

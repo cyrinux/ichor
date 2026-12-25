@@ -243,7 +243,7 @@ Loading is strict:
 | `dataServices` `aggregate`, `health` | `fields`, `health`, `conditions`, `now`, `dataServices` (earlier ones) | resource keys; `count`, `sum`, `min`, `max`, `worst` |
 | `dataServices` `groupBy`, `where`, `select` | `$`, `fields`, `health`, `conditions`, `now`, `dataServices` | |
 | `cards.summary` | `dataServices`, `now` | |
-| list card rows, sort, details | `$`, `fields`, `health`, `conditions`, `now`, `dataServices` | a row of a data service sees `$` (the group or projection) |
+| list card rows, sort, details | `$`, `fields`, `health`, `conditions`, `now`, `dataServices` | a row of a data service sees `$` (the group or projection); a `table`'s `where` also sees `left` (the card row's object) |
 | `actions` `enabledWhen`, `disabledReason` | as a row of `on` | `enabledWhen` must be a bool |
 | `actions` `body` strings (templates) | `fields`, `params`, `now` | `name`, `namespace` |
 | `findings` `when` | as a row of `from` | must be a bool |
@@ -274,7 +274,7 @@ Each entry of `detail[]` is a section with a `type`, and only that type's keys:
 | `gauge` | `label`, `value`, `max`, `unit`, `tone`, `text` |
 | `conditions` | none: the object's `status.conditions` |
 | `relations` | `items[{label, ref, text}]`, where `ref` is an object (for example a field set by `join`) |
-| `table` | `from` (a resource or `dataServices.<name>`), `columns[{label, value}]` |
+| `table` | `from` (a resource or `dataServices.<name>`), `where` (a condition: `$`, `fields` and `health` are the candidate's, `left` the card row's object, so that `$.metadata.labels.app == left.metadata.name` lists a row's own pods; without it every row shows the same table), `sort[]` (as a card's), `columns[{label, value}]` |
 | `text` | `text` (a template), `tone`, `mono` |
 | `actions` | `items` lists action ids, whose `on` must be the card's resource |
 
@@ -299,7 +299,7 @@ built-in ones): a plugin file only previewed (`KubePluginPreview`, `plugin-rende
 | `subresource` | `PUT …/<name>/<subresource>` (`method: PUT`, the default, as virtctl does), `POST`, or `PATCH` as a merge patch (`method: PATCH`, as kubectl scale does) | a map, or none (`{}` is sent) |
 | `delete` | `DELETE …/<resource>/<name>` with `DeleteOptions`: `propagationPolicy` (`Foreground`, `Background` or `Orphan`) when set, and the uid of the object just read as a precondition | none |
 | `create` | `POST …/<resource>` (the collection, in the object's namespace), `application/json` | a map: the new object. Its `apiVersion`, `kind` and `metadata.namespace`, when written, must be the resource's and the object's (else the call is refused before any request); absent, `apiVersion` and `kind` are filled in |
-| `native` | none of its own: the Go function `run: native:<id>` names makes the call (Ollama's load, unload and delete through the Service proxy, `go/ichorgo/plugin_ollama_actions.go`). Built-in plugins only: an imported plugin that declares one is refused at import ("verb native runs code built into Ichor") | none |
+| `native` | none of its own: the Go function `run: native:<id>` names makes the call (Ollama's load, unload and delete through the Service proxy, `go/ichorgo/plugin_ollama_actions.go`; the fail over of a Dragonfly instance, which deletes its master pod, `go/ichorgo/plugin_dragonfly_actions.go`). Built-in plugins only: an imported plugin that declares one is refused at import ("verb native runs code built into Ichor") | none |
 
 A `native` action keeps the rest: the params checked, the demo refusal, `enabledWhen` checked
 on the object as read now (the plugin's resources are read in the namespace, native sources
@@ -474,8 +474,8 @@ tile below for an active plugin and `null` otherwise. Examples: the goldens in
 
 * `i18n`: the locale's map (`pt-BR` falls back to `pt`) translates labels, `empty`, the
   summary's `one`/`other`, action labels, templates (health messages, finding texts,
-  `disabledReason`), and a row's `status.text` and `text` sections (the quoted words they
-  give: `"Asleep"`). Values read from objects are never
+  `disabledReason`), and a row's `status.text`, `table` cells and `text` sections (the
+  quoted words they give: `"Asleep"`). Values read from objects are never
   translated.
 * Reads: each resource is listed page by page with its selectors, at most `list.limit`
   objects (500 by default, up to 5000: raise it in the plugin for a kind that grows large);
@@ -587,7 +587,7 @@ missing field does not fail the whole expression.
 | `fields.<name>` | a field the plugin computed for this object (earlier fields only) |
 | `health` | the object's computed health (`ok`, `warning`, …) |
 | `conditions.<Type>` | `true` when the object's condition `<Type>` has status `"True"`, `false` otherwise, `null` when absent |
-| `left` | the outer object, inside a join predicate |
+| `left` | the outer object, inside a join predicate or a `table`'s `where` |
 | `dataServices.<name>` | a data service's result, in cards and findings |
 | `params.<name>` | an action's input, in action bodies |
 | `now` | the current time in unix milliseconds |

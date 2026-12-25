@@ -382,7 +382,7 @@ var (
 )
 
 // labelRefs are the labels, titles and messages the render translates, and the string
-// literals of the row status texts, in file order; texts without a letter are left out.
+// literals of the row status texts and table cells, in file order; texts without a letter are left out.
 func labelRefs(p *Plugin) []LabelRef {
 	var out []LabelRef
 
@@ -470,7 +470,12 @@ func labelRow(path string, row *Row, add func(path, s string), addItems func(pat
 		}
 
 		for j, col := range s.Columns {
-			add(spath+".columns["+strconv.Itoa(j)+"].label", col.Label)
+			cpath := spath + ".columns[" + strconv.Itoa(j) + "]"
+			add(cpath+".label", col.Label)
+
+			for _, m := range quotedText.FindAllStringSubmatch(col.Value.Src, -1) {
+				add(cpath+".value", m[1])
+			}
 		}
 	}
 }

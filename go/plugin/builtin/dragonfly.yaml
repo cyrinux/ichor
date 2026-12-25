@@ -44,6 +44,12 @@ fields:
         && len(@.status.containerStatuses) > 0 && len(@.status.containerStatuses[?(@.ready != true)]) == 0)])
     masters: len(pod[?(@.metadata.namespace == $.metadata.namespace && @.metadata.labels.app == $.metadata.name && @.metadata.labels.role == "master")])
     master: pod[?(@.metadata.namespace == $.metadata.namespace && @.metadata.labels.app == $.metadata.name && @.metadata.labels.role == "master")].metadata.name | first() | default("")
+    masterNode: pod[?(@.metadata.namespace == $.metadata.namespace && @.metadata.labels.app == $.metadata.name && @.metadata.labels.role == "master")].spec.nodeName | first() | default("")
+    # The replicas that could take over, as the pod's field of the same name counts them.
+    readyReplicas: |
+      len(pod[?(@.metadata.namespace == $.metadata.namespace && @.metadata.labels.app == $.metadata.name && @.metadata.labels.role == "replica"
+        && @.status.phase == "Running" && len(@.status.containerStatuses) > 0 && len(@.status.containerStatuses[?(@.ready != true)]) == 0
+        && len(@.status.conditions[?(@.type == "dragonflydb.io/replication-ready" && @.status != "True")]) == 0)])
     noReady: fields.replicas > 0 && fields.readyPods == 0
     noMaster: fields.replicas > 0 && fields.masters == 0
     severalMasters: fields.masters > 1
@@ -110,6 +116,19 @@ cards:
           items:
             - { label: "Phase", value: fields.phase }
             - { label: "Master", value: fields.master, mono: true }
+            - { label: "Master node", value: fields.masterNode, mono: true }
+        # The instance's own pods: which node runs which role.
+        - type: table
+          from: pod
+          where: $.metadata.namespace == left.metadata.namespace && $.metadata.labels.app == left.metadata.name
+          sort: [fields.rank, $.metadata.name]
+          columns:
+            - { label: "Pod", value: $.metadata.name }
+            - { label: "Role", value: 'fields.role == "master" ? "master" : (fields.role == "replica" ? "replica" : "")' }
+            - { label: "Node", value: $.spec.nodeName | default("") }
+            - { label: "State", value: 'fields.syncing ? "Syncing" : (fields.ready ? "Ready" : "Not ready")' }
+        - type: actions
+          items: [failOverInstance]
   pods:
     from: pod
     sort: [$.metadata.namespace, fields.instance, fields.rank, $.metadata.name]
@@ -165,6 +184,18 @@ actions:
     confirm: typedName
     audit: dragonfly.failOver
     enabledWhen: fields.role == "master" && fields.readyReplicas > 0
+    disabledReason: "needs a master with a ready replica"
+  # The same from the instance's row: the Go function reads the instance's pods again, finds its
+  # one master and deletes it, pinned to its uid (go/ichorgo/plugin_dragonfly_actions.go).
+  failOverInstance:
+    label: "Fail over now"
+    on: instance
+    verb: native
+    run: native:dragonfly-fail-over
+    rbac: { verbs: [list, delete], group: "", resource: pods }
+    confirm: typedName
+    audit: dragonfly.failOverInstance
+    enabledWhen: fields.masters == 1 && fields.readyReplicas > 0
     disabledReason: "needs a master with a ready replica"
 
 # The former demo: a session cache with a replica pending next to a healthy queue cache, plus
@@ -239,6 +270,11 @@ samples:
 # The apps' former Dragonfly strings (dragonfly_* in app/src/main/res/values-*/strings.xml).
 i18n:
   fr:
+    "Master node": "Nœud du maître"
+    "Pod": "Pod"
+    "Role": "Rôle"
+    "State": "État"
+    "Syncing": "Synchronisation"
     "%d Dragonfly instance": "%d instance Dragonfly"
     "%d Dragonfly instances": "%d instances Dragonfly"
     "No Dragonfly instances.": "Aucune instance Dragonfly."
@@ -262,6 +298,11 @@ i18n:
     "one pod, no replica to fail over to": "un seul pod, aucune réplique vers laquelle basculer"
     "Replicas ready": "Répliques prêtes"
   de:
+    "Master node": "Knoten des Masters"
+    "Pod": "Pod"
+    "Role": "Rolle"
+    "State": "Zustand"
+    "Syncing": "Synchronisiert"
     "%d Dragonfly instance": "%d Dragonfly-Instanz"
     "%d Dragonfly instances": "%d Dragonfly-Instanzen"
     "No Dragonfly instances.": "Keine Dragonfly-Instanzen."
@@ -285,6 +326,11 @@ i18n:
     "one pod, no replica to fail over to": "ein Pod, kein Replikat zum Umschalten"
     "Replicas ready": "Replikate bereit"
   es:
+    "Master node": "Nodo del maestro"
+    "Pod": "Pod"
+    "Role": "Rol"
+    "State": "Estado"
+    "Syncing": "Sincronizando"
     "%d Dragonfly instance": "%d instancia de Dragonfly"
     "%d Dragonfly instances": "%d instancias de Dragonfly"
     "No Dragonfly instances.": "Sin instancias de Dragonfly."
@@ -308,6 +354,11 @@ i18n:
     "one pod, no replica to fail over to": "un solo pod, ninguna réplica a la que conmutar"
     "Replicas ready": "Réplicas listas"
   it:
+    "Master node": "Nodo del master"
+    "Pod": "Pod"
+    "Role": "Ruolo"
+    "State": "Stato"
+    "Syncing": "Sincronizzazione"
     "%d Dragonfly instance": "%d istanza Dragonfly"
     "%d Dragonfly instances": "%d istanze Dragonfly"
     "No Dragonfly instances.": "Nessuna istanza Dragonfly."
@@ -331,6 +382,11 @@ i18n:
     "one pod, no replica to fail over to": "un solo pod, nessuna replica su cui fare failover"
     "Replicas ready": "Repliche pronte"
   uk:
+    "Master node": "Вузол головного"
+    "Pod": "Под"
+    "Role": "Роль"
+    "State": "Стан"
+    "Syncing": "Синхронізація"
     "%d Dragonfly instance": "%d екземпляр Dragonfly"
     "%d Dragonfly instances": "%d екземплярів Dragonfly"
     "No Dragonfly instances.": "Немає екземплярів Dragonfly."

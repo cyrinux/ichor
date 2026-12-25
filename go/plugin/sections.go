@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"cmp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -40,7 +41,7 @@ func (r *renderer) section(where string, s Section, el element) (TreeSection, bo
 
 		out.Items = rels
 	case "table":
-		return r.table(where, s), true
+		return r.table(where, s, el), true
 	case "text":
 		// A quoted text the template gives (cond ? "words" : ""), as a row's status text.
 		out.Text = r.tr(r.template(where+".text", s.Text, el.env))
@@ -168,8 +169,9 @@ func (r *renderer) relations(where string, items []Item, env expr.Env) []TreeIte
 	return out
 }
 
-// table walks its resource or data service; the same table in every row is rendered once.
-func (r *renderer) table(where string, s Section) TreeSection {
+// table walks its resource or data service, keeping what its where holds for (left being the
+// object of row, the card's row). Without a where it is the same in every row: rendered once.
+func (r *renderer) table(where string, s Section, row element) TreeSection {
 	key := where + "\x00" + s.From
 	if t, ok := r.tables[key]; ok {
 		return t
@@ -182,18 +184,44 @@ func (r *renderer) table(where string, s Section) TreeSection {
 		out.Columns[i] = TreeColumn{Label: r.tr(col.Label)}
 	}
 
-	for _, el := range r.elements(res, ds) {
+	els := r.elements(res, ds)
+	if !s.Where.IsZero() {
+		els = slices.DeleteFunc(els, func(el element) bool {
+			el.env.Left = row.env.Object
+
+			return !expr.Truthy(r.eval(where+".where", s.Where, el.env))
+		})
+	}
+
+	r.sortElements(where, s.Sort, els)
+
+	for _, el := range els {
 		cells := make([]string, len(s.Columns))
 		for i, col := range s.Columns {
-			cells[i] = r.text(where+".columns["+strconv.Itoa(i)+"].value", col.Value, el.env)
+			cells[i] = r.cell(where+".columns["+strconv.Itoa(i)+"].value", col.Value, el.env)
 		}
 
 		out.Rows = append(out.Rows, cells)
 	}
 
-	r.tables[key] = out
+	if s.Where.IsZero() {
+		r.tables[key] = out
+	}
 
 	return out
+}
+
+// cell is a table cell's text, translated when it is a word the column's expression quotes
+// (cond ? "Ready" : "Not ready"); a value read from the object stays as it is.
+func (r *renderer) cell(where string, e Expr, env expr.Env) string {
+	text := r.text(where, e, env)
+	for _, m := range quotedText.FindAllStringSubmatch(e.Src, -1) {
+		if m[1] == text {
+			return r.tr(text)
+		}
+	}
+
+	return text
 }
 
 // source resolves a from as the compiler does: dataServices.<name>, a resource, else a bare

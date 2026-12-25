@@ -80,11 +80,7 @@ func (v *validator) listCard(path string, c Card) {
 
 	scope := rowScope(v.fieldNames(res), v.dataServices)
 
-	for i, key := range c.Sort {
-		src := strings.TrimSpace(key)
-		src = strings.TrimSuffix(strings.TrimSuffix(src, " desc"), " asc")
-		v.checkExpr(path+".sort["+strconv.Itoa(i)+"]", NewExpr(src, At{Line: v.p.src.line(path + ".sort[" + strconv.Itoa(i) + "]")}), scope, true)
-	}
+	v.sortKeys(path+".sort", c.Sort, scope)
 
 	if c.Row == nil {
 		v.errorf(path+".row", "is missing")
@@ -110,6 +106,17 @@ func (v *validator) listCard(path string, c Card) {
 	}
 }
 
+// sortKeys checks the sort of a card or a table: expressions, each optionally followed by asc
+// or desc.
+func (v *validator) sortKeys(path string, keys []string, scope expr.Scope) {
+	for i, key := range keys {
+		at := path + "[" + strconv.Itoa(i) + "]"
+		src := strings.TrimSpace(key)
+		src = strings.TrimSuffix(strings.TrimSuffix(src, " desc"), " asc")
+		v.checkExpr(at, NewExpr(src, At{Line: v.p.src.line(at)}), scope, true)
+	}
+}
+
 // sectionKeys are the keys each section type takes besides type.
 var sectionKeys = map[string][]string{
 	"keyValues":  {"items"},
@@ -117,7 +124,7 @@ var sectionKeys = map[string][]string{
 	"gauge":      {"label", "value", "max", "unit", "tone", "text"},
 	"conditions": {},
 	"relations":  {"items"},
-	"table":      {"from", "columns"},
+	"table":      {"from", "where", "sort", "columns"},
 	"text":       {"text", "tone", "mono"},
 	"actions":    {"items"},
 }
@@ -169,6 +176,9 @@ func (v *validator) table(path string, s Section) {
 	}
 
 	scope := rowScope(v.fieldNames(res), v.dataServices)
+	v.checkExpr(path+".where", s.Where, tableWhereScope(scope), false)
+	v.sortKeys(path+".sort", s.Sort, scope)
+
 	for i, col := range s.Columns {
 		cpath := path + ".columns[" + strconv.Itoa(i) + "]"
 		if col.Label == "" {
