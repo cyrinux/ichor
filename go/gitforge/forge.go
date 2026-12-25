@@ -267,13 +267,10 @@ func gitForgeKindOf(host string) (string, error) {
 // ParseRepoURL splits a repository URL (https, ssh or scp-like, with or without .git) into
 // its host, owner and name; a GitLab project in subgroups keeps them in owner.
 func ParseRepoURL(repoURL string) (host, owner, name string, err error) {
-	web := RepoWebURL(repoURL)
-	if web == "" {
+	host, _, path := splitRepoURL(repoURL)
+	if host == "" {
 		return "", "", "", fmt.Errorf("%s is not a Git repository address", repoURL)
 	}
-
-	rest := strings.TrimPrefix(web, "https://")
-	host, path, _ := strings.Cut(rest, "/")
 
 	segs := strings.Split(strings.Trim(path, "/"), "/")
 	if len(segs) < 2 || slices.Contains(segs, "") || slices.Contains(segs, ".") || slices.Contains(segs, "..") {
