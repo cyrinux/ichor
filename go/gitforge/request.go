@@ -97,13 +97,13 @@ func (g giteaForge) Request(ctx context.Context, repo RepoRef, number int) (Requ
 	return g.c.gitHubStylePullRequest(ctx, repo, number)
 }
 
-// requestState is open, merged or closed from a forge's state ("open", GitLab's "opened"
-// read as "open"; anything else not merged is closed).
+// requestState is open, merged or closed from a forge's state ("open", GitLab's "opened" and
+// "locked", a request it is merging right now; anything else not merged is closed).
 func requestState(state string, merged bool) string {
 	switch {
 	case merged:
 		return RequestMerged
-	case state == RequestOpen || state == "opened":
+	case state == RequestOpen || state == "opened" || state == "locked":
 		return RequestOpen
 	default:
 		return RequestClosed
