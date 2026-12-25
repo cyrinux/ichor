@@ -1,0 +1,40 @@
+name: iOS runner retry
+
+# GitHub ends a job that no macOS runner picked up within 15 minutes, which turns the iOS
+# workflow red without having built anything. This re-runs such runs' failed jobs
+# (scripts/ios-runner-retry.py has the rules: never a real failure, current commits only, a
+# bounded number of attempts): at once when a run ends, then every half hour, which spreads the
+# attempts over a longer shortage. It always runs main's script, never a pull request's code.
+on:
+  workflow_run:
+    workflows: [iOS]
+    types: [completed]
+  schedule:
+    - cron: "11,41 * * * *"
+
+concurrency:
+  group: ios-retry
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  retry:
+    if: github.event_name == 'schedule' || github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write # re-run the failed jobs
+      checks: read # the annotations saying that no runner was acquired
+      pull-requests: read # the heads of the open pull requests
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - run: python3 -I scripts/ios-runner-retry.py

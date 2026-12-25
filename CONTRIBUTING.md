@@ -25,6 +25,9 @@ an issue first so we can agree on the approach before you spend time on it.
   booted first, a failed test retried once; a run whose failures are all simulator stalls (a
   busy runner) reboots the simulator and runs the suite once more, any other failure fails; its anchors are accessibility
   identifiers (`SmokeID` in `ios/Ichor/App/UITestLaunch.swift`), never labels.
+- An iOS job cancelled after 15 minutes with "The job was not acquired by Runner" had no macOS
+  runner: nothing in the change failed. `ios-retry.yml` re-runs it by itself, up to six attempts;
+  a real failure is never retried.
 - A govulncheck finding (`just vuln`) means a known vulnerability is reachable from the Go
   core: bump the module (or the Go toolchain for a standard library one). If the call path
   is not reachable in practice, say why in the PR with `govulncheck -show verbose ./...`.
