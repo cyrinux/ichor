@@ -98,7 +98,8 @@ func (c *respClient) reply() (any, error) {
 			return nil, errRespNil
 		}
 
-		out := make([]any, 0, n)
+		// Grown as the items come: n is only what the far end says.
+		var out []any
 
 		for range n {
 			item, err := c.reply()
