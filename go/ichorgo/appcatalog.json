@@ -64,6 +64,7 @@
 {"id":"technitium","name":"Technitium DNS","cat":"networking","images":["technitium/dns-server"]},
 {"id":"rustdesk","name":"RustDesk","cat":"networking","prefixes":["rustdesk/"]},
 {"id":"shlink","name":"Shlink","cat":"networking","prefixes":["shlinkio/"]},
+{"id":"hinao","name":"Hinao","cat":"networking","icon":"gl:acides/website@027db30230d2be317995629298d4e26e48fd5a6f/static/hinao-dark.svg|static/hinao-light.svg","images":["acides/hinao"]},
 {"id":"gatus","name":"Gatus","cat":"observability"},
 
 {"id":"longhorn","name":"Longhorn","cat":"storage","prefixes":["longhornio/","docker.io/longhornio/"]},
@@ -90,6 +91,7 @@
 {"id":"backrest","name":"Backrest","cat":"storage"},
 {"id":"duplicati","name":"Duplicati","cat":"storage"},
 {"id":"sftpgo","name":"SFTPGo","cat":"storage"},
+{"id":"higlo","name":"Higlo","cat":"storage","icon":"gl:acides/website@027db30230d2be317995629298d4e26e48fd5a6f/static/higlo-dark.svg|static/higlo-light.svg","images":["acides/higlo"]},
 
 {"id":"prometheus","name":"Prometheus","cat":"observability","match":["prometheus"]},
 {"id":"prometheus-operator","name":"Prometheus Operator","cat":"observability","icon":"prometheus","prefixes":["quay.io/prometheus-operator/"]},
@@ -159,6 +161,7 @@
 {"id":"step-ca","name":"step-ca","cat":"security","prefixes":["smallstep/","docker.io/smallstep/"]},
 {"id":"teleport","name":"Teleport","cat":"security","match":["teleport","teleport-distroless","teleport-ent"]},
 {"id":"bitwarden","name":"Bitwarden","cat":"security","prefixes":["bitwarden/","ghcr.io/bitwarden/"]},
+{"id":"hiboo","name":"Hiboo","cat":"security","icon":"gl:acides/website@027db30230d2be317995629298d4e26e48fd5a6f/static/hiboo-dark.svg|static/hiboo-light.svg","images":["acides/hiboo"]},
 
 {"id":"postgresql","name":"PostgreSQL","cat":"database","match":["postgres","postgresql","postgresql-repmgr","postgis","pgvecto-rs","pgvector"]},
 {"id":"cloudnative-pg","name":"CloudNativePG","cat":"database","icon":"postgresql","prefixes":["ghcr.io/cloudnative-pg/"]},
