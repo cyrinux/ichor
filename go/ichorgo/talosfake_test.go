@@ -27,6 +27,8 @@ import (
 	machineapi "github.com/siderolabs/talos/pkg/machinery/api/machine"
 	storageapi "github.com/siderolabs/talos/pkg/machinery/api/storage"
 	timeapi "github.com/siderolabs/talos/pkg/machinery/api/time"
+	"github.com/siderolabs/talos/pkg/machinery/client"
+	clientconfig "github.com/siderolabs/talos/pkg/machinery/client/config"
 	"github.com/siderolabs/talos/pkg/machinery/config/configloader"
 	"github.com/siderolabs/talos/pkg/machinery/config/generate/secrets"
 	"github.com/siderolabs/talos/pkg/machinery/config/machine"
@@ -358,26 +360,23 @@ func registerFakeTalos(s *grpc.Server, f *fakeTalos) {
 	storageapi.RegisterStorageServiceServer(s, fakeTalosStorage{f: f})
 }
 
-// serveCAPort is the loopback port the fake's cluster API (apid) listens on: production
-// dials the node at Talos's own API port (50000), so the fake serves the installed
-// cluster exactly there and the run reaches it without a test-only port.
-const serveCAPort = "127.0.0.1:50000"
-
 // serveCA serves f as the installed cluster's apid would: TLS on the node's own address
 // with a certificate that node's secrets issued (its CA is the cluster's OS CA, and the
 // run dials it with the admin certificate of the same secrets). apid's certificate
 // carries the endpoint as an IP SAN: a real cluster's certificate carries its LAN IPs.
-func (f *fakeTalos) serveCA(t *testing.T, bundle *secrets.Bundle) (endpoint, caPEM string) {
+// It listens on a free port, not on Talos's own (50000), which any other program of the
+// machine may hold: until the test ends, dialTalosconfig opens the node there.
+func (f *fakeTalos) serveCA(t *testing.T, bundle *secrets.Bundle) {
 	t.Helper()
 
-	crt, key, ca := clusterAPICert(t, bundle)
+	crt, key := clusterAPICert(t, bundle)
 
 	leaf, err := tls.X509KeyPair(crt, key)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	lis, err := net.Listen("tcp", serveCAPort)
+	lis, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -391,13 +390,27 @@ func (f *fakeTalos) serveCA(t *testing.T, bundle *secrets.Bundle) (endpoint, caP
 
 	t.Cleanup(server.Stop)
 
-	return lis.Addr().String(), string(ca)
+	dial := dialTalosconfig
+	dialTalosconfig = func(ctx context.Context, cfg *clientconfig.Config) (*client.Client, error) {
+		c := cfg.Contexts[cfg.Context]
+
+		// The node's address and no port: what means Talos's own port in a talosconfig.
+		if c == nil || !slices.Equal(c.Endpoints, []string{"127.0.0.1"}) {
+			return nil, fmt.Errorf("the talosconfig's context %q does not name the node alone: %+v", cfg.Context, c)
+		}
+
+		c.Endpoints = []string{lis.Addr().String()}
+
+		return dial(ctx, cfg)
+	}
+
+	t.Cleanup(func() { dialTalosconfig = dial })
 }
 
 // clusterAPICert issues the leaf certificate apid serves: a certificate signed by the
 // cluster's OS CA (so the run, which dials with the same CA, verifies it) and carrying
 // 127.0.0.1 as an IP SAN (the node's own address, as a real cluster carries its LAN IPs).
-func clusterAPICert(t *testing.T, bundle *secrets.Bundle) (crtPEM, keyPEM, caPEM []byte) {
+func clusterAPICert(t *testing.T, bundle *secrets.Bundle) (crtPEM, keyPEM []byte) {
 	t.Helper()
 
 	caBlock, _ := pem.Decode(bundle.Certs.OS.Crt)
@@ -441,8 +454,7 @@ func clusterAPICert(t *testing.T, bundle *secrets.Bundle) (crtPEM, keyPEM, caPEM
 	}
 
 	return pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}),
-		pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER}),
-		bundle.Certs.OS.Crt
+		pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER})
 }
 
 // parseCAKey decodes the OS CA's private key, whose PEM block type depends on the key

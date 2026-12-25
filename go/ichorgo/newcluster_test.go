@@ -186,8 +186,8 @@ func TestNewClusterPrepareDemo(t *testing.T) {
 }
 
 // newClusterMachine is a machine in maintenance mode (the fake answering calls that name no
-// node) whose installed apid, once the config arrives, answers on serveCAPort with the
-// draft's own secrets.
+// node) whose installed apid, once the config arrives, answers with the draft's own
+// secrets.
 func newClusterMachine(t *testing.T) (f *fakeTalos, address string, d newClusterDraft) {
 	t.Helper()
 
