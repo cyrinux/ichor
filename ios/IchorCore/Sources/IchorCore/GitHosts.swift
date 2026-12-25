@@ -44,8 +44,8 @@ public struct GitHost: Codable, Hashable, Identifiable, Sendable {
     }
 
     /// Whether `host` (any form normalizedGitHost reads) names this server: its host or an alias.
-    /// Ports are ignored: a source's host comes from its web link, which has none, and this only
-    /// picks whose token to use; the Go core still checks the exact host and port of the repository.
+    /// Ports are ignored: a source's web link has no port when its address is an SSH one, and this
+    /// only picks whose token to use; the Go core still checks the repository's exact host and port.
     public func matches(_ host: String) -> Bool {
         let name = gitHostName(normalizedGitHost(host))
         guard !name.isEmpty else { return false }

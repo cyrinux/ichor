@@ -38,7 +38,7 @@ data class GitHost(
 ) {
     /**
      * Whether a source on [host] is this Git host: its own name or one of its [aliases]. Ports
-     * are ignored: a source's host comes from its web link, which has none, and this only picks
+     * are ignored: a source's web link has no port when its address is an SSH one, and this only picks
      * whose token to use; the Go core still checks the exact host and port of the repository.
      */
     fun matches(host: String): Boolean {

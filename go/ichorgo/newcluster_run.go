@@ -204,7 +204,7 @@ func newClusterClient(ctx context.Context, talosconfig string) (*client.Client, 
 		return nil, fmt.Errorf("read the stored talosconfig: %s", friendlyError(err))
 	}
 
-	cl, err := client.New(ctx, client.WithConfig(cfg))
+	cl, err := dialTalosconfig(ctx, cfg)
 	if err != nil {
 		return nil, fmt.Errorf("open the new cluster: %s", friendlyError(err))
 	}

@@ -109,6 +109,32 @@ func TestDedupeWindow(t *testing.T) {
 	}
 }
 
+// Fires, resolves and fires again, all within the window: each step notifies once.
+func TestDedupeLetsARefiringAlertThrough(t *testing.T) {
+	d := newDedupe(func() time.Time { return testNow })
+
+	steps := []PushAlert{
+		{Fingerprint: "a", Status: StatusFiring, StartsAt: 1000},
+		{Fingerprint: "a", Status: StatusResolved, StartsAt: 1000},
+		{Fingerprint: "a", Status: StatusFiring, StartsAt: 2000},
+		{Fingerprint: "a", Status: StatusResolved, StartsAt: 2000},
+	}
+	for i, a := range steps {
+		if got := d.claim("p", []PushAlert{a}); len(got) != 1 {
+			t.Errorf("step %d: not delivered", i)
+		}
+		if got := d.claim("p", []PushAlert{a}); len(got) != 0 {
+			t.Errorf("step %d: its resend is delivered", i)
+		}
+	}
+
+	// A failed delivery is released alone.
+	d.release("p", steps[2:3])
+	if got := d.claim("p", steps); len(got) != 1 || got[0] != steps[2] {
+		t.Errorf("after a release: %+v", got)
+	}
+}
+
 func TestNtfyBodyIsCut(t *testing.T) {
 	var alerts []PushAlert
 	for i := range 300 {

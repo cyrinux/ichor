@@ -257,6 +257,11 @@ teleport-down:
 test-race:
     cd go && go test -race ./...
 
+# Mutation tests of the Go core: which changes to the code no test notices (CONTRIBUTING.md
+# "Mutation tests"), e.g. `just mutation`, `just mutation ./kube/helm`, `just mutation --diff origin/main`.
+mutation *args:
+    scripts/mutation.sh {{ args }}
+
 # Known vulnerabilities reachable from the Go core (needs network for vuln.go.dev).
 vuln:
     cd go && govulncheck ./...

@@ -12,8 +12,9 @@ const (
 	// maxPlaintext bounds a Payload's JSON: Web Push allows 4096 bytes once encrypted, and
 	// RFC 8291's header, padding delimiter and tag take about 100 of them.
 	maxPlaintext = 3800
-	// dedupeWindow is how long a (device, alert, status) delivery silences the same one, so
-	// Alertmanager's repeat_interval resends do not notify again.
+	// dedupeWindow is how long a (device, alert, status, start) delivery silences the same one,
+	// so Alertmanager's repeat_interval resends do not notify again. An alert that resolved and
+	// fires again has a new start: it notifies, or the phone's last word would be "resolved".
 	dedupeWindow = 5 * time.Minute
 )
 
@@ -94,14 +95,21 @@ func largestFitting(limit int, fits func(int) bool) int {
 	return lo
 }
 
-// dedupe remembers the (device, fingerprint, status) deliveries of the last dedupeWindow.
+// dedupe remembers the (device, fingerprint, status, start) deliveries of the last dedupeWindow.
 type dedupe struct {
 	mu   sync.Mutex
 	seen map[dedupeKey]time.Time
 	now  func() time.Time
 }
 
-type dedupeKey struct{ device, fingerprint, status string }
+type dedupeKey struct {
+	device, fingerprint, status string
+	startsAt                    int64
+}
+
+func newDedupeKey(device string, a PushAlert) dedupeKey {
+	return dedupeKey{device: device, fingerprint: a.Fingerprint, status: a.Status, startsAt: a.StartsAt}
+}
 
 func newDedupe(now func() time.Time) *dedupe {
 	return &dedupe{seen: map[dedupeKey]time.Time{}, now: now}
@@ -122,7 +130,7 @@ func (d *dedupe) claim(device string, alerts []PushAlert) []PushAlert {
 
 	fresh := make([]PushAlert, 0, len(alerts))
 	for _, a := range alerts {
-		key := dedupeKey{device, a.Fingerprint, a.Status}
+		key := newDedupeKey(device, a)
 		if _, ok := d.seen[key]; ok {
 			continue
 		}
@@ -138,7 +146,7 @@ func (d *dedupe) release(device string, alerts []PushAlert) {
 	defer d.mu.Unlock()
 
 	for _, a := range alerts {
-		delete(d.seen, dedupeKey{device, a.Fingerprint, a.Status})
+		delete(d.seen, newDedupeKey(device, a))
 	}
 }
 

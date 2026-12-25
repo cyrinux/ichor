@@ -23,15 +23,13 @@ func formatBytes(n float64) string {
 		sign, n = "-", -n
 	}
 
-	unit := 0
-	for n >= 1024 && unit < len(byteUnits)-1 {
+	// The rounded size picks the unit: a byte short of 1 MiB is "1 MiB", not "1024 KiB".
+	unit, shown := 0, math.Round(n)
+	for shown >= 1024 && unit < len(byteUnits)-1 {
 		n /= 1024
 		unit++
+		shown = math.Round(n*10) / 10
 	}
 
-	if unit == 0 {
-		return sign + strconv.FormatFloat(math.Round(n), 'f', -1, 64) + " B"
-	}
-
-	return sign + strconv.FormatFloat(math.Round(n*10)/10, 'f', -1, 64) + " " + byteUnits[unit]
+	return sign + strconv.FormatFloat(shown, 'f', -1, 64) + " " + byteUnits[unit]
 }

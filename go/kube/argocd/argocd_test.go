@@ -289,6 +289,36 @@ func TestArgoPatchAutoSync(t *testing.T) {
 	}
 }
 
+// Since Argo CD 3.1 an app can carry its automated policy switched off (enabled: false). A merge
+// patch keeps the fields it does not name: turning auto-sync on must name that one, and keep the
+// app's own prune and self-heal.
+func TestArgoPatchAutoSyncOnFromEnabledFalse(t *testing.T) {
+	for _, tc := range []struct{ name, policy, paused, want string }{
+		{"its own choices", `{"enabled":false,"prune":true}`, "", `{"enabled":true,"prune":true,"selfHeal":false}`},
+		{"what was paused wins", `{"enabled":false,"prune":true}`, `{"prune":false,"selfHeal":true}`, `{"enabled":true,"prune":false,"selfHeal":true}`},
+		{"no policy", `null`, "", `{"prune":false,"selfHeal":false}`},
+		{"never switched off", `{"selfHeal":true}`, "", `{"prune":false,"selfHeal":true}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var app Object
+			if err := json.Unmarshal([]byte(`{"spec":{"syncPolicy":{"automated":`+tc.policy+`}}}`), &app); err != nil {
+				t.Fatal(err)
+			}
+
+			if tc.paused != "" {
+				app.Metadata.Annotations = map[string]string{argoPausedAnnotation: tc.paused}
+			}
+
+			p, err := argoPatch(app, nil, argoActionAutoSyncOn, SyncOptions{}, time.Now())
+			want := `{"metadata":{"annotations":{"ichor.levis.name/paused-automated":null}},"spec":{"syncPolicy":{"automated":` + tc.want + `}}}`
+
+			if err != nil || patchJSON(t, p) != want {
+				t.Errorf("got  %s %v\nwant %s", patchJSON(t, p), err, want)
+			}
+		})
+	}
+}
+
 func TestArgoPatchRollback(t *testing.T) {
 	now := time.Now()
 
@@ -397,6 +427,15 @@ func TestArgoActionOwnerNeedsAnExistingParent(t *testing.T) {
 		f := kubetest.New(t, answers)
 
 		k := f.KubeClient(t)
+
+		// Every action that changes the spec asks who owns it.
+		if parentExists {
+			for _, action := range []string{argoActionAutoSyncOn, argoActionRollback} {
+				if err := Act(context.Background(), k, "argocd", "legacy", action, SyncOptions{}, time.Now()); err == nil || !strings.Contains(err.Error(), "managed by Application apps") {
+					t.Fatalf("%s: got %v", action, err)
+				}
+			}
+		}
 
 		err := Act(context.Background(), k, "argocd", "legacy", argoActionAutoSyncOff, SyncOptions{}, time.Now())
 

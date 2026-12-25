@@ -269,6 +269,27 @@ func TestRepeatedWebhookIsDeduped(t *testing.T) {
 	}
 }
 
+func TestRefiringAlertIsPushedWithinTheWindow(t *testing.T) {
+	tr := newTestRelay(t)
+	push := newPushRecorder(t)
+	tr.pair(t, Device{ID: "n", Platform: PlatformNtfy, Endpoint: push.srv.URL + "/t"})
+
+	const alert = `{"alerts":[{"status":%q,"labels":{"alertname":"NodeDown","severity":"critical"},"startsAt":%q,"fingerprint":"f"}]}`
+	steps := []string{
+		fmt.Sprintf(alert, "firing", "2026-10-13T11:50:00Z"),
+		fmt.Sprintf(alert, "resolved", "2026-10-13T11:50:00Z"),
+		fmt.Sprintf(alert, "firing", "2026-10-13T11:52:00Z"),
+	}
+	for i, body := range steps {
+		tr.call(t, http.MethodPost, "/alertmanager", body, tr.webhookHeader())
+		push.wait(t, i+1)
+	}
+
+	if body := string(push.requests()[2].body); body != "critical NodeDown" {
+		t.Errorf("last push %q, want the alert firing again", body)
+	}
+}
+
 func TestWebhookBodyRefusals(t *testing.T) {
 	tr := newTestRelay(t)
 	if code, _ := tr.call(t, http.MethodPost, "/alertmanager", "{", tr.webhookHeader()); code != http.StatusBadRequest {
