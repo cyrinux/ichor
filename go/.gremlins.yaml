@@ -15,12 +15,20 @@ unleash:
     # rest are mostly equivalent mutants and timeouts). Raise one with the tests, never lower it
     # to get a run green.
     packages:
+      github.com/cyrinux/ichor/go/gitforge:
+        efficacy: 92
       github.com/cyrinux/ichor/go/internal/cronexpr:
         efficacy: 90
+      github.com/cyrinux/ichor/go/internal/httpx:
+        efficacy: 80
       github.com/cyrinux/ichor/go/internal/quantity:
         efficacy: 100
       github.com/cyrinux/ichor/go/internal/upstream:
         efficacy: 82
+      github.com/cyrinux/ichor/go/kube/argocd:
+        efficacy: 90
+      github.com/cyrinux/ichor/go/kube/flux:
+        efficacy: 86
       github.com/cyrinux/ichor/go/kube/kubediff:
         efficacy: 90
       github.com/cyrinux/ichor/go/kube/netmap:
