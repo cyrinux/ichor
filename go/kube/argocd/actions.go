@@ -218,6 +218,15 @@ func argoAutoSyncPatch(app Object, owner *Owner, on bool) (map[string]any, error
 
 	auto := map[string]any{"prune": false, "selfHeal": false}
 
+	// A policy already there is switched off by its enabled field (Argo CD ≥ 3.1), which a merge
+	// patch keeps unless it names it.
+	if p := app.Spec.SyncPolicy; p != nil && p.Automated != nil {
+		auto["prune"], auto["selfHeal"] = p.Automated.Prune, p.Automated.SelfHeal
+		if p.Automated.Enabled != nil {
+			auto["enabled"] = true
+		}
+	}
+
 	var saved map[string]bool
 	if json.Unmarshal([]byte(app.Metadata.Annotations[argoPausedAnnotation]), &saved) == nil {
 		auto["prune"], auto["selfHeal"] = saved["prune"], saved["selfHeal"]
