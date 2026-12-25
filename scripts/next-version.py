@@ -13,6 +13,7 @@ Usage:
   scripts/next-version.py           # e.g. 1.9.0, or nothing (exit 1) when there is no release
   scripts/next-version.py --bump patch
   scripts/next-version.py --json    # {"current": "1.8.4", "next": "1.9.0", "bump": "minor"}
+                                    # "next": null (exit 0) when there is no release
 """
 
 import argparse
@@ -66,7 +67,8 @@ def main():
     result = next_version(args.bump)
     if args.json:
         print(json.dumps(result))
-    elif result["next"]:
+        return 0  # "next": null says it; a failure here is a real one
+    if result["next"]:
         print(result["next"])
     return 0 if result["next"] else 1
 

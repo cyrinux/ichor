@@ -1,7 +1,11 @@
 """Tests for next-version.py. Run: python3 -m unittest discover -s scripts -p 'test_*.py'"""
 
+import contextlib
 import importlib.util
+import io
+import json
 import os
+import sys
 import unittest
 from unittest import mock
 
@@ -60,6 +64,27 @@ class ForcedBumpTest(unittest.TestCase):
     def test_tagged_head_releases_nothing_even_forced(self):
         self.commits_since_tag(0)
         self.assertIsNone(next_version.next_version("minor")["next"])
+
+
+class ExitCodeTest(unittest.TestCase):
+    """auto-release.yml runs `--json` under `bash -e`: nothing to release is not a failure there."""
+
+    def run_main(self, found, *args):
+        out = io.StringIO()
+        with mock.patch.object(next_version, "next_version", lambda _forced: found), \
+                mock.patch.object(sys, "argv", ["next-version.py", *args]), contextlib.redirect_stdout(out):
+            return next_version.main(), out.getvalue()
+
+    def test_nothing_to_release(self):
+        nothing = {"current": "1.8.4", "next": None, "bump": None}
+        self.assertEqual(self.run_main(nothing), (1, ""))
+        code, out = self.run_main(nothing, "--json")
+        self.assertEqual((code, json.loads(out)), (0, nothing))
+
+    def test_release(self):
+        found = {"current": "1.8.4", "next": "1.8.5", "bump": "patch"}
+        self.assertEqual(self.run_main(found), (0, "1.8.5\n"))
+        self.assertEqual(self.run_main(found, "--json")[0], 0)
 
 
 class ClassifyTest(unittest.TestCase):
