@@ -1,0 +1,2 @@
+• ACIDES app icons (hiboo, higlo, hinao) (#1068)
+• Fail over from the instance, with its pods and nodes
