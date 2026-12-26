@@ -103,8 +103,15 @@ action and long-press for the rest: a workload swipes right to Restart and long-
 Restart, Scale…, Pin and Share; a CronJob swipes right to Run now and left to Suspend or Resume. Each
 opens the same confirmation as its button, an action the account may not take is dimmed with
 the reason in the menu, and TalkBack lists every action on the row. A Kubernetes node swipes left
-to Cordon (or Uncordon) and long-presses to that, Drain…, Taints and labels… and, with the setting
-on, the debug shell; a tap does what it did.
+to Cordon (or Uncordon) and long-presses to Pods, Cordon, Drain…, Taints and labels… and, with the
+setting on, the debug shell; a tap does what it did.
+
+On a cluster without Talos, a tap on a node (the home screen or the nodes screen) opens its menu,
+where **Pods** lists the pods scheduled on it in every namespace, live, with the phase filter and
+the same pod actions as above. On a tablet or an iPad, where the nodes screen shows the picked
+node beside the list, Pods is among that node's actions.
+On a Talos cluster, a node's actions menu (Android: swipe left or long-press the node; iOS:
+long-press it) lists them under **Kubernetes pods**, as its node screen does.
 
 A pod named on another screen (an Argo CD or Flux app, the network map, the Apps sheet,
 CloudNativePG and Garage instances, a volume's pods, the image scan report, a network policy's

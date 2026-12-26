@@ -93,6 +93,8 @@ struct SelectedPodsView: View {
                     return
                 }
                 events = client.nodePodsWatch(kubeNode: name, phase: phase)
+            case .kubeNode(let name):
+                events = client.nodePodsWatch(kubeNode: name, phase: phase)
             }
             for await event in events {
                 if case .change(let change) = event {
@@ -140,6 +142,8 @@ struct SelectedPodsView: View {
             case .node(let address):
                 let name = try await kubeNode.resolve { try await client.kubeNodeName(node: address) }
                 return try await client.nodePodsPage(kubeNode: name, phase: phase, token: token, table: !token.isEmpty)
+            case .kubeNode(let name):
+                return try await client.nodePodsPage(kubeNode: name, phase: phase, token: token, table: !token.isEmpty)
             case .workload(let kind, let namespace, let name):
                 return try await client.workloadPodsPage(
                     kind: kind, namespace: namespace, name: name, phase: phase,
@@ -180,6 +184,17 @@ struct NodeKubePodsView: View {
     var body: some View {
         SelectedPodsView(selection: .node(node))
             .navigationTitle(Text("Kubernetes pods"))
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// The pods on a node of a cluster without Talos, by its Kubernetes name, pushed from its menu.
+struct KubeNodePodsView: View {
+    let node: String
+
+    var body: some View {
+        SelectedPodsView(selection: .kubeNode(node))
+            .navigationTitle(Text("Pods of \(node)"))
             .navigationBarTitleDisplayMode(.inline)
     }
 }

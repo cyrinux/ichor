@@ -121,6 +121,11 @@ struct NodeMenu: View {
             // Through the Kubernetes API (os:admin, like the workloads).
             if model.allows(.workloads) {
                 Button {
+                    path.append(.nodeKubePods(node: node.node, hostname: node.hostname))
+                } label: {
+                    Label("Kubernetes pods", systemImage: "cube")
+                }
+                Button {
                     path.append(.drain(node: node.node, hostname: node.hostname))
                 } label: {
                     Label("Drain…", systemImage: "rectangle.portrait.and.arrow.right")

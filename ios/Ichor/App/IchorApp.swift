@@ -336,6 +336,10 @@ enum Route: Hashable {
     case upgrade(node: String, hostname: String)
     case maintenance(node: String, hostname: String)
     case machineConfig(node: String, hostname: String)
+    /// The Kubernetes pods on a Talos node (its Kubernetes name is asked of Talos).
+    case nodeKubePods(node: String, hostname: String)
+    /// The pods on a node of a cluster without Talos, by its Kubernetes name.
+    case kubeNodePods(node: String)
     /// A root shell on a node of a cluster without Talos, by its Kubernetes name.
     case kubeNodeDebug(node: String)
     /// A node's taints and labels; on a cluster without Talos, node and hostname are its
@@ -570,6 +574,8 @@ struct MainNavigation: View {
         case .upgrade(let node, let hostname): UpgradeView(node: node, hostname: hostname)
         case .maintenance(let node, let hostname): MaintenanceView(node: node, hostname: hostname)
         case .machineConfig(let node, let hostname): MachineConfigView(node: node, hostname: hostname)
+        case .nodeKubePods(let node, let hostname): NodeKubePodsView(node: node, hostname: hostname)
+        case .kubeNodePods(let node): KubeNodePodsView(node: node)
         case .kubeNodeDebug(let node): KubeNodeDebugView(node: node)
         case .nodeMeta(let node, let hostname): NodeMetaEditorView(node: node, hostname: hostname)
         case .events(let node, let hostnames): EventsView(node: node, hostnames: hostnames)

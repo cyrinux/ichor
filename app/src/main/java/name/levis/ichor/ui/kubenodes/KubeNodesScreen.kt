@@ -82,8 +82,9 @@ fun KubeNodesScreen(
     var sheetFor by remember { mutableStateOf<KubeNodeInfo?>(null) }
     val snackbar = remember { SnackbarHostState() }
     var cordoning by remember { mutableStateOf<KubeNodeInfo?>(null) }
-    val rowActions = remember(onDrain, onMeta, onDebug) { KubeNodeRowActions(onCordon = { cordoning = it }, onDrain = onDrain, onMeta = onMeta, onDebug = onDebug) }
-    KubeNodeActionSheets(sheetFor, cordoning, { cordoning = it }, snackbar, onClose = { sheetFor = null }, onDrain = onDrain, onDebug = onDebug, onCordoned = vm::refresh, onMeta = onMeta)
+    var podsOf by remember { mutableStateOf<String?>(null) }
+    val rowActions = remember(onDrain, onMeta, onDebug) { KubeNodeRowActions(onPods = { podsOf = it }, onCordon = { cordoning = it }, onDrain = onDrain, onMeta = onMeta, onDebug = onDebug) }
+    KubeNodeActionSheets(sheetFor, cordoning, { cordoning = it }, podsOf, { podsOf = it }, snackbar, onClose = { sheetFor = null }, onDrain = onDrain, onDebug = onDebug, onCordoned = vm::refresh, onMeta = onMeta)
 
     IchorScaffold(
         snackbarHost = { SnackbarHost(snackbar) },

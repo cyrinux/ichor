@@ -79,8 +79,8 @@ class SelectedPodsViewModel(
     /** The phase the list is narrowed to. */
     val phase: StateFlow<PodPhaseFilter> = _phase.asStateFlow()
 
-    /** The node's Kubernetes name, asked of Talos once. */
-    private var kubeNode: String? = null
+    /** The node's Kubernetes name: the selection's, or asked of Talos once. */
+    private var kubeNode: String? = (selection as? PodSelection.OnNode)?.kubeName
 
     override fun key(namespace: String?) = selection.key(_phase.value)
 
@@ -214,21 +214,30 @@ private val PodPhaseFilter.label: Int
     }
 
 /** The pods of a workload in a sheet, opened from the Workloads tab or an app's sheet. */
+@Composable
+fun WorkloadPodsSheet(selection: PodSelection.OfWorkload, onDismiss: () -> Unit) =
+    PodsSheet(selection, selection.name, "${selection.kind}  ·  ${selection.namespace}", onDismiss)
+
+/** The pods on the Kubernetes node [name] in a sheet, opened from the menu of a node without Talos. */
+@Composable
+fun KubeNodePodsSheet(name: String, onDismiss: () -> Unit) =
+    PodsSheet(PodSelection.OnNode(name, kubeName = name), name, subtitle = null, onDismiss)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WorkloadPodsSheet(selection: PodSelection.OfWorkload, onDismiss: () -> Unit) {
+private fun PodsSheet(selection: PodSelection, name: String, subtitle: String?, onDismiss: () -> Unit) {
     // A pod action leading to another screen closes this sheet first: the screen would show behind it.
     ClosesOnPodNavigation(onDismiss)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxHeight(0.9f)) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    stringResource(R.string.workload_pods_title, selection.name),
+                    stringResource(R.string.workload_pods_title, name),
                     style = MaterialTheme.typography.titleLarge,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                MutedText("${selection.kind}  ·  ${selection.namespace}")
+                subtitle?.let { MutedText(it) }
             }
             SelectedPodsList(selection, Modifier.weight(1f), rowBackground = BottomSheetDefaults.ContainerColor)
         }

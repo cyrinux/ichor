@@ -12,6 +12,8 @@ final class SelectedPodsTests: XCTestCase {
         let workload = PodSelection.workload(kind: "Deployment", namespace: "demo", name: "web")
         XCTAssertTrue(node.showsNamespace)
         XCTAssertFalse(node.showsNode)
+        XCTAssertTrue(PodSelection.kubeNode("worker-1").showsNamespace)
+        XCTAssertFalse(PodSelection.kubeNode("worker-1").showsNode)
         XCTAssertFalse(workload.showsNamespace)
         XCTAssertTrue(workload.showsNode)
     }

@@ -230,6 +230,7 @@ fun KubeHomeScreen(
     var renewing by remember { mutableStateOf(false) }
     var nodeMenu by remember { mutableStateOf<KubeNodeInfo?>(null) }
     var nodeCordon by remember { mutableStateOf<KubeNodeInfo?>(null) }
+    var nodePods by remember { mutableStateOf<String?>(null) }
     val snackbar = remember { SnackbarHostState() }
     // Long-press a card to arrange them: order, hide, show again; the app bar's actions too.
     val layout by app.uiPreferences.kubeHomeLayout.collectAsStateWithLifecycle()
@@ -426,7 +427,7 @@ fun KubeHomeScreen(
                     apps = if (apps is UiState.Loading) apps else appsShown,
                     pins = pins,
                     onNode = { nodeMenu = it },
-                    nodeRowActions = KubeNodeRowActions(onCordon = { nodeCordon = it }, onDrain = nav.onDrain, onMeta = nav.onNodeMeta, onDebug = nav.onNodeDebug),
+                    nodeRowActions = KubeNodeRowActions(onPods = { nodePods = it }, onCordon = { nodeCordon = it }, onDrain = nav.onDrain, onMeta = nav.onNodeMeta, onDebug = nav.onNodeDebug),
                     nodesExpanded = nodesExpanded,
                     onToggleNodes = { app.uiPreferences.setNodesExpanded(!nodesExpanded) },
                     nav = nav,
@@ -436,7 +437,7 @@ fun KubeHomeScreen(
             }
         }
     }
-    KubeNodeActionSheets(nodeMenu, nodeCordon, { nodeCordon = it }, snackbar, onClose = { nodeMenu = null }, onDrain = nav.onDrain, onDebug = nav.onNodeDebug, onCordoned = vm::refresh, onMeta = nav.onNodeMeta)
+    KubeNodeActionSheets(nodeMenu, nodeCordon, { nodeCordon = it }, nodePods, { nodePods = it }, snackbar, onClose = { nodeMenu = null }, onDrain = nav.onDrain, onDebug = nav.onNodeDebug, onCordoned = vm::refresh, onMeta = nav.onNodeMeta)
 }
 
 @Composable

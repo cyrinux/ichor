@@ -39,6 +39,15 @@ class SelectedPodsTest {
     }
 
     @Test
+    fun onlyANodeWithoutTalosHasItsKubernetesNameKnown() {
+        assertNull(PodSelection.OnNode("192.0.2.20").kubeName)
+        val known = PodSelection.OnNode("worker-1", kubeName = "worker-1")
+        assertEquals("worker-1", known.kubeName)
+        assertTrue(known.showsNamespace)
+        assertFalse(known.showsNode)
+    }
+
+    @Test
     fun onlyTheSelectorKindsListTheirPods() {
         assertEquals(
             PodSelection.OfWorkload("StatefulSet", "db", "postgres"),
