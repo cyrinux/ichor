@@ -38,31 +38,54 @@ data class Access(val pro: Boolean, val extraClusters: Int) {
 }
 
 /**
- * What Pro unlocks. [title] lists it on the Plus screen; the features without one are not
- * listed (nor gated) yet: their text comes with the Pro screen.
+ * What Pro unlocks; [title] lists it on the Pro screen. A [perk] is one of the Ichor Plus perks
+ * of the Play build, never offered by the open-source builds (see [perksAvailable]); the others
+ * are gated only behind the paywall.
  */
-enum class ProFeature(@param:StringRes val title: Int?) {
+enum class ProFeature(@param:StringRes val title: Int, val perk: Boolean = false) {
     /** The Midnight and Gold launcher icons, in Settings → Appearance ([AppIcon]), and the backer badge in About. */
-    ALTERNATE_ICONS(R.string.plus_perk_icons),
+    ALTERNATE_ICONS(R.string.plus_perk_icons, perk = true),
 
     /** Acknowledge a repeating critical alert from the Wear OS watch (WearAckService). */
-    WATCH_ACKNOWLEDGE(R.string.plus_perk_watch_ack),
+    WATCH_ACKNOWLEDGE(R.string.plus_perk_watch_ack, perk = true),
 
     /** The fleet view, cross-cluster search and insights. */
-    FLEET(null),
+    FLEET(R.string.pro_feature_fleet),
 
     /** AI diagnosis and the on-device model. */
-    AI(null),
+    AI(R.string.pro_feature_ai),
 
     /** Runbooks and their audit trail. */
-    RUNBOOKS(null),
+    RUNBOOKS(R.string.pro_feature_runbooks),
 
     /** Editing the cluster's Git repository and GitOps sources. */
-    REPO_EDIT(null),
+    REPO_EDIT(R.string.pro_feature_repo_edit),
 
     /** Network capture. */
-    CAPTURE(null),
+    CAPTURE(R.string.pro_feature_capture),
 }
+
+/**
+ * The cluster pack the buy button sells: the first of [CLUSTER_PACK_IDS] not [owned] yet and
+ * [onSale]; null once all are owned (or none is on sale).
+ */
+fun nextClusterPack(owned: Set<String>, onSale: Set<String>): String? =
+    CLUSTER_PACK_IDS.firstOrNull { it !in owned && it in onSale }
+
+/**
+ * The features the Pro (or Plus) screen lists: without a [paywall] only today's Plus perks, as
+ * the Plus screen did; with it, everything Pro unlocks.
+ */
+fun listedFeatures(paywall: Boolean): List<ProFeature> = ProFeature.entries.filter { paywall || it.perk }
+
+/**
+ * Whether the Plus perks ([ProFeature.perk]: icons, watch acknowledge, backer badge) are on. Only
+ * a [plusBuild] (Play) offers them, whatever [access] says: the open-source builds' unlimited
+ * access never includes them. Without a [paywall] they follow the subscription ([plusEntitled]);
+ * with it, Pro (lifetime, Plus or an early buyer).
+ */
+fun perksAvailable(plusBuild: Boolean, paywall: Boolean, plusEntitled: Boolean, access: Access): Boolean =
+    plusBuild && if (paywall) access.pro else plusEntitled
 
 /**
  * The access the inputs give. Without a [paywall] (the open-source builds, and the Play build
@@ -90,10 +113,13 @@ class Entitlements(
     owned: () -> StateFlow<Set<String>>,
     scope: CoroutineScope? = null,
 ) {
+    /** An early buyer of the paid download: the Pro screen thanks them. Never without a paywall. */
+    val earlyBuyer: Boolean = paywall && legacy()
+
     val access: StateFlow<Access> = if (!paywall) {
         MutableStateFlow(Access.UNLIMITED).asStateFlow()
     } else {
-        val early = legacy()
+        val early = earlyBuyer
         val plusFlow = plus()
         val ownedFlow = owned()
         val initial = accessOf(true, early, plusFlow.value, ownedFlow.value)

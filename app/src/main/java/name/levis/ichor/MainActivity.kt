@@ -124,7 +124,7 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
-        if ((BuildConfig.DONATIONS || BuildConfig.FEATURE_FUNDING) && savedInstanceState == null) app.supportPrompt.onLaunch()
+        if ((BuildConfig.DONATIONS || BuildConfig.FEATURE_FUNDING || BuildConfig.PAYWALL) && savedInstanceState == null) app.supportPrompt.onLaunch()
 
         setContent {
             val themeMode by app.uiPreferences.themeMode.collectAsStateWithLifecycle()

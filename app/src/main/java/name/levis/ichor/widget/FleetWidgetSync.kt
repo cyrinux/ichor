@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.CancellationException
 import name.levis.ichor.TalosApp
+import name.levis.ichor.unlockedSummary
 import name.levis.ichor.data.FleetSources
 import name.levis.ichor.model.ConfigSummary
 import name.levis.ichor.monitor.fleetGlanceOf
@@ -28,7 +29,8 @@ suspend fun TalosApp.refreshFleetGlance(
     summary: ConfigSummary? = configRepository.config.value?.summary,
 ) {
     val masked = uiPreferences.privacyMask.value.enabled
-    val sources = FleetSources(monitorStore.state.value, summary, clusterNames.names.value, masked)
+    // Locked clusters (over the allowance) are not checked: none in the fleet.
+    val sources = FleetSources(monitorStore.state.value, unlockedSummary(summary), clusterNames.names.value, masked)
     val fleet = try {
         fleetRepository.summary(sources, now)
     } catch (e: CancellationException) {

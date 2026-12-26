@@ -49,6 +49,7 @@ import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.cloudDetail
 import name.levis.ichor.ui.kubeauth.signInMethodText
 import name.levis.ichor.ui.theme.LocalStatusColors
+import name.levis.ichor.ui.pro.AllowanceNotice
 
 /**
  * The contexts of an imported kubeconfig: a typical ~/.kube/config holds several, so each is
@@ -77,6 +78,7 @@ internal fun KubePreviewCard(
                 row = row,
                 current = row.context.name == preview.summary.current,
                 taken = row.index in preview.takenNames,
+                locked = row.importable && row.index in preview.locked,
                 onInclude = { onInclude(row.index, it) },
                 onRename = { onRename(row.index, it) },
                 onReplace = { onReplace(row.index, it) },
@@ -114,6 +116,8 @@ private fun KubeContextRow(
     row: KubeImportRow,
     current: Boolean,
     taken: Boolean,
+    /** Over the cluster allowance next to the checked rows: cannot be checked, offers Unlock. */
+    locked: Boolean,
     onInclude: (Boolean) -> Unit,
     onRename: (String) -> Unit,
     onReplace: (Boolean) -> Unit,
@@ -136,12 +140,12 @@ private fun KubeContextRow(
                         contentDescription = label
                         reason?.let { stateDescription = it }
                     }
-                    .toggleable(value = row.included, enabled = row.importable, role = Role.Checkbox, onValueChange = onInclude)
+                    .toggleable(value = row.included, enabled = row.importable && !locked, role = Role.Checkbox, onValueChange = onInclude)
                     .padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Checkbox(checked = row.included, onCheckedChange = null, enabled = row.importable)
+                Checkbox(checked = row.included, onCheckedChange = null, enabled = row.importable && !locked)
                 val shown = cloud?.cluster ?: ctx.name
                 val name = if (current) stringResource(R.string.import_context_current, shown) else shown
                 Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -160,6 +164,7 @@ private fun KubeContextRow(
                     MutedText(stringResource(R.string.import_kube_signin_follows, signInMethodText(ctx.signIn)))
                 }
                 if (!row.importable) Problem(ctx.problem, ctx.problemDetail, ctx.execHint)
+                if (locked) AllowanceNotice(R.string.pro_import_locked_row)
                 row.conflict?.let { conflict ->
                     NameConflict(
                         name = ctx.name,

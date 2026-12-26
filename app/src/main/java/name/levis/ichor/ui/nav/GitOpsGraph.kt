@@ -246,7 +246,8 @@ private fun NavGraphBuilder.sourceScreens(
             onTryPatch = if (noTry) null else { node, patch -> nav.navigate(Routes.machineConfig(node.node, node.hostname, patch = patch)) },
         )
     }
-    composable(
+    proComposable(
+        nav,
         editRoute,
         arguments = targetArgs + navArgument("path") { type = NavType.StringType; defaultValue = "" } +
             navArgument("quick") { type = NavType.StringType; defaultValue = "" },
