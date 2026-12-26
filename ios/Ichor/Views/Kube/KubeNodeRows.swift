@@ -2,10 +2,10 @@ import SwiftUI
 import IchorCore
 
 /// A node of a cluster without Talos, on the Kubernetes home and its nodes screen: the row,
-/// with the cordon and the drain on a tap (`KubeNodeActionRow`), and the cordon's confirmation
+/// with its pods, the cordon and the drain on a tap (`KubeNodeActionRow`), and the cordon's confirmation
 /// and outcome (`kubeCordonDialogs`), which both screens share.
 
-/// `KubeNodeRow` behind a menu: the cordon (asking `cordoning` for a confirmation) and the
+/// `KubeNodeRow` behind a menu: its pods, the cordon (asking `cordoning` for a confirmation) and the
 /// drain (the maintenance screen). No node screen: it reads Talos. Swipe left: the cordon and
 /// the drain, each only opening its confirmation or screen; VoiceOver lists them too.
 struct KubeNodeActionRow: View {
@@ -44,7 +44,7 @@ struct KubeNodeActionRow: View {
     }
 }
 
-/// The cordon (or uncordon) and the drain of `node`, and a root shell when the setting is on:
+/// The pods, the cordon (or uncordon) and the drain of `node`, and a root shell when the setting is on:
 /// the menu's items.
 struct KubeNodeMenu: View {
     let node: KubeNodeInfo
@@ -53,6 +53,11 @@ struct KubeNodeMenu: View {
     @AppStorage(NodeDebugKeys.enabled) private var nodeDebug = false
 
     var body: some View {
+        Button {
+            path.append(.kubeNodePods(node: node.name))
+        } label: {
+            Label("Pods", systemImage: "cube")
+        }
         // Cluster-wide: the access the screen loaded for "" (see loadsKubeActionAccess).
         KubeGatedMenuButton(
             node.cordoned ? String(localized: "Uncordon") : String(localized: "Cordon"), systemImage: "nosign",

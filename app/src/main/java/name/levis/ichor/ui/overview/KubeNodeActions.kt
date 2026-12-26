@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.Terminal
+import androidx.compose.material.icons.outlined.ViewInAr
 import name.levis.ichor.ui.design.IchorAssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,9 +53,10 @@ import name.levis.ichor.ui.components.denialReason
 import name.levis.ichor.ui.components.rememberKubeActionAccess
 import name.levis.ichor.ui.node.CordonDialog
 import name.levis.ichor.ui.uiText
+import name.levis.ichor.ui.workloads.KubeNodePodsSheet
 
 /**
- * What a node of a cluster without Talos offers: a cordon or uncordon, a drain (the
+ * What a node of a cluster without Talos offers: its pods, a cordon or uncordon, a drain (the
  * maintenance screen, drain only), its taints and labels when [onMeta] is set, and a root shell
  * when [onDebug] is set (the setting is on). The caller closes the sheet on a pick.
  */
@@ -62,6 +64,7 @@ import name.levis.ichor.ui.uiText
 @Composable
 internal fun KubeNodeMenuSheet(
     node: KubeNodeInfo,
+    onPods: () -> Unit,
     onCordon: () -> Unit,
     onDrain: () -> Unit,
     onMeta: (() -> Unit)?,
@@ -73,6 +76,7 @@ internal fun KubeNodeMenuSheet(
             Text(node.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Nodes are cluster-scoped, and a drain evicts pods of every namespace.
             val access = rememberKubeActionAccess("")
+            KubeNodeMenuRow(stringResource(R.string.pods_title), Icons.Outlined.ViewInAr, denial = null, onPods)
             KubeNodeMenuRow(
                 stringResource(if (node.cordoned) R.string.node_menu_uncordon else R.string.node_menu_cordon),
                 Icons.Outlined.Block,
@@ -120,16 +124,19 @@ private const val DISABLED_ALPHA = 0.38f
 private const val NODE_DEBUG_NAMESPACE = "default"
 
 /**
- * The sheets behind a tap on a Kubernetes node: its menu ([node], null for none), then the
- * cordon confirmation. The cordon runs here and tells [snackbar] how it went, then
- * [onCordoned] reloads the nodes; the drain leaves to [onDrain], the root shell to [onDebug], the
- * taints and labels editor to [onMeta] (none offered when null). [onClose] clears [node].
+ * The sheets behind a tap on a Kubernetes node: its menu ([node], null for none), then its pods
+ * ([podsOf], the node's name) or the cordon confirmation. The cordon runs here and tells
+ * [snackbar] how it went, then [onCordoned] reloads the nodes; the drain leaves to [onDrain], the
+ * root shell to [onDebug], the taints and labels editor to [onMeta] (none offered when null).
+ * [onClose] clears [node].
  */
 @Composable
 internal fun KubeNodeActionSheets(
     node: KubeNodeInfo?,
     cordoning: KubeNodeInfo?,
     onCordoning: (KubeNodeInfo?) -> Unit,
+    podsOf: String?,
+    onPodsOf: (String?) -> Unit,
     snackbar: SnackbarHostState,
     onClose: () -> Unit,
     onDrain: (name: String) -> Unit,
@@ -142,6 +149,10 @@ internal fun KubeNodeActionSheets(
     node?.let {
         KubeNodeMenuSheet(
             node = it,
+            onPods = {
+                onClose()
+                onPodsOf(it.name)
+            },
             onCordon = {
                 onClose()
                 onCordoning(it)
@@ -165,11 +176,13 @@ internal fun KubeNodeActionSheets(
             onDismiss = onClose,
         )
     }
+    podsOf?.let { KubeNodePodsSheet(it, onDismiss = { onPodsOf(null) }) }
     KubeNodeCordonDialog(cordoning, snackbar, onDone = { onCordoning(null) }, onCordoned = onCordoned)
 }
 
 /** What a node row's swipe and long press lead to; [onCordon] asks first. */
 internal class KubeNodeRowActions(
+    val onPods: (name: String) -> Unit,
     val onCordon: (KubeNodeInfo) -> Unit,
     val onDrain: (name: String) -> Unit,
     val onMeta: (name: String) -> Unit,
@@ -178,8 +191,8 @@ internal class KubeNodeRowActions(
 
 /**
  * A node row's quick actions: swipe left to cordon or uncordon (the confirmation first); a long
- * press lists that, Drain…, Taints and labels… and, with the setting on, the debug shell, each
- * dimmed with the reason when refused. A tap stays the caller's ([onClick]).
+ * press lists Pods, that action, Drain…, Taints and labels… and, with the setting on, the debug
+ * shell, each dimmed with the reason when refused. A tap stays the caller's ([onClick]).
  */
 @Composable
 internal fun KubeNodeQuickActions(node: KubeNodeInfo, actions: KubeNodeRowActions, onClick: () -> Unit, content: @Composable () -> Unit) {
@@ -194,6 +207,7 @@ internal fun KubeNodeQuickActions(node: KubeNodeInfo, actions: KubeNodeRowAction
         access?.denial(KubeAction.CORDON_NODE),
     ) { actions.onCordon(node) }
     val menu = listOfNotNull(
+        kubeNodeRowAction(stringResource(R.string.pods_title), Icons.Outlined.ViewInAr, denial = null) { actions.onPods(node.name) },
         cordon,
         kubeNodeRowAction(stringResource(R.string.node_menu_drain), Icons.AutoMirrored.Outlined.Logout, access?.denial(KubeAction.DRAIN_NODE)) { actions.onDrain(node.name) },
         kubeNodeRowAction(stringResource(R.string.node_meta_menu), Icons.Outlined.Sell, access?.denial(KubeAction.EDIT_NODE_META)) { actions.onMeta(node.name) },
@@ -239,6 +253,7 @@ internal fun KubeNodeCordonDialog(target: KubeNodeInfo?, snackbar: SnackbarHostS
 @Composable
 internal fun KubeNodeActionRow(
     node: KubeNodeInfo,
+    onPods: () -> Unit,
     onCordon: () -> Unit,
     onDrain: () -> Unit,
     onMeta: () -> Unit,
@@ -253,6 +268,7 @@ internal fun KubeNodeActionRow(
     val debugDenial = podAccess?.denial(KubeAction.DEBUG_NODE)
     Column(modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            KubeNodeActionChip(stringResource(R.string.pods_title), Icons.Outlined.ViewInAr, denial = null, onPods)
             KubeNodeActionChip(stringResource(if (node.cordoned) R.string.node_menu_uncordon else R.string.node_menu_cordon), Icons.Outlined.Block, cordonDenial, onCordon)
             KubeNodeActionChip(stringResource(R.string.node_menu_drain), Icons.AutoMirrored.Outlined.Logout, drainDenial, onDrain)
             KubeNodeActionChip(stringResource(R.string.node_meta_menu), Icons.Outlined.Sell, metaDenial, onMeta)

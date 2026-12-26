@@ -19,6 +19,7 @@ import name.levis.ichor.model.KubeObjectRef
 import name.levis.ichor.ui.kubebrowser.KubeObjectScreen
 import name.levis.ichor.ui.overview.KubeNodeActionRow
 import name.levis.ichor.ui.overview.KubeNodeCordonDialog
+import name.levis.ichor.ui.workloads.KubeNodePodsSheet
 
 /**
  * A Kubernetes node beside the node list: its object screen (summary with conditions,
@@ -40,6 +41,8 @@ fun KubeNodeDetail(
     val debugShell by app.uiPreferences.nodeDebugShell.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var cordoning by remember { mutableStateOf<KubeNodeInfo?>(null) }
+    var showPods by remember { mutableStateOf(false) }
+    if (showPods) KubeNodePodsSheet(node.name, onDismiss = { showPods = false })
     KubeNodeCordonDialog(cordoning, snackbar, onDone = { cordoning = null }, onCordoned = onCordoned)
     Box(Modifier.fillMaxSize()) {
         KubeObjectScreen(
@@ -51,6 +54,7 @@ fun KubeNodeDetail(
             header = {
                 KubeNodeActionRow(
                     node,
+                    onPods = { showPods = true },
                     onCordon = { cordoning = node },
                     onDrain = { onDrain(node.name) },
                     onMeta = { onMeta(node.name) },

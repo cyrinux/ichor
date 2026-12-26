@@ -25,8 +25,11 @@ sealed interface PodSelection {
     /** Key of its list narrowed to [phase] (kept in memory only, never on disk). */
     fun key(phase: PodPhaseFilter): String
 
-    /** The pods scheduled on the Talos node [node] (its address), in every namespace. */
-    data class OnNode(val node: String) : PodSelection {
+    /**
+     * The pods scheduled on [node], in every namespace: a Talos node's address, whose Kubernetes
+     * name is asked of Talos, or [kubeName] when it is known (a cluster without Talos).
+     */
+    data class OnNode(val node: String, val kubeName: String? = null) : PodSelection {
         override val showsNamespace get() = true
         override val showsNode get() = false
         override fun key(phase: PodPhaseFilter) = "nodepods|$node|${phase.query}"

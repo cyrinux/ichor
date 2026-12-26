@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.SettingsEthernet
 import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material.icons.outlined.Terminal
+import androidx.compose.material.icons.outlined.ViewInAr
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -43,7 +44,7 @@ import name.levis.ichor.ui.components.text
 import name.levis.ichor.ui.theme.LocalStatusColors
 
 /** What a node row can lead to; destructive ones only ever open their confirmation. */
-enum class NodeAction { LIVE, SERVICES, KERNEL_LOG, REBOOT, SHUTDOWN, SHELL, DRAIN, CORDON }
+enum class NodeAction { LIVE, SERVICES, KERNEL_LOG, REBOOT, SHUTDOWN, SHELL, KUBE_PODS, DRAIN, CORDON }
 
 /**
  * Swipe right: the node's live graphs. Swipe left (or long-press the card): the action sheet.
@@ -79,7 +80,7 @@ data class WolActions(
 /**
  * Per-node actions, filtered by reachability and the config's role. Wake-on-LAN needs no
  * role: the phone sends the packet itself, the Talos API is not involved. [canDrain]: the
- * drain goes through the Kubernetes API (os:admin).
+ * Kubernetes pods, the drain and the cordon go through the Kubernetes API (os:admin).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -113,6 +114,7 @@ fun NodeActionsSheet(
                     Item(Icons.Outlined.Terminal, stringResource(R.string.overview_action_debug_shell), disabled = shell?.text()) { pick(NodeAction.SHELL) }
                 }
                 if (canDrain) {
+                    Item(Icons.Outlined.ViewInAr, stringResource(R.string.node_tab_kube_pods)) { pick(NodeAction.KUBE_PODS) }
                     Item(Icons.AutoMirrored.Outlined.Logout, stringResource(R.string.node_menu_drain)) { pick(NodeAction.DRAIN) }
                     // Only when the node said whether it is cordoned: the entry names what it does.
                     if (node.cordonKnown) {

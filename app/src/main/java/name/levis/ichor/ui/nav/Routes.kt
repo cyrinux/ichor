@@ -11,6 +11,7 @@ import name.levis.ichor.model.PatchPrefill
 import name.levis.ichor.model.SnippetPrefill
 import name.levis.ichor.model.sensitive
 import name.levis.ichor.ui.join.AddNodePath
+import name.levis.ichor.ui.node.KUBE_PODS_TAB
 import name.levis.ichor.ui.overview.NodeAction
 import name.levis.ichor.ui.resources.ResourceRef
 import name.levis.ichor.ui.settings.SettingsPage
@@ -351,6 +352,7 @@ internal fun NavHostController.openNodeAction(n: NodeOverview, action: NodeActio
         NodeAction.SERVICES -> navigate(Routes.nodeTabs(n.node, n.hostname))
         NodeAction.KERNEL_LOG -> navigate(Routes.logs(n.node, n.hostname, null))
         NodeAction.SHELL -> navigate(Routes.debug(n.node, n.hostname))
+        NodeAction.KUBE_PODS -> navigate(Routes.nodeTabs(n.node, n.hostname, tab = KUBE_PODS_TAB))
         NodeAction.DRAIN -> navigate(Routes.maintenance(n.node, n.hostname, drain = true))
         NodeAction.REBOOT -> navigate(Routes.node(n.node, n.hostname, n.role, action = "reboot"))
         NodeAction.SHUTDOWN -> navigate(Routes.node(n.node, n.hostname, n.role, action = "shutdown"))
