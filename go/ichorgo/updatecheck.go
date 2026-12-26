@@ -34,7 +34,8 @@ const updateCheckRetry = 5 * time.Minute
 
 // TalosUpdateCheck tells whether a newer stable Talos release than the nodes run exists.
 // nodeVersions is comma-separated, one entry per node ("v1.14.1,v1.14.1,v1.13.4"); entries
-// that are empty or not versions are skipped. Releases come from GitHub, cached for 6 h.
+// that are empty or not versions are skipped. With a HeimdallOS node the result is
+// empty: Talos releases are not updates for it. Releases come from GitHub, cached for 6 h.
 func TalosUpdateCheck(nodeVersions string) (out string, err error) {
 	defer maskResult(&out, &err)
 
@@ -97,6 +98,10 @@ func checkUpdate(releases []talosRelease, nodeVersions string) talosUpdate {
 		v, ok := normalizeTalosVersion(raw)
 		if !ok {
 			continue
+		}
+
+		if isHeimdallVersion(v) {
+			return talosUpdate{}
 		}
 
 		if out.Oldest == "" || compareVersions(v, out.Oldest) < 0 {
