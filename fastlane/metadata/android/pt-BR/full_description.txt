@@ -12,14 +12,12 @@ O app precisa do kubeconfig ou talosconfig do seu cluster; não tem servidor nem
 • Eventos: mudanças de serviços, fases de boot e mudanças de endereço à medida que acontecem
 • Gráficos ao vivo: CPU, memória, rede, disco e carga a cada dois segundos, e a lista de processos
 • Pods: contêineres agrupados por pod, com CPU e memória
-• Rede: interfaces, endereços, rotas, DNS, servidores de horário e conexões abertas
 • etcd: membros, líder, tamanho e alarmes, desfragmentação e snapshots
-• KubeSpan: os pares de cada nó, estado, último handshake e tráfego
 
 <b>O que você pode fazer, com o papel certo</b>
 • Iniciar, parar ou reiniciar um serviço
 • Reiniciar (normal, ciclo de energia ou forçado) ou desligar um nó, confirmando pelo hostname
-• Capturar pacotes ao vivo e salvar um .pcap para o Wireshark
+• Capturar pacotes ao vivo e salvar um .pcap para o Wireshark (Pro)
 • Atualizar o Talos um nó por vez, recusado se o etcd perderia o quórum
 • Executar a verificação de integridade do cluster, ler e editar a configuração da máquina (testada com reversão automática), abrir um shell de depuração
 • Emitir um talosconfig, renovar o certificado deste celular, exportar um kubeconfig
@@ -36,14 +34,14 @@ Verificações em segundo plano avisam quando um nó cai ou o certificado do cel
 <b>Privacidade e segurança</b>
 • Bloqueio opcional por impressão digital ou PIN, ao abrir e antes de cada reinicialização, desligamento e exportação de kubeconfig
 • O modo captura de tela substitui endereços e nomes de nós por substitutos
-• As notificações na tela de bloqueio ficam genéricas enquanto o bloqueio do app está ativo
 • Sem anúncios, sem rastreamento, sem conta
 
-<b>Diagnóstico por IA opcional</b>
-Desativado e oculto até você ativá-lo. Ele monta um relatório do cluster e o mostra a você; só ao tocar em Perguntar ele é enviado à Anthropic (Claude), à OpenAI ou ao seu próprio servidor compatível, com sua própria chave de API. Nomes de nós, endereços e o domínio são anonimizados por padrão. Sem chave de API, compartilhe o relatório com um app de assistente.
+<b>Diagnóstico por IA (Pro)</b>
+Desativado por padrão. Ele monta um relatório do cluster e o mostra a você; só ao tocar em Perguntar ele é enviado ao Claude, à OpenAI ou ao seu servidor com a sua chave, ou lido por um modelo no celular. Nomes, endereços e domínio são anonimizados por padrão.
 
-Código aberto (Apache-2.0). Grátis no GitHub: https://github.com/cyrinux/ichor
+<b>Grátis, com Pro opcional</b>
+Grátis com um cluster Talos e um cluster Kubernetes: todas as telas, logs, alertas, shells, operações em nós e atualizações. O Ichor Pro, comprado uma vez ou pela assinatura Ichor Plus, adiciona clusters ilimitados, a visão de todos os clusters e a busca, o diagnóstico por IA, runbooks, edição no Git e captura de pacotes.
 
-Disponível em inglês, francês, alemão, espanhol, italiano, ucraniano, chinês simplificado, japonês, português do Brasil e russo.
+Código aberto (Apache-2.0). A versão do GitHub é grátis, com tudo: https://github.com/cyrinux/ichor
 
 O Ichor é um projeto independente da comunidade, sem afiliação com a Sidero Labs nem endossado por ela. Talos é uma marca registrada da Sidero Labs, Inc.

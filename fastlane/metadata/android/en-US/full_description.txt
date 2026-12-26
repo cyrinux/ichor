@@ -12,14 +12,12 @@ Bring your own cluster: the app needs a kubeconfig or a talosconfig for a cluste
 • Events: service changes, boot phases and address changes as they happen
 • Live graphs: CPU, memory, network, disk and load every two seconds, and the process list
 • Pods: containers grouped by pod, with CPU and memory
-• Network: interfaces, addresses, routes, DNS, time servers and open connections
 • etcd: members, leader, size and alarms, defragmentation and snapshots
-• KubeSpan: each node's peers, state, last handshake and traffic
 
 <b>What you can do, with the right role</b>
 • Start, stop or restart a service
 • Reboot (graceful, power cycle or force) or shut down a node, after typing its hostname to confirm
-• Capture packets live and save a .pcap for Wireshark
+• Capture packets live and save a .pcap for Wireshark (Pro)
 • Upgrade Talos one node at a time, refused if etcd would lose quorum
 • Create a new cluster from a machine on your network, or on a Hetzner server
 • Run the cluster health check, read and edit the machine config (tried with an automatic revert), open a debug shell
@@ -37,14 +35,14 @@ Background checks notify you when a node goes down or the phone's certificate is
 <b>Privacy and safety</b>
 • Optional fingerprint or PIN lock, at launch and before every reboot, shutdown and kubeconfig export
 • Screenshot mode replaces addresses and node names with stand-ins
-• Lock-screen notifications stay generic while the app lock is on
 • No ads, no tracking, no account
 
-<b>Optional AI diagnosis</b>
-Off by default, and hidden until you turn it on. It builds a report of the cluster state and shows it to you; only when you tap Ask is it sent to Anthropic (Claude), OpenAI or your own compatible server, with your own API key. Node names, addresses and the domain are anonymized by default. Without an API key, you can hand the report to an assistant app through the share sheet.
+<b>AI diagnosis (Pro)</b>
+Off by default. It builds a report of the cluster state and shows it to you; only when you tap Ask is it sent to Claude, OpenAI or your own server with your own key, or read by a model on the phone. Names, addresses and the domain are anonymized by default.
 
-Open source (Apache-2.0). Free on GitHub: https://github.com/cyrinux/ichor
+<b>Free, with an optional Pro</b>
+Free with one Talos cluster and one Kubernetes cluster: every screen, logs, alerts, shells, node operations and upgrades. Ichor Pro, bought once or through the Ichor Plus subscription, adds unlimited clusters, the all-clusters view and search, AI diagnosis, runbooks, Git editing and packet capture.
 
-Available in English, French, German, Spanish, Italian, Ukrainian, Simplified Chinese, Japanese, Brazilian Portuguese and Russian.
+Open source (Apache-2.0). The GitHub build is free with every feature: https://github.com/cyrinux/ichor
 
 Ichor is an independent community project, not affiliated with or endorsed by Sidero Labs. Talos is a trademark of Sidero Labs, Inc.

@@ -101,7 +101,7 @@
 
   <main>
     <h1>Privacy policy</h1>
-    <p class="meta">Effective 22 October 2026. Applies to the Ichor apps for Android and iOS.</p>
+    <p class="meta">Effective 26 December 2026. Applies to the Ichor apps for Android and iOS.</p>
 
     <div class="summary">
       <p>Ichor has no server, no account and no ads. The developer receives none of your
@@ -118,6 +118,9 @@
       <li><strong>AI provider API keys</strong>, if you add one. Encrypted the same way.</li>
       <li><strong>Settings and the last cluster check</strong>, used by background alerts and the
         home-screen widget.</li>
+      <li><strong>Early-buyer mark</strong> (Google Play version only): one flag saying the app was
+        bought while it was a paid download. It is the only thing included in Android's device
+        backup, so Pro follows you to a new phone.</li>
       <li><strong>Files you save</strong>, such as packet captures, etcd snapshots or a
         kubeconfig, are written only where you choose.</li>
     </ul>
@@ -176,13 +179,13 @@
         address and the file's name, under the
         <a href="https://huggingface.co/privacy">Hugging Face Privacy Policy</a>. Importing a model
         file instead contacts no one.</li>
-      <li><strong>Google Play, for feature funding (Play version only).</strong> The app downloads
+      <li><strong>Google Play, for purchases (Play version only).</strong> The app downloads
         the public list of features open for funding from this website
-        (<code>cyrinux.github.io</code>, hosted by GitHub). If you back a feature, Google Play
-        handles the payment under the
+        (<code>cyrinux.github.io</code>, hosted by GitHub). If you buy Ichor Pro, Ichor Plus or a
+        cluster pack, leave a tip or back a feature, Google Play handles the payment under the
         <a href="https://policies.google.com/privacy">Google Privacy Policy</a>; the developer
-        receives Play's sales reports, not your name or payment details. The app remembers on the
-        phone which features you backed, and sends that nowhere.</li>
+        receives Play's sales reports, not your name or payment details. The app asks Google Play
+        what you own, remembers it on the phone, and sends that nowhere.</li>
       <li><strong>Apps you share with.</strong> When you use the share sheet (an AI report, a
         packet capture, a talosconfig QR code), the content goes to the app you pick, and only
         then.</li>

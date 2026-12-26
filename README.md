@@ -83,8 +83,10 @@ proxying behave exactly like `talosctl`.
 
 **Install on Android:**
 
-- **[Google Play](https://play.google.com/store/apps/details?id=name.levis.ichor)**: the paid
-  build, with updates through the Play Store; buying it funds the project.
+- **[Google Play](https://play.google.com/store/apps/details?id=name.levis.ichor)**: free, with
+  updates through the Play Store. The free tier covers one Talos cluster and one Kubernetes
+  cluster; the optional **Ichor Pro** unlocks the rest and funds the project (see
+  [Pricing](https://cyrinux.github.io/ichor/pricing.html)).
 - **[Obtainium](https://obtainium.imranr.dev)** installs and updates the app straight from this
   repository's GitHub releases. The button above pre-fills it, with a filter that skips
   unsigned APKs.
@@ -97,7 +99,7 @@ an F-Droid repository that ships the signed release APKs. Release APKs are rebui
 tag and compared in CI (`just verify-release`, see
 [Reproducible builds](CONTRIBUTING.md#reproducible-builds)). The release also carries
 `ichor-wear-v<version>.apk`, the Wear OS app (clusters and their nodes, tiles and
-complications; with Ichor Plus, Acknowledge on a repeating alert): it only works with the Google Play phone build
+complications; with Ichor Pro, Acknowledge on a repeating alert): it only works with the Google Play phone build
 (same package and signing key), so it is not meant for F-Droid.
 
 ## Documentation
@@ -173,7 +175,8 @@ delete it in every language's file.
 
 ## Support the project
 
-Ichor is free, with no ads or tracking. To help keep it going:
+The open-source builds (GitHub releases, Obtainium, the iPhone build) are free, with every
+feature and no limits, and no ads or tracking. To help keep it going:
 
 - [GitHub Sponsors](https://github.com/sponsors/cyrinux)
 - Bitcoin: `bc1qc0dhqrgw6z08du94rkfequk8n5r3lgcr5lnxtl`
@@ -181,15 +184,29 @@ Ichor is free, with no ads or tracking. To help keep it going:
 
 The app's About section and the [website](https://cyrinux.github.io/ichor/features.html#support) show them as QR codes.
 
-The Google Play version can't show those links (Play's payment rules). Instead,
-**Settings → About → Fund features** lets you back the features you want next, with Google
-Play purchases. The list is [`docs/roadmap.json`](docs/roadmap.json); the maintainer side is
-in [fastlane/PLAY_CONSOLE.md](fastlane/PLAY_CONSOLE.md#feature-funding-in-app-products).
-The Play version also offers **Ichor Plus**, an optional subscription that unlocks extra perks
-(Settings → About → Ichor Plus); the open-source builds have none. The first perk: the
-Midnight and Gold launcher icons (Settings → Appearance → App icon; every build has the other
-colours) and a backer badge in About. The second:
-acknowledge a repeating critical alert from the Wear OS watch, without taking the phone out.
+The Google Play version is free to install and is funded by **Ichor Pro**, all through Google
+Play Billing ([pricing](https://cyrinux.github.io/ichor/pricing.html)):
+
+- **Free:** one Talos cluster and one Kubernetes cluster (a Talos cluster with its own
+  kubeconfig counts as one; demo clusters don't count), with every screen, logs, events,
+  shells, alerts, node operations, upgrades, the machine config try mode, import and the demo.
+- **Ichor Pro** unlocks unlimited clusters; the all-clusters view, cross-cluster search and
+  insights; AI diagnosis and the on-device model; runbooks and the audit log; Git repository
+  and GitOps editing; network capture; the Midnight and Gold launcher icons; and acknowledging
+  a repeating critical alert from the Wear OS watch.
+- **Getting Pro:** a one-time lifetime purchase (€19.99), or the **Ichor Plus** subscription
+  (€1.49 a month or €9.99 a year) for the same Pro. **Cluster packs** (+3 clusters, €4.99
+  each, up to three) are for people who only need more clusters. Prices are in euros; Play
+  shows its local price.
+- **Early buyers:** everyone who bought the paid Play download before the switch has Pro for
+  life, detected on the phone.
+- Clusters beyond the free allowance are never deleted, only locked. There is no account and no
+  server: purchases are checked on the phone with Google Play.
+
+The Play version can't show the donation links (Play's payment rules). Instead,
+**Settings → About → Fund features** lets you back the features you want next, and tips stay;
+neither unlocks anything. The list is [`docs/roadmap.json`](docs/roadmap.json); the maintainer
+side is in [fastlane/PLAY_CONSOLE.md](fastlane/PLAY_CONSOLE.md#free-download-ichor-pro-and-feature-funding-in-app-products).
 
 ## License
 

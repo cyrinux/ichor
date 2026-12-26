@@ -19,6 +19,9 @@ the `play` build type, i.e. the release build with
   crypto addresses are hidden. The website keeps them.
 - **feature funding** instead (`BuildConfig.FEATURE_FUNDING`): Settings → About → *Fund
   features*, also offered by the occasional support card. See **Feature funding** below.
+- **the paywall** (`BuildConfig.PAYWALL`): a free tier of one Talos and one Kubernetes cluster,
+  and Ichor Pro for the rest. The open-source builds have no paywall: every feature, no limit.
+  See **Free download, Ichor Pro and feature funding** below.
 
 CI builds it on every push (artifact `android-play`, with its R8 mapping). On a `v*` tag,
 `release.yml` runs the `android upload` lane of `fastlane/Fastfile`, once the `WIF_PROVIDER` and `SERVICE_ACCOUNT` secrets of the `release` environment
@@ -36,9 +39,9 @@ characters per language.
 
 ## One-time setup
 
-1. **Create the app** in the Play Console (App name `Ichor for Kubernetes & Talos`, App, Paid — the
-   open-source builds stay free; the Play price is how Play users fund the project) and fill in the
-   forms below.
+1. **Create the app** in the Play Console (App name `Ichor for Kubernetes & Talos`, App). It was
+   created Paid; since the switch it is Free, with Ichor Pro as in-app products (see
+   **Switching from paid to free**). Fill in the forms below.
 2. **Play App Signing: choose "Use existing app signing key"** and upload the release key
    (Play's PEPK tool encrypts it). Play installs and GitHub/Obtainium installs then share one
    signature, so a user can move between them without uninstalling. With a Play-generated
@@ -61,19 +64,51 @@ characters per language.
 6. **Reviewer access:** the app does nothing without a talosconfig, and reviewers reject apps
    they cannot get into. See **App access** below.
 
-## Paid download and feature funding (in-app products)
+## Free download, Ichor Pro and feature funding (in-app products)
 
-The Play build is a **paid download** (Store settings → Free or paid): the price is how Play
-users fund the project, while the open-source builds from the repository and GitHub releases
-stay free. `docs/terms.html` describes both; the Play build's own support card is compiled
-out (see **The Play build** above), so the download price is the funding channel there.
+The Play build is a **free download** (Store settings → Free or paid: Free). Play users fund the
+project through **Ichor Pro**, while the open-source builds from the repository and GitHub
+releases stay free with every feature and no limit. `docs/terms.html` describes both, and
+`docs/pricing.html` (the website's pricing page) is what users read: keep both in step with the
+code and with `fastlane/play-products.json`.
 
-On top of the download price, users back the features they want next with Play in-app purchases. There is no server: the
-list comes from `docs/roadmap.json` on the website, and what each feature raised comes from
-the Play Console reports.
+- **Free tier:** one Talos cluster and one Kubernetes cluster. A Talos cluster with its own
+  kubeconfig counts as one; demo clusters never count. Viewing, logs, events, shells, alerts,
+  node operations, upgrades, the machine config try mode, import and the demo are free.
+- **Ichor Pro** unlocks unlimited clusters; the all-clusters view, cross-cluster search and
+  insights; AI diagnosis and the on-device model; runbooks and the audit log; Git repository
+  and GitOps editing; network capture; the Midnight and Gold app icons; acknowledging a
+  repeating critical alert from Wear OS. No running cost: AI uses the user's own key or the
+  model on the phone, and nothing runs on a server.
+- **Ways to get it:** `pro_lifetime`, a one-time *non-consumable* product (€19.99), or the
+  `plus` subscription (€1.49 a month, €9.99 a year), which unlocks the same Pro. **Cluster
+  packs** `clusters_3_a`, `_b`, `_c`: three identical non-consumables (€4.99, +3 clusters each),
+  because Play lets an account own a non-consumable once; the app sells the next one not yet
+  owned. Prices are in EUR in the file; Play converts them per country.
+- **Clusters over the allowance** are never deleted: they stay listed with a lock until the
+  user unlocks them or removes one, and background checks, widgets and the all-clusters view
+  skip them.
+- **Early buyers:** an install made before `FREE_SWITCH_AT` (`data/LegacyAccess.kt`; Play keeps
+  `firstInstallTime` across updates) was a purchase, so it gets Pro for life. A flag in the
+  `ichor-legacy` prefs file remembers it and is the only file the Play build backs up. Anyone
+  missed writes in through GitHub issues and gets a promo code (see **Switching from paid to
+  free**, step 6).
+- **Checking purchases:** on the phone, with Play Billing, on every resume; no server, no
+  account. Every purchase is acknowledged at once and again on the next resume if that failed
+  (Play refunds a purchase left unacknowledged for 3 days). When Play answers, the owned set
+  is replaced, so a refund removes Pro; when Play cannot be asked, the last answer holds.
+  `ITEM_ALREADY_OWNED` refreshes, which also restores.
+- **The reminder:** on the Play build, a dismissible card every 10 opens, never in the first 3
+  days, gone once the user has Pro. No fake urgency; "Not now" snoozes it for 10 more opens.
+
+On top of that, users can tip the project or back the features they want next with Play in-app
+purchases; neither unlocks anything. There is no server: the list comes from
+`docs/roadmap.json` on the website, and what each feature raised comes from the Play Console
+reports.
 
 - **Products:** one-time, *consumable* products (the app consumes each purchase at once, so
-  it can be bought again and is acknowledged in time). Every id `docs/roadmap.json` lists is
+  it can be bought again and is acknowledged in time). Only ids starting with `tip_` or `fund_`
+  are ever consumed: `pro_lifetime` and the packs are not. Every id `docs/roadmap.json` lists is
   in `fastlane/play-products.json`, and the products lane creates it (see **Products from the
   repository** below). An id missing in the Console, or inactive, simply shows no button. Ids
   used now:
@@ -97,10 +132,10 @@ the Play Console reports.
 
 ## Ichor Plus (subscription)
 
-**Ichor Plus** is an optional subscription of the Play build (Settings → About → Ichor Plus).
-Unlike the funding products it unlocks perks, read on the phone from what Play answers: there
-is no server and no purchase verification. The open-source builds have no Plus screen and are
-never entitled.
+**Ichor Plus** is the subscription form of Ichor Pro on the Play build (the Pro screen, Settings
+→ About). It unlocks exactly what `pro_lifetime` does, read on the phone from what Play answers:
+there is no server and no purchase verification. The open-source builds have no Plus screen and
+need none.
 
 - **Product:** the subscription `plus`, with two auto-renewing base plans, `monthly` (billing
   period 1 month) and `yearly` (1 year), is in `fastlane/play-products.json`; the products
@@ -113,7 +148,7 @@ never entitled.
 - **Entitlement:** checked on every app resume. A cancelled subscription stays on until its
   paid period ends (Play still returns it, also during a grace period). When Play cannot be
   asked, the last "subscribed" answer holds for 3 days.
-- **Perks:** the Midnight and Gold launcher icons (Settings → Appearance → App icon; the
+- **Perks** (now part of Pro, bought once or through Plus): the Midnight and Gold launcher icons (Settings → Appearance → App icon; the
   other backgrounds of the same artwork are free in every build, the black default is the Play
   build's and the open-source builds, green by default, offer neither Midnight nor Gold) and a "Plus" badge beside the version in
   About. No running cost. Each icon is an `activity-alias` of `MainActivity` (exactly one
@@ -125,7 +160,7 @@ never entitled.
   of the app disappear once, on every build: add the icon again from the app drawer.
   Second perk: the Wear OS app lists the critical alerts the phone posts again until
   acknowledged, each with Acknowledge (a Data Layer message to the phone's `WearAckService`,
-  which checks the subscription and that the alert still repeats). No running cost: nothing
+  which checks Pro and that the alert still repeats). No running cost: nothing
   leaves the phone and the watch, and nothing is sent to the cluster.
 - **Managing:** the screen links subscribers to
   `https://play.google.com/store/account/subscriptions?sku=plus&package=name.levis.ichor`.
@@ -179,6 +214,33 @@ lane uses the same credentials.
   covers in-app products and subscriptions for this app, on top of the release permissions in
   **One-time setup**. Until then Play answers 403 and the workflow fails before printing a diff.
 
+## Switching from paid to free
+
+The one-time switch of the Play build from a paid download to free + Ichor Pro. The code ships
+in the switch release (`PAYWALL` true in the `play` build type, `FREE_SWITCH_AT` set to the
+planned flip date in `data/LegacyAccess.kt`); this page, the website and the listing go with it.
+Steps in order:
+
+1. **Products.** `gh workflow run play-products.yml` and read the diff: `pro_lifetime` and
+   `clusters_3_a/_b/_c` as `create`, the `plus` base plans at €1.49 and €9.99. Then
+   `gh workflow run play-products.yml -f apply=true -f activate=true`. A 403 means the service
+   account lacks the in-app products permission (see **Products from the repository**).
+2. **License testers.** Settings → License testing: add the testers' Google accounts. On a
+   build installed from Play, buy each product, refund it in the Console and check Pro or the
+   pack goes away on the next resume; a slow test card leaves the purchase pending (not owned).
+3. **Release.** Tag the switch release: CI puts it on the internal track. Test it there (an
+   install from before `FREE_SWITCH_AT` shows "early buyer"; a fresh install gets the free
+   tier), then promote to production at 100%: `gh workflow run play-production.yml -f tag=<tag>`.
+4. **Price.** Monetize → App pricing → **Free**, **before `FREE_SWITCH_AT`**. It cannot be
+   undone: Play never lets a free app become paid again. Flipping a little early is harmless
+   (the few free installs before the date also get Pro for life); flipping late wrongs real
+   buyers, whose paid installs after the date would not be recognized.
+5. **Listing.** The store texts (free, with optional Pro; no prices, Play shows them) go up
+   with the next release's `supply` upload; nothing to do by hand.
+6. **Early buyers who write in.** Anyone whose purchase the app missed opens a GitHub issue.
+   Monetize → Promo codes: create codes for `pro_lifetime` and send one privately; ask for no
+   order number or payment details in public.
+
 ## Main store listing
 
 | Field | Value |
@@ -210,7 +272,7 @@ Screenshots workflow with its `tablets` input, then unzip the `tablet-screenshot
 | Field | Value |
 |---|---|
 | App or game | App |
-| Free or paid | Paid — the price is the Play funding model; the open-source builds are free. The ToS (see **Terms of service** below) describes both |
+| Free or paid | Free — Ichor Pro, Ichor Plus and the cluster packs are in-app products (see **Free download, Ichor Pro and feature funding**). Paid → free cannot be undone. The ToS (see **Terms of service** below) describes both kinds of build |
 | Category | Tools |
 | Tags | Developer tools, Monitoring, Network tools (pick the closest offered) |
 | Contact email | required, shown publicly: use a project address rather than a personal one |
@@ -232,7 +294,10 @@ with the GitHub Pages site).
 `https://cyrinux.github.io/ichor/terms.html` (from `docs/terms.html`, published with the
 GitHub Pages site, translated into the nine site languages). Play requires the app-level
 declaration to match what the store listing claims: it explains the free open-source builds
-with donations and the paid Play download with in-app tips and feature funding.
+with donations, and the free Play download with Ichor Pro, Ichor Plus, cluster packs, tips and
+feature funding, and Pro for life for early buyers. The pricing page
+(`https://cyrinux.github.io/ichor/pricing.html`, from `docs/pricing.html`) lists what Pro
+unlocks and the prices.
 
 ### Ads
 
@@ -267,7 +332,8 @@ Instructions text (for option 1):
 - Does the app allow users to interact or exchange content? **No.** Sharing a report through
   the system share sheet is not in-app user interaction.
 - Does the app share the user's current location? **No.**
-- Does the app allow purchases of digital goods? **Yes** (feature funding, Play Billing).
+- Does the app allow purchases of digital goods? **Yes** (Ichor Pro, Ichor Plus, cluster packs,
+  tips and feature funding, all through Play Billing).
 - Is the app a web browser or search engine? **No.**
 
 Expected rating: Everyone / PEGI 3 / USK 0.
@@ -321,12 +387,16 @@ Every data type: **not collected**. Reasoning for the borderline cases:
   App functionality.
 - **Camera**: frames are decoded on the device and never leave it, so photos and videos are
   not collected.
-- **Feature funding**: Google Play processes the payment; the app sends no purchase data to the
-  developer or anyone else, and keeps the ids of the products bought only on the phone, so
+- **Purchases** (Ichor Pro, Ichor Plus, cluster packs, tips, feature funding): Google Play
+  processes the payment; the app sends no purchase data to the developer or anyone else, and
+  keeps the ids of the products bought only on the phone, so
   **Financial info → Purchase history** is left undeclared: the purchase data is Google
   Play's, not the app's. Check this against the Console's current help text when filling the
   form; if it asks otherwise, declare Purchase history as collected, not shared, required for
   App functionality.
+- **Early-buyer flag**: one boolean (`ichor-legacy` prefs) goes into Android Auto Backup in the
+  Play build, so Pro survives a new phone. It is in the user's own Google backup, not sent to
+  the developer, and is not one of Play's data types: nothing to declare.
 - **GitHub requests** (Talos release list, release notes, the funding list) send no user data; the IP address
   seen by any server is not declared as collection unless it is retained for the app's
   purposes.
