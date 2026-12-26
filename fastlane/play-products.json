@@ -2,8 +2,8 @@
   "_comment": [
     "Google Play products, applied by `fastlane android products` (fastlane/PLAY_CONSOLE.md).",
     "Checked offline by `just play-products-check`. Every id docs/roadmap.json offers must be in one_time.",
-    "One-time prices are the Console's default price. A subscription price is the base plan's",
-    "tax-exclusive price for other regions (EUR or USD); Play converts it for every region.",
+    "A one-time price, like a subscription base plan's, is the tax-exclusive price for other",
+    "regions (EUR or USD); Play converts it for every region.",
     "\"placeholder\": true marks a price the owner has not set yet: the lane will not apply the file then."
   ],
   "one_time": [
