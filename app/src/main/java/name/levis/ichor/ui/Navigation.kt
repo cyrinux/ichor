@@ -60,6 +60,8 @@ import name.levis.ichor.ui.overview.OverviewScreenNavigation
 import name.levis.ichor.ui.share.OpenLink
 import name.levis.ichor.ui.share.parseShareLink
 import name.levis.ichor.ui.nav.LocalOpenDiagnosis
+import name.levis.ichor.ui.pro.LocalOpenPro
+import name.levis.ichor.ui.pro.LockedClusterGate
 import name.levis.ichor.ui.nav.Routes
 import name.levis.ichor.ui.nav.WithClusterRail
 import name.levis.ichor.ui.nav.appGraph
@@ -320,7 +322,10 @@ fun Navigation(
     WithClusterRail(nav, app) { Box(Modifier.fillMaxSize()) {
         // "Continue in Diagnosis" from an Explain with AI card, on whichever screen it is; every
         // pod's sheet, actions menu and delete confirmation, above whichever screen shows the pod.
-        PodActionsHost(podNavigation) { CompositionLocalProvider(LocalOpenDiagnosis provides { note -> nav.navigate(Routes.diagnosis(note)) }) {
+        PodActionsHost(podNavigation) { CompositionLocalProvider(
+            LocalOpenDiagnosis provides { note -> nav.navigate(Routes.diagnosis(note)) },
+            LocalOpenPro provides { nav.navigate(Routes.PRO) { launchSingleTop = true } },
+        ) {
             NavHost(navController = nav, startDestination = if (startWithImport) Routes.IMPORT else Routes.OVERVIEW, modifier = Modifier.fillMaxSize()) {
                 talosGraph(nav, app)
                 kubeGraph(nav, app, kubeLinks)
@@ -370,7 +375,7 @@ fun Navigation(
                     )
                 }
                 composable(Routes.OVERVIEW) {
-                    OverviewScreen(
+                    LockedClusterGate(onManage = { nav.navigate(Routes.settingsPage(SettingsPage.CLUSTERS)) }) { OverviewScreen(
                         OverviewScreenNavigation(
                             onNode = { nav.navigate(Routes.node(it.node, it.hostname, it.role)) },
                             onNodeAction = nav::openNodeAction,
@@ -433,7 +438,7 @@ fun Navigation(
                             onFleet = { nav.navigate(Routes.FLEET) { launchSingleTop = true } },
                             onOpenTarget = openTarget,
                         ),
-                    )
+                    ) }
                     // After an update: what changed since the build that ran before.
                     WhatsNewHost(onFullChangelog = { nav.navigate(Routes.CHANGELOG) })
                 }

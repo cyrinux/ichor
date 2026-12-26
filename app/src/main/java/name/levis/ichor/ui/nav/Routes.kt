@@ -36,6 +36,8 @@ internal object Routes {
     const val LICENSES = "licenses"
     const val SUPPORTED_INTEGRATIONS = "supported-integrations"
     const val FUNDING = "funding"
+    /** The Pro screen; [PLUS] (the Ichor Plus screen it grew from) opens it too. */
+    const val PRO = "pro"
     const val PLUS = "plus"
     const val INSIGHTS = "insights"
     const val SEARCH = "search"

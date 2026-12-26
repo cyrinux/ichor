@@ -1,0 +1,75 @@
+package name.levis.ichor.ui.pro
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import name.levis.ichor.BuildConfig
+import name.levis.ichor.R
+import name.levis.ichor.TalosApp
+import name.levis.ichor.data.Access
+import name.levis.ichor.data.ProFeature
+import name.levis.ichor.data.perksAvailable
+import name.levis.ichor.model.lockedContexts
+
+/** Opens the Pro screen, from wherever a locked feature or cluster is offered. Provided by the navigation. */
+val LocalOpenPro = staticCompositionLocalOf<() -> Unit> { {} }
+
+/** What the user may use now: [Access.UNLIMITED] in every build without the paywall. */
+@Composable
+fun rememberAccess(): Access {
+    if (!BuildConfig.PAYWALL) return Access.UNLIMITED
+    val app = LocalContext.current.applicationContext as TalosApp
+    val access by app.entitlements.access.collectAsStateWithLifecycle()
+    return access
+}
+
+/** Whether the Ichor Plus perks are on (Play build only, see [perksAvailable]). */
+@Composable
+fun rememberPerksOn(): Boolean {
+    if (!BuildConfig.PLUS) return false
+    val app = LocalContext.current.applicationContext as TalosApp
+    val entitled by app.plusStore.entitled.collectAsStateWithLifecycle()
+    return perksAvailable(plusBuild = true, paywall = BuildConfig.PAYWALL, plusEntitled = entitled, access = rememberAccess())
+}
+
+/** The names of the stored contexts the allowance locks: none without the paywall. */
+@Composable
+fun rememberLockedContexts(): Set<String> {
+    if (!BuildConfig.PAYWALL) return emptySet()
+    val app = LocalContext.current.applicationContext as TalosApp
+    val config by app.configRepository.config.collectAsStateWithLifecycle()
+    val access = rememberAccess()
+    return config?.summary?.contexts?.let { lockedContexts(it, access) }.orEmpty()
+}
+
+/** Whether [feature] is locked now. */
+@Composable
+fun rememberLocked(feature: ProFeature): Boolean = isLocked(feature, rememberAccess())
+
+/** A small lock beside an entry point of a locked [feature]; nothing once it is unlocked. */
+@Composable
+fun ProLockBadge(feature: ProFeature, modifier: Modifier = Modifier) {
+    if (rememberLocked(feature)) LockIcon(modifier)
+}
+
+/** The lock a locked cluster or feature shows. */
+@Composable
+fun LockIcon(modifier: Modifier = Modifier) {
+    Icon(
+        Icons.Outlined.Lock,
+        contentDescription = stringResource(R.string.pro_locked),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(start = 4.dp).size(16.dp),
+    )
+}

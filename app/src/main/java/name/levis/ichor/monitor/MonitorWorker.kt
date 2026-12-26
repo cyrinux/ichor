@@ -15,6 +15,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import name.levis.ichor.TalosApp
+import name.levis.ichor.lockedFingerprints
 import name.levis.ichor.data.StoredConfig
 import name.levis.ichor.data.TalosJson
 import name.levis.ichor.model.HistoryForecast
@@ -69,7 +70,7 @@ class MonitorWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val maskedBefore = app.uiPreferences.privacyMask.value.enabled
         // Renewed first, so the reads use fresh tokens and an idle-timeout session is kept alive.
         val labels = ClusterLabels(app.clusterNames.names.value, maskedBefore)
-        val watched = monitoredContexts(stored.summary, stored.activeContext, app.unwatchedClusters.fingerprints.value)
+        val watched = monitoredContexts(stored.summary, stored.activeContext, app.unwatchedClusters.fingerprints.value + app.lockedFingerprints(stored.summary))
         val signIns = renewSignIns(app, watched) { labels.of(it) }
         // A removed cluster's push stops; an endpoint the relay refused or could not take (offline, relay down) is registered again.
         retainRelayPairs(app, stored.summary.contexts.map { it.fingerprint })
@@ -138,7 +139,7 @@ class MonitorWorker(context: Context, params: WorkerParameters) : CoroutineWorke
  */
 private suspend fun readAll(app: TalosApp, stored: StoredConfig, before: MonitorState, now: Long): List<ClusterRead> = coroutineScope {
     val vpnUp = app.vpn.isUp()
-    val contexts = monitoredContexts(stored.summary, stored.activeContext, app.unwatchedClusters.fingerprints.value)
+    val contexts = monitoredContexts(stored.summary, stored.activeContext, app.unwatchedClusters.fingerprints.value + app.lockedFingerprints(stored.summary))
         .filterNot { it.needsEndpoint }
     val ordered = monitoredOrder(contexts, stored.activeContext, isForeground(), lastFailedKeys(before))
     StartupTrace.markOnce("monitor: ${ordered.size} clusters, $MONITOR_CLUSTER_PARALLELISM at a time")

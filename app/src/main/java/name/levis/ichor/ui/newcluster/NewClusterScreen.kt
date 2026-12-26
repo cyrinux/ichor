@@ -49,6 +49,10 @@ import name.levis.ichor.model.NewClusterDraft
 import name.levis.ichor.model.installDisks
 import name.levis.ichor.model.isDemo
 import name.levis.ichor.model.joinAddress
+import name.levis.ichor.model.KIND_TALOS
+import name.levis.ichor.model.hasRoomFor
+import name.levis.ichor.ui.pro.AllowanceNotice
+import name.levis.ichor.ui.pro.rememberAccess
 import name.levis.ichor.ui.UiState
 import name.levis.ichor.ui.app
 import name.levis.ichor.ui.components.BackButton
@@ -111,7 +115,10 @@ fun NewClusterScreen(
                     IchorFilterChip(selected = !atHetzner, onClick = { atHetzner = false }, label = { Text(stringResource(R.string.new_cluster_where_local)) })
                     IchorFilterChip(selected = atHetzner, onClick = { atHetzner = true }, label = { Text(stringResource(R.string.new_cluster_where_hetzner)) })
                 }
-                if (atHetzner) {
+                // Over the cluster allowance (Play build): nothing to create before an unlock.
+                if (!hasRoomFor(config?.summary?.contexts.orEmpty(), KIND_TALOS, rememberAccess())) {
+                    AllowanceNotice(R.string.pro_add_cluster_locked)
+                } else if (atHetzner) {
                     HetznerNewClusterSection(demo = config?.activeSummary?.isDemo == true)
                 } else {
                     MutedText(stringResource(R.string.new_cluster_intro))
