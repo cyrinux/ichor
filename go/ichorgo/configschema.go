@@ -25,6 +25,7 @@ import (
 
 const (
 	configSchemaURL      = "https://raw.githubusercontent.com/siderolabs/talos/%s/pkg/machinery/config/schemas/config.schema.json"
+	heimdallSchemaURL    = "https://raw.githubusercontent.com/HeimdallOS/heimdall/%s/pkg/machinery/config/schemas/config.schema.json"
 	configSchemaDir      = "schemas"
 	configSchemaTimeout  = 15 * time.Second
 	configSchemaMaxBytes = 8 << 20
@@ -89,7 +90,15 @@ func newSchemaStore(dir func() string, url func(string) string, client *http.Cli
 	return &schemaStore{loaded: map[string]*configSchema{}, failed: map[string]schemaFailure{}, dir: dir, url: url, client: client}
 }
 
-var configSchemas = newSchemaStore(dataDir, func(version string) string { return fmt.Sprintf(configSchemaURL, version) }, httpx.New(httpx.Opts{FollowRedirects: true}))
+var configSchemas = newSchemaStore(dataDir, configSchemaURLFor, httpx.New(httpx.Opts{FollowRedirects: true}))
+
+func configSchemaURLFor(version string) string {
+	if isHeimdallVersion(version) {
+		return fmt.Sprintf(heimdallSchemaURL, version)
+	}
+
+	return fmt.Sprintf(configSchemaURL, version)
+}
 
 type schemaStatus struct {
 	Version   string `json:"version"`
@@ -100,7 +109,7 @@ type schemaStatus struct {
 
 // MachineConfigSchemaPrepare makes the machine config schema of node's Talos version ready
 // for MachineConfigDescribe: {"version","available","source","reason"}. The schema is
-// downloaded from the Talos repository on GitHub the first time a version is seen (no
+// downloaded from the Talos (or HeimdallOS) repository on GitHub the first time a version is seen (no
 // authentication, 15 s timeout), then kept in the data directory (see SetDataDir) and in
 // memory. A schema that cannot be had is not an error: available is false and the config is
 // described without it.

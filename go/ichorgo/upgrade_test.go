@@ -19,6 +19,10 @@ func TestUpgradeImage(t *testing.T) {
 		{"registry.local:5000/siderolabs/installer:v1.13.0@sha256:" + strings.Repeat("a", 64), "v1.14.1", "registry.local:5000/siderolabs/installer:v1.14.1"},
 		{"registry.local:5000/siderolabs/installer@sha256:" + strings.Repeat("b", 64), "v1.14.1", "registry.local:5000/siderolabs/installer:v1.14.1"},
 		{"", "v1.14.1", "ghcr.io/siderolabs/installer:v1.14.1"},
+		{"", "v1.15.0-heimdall.3", "ghcr.io/heimdallos/installer:v1.15.0-heimdall.3"},
+		{"ghcr.io/siderolabs/installer:v1.14.8", "v1.15.0-heimdall.3", "ghcr.io/heimdallos/installer:v1.15.0-heimdall.3"},
+		{"ghcr.io/heimdallos/installer:v1.15.0-heimdall.3", "v1.15.0-heimdall.4", "ghcr.io/heimdallos/installer:v1.15.0-heimdall.4"},
+		{"registry.local:5000/installer:v1.14.8", "v1.15.0-heimdall.3", "registry.local:5000/installer:v1.15.0-heimdall.3"},
 		{"ghcr.io/siderolabs/installer:v1.13.4", "latest", ""},
 		{"ghcr.io/siderolabs/installer:v1.13.4", "v1.14", ""},
 		{"ghcr.io/siderolabs/installer:v1.13.4", "v1.14.1; rm -rf", ""},
@@ -157,6 +161,13 @@ func TestComputePlanSchematic(t *testing.T) {
 	p := computePlan(planInput{target: running("a", "v1.14.0", false), image: "factory.talos.dev/installer/" + schematic + ":v1.14.0"})
 	if p.Schematic != schematic || len(p.Warnings) != 0 {
 		t.Fatalf("plan %+v", p)
+	}
+}
+
+func TestComputePlanHeimdallWarning(t *testing.T) {
+	p := computePlan(planInput{target: running("a", "v1.15.0-heimdall.3", false), imageErr: "denied"})
+	if !containsText(p.Warnings, "assuming ghcr.io/heimdallos/installer") {
+		t.Fatalf("warnings %v", p.Warnings)
 	}
 }
 

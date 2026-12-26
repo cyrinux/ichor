@@ -72,6 +72,17 @@ func testSchemaStore(srv *httptest.Server, dir string) *schemaStore {
 	return newSchemaStore(func() string { return dir }, func(v string) string { return srv.URL + "/" + v }, srv.Client())
 }
 
+func TestSchemaURLFollowsTheOS(t *testing.T) {
+	for version, repo := range map[string]string{
+		"v1.14.0-beta.1":     "/siderolabs/talos/v1.14.0-beta.1/",
+		"v1.15.0-heimdall.3": "/HeimdallOS/heimdall/v1.15.0-heimdall.3/",
+	} {
+		if got := configSchemaURLFor(version); !strings.Contains(got, repo) {
+			t.Errorf("%s: schema URL %s, want %s", version, got, repo)
+		}
+	}
+}
+
 func TestSchemaIsFetchedOnce(t *testing.T) {
 	srv, hits := schemaServer(t, http.StatusOK, testSchema)
 	dir := t.TempDir()
