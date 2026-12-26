@@ -8,7 +8,14 @@
         android:name="android.permission.REQUEST_INSTALL_PACKAGES"
         tools:node="remove" />
 
-    <application>
+    <!-- Backup holds one file only: ichor-legacy.xml, the early-buyer flag (LegacyAccess), so a
+         buyer of the paid download keeps Pro on a new phone. The talosconfig and every other
+         file stay out, as in the open-source builds (which keep backup off). -->
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/legacy_data_extraction_rules"
+        android:fullBackupContent="@xml/legacy_backup_rules"
+        tools:replace="android:allowBackup,android:dataExtractionRules,android:fullBackupContent">
         <receiver
             android:name=".update.InstallResultReceiver"
             tools:node="remove" />

@@ -27,10 +27,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import name.levis.ichor.R
 import name.levis.ichor.data.PLUS_MANAGE_URL
-import name.levis.ichor.data.PlusPerk
 import name.levis.ichor.data.PlusPlan
 import name.levis.ichor.data.PlusState
 import name.levis.ichor.data.PlusStore
+import name.levis.ichor.data.ProFeature
 import name.levis.ichor.data.PurchaseResult
 import name.levis.ichor.security.findFragmentActivity
 import name.levis.ichor.ui.app
@@ -99,8 +99,9 @@ fun PlusScreen(
 private fun Perks() {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SectionTitle(stringResource(R.string.plus_perks_title))
-        if (PlusPerk.entries.isEmpty()) MutedText(stringResource(R.string.plus_perks_coming))
-        PlusPerk.entries.forEach { Text("• " + stringResource(it.title), style = MaterialTheme.typography.bodyMedium) }
+        val titles = ProFeature.entries.mapNotNull { it.title }
+        if (titles.isEmpty()) MutedText(stringResource(R.string.plus_perks_coming))
+        titles.forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodyMedium) }
     }
 }
 
