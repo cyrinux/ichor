@@ -1,0 +1,7 @@
+• An absurd reply from Redis is an error, not a crash
+• Turning auto-sync on works for an app with automated.enabled: false
+• Links to a Git server on its own port open the right page
+• A GitLab merge request being merged is no longer announced as closed
+• Notify again when a resolved alert fires again
+• Show 1 MiB, not 1024 KiB, just under a unit
+• Next run no longer hangs when the clocks change
