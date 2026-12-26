@@ -38,7 +38,7 @@ Part of the [Ichor documentation](../README.md#documentation).
 - **Kubernetes:** list Deployments, StatefulSets and DaemonSets with their rollout state and
   restart one with a rolling update (`kubectl rollout restart`), then follow it live with its
   old and new pods (`kubectl rollout status`); list pods with their
-  `kubectl get pods` status (a pod that cannot pull its image says why: not found, pull limit,
+  `kubectl get pods` status, sorted by name, CPU or memory in use when metrics-server runs (a pod that cannot pull its image says why: not found, pull limit,
   pull secret, certificate, network, and what to do), a pod's CPU and memory in its sheet
   (`kubectl top pod`, from metrics-server) against its requests and limits, and each container's
   usage against its own request and limit (`--containers`, sidecars included), and delete one so its controller starts a new one, or only those of

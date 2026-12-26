@@ -35,6 +35,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -57,6 +58,7 @@ import name.levis.ichor.data.KubeRepository
 import name.levis.ichor.model.KubeAction
 import name.levis.ichor.model.KubePod
 import name.levis.ichor.model.filteredPods
+import name.levis.ichor.model.groupsByNamespace
 import name.levis.ichor.model.podNamespaces
 import name.levis.ichor.ui.UiState
 import name.levis.ichor.ui.app
@@ -173,14 +175,17 @@ fun PodsTab(
             if (rows.isEmpty()) {
                 EmptyText(emptyOrNoMatch(query, R.string.pods_empty, R.string.pods_no_match))
             } else {
-                val listState = rememberLazyListState()
+                // A new order starts at its top: a kept state would follow the row it showed first.
+                val listState = key(sort) { rememberLazyListState() }
                 LoadMoreOnScroll(listState, enabled = load.hasMore && query.isBlank(), loaded = load.items.size, onLoadMore = vm::loadMore)
-                // All namespaces: one card per namespace, its name as the card's title.
+                // All namespaces: one card per namespace, its name as the card's title; by usage,
+                // one list across them, the namespace on each row.
+                val grouped = groupsByNamespace(selected, sort, hasUsage = usage.isNotEmpty())
                 LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = CardListPadding) {
-                    groupedCardRows(rows, groupOf = if (selected == null) { p: KubePod -> p.namespace } else null, key = { it.key }) { pod ->
+                    groupedCardRows(rows, groupOf = if (grouped) { p: KubePod -> p.namespace } else null, key = { it.key }) { pod ->
                         PodRow(
                             pod,
-                            showNamespace = false,
+                            showNamespace = selected == null && !grouped,
                             usage = usage[pod.key],
                             pullLinks = pullLinks,
                         )
