@@ -29,14 +29,25 @@ class FakePlayApi
     }
   end
 
-  def insert_one_time(body)
-    @writes << [:insert_one_time, body]
-    @one_time += [body]
+  # Play returns a new product with its purchase options in draft and its regions version.
+  def create_one_time(body, version)
+    @writes << [:create_one_time, body, version]
+    options = body["purchaseOptions"].map { |o| o.merge("state" => "DRAFT") }
+    @one_time += [body.merge("purchaseOptions" => options, "regionsVersion" => { "version" => version })]
   end
 
-  def patch_one_time(sku, body)
-    @writes << [:patch_one_time, sku, body]
-    @one_time = @one_time.map { |p| p["sku"] == sku ? body : p }
+  def patch_one_time(id, body, mask, version)
+    @writes << [:patch_one_time, id, body, mask, version]
+    @one_time = @one_time.map { |p| p["productId"] == id ? body : p }
+  end
+
+  def activate_purchase_option(id, option)
+    @writes << [:activate_purchase_option, id, option]
+    @one_time = @one_time.map do |p|
+      next p unless p["productId"] == id
+
+      p.merge("purchaseOptions" => p["purchaseOptions"].map { |o| o["purchaseOptionId"] == option ? o.merge("state" => "ACTIVE") : o })
+    end
   end
 
   def create_subscription(body, version)
@@ -80,12 +91,18 @@ class PlayProductsTest < Minitest::Test
     [differ, lines]
   end
 
-  def test_money_and_micros
-    assert_equal "2990000", PlayProducts.micros("2.99")
+  # An existing product as Play lists it, purchase options in the given state.
+  def console_product(product, state, **changes)
+    body = PlayProducts.one_time_body(product, "com.example.app", FakePlayApi.new.convert(PlayProducts.money(product["price"])))
+    options = body["purchaseOptions"].map { |o| o.merge("state" => state) }
+    body.merge("purchaseOptions" => options, "regionsVersion" => { "version" => "2025/01" }).merge(changes)
+  end
+
+  def test_money
     assert_equal({ "currencyCode" => "EUR", "units" => "29", "nanos" => 990_000_000 },
                  PlayProducts.money({ "currency" => "EUR", "amount" => "29.99" }))
     assert_equal "EUR 2.99", PlayProducts.price_text({ "currencyCode" => "EUR", "units" => "2", "nanos" => 990_000_000 })
-    assert_equal "EUR 2.00", PlayProducts.price_text({ "currency" => "EUR", "priceMicros" => "2000000" })
+    assert_equal "EUR 2.00", PlayProducts.price_text({ "currency" => "EUR", "amount" => "2" })
   end
 
   def test_placeholders
@@ -108,11 +125,18 @@ class PlayProductsTest < Minitest::Test
   def test_apply_creates_then_a_second_run_is_unchanged
     api = FakePlayApi.new
     run_lane(api, apply: true)
-    assert_equal %i[insert_one_time create_subscription], api.writes.map(&:first)
-    inserted = api.writes[0][1]
-    assert_equal "inactive", inserted["status"]
-    assert_equal({ "currency" => "EUR", "priceMicros" => "2000000" }, inserted["defaultPrice"])
-    assert_equal({ "en-US" => { "title" => "Tip: €2", "description" => "A tip." } }, inserted["listings"])
+    assert_equal %i[create_one_time create_subscription], api.writes.map(&:first)
+    _, inserted, version = api.writes[0]
+    assert_equal "2025/03", version
+    assert_equal "tip_2", inserted["productId"]
+    assert_equal [{ "languageCode" => "en-US", "title" => "Tip: €2", "description" => "A tip." }], inserted["listings"]
+    option = inserted["purchaseOptions"].first
+    assert_equal "buy", option["purchaseOptionId"]
+    assert_equal true, option.dig("buyOption", "legacyCompatible")
+    assert_equal %w[FR US], option["regionalPricingAndAvailabilityConfigs"].map { |r| r["regionCode"] }
+    assert_equal({ "currencyCode" => "EUR", "units" => "2", "nanos" => 0 }, option.dig("newRegionsConfig", "eurPrice"))
+    assert_equal "AVAILABLE", option.dig("newRegionsConfig", "availability")
+    refute option.key?("state")
     created = api.writes[1][1]
     assert_equal "2025/03", api.writes[1][2]
     plan = created["basePlans"][0]
@@ -123,17 +147,18 @@ class PlayProductsTest < Minitest::Test
     api.writes.clear
     differ, lines = run_lane(api)
     assert_equal 0, differ, lines.inspect
-    assert_equal "unchanged one-time tip_2 (inactive in the Console, left as is)", lines[0]
+    assert_equal "unchanged one-time tip_2 (a draft (activate:true sells it))", lines[0]
     assert_equal "unchanged subscription plus (monthly is a draft (activate:true sells it))", lines[1]
     assert_empty api.writes
 
-    # A later activate run activates the draft it created.
-    run_lane(api, apply: true, activate: true)
-    assert_equal [[:activate_base_plan, "plus", "monthly"]], api.writes
+    # A later activate run activates the drafts it created.
+    _, lines = run_lane(api, apply: true, activate: true)
+    assert_equal "update    one-time tip_2: activate buy", lines[0]
+    assert_equal [[:activate_purchase_option, "tip_2", "buy"], [:activate_base_plan, "plus", "monthly"]], api.writes
   end
 
   def test_activate_never_reactivates_what_a_person_deactivated
-    product = PlayProducts.one_time_body(TIP, "com.example.app", active: false)
+    product = console_product(TIP, "INACTIVE")
     sub = PlayProducts.subscription_body(PLUS, "com.example.app", { "monthly" => FakePlayApi.new.convert(PlayProducts.money(PLUS["base_plans"][0]["price"])) })
     sub["basePlans"] = sub["basePlans"].map { |b| b.merge("state" => "INACTIVE") }
     api = FakePlayApi.new(one_time: [product], subscriptions: [sub])
@@ -147,7 +172,7 @@ class PlayProductsTest < Minitest::Test
   def test_activate_activates_new_base_plans_and_products
     api = FakePlayApi.new
     run_lane(api, apply: true, activate: true)
-    assert_equal "active", api.writes[0][1]["status"]
+    assert_equal [:activate_purchase_option, "tip_2", "buy"], api.writes[1]
     assert_equal [:activate_base_plan, "plus", "monthly"], api.writes.last
     differ, lines = run_lane(api)
     assert_equal 0, differ, lines.inspect
@@ -155,8 +180,7 @@ class PlayProductsTest < Minitest::Test
   end
 
   def test_price_change_is_printed_and_never_applied
-    current = PlayProducts.one_time_body(TIP, "com.example.app", active: true)
-                          .merge("defaultPrice" => { "currency" => "EUR", "priceMicros" => "1500000" })
+    current = console_product(TIP.merge("price" => { "currency" => "EUR", "amount" => "1.50" }), "ACTIVE")
     api = FakePlayApi.new(one_time: [current])
     differ, lines = run_lane(api, apply: true)
     assert_equal 2, differ
@@ -166,21 +190,36 @@ class PlayProductsTest < Minitest::Test
   end
 
   def test_listing_change_keeps_other_locales_and_status
-    current = PlayProducts.one_time_body(TIP, "com.example.app", active: true)
-    current["listings"] = { "en-US" => { "title" => "Old", "description" => "A tip." },
-                            "ja-JP" => { "title" => "チップ", "description" => "x" } }
+    current = console_product(TIP, "ACTIVE", "listings" => [
+      { "languageCode" => "en-US", "title" => "Old", "description" => "A tip." },
+      { "languageCode" => "ja-JP", "title" => "チップ", "description" => "x" }
+    ])
     api = FakePlayApi.new(one_time: [current])
     _, lines = run_lane(api, apply: true)
     assert_equal "update    one-time tip_2: name[en-US]: \"Old\" → \"Tip: €2\"", lines[0]
-    patched = api.writes.find { |w| w.first == :patch_one_time }[2]
-    assert_equal %w[en-US ja-JP], patched["listings"].keys.sort
-    assert_equal "Tip: €2", patched.dig("listings", "en-US", "title")
-    assert_equal "active", patched["status"]
-    assert_equal "2000000", patched.dig("defaultPrice", "priceMicros")
+    _, id, patched, mask, version = api.writes.find { |w| w.first == :patch_one_time }
+    assert_equal ["tip_2", "listings", "2025/01"], [id, mask, version]
+    assert_equal %w[en-US ja-JP], patched["listings"].map { |l| l["languageCode"] }.sort
+    assert_equal "Tip: €2", patched["listings"].find { |l| l["languageCode"] == "en-US" }["title"]
+    assert_equal current["purchaseOptions"], patched["purchaseOptions"]
+    refute(api.writes.any? { |w| w.first == :activate_purchase_option })
+  end
+
+  # A product made with the legacy API: its legacy compatible option has region prices only.
+  def test_migrated_product_price_comes_from_its_regions
+    current = console_product(TIP, "ACTIVE")
+    legacy = current["purchaseOptions"][0].reject { |k, _| k == "newRegionsConfig" }.merge("purchaseOptionId" => "legacy-base")
+    other = legacy.merge("purchaseOptionId" => "rent", "buyOption" => nil, "regionalPricingAndAvailabilityConfigs" => [])
+    current["purchaseOptions"] = [other, legacy]
+    differ, lines = run_lane(FakePlayApi.new(one_time: [current]))
+    assert_equal 1, differ, lines.inspect # the subscription, created
+    assert_equal "unchanged one-time tip_2", lines[0]
+    assert_equal "EUR 2.00", PlayProducts.price_text(PlayProducts.one_time_price(current, "EUR"))
+    assert_equal "USD 3.49", PlayProducts.price_text(PlayProducts.one_time_price(current, "USD"))
   end
 
   def test_products_only_in_the_console_are_kept
-    other = PlayProducts.one_time_body(TIP.merge("id" => "old_tip"), "com.example.app", active: true)
+    other = console_product(TIP.merge("id" => "old_tip"), "ACTIVE")
     _, lines = run_lane(FakePlayApi.new(one_time: [other]), apply: true)
     assert_includes lines, "kept      one-time old_tip: in the Console, not in the file"
   end

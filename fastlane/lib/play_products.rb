@@ -14,8 +14,6 @@ require "bigdecimal"
 require "json"
 
 module PlayProducts
-  DEFAULT_LOCALE = "en-US"
-
   module_function
 
   def load(path)
@@ -33,21 +31,16 @@ module PlayProducts
 
   # ---- prices
 
-  def micros(amount)
-    (BigDecimal(amount) * 1_000_000).to_i.to_s
-  end
-
   def money(price)
     value = BigDecimal(price["amount"])
     units = value.fix.to_i
     { "currencyCode" => price["currency"], "units" => units.to_s, "nanos" => ((value - units) * 1_000_000_000).to_i }
   end
 
-  # "EUR 4.99" from a file price, a Play Price ({currency, priceMicros}) or a Play Money.
+  # "EUR 4.99" from a file price or a Play Money.
   def price_text(price)
     return "none" if price.nil?
     return "#{price["currency"]} #{format("%.2f", BigDecimal(price["amount"]))}" if price.key?("amount")
-    return "#{price["currency"]} #{format("%.2f", BigDecimal(price["priceMicros"].to_s) / 1_000_000)}" if price.key?("priceMicros")
 
     value = BigDecimal(price["units"].to_s) + (BigDecimal(price["nanos"].to_i) / 1_000_000_000)
     "#{price["currencyCode"]} #{format("%.2f", value)}"
@@ -59,45 +52,92 @@ module PlayProducts
     a["currencyCode"] == b["currencyCode"] && a["units"].to_i == b["units"].to_i && a["nanos"].to_i == b["nanos"].to_i
   end
 
-  # ---- one-time products (inappproducts)
-
-  def one_time_body(product, package, active:)
+  # The EUR and USD prices for regions Play has no price for (or may launch later): the file
+  # price itself in its own currency, Play's conversion for the other one.
+  def other_regions_prices(price, converted)
+    reference = money(price)
+    other = converted["convertedOtherRegionsPrice"] || {}
     {
-      "packageName" => package,
-      "sku" => product["id"],
-      "purchaseType" => "managedUser",
-      "status" => active ? "active" : "inactive",
-      "defaultLanguage" => DEFAULT_LOCALE,
-      "defaultPrice" => { "currency" => product.dig("price", "currency"), "priceMicros" => micros(product.dig("price", "amount")) },
-      "listings" => product["listings"].transform_values { |l| { "title" => l["name"], "description" => l["description"] } }
+      "eurPrice" => reference["currencyCode"] == "EUR" ? reference : other["eurPrice"],
+      "usdPrice" => reference["currencyCode"] == "USD" ? reference : other["usdPrice"]
     }
   end
 
-  # Changes the file asks for on an existing product: [field, old, new] triples. The status is
+  # ---- one-time products (monetization.onetimeproducts)
+  #
+  # A product holds its listings and its purchase options; the lane makes one buy option
+  # (PURCHASE_OPTION), legacy compatible so every Billing Library flow can buy it. Its price
+  # is per region, from Play's conversion of the file price, and newRegionsConfig holds the
+  # file price itself: that is the reference a later run compares against, as for a base plan.
+  PURCHASE_OPTION = "buy"
+
+  def one_time_listings(product)
+    product["listings"].map { |locale, l| { "languageCode" => locale, "title" => l["name"], "description" => l["description"] } }
+  end
+
+  # A new product, priced from Play's conversion of the file price (convertRegionPrices
+  # response). Purchase options start as drafts; activate is a separate call.
+  def one_time_body(product, package, converted)
+    {
+      "packageName" => package,
+      "productId" => product["id"],
+      "listings" => one_time_listings(product),
+      "purchaseOptions" => [{
+        "purchaseOptionId" => PURCHASE_OPTION,
+        "buyOption" => { "legacyCompatible" => true, "multiQuantityEnabled" => false },
+        "regionalPricingAndAvailabilityConfigs" => converted.fetch("convertedRegionPrices", {}).values.sort_by { |r| r["regionCode"] }.map do |r|
+          { "regionCode" => r["regionCode"], "price" => r["price"], "availability" => "AVAILABLE" }
+        end,
+        "newRegionsConfig" => other_regions_prices(product["price"], converted).merge("availability" => "AVAILABLE")
+      }]
+    }
+  end
+
+  # The purchase option the price is read from: the legacy compatible buy option (the one a
+  # product migrated from the legacy API has), else the first buy option, else the first.
+  def main_purchase_option(current)
+    options = current["purchaseOptions"] || []
+    options.find { |o| o.dig("buyOption", "legacyCompatible") } || options.find { |o| o["buyOption"] } || options.first
+  end
+
+  # The price of an existing product in the file's currency: the new regions price, else the
+  # first region priced in that currency. nil when the product has neither.
+  def one_time_price(current, currency)
+    option = main_purchase_option(current) || {}
+    reference = option.dig("newRegionsConfig", currency == "USD" ? "usdPrice" : "eurPrice")
+    return reference if reference
+
+    (option["regionalPricingAndAvailabilityConfigs"] || [])
+      .sort_by { |r| r["regionCode"].to_s }
+      .find { |r| r.dig("price", "currencyCode") == currency }&.dig("price")
+  end
+
+  # Changes the file asks for on an existing product: [field, old, new] triples. The state is
   # not one of them: an existing product inactive in the Console was made so by a person.
   def one_time_changes(product, current)
     changes = []
-    wanted_price = { "currency" => product.dig("price", "currency"), "priceMicros" => micros(product.dig("price", "amount")) }
-    current_price = current["defaultPrice"]
-    unless current_price && current_price["currency"] == wanted_price["currency"] &&
-           current_price["priceMicros"].to_s == wanted_price["priceMicros"]
-      changes << ["price", price_text(current_price), price_text(wanted_price)]
-    end
-    product["listings"].each do |locale, listing|
-      have = current.dig("listings", locale) || {}
-      changes << ["name[#{locale}]", have["title"], listing["name"]] if have["title"] != listing["name"]
-      changes << ["description[#{locale}]", have["description"], listing["description"]] if have["description"] != listing["description"]
+    have_price = one_time_price(current, product.dig("price", "currency"))
+    changes << ["price", have_price ? price_text(have_price) : "none", price_text(product["price"])] unless same_money?(have_price, money(product["price"]))
+    have_listings = (current["listings"] || []).to_h { |l| [l["languageCode"], l] }
+    one_time_listings(product).each do |want|
+      locale = want["languageCode"]
+      have = have_listings[locale] || {}
+      changes << ["name[#{locale}]", have["title"], want["title"]] if have["title"] != want["title"]
+      changes << ["description[#{locale}]", have["description"], want["description"]] if have["description"] != want["description"]
     end
     changes
   end
 
   # The patch body: the Console's product with the file's listings merged in (locales only in
-  # the Console stay). The price and the status are left as they are.
+  # the Console stay). Sent with the update mask "listings", so prices and states stay.
   def one_time_patch(product, current)
-    listings = (current["listings"] || {}).merge(
-      product["listings"].transform_values { |l| { "title" => l["name"], "description" => l["description"] } }
-    )
-    current.merge("listings" => listings)
+    kept = (current["listings"] || []).reject { |l| product["listings"].key?(l["languageCode"]) }
+    current.merge("listings" => kept + one_time_listings(product))
+  end
+
+  # Purchase option ids by state: DRAFT (never activated) and INACTIVE (a person deactivated it).
+  def purchase_options_in(current, *states)
+    (current["purchaseOptions"] || []).select { |o| states.include?(o["state"]) }.map { |o| o["purchaseOptionId"] }
   end
 
   # ---- subscriptions (monetization.subscriptions)
@@ -112,19 +152,13 @@ module PlayProducts
   # response). The reference price for other regions is the file price itself, so a later run
   # compares against exactly what the file says.
   def base_plan_body(plan, converted)
-    reference = money(plan["price"])
-    other = converted["convertedOtherRegionsPrice"] || {}
     {
       "basePlanId" => plan["id"],
       "autoRenewingBasePlanType" => { "billingPeriodDuration" => plan["period"] },
       "regionalConfigs" => converted.fetch("convertedRegionPrices", {}).values.sort_by { |r| r["regionCode"] }.map do |r|
         { "regionCode" => r["regionCode"], "price" => r["price"], "newSubscriberAvailability" => true }
       end,
-      "otherRegionsConfig" => {
-        "eurPrice" => reference["currencyCode"] == "EUR" ? reference : other["eurPrice"],
-        "usdPrice" => reference["currencyCode"] == "USD" ? reference : other["usdPrice"],
-        "newSubscriberAvailability" => true
-      }
+      "otherRegionsConfig" => other_regions_prices(plan["price"], converted).merge("newSubscriberAvailability" => true)
     }
   end
 
@@ -187,36 +221,58 @@ module PlayProducts
   end
 
   def run_one_time(products, api, apply:, activate:, say:)
-    current = api.list_one_time.to_h { |p| [p["sku"], p] }
+    current = api.list_one_time.to_h { |p| [p["productId"], p] }
     differ = products.count do |product|
       one_time_product(product, current[product["id"]], api, apply: apply, activate: activate, say: say)
     end
-    (current.keys - products.map { |p| p["id"] }).sort.each do |sku|
-      say.call("kept      one-time #{sku}: in the Console, not in the file")
+    (current.keys - products.map { |p| p["id"] }).sort.each do |id|
+      say.call("kept      one-time #{id}: in the Console, not in the file")
     end
     differ
   end
 
-  # Returns true when the product differs from the file.
+  # Returns true when the product differs from the file. With activate, a new product's
+  # purchase option and the drafts (never activated) are activated; an option a person
+  # deactivated is left as it is.
   def one_time_product(product, current, api, apply:, activate:, say:)
+    return create_one_time(product, api, apply: apply, activate: activate, say: say) if current.nil?
+
     id = product["id"]
-    if current.nil?
-      state = activate ? "active" : "inactive (activate:true to sell it)"
-      say.call("create    one-time #{id}: #{price_text(product["price"])}, #{product["listings"].size} languages, #{state}")
-      api.insert_one_time(one_time_body(product, api.package, active: activate)) if apply
-      return true
-    end
     changes = one_time_changes(product, current)
-    note = current["status"] == "active" ? "" : " (inactive in the Console, left as is)"
-    if changes.empty?
+    drafts = purchase_options_in(current, "DRAFT")
+    to_activate = activate ? drafts : []
+    notes = []
+    notes << "inactive in the Console, left as is" unless purchase_options_in(current, "INACTIVE", "INACTIVE_PUBLISHED").empty?
+    notes << "a draft (activate:true sells it)" unless drafts.empty? || activate
+    note = notes.empty? ? "" : " (#{notes.join("; ")})"
+    lines = []
+    lines << change_text(changes) unless changes.empty?
+    lines << "activate #{to_activate.join(", ")}" unless to_activate.empty?
+    if lines.empty?
       say.call("unchanged one-time #{id}#{note}")
       return false
     end
-    say.call("update    one-time #{id}: #{change_text(changes)}#{note}")
+    say.call("update    one-time #{id}: #{lines.join("; ")}#{note}")
     if changes.any? { |field, _, _| field == "price" }
       say.call("          the price is not changed by this lane: change it in the Play Console if it is meant")
     end
-    api.patch_one_time(id, one_time_patch(product, current)) if apply && changes.any? { |f, _, _| f != "price" }
+    return true unless apply
+
+    version = current.dig("regionsVersion", "version") || api.convert(money(product["price"])).dig("regionVersion", "version")
+    api.patch_one_time(id, one_time_patch(product, current), "listings", version) if changes.any? { |f, _, _| f != "price" }
+    to_activate.each { |option| api.activate_purchase_option(id, option) }
+    true
+  end
+
+  def create_one_time(product, api, apply:, activate:, say:)
+    id = product["id"]
+    state = activate ? "active" : "inactive (activate:true to sell it)"
+    say.call("create    one-time #{id}: #{price_text(product["price"])}, #{product["listings"].size} languages, #{state}")
+    return true unless apply
+
+    converted = api.convert(money(product["price"]))
+    api.create_one_time(one_time_body(product, api.package, converted), converted.dig("regionVersion", "version"))
+    api.activate_purchase_option(id, PURCHASE_OPTION) if activate
     true
   end
 
