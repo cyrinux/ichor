@@ -198,8 +198,9 @@ Play Billing ([pricing](https://cyrinux.github.io/ichor/pricing.html)):
   (€1.49 a month or €9.99 a year) for the same Pro. **Cluster packs** (+3 clusters, €4.99
   each, up to three) are for people who only need more clusters. Prices are in euros; Play
   shows its local price.
-- **Early buyers:** everyone who bought the paid Play download before the switch has Pro for
-  life, detected on the phone.
+- **Early buyers:** everyone who bought the paid Play download before the switch (3 January
+  2027) has Pro for life, detected on the phone. If the app misses it, email
+  [ichor@levis.name](mailto:ichor@levis.name) for a Google Play promo code.
 - Clusters beyond the free allowance are never deleted, only locked. There is no account and no
   server: purchases are checked on the phone with Google Play.
 

@@ -90,8 +90,9 @@ code and with `fastlane/play-products.json`.
   skip them.
 - **Early buyers:** an install made before `FREE_SWITCH_AT` (`data/LegacyAccess.kt`; Play keeps
   `firstInstallTime` across updates) was a purchase, so it gets Pro for life. A flag in the
-  `ichor-legacy` prefs file remembers it and is the only file the Play build backs up. Anyone
-  missed writes in through GitHub issues and gets a promo code (see **Switching from paid to
+  `ichor-legacy` prefs file remembers it and is the only file the Play build backs up.
+  `FREE_SWITCH_AT` is 2027-01-03 00:00 UTC. Anyone missed emails `ichor@levis.name` (the
+  listing's public contact) and gets a promo code (see **Switching from paid to
   free**, step 6).
 - **Checking purchases:** on the phone, with Play Billing, on every resume; no server, no
   account. Every purchase is acknowledged at once and again on the next resume if that failed
@@ -217,8 +218,8 @@ lane uses the same credentials.
 ## Switching from paid to free
 
 The one-time switch of the Play build from a paid download to free + Ichor Pro. The code ships
-in the switch release (`PAYWALL` true in the `play` build type, `FREE_SWITCH_AT` set to the
-planned flip date in `data/LegacyAccess.kt`); this page, the website and the listing go with it.
+in the switch release (`PAYWALL` true in the `play` build type, `FREE_SWITCH_AT` set to
+2027-01-03 00:00 UTC in `data/LegacyAccess.kt`); this page, the website and the listing go with it.
 Steps in order:
 
 1. **Products.** `gh workflow run play-products.yml` and read the diff: `pro_lifetime` and
@@ -231,15 +232,16 @@ Steps in order:
 3. **Release.** Tag the switch release: CI puts it on the internal track. Test it there (an
    install from before `FREE_SWITCH_AT` shows "early buyer"; a fresh install gets the free
    tier), then promote to production at 100%: `gh workflow run play-production.yml -f tag=<tag>`.
-4. **Price.** Monetize → App pricing → **Free**, **before `FREE_SWITCH_AT`**. It cannot be
+4. **Price.** Monetize → App pricing → **Free**, clicked **before 2027-01-03 00:00 UTC**
+   (`FREE_SWITCH_AT`). It cannot be
    undone: Play never lets a free app become paid again. Flipping a little early is harmless
    (the few free installs before the date also get Pro for life); flipping late wrongs real
    buyers, whose paid installs after the date would not be recognized.
 5. **Listing.** The store texts (free, with optional Pro; no prices, Play shows them) go up
    with the next release's `supply` upload; nothing to do by hand.
-6. **Early buyers who write in.** Anyone whose purchase the app missed opens a GitHub issue.
-   Monetize → Promo codes: create codes for `pro_lifetime` and send one privately; ask for no
-   order number or payment details in public.
+6. **Early buyers who write in.** Anyone whose purchase the app missed emails
+   `ichor@levis.name`. Monetize → Promo codes: create codes for `pro_lifetime` and reply with
+   one.
 
 ## Main store listing
 
