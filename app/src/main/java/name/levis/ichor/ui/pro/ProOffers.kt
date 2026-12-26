@@ -19,7 +19,6 @@ import name.levis.ichor.TalosApp
 import name.levis.ichor.data.CLUSTERS_PER_PACK
 import name.levis.ichor.data.PRO_LIFETIME_ID
 import name.levis.ichor.data.PlusState
-import name.levis.ichor.data.REPO_URL_BASE
 import name.levis.ichor.data.StoreState
 import name.levis.ichor.data.nextClusterPack
 import name.levis.ichor.model.allowanceSlots
@@ -32,9 +31,6 @@ import name.levis.ichor.ui.design.IchorOutlinedButton
 import name.levis.ichor.ui.design.IchorTextButton
 import name.levis.ichor.ui.settings.openUrl
 import name.levis.ichor.ui.theme.LocalStatusColors
-
-/** Where an early buyer the app did not recognise writes in (the project's issue form; no personal address). */
-private val EARLY_BUYER_URL = "$REPO_URL_BASE${BuildConfig.UPDATE_REPO}/issues/new/choose"
 
 /** Buys the non-consumable [productId] through Play, from the screen's activity. */
 @Composable
@@ -77,7 +73,8 @@ internal fun ProOffers(vm: ProViewModel) {
     when (val s = store) {
         StoreState.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
         StoreState.Unavailable -> InfoNotice(stringResource(R.string.plus_unavailable))
-        is StoreState.Ready -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Play answered without the products (not created or not active yet): say so, not a blank.
+        is StoreState.Ready -> if (nothingOnSale(owned, s.prices.keys)) InfoNotice(stringResource(R.string.plus_unavailable)) else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             s.prices[PRO_LIFETIME_ID]?.let { price ->
                 IchorButton(onClick = { buy(PRO_LIFETIME_ID) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.pro_lifetime_buy, price.formatted))
@@ -103,7 +100,7 @@ internal fun ProLinks(onRestore: () -> Unit, onFunding: () -> Unit) {
         IchorTextButton(onClick = onRestore) { Text(stringResource(R.string.pro_restore)) }
         if (BuildConfig.FEATURE_FUNDING) IchorTextButton(onClick = onFunding) { Text(stringResource(R.string.funding_title)) }
         if (!app.entitlements.earlyBuyer) {
-            IchorTextButton(onClick = { openUrl(context, EARLY_BUYER_URL) }) { Text(stringResource(R.string.pro_early_buyer_contact)) }
+            IchorTextButton(onClick = { openUrl(context, EARLY_BUYER_MAILTO) }) { Text(stringResource(R.string.pro_early_buyer_contact)) }
         }
     }
 }

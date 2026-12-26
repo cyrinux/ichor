@@ -88,8 +88,8 @@ fun perksAvailable(plusBuild: Boolean, paywall: Boolean, plusEntitled: Boolean, 
     plusBuild && if (paywall) access.pro else plusEntitled
 
 /**
- * The access the inputs give. Without a [paywall] (the open-source builds, and the Play build
- * until the switch) everything is unlimited, whatever was bought. [owned] may hold other ids:
+ * The access the inputs give. Without a [paywall] (the open-source builds) everything is
+ * unlimited, whatever was bought. [owned] may hold other ids:
  * only the lifetime unlock and the packs count.
  */
 fun accessOf(paywall: Boolean, legacy: Boolean, plus: Boolean, owned: Set<String>): Access {

@@ -41,7 +41,7 @@ android {
         // On in the Play build: the Ichor Plus subscription (Settings → About → Ichor Plus).
         buildConfigField("boolean", "PLUS", "false")
         // The Play build's free tier and Pro (Entitlements): off everywhere, so every build is
-        // unlimited. The switch PR turns it on in the play build type only; never in the FOSS builds.
+        // unlimited. On in the play build type only; never in the FOSS builds.
         buildConfigField("boolean", "PAYWALL", "false")
         // The on-device model engine (libichorllm.so, built by build.sh): off with
         // -Pichor.localModel=false, and the app then hides the "This phone" provider.
@@ -89,8 +89,9 @@ android {
             buildConfigField("boolean", "DONATIONS", "false")
             buildConfigField("boolean", "FEATURE_FUNDING", "true")
             buildConfigField("boolean", "PLUS", "true")
-            // Still off: the switch PR turns it on (and sets FREE_SWITCH_AT in LegacyAccess.kt).
-            buildConfigField("boolean", "PAYWALL", "false")
+            // Free download with Ichor Pro: the free tier, the Pro gates and the Pro screen
+            // (Entitlements). Installs from before FREE_SWITCH_AT (LegacyAccess.kt) keep Pro.
+            buildConfigField("boolean", "PAYWALL", "true")
             // :core-widget has no play build type.
             matchingFallbacks += listOf("release")
         }
