@@ -9,7 +9,6 @@ import (
 
 	machineapi "github.com/siderolabs/talos/pkg/machinery/api/machine"
 	clientconfig "github.com/siderolabs/talos/pkg/machinery/client/config"
-	"github.com/siderolabs/talos/pkg/machinery/constants"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -89,7 +88,7 @@ func TestNewClusterPrepare(t *testing.T) {
 		t.Error("the preview carries a key")
 	}
 
-	if d.KubernetesVersion != defaultKubernetesVersion(constants.DefaultKubernetesVersion) || d.TalosVersion != "v1.14.2" || d.Size != len(entry.full) || len(d.Warnings) < 3 {
+	if d.KubernetesVersion != lastStableKubernetes || d.TalosVersion != "v1.14.2" || d.Size != len(entry.full) || len(d.Warnings) < 3 {
 		t.Errorf("draft: %+v", d)
 	}
 }
@@ -166,6 +165,9 @@ func TestNewClusterKubeVersion(t *testing.T) {
 		{"1.37.1", "", true, "1.37.1", ""},
 		{"1.37.1", "v1.14.2", true, "1.37.1", ""},
 		{"1.37.1", "v1.12.0", true, "1.35.0", ""},
+		{"1.38.0", "v1.15.0", true, "1.38.0", ""},
+		{"1.38.0", "v1.14.2", true, lastStableKubernetes, ""},
+		{"1.38.0", "v1.14.2", false, "", "too new"},
 		{"1.37.1", "v1.12.0", false, "", "too new"},
 		{"1.20.0", "v1.12.0", true, "", "too old"},
 		{"1.37.1", "v9.0.0", true, "1.37.1", ""},

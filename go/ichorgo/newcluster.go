@@ -216,8 +216,9 @@ func hostOnly(address string) string {
 	return strings.Trim(address, "[]")
 }
 
-// lastStableKubernetes is the default Kubernetes version of machinery v1.14.7, the last
-// stable one: a machinery release candidate defaults to a Kubernetes release candidate.
+// lastStableKubernetes is the default Kubernetes version of machinery v1.14.7, the previous
+// Talos minor: the default on a node too old for machinery's own, and when machinery is a
+// release candidate, which defaults to a Kubernetes release candidate.
 const lastStableKubernetes = "1.37.1"
 
 // defaultKubernetesVersion is the version a new cluster gets when the spec names none:
@@ -248,8 +249,8 @@ func kubeVersionOK(v string) bool {
 }
 
 // newClusterKubeVersion checks that the machine's Talos runs Kubernetes k8s. A defaulted
-// version Talos cannot run falls back to the newest minor it can (x.y.0); a chosen one is
-// refused. An unknown Talos version (or one machinery does not know) checks nothing.
+// version Talos cannot run falls back to lastStableKubernetes, else to the newest minor it
+// can (x.y.0); a chosen one is refused. An unknown Talos version (or one machinery does not know) checks nothing.
 func newClusterKubeVersion(k8s, talosVersion string, defaulted bool) (string, error) {
 	if talosVersion == "" {
 		return k8s, nil
@@ -276,6 +277,10 @@ func newClusterKubeVersion(k8s, talosVersion string, defaulted bool) (string, er
 
 	if !defaulted || strings.Contains(err.Error(), "too old") {
 		return "", errors.New(friendlyError(err))
+	}
+
+	if supported(lastStableKubernetes) == nil {
+		return lastStableKubernetes, nil
 	}
 
 	minor, _ := strconv.Atoi(strings.Split(k8s, ".")[1])
