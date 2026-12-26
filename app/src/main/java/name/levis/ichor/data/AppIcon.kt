@@ -23,7 +23,7 @@ import name.levis.ichor.R
  * The launcher icons, one `activity-alias` of MainActivity each in AndroidManifest.xml (the
  * aliases are named after the manifest namespace, not the applicationId). [DEFAULT] is enabled
  * in the manifest: black in the Play build, green in the open-source ones. [MIDNIGHT] and [GOLD]
- * are an Ichor Plus perk ([PlusPerk.ALTERNATE_ICONS]), so only the Play build offers them; the
+ * are an Ichor Plus perk ([ProFeature.ALTERNATE_ICONS]), so only the Play build offers them; the
  * others are free in every build. [background] and [foreground] draw the preview in Settings →
  * Appearance: an adaptive icon cannot be painted by Compose, its layers can.
  */

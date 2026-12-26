@@ -25,7 +25,9 @@ fun createFeatureStore(context: Context, history: FundingHistory): FeatureStore 
 /**
  * Every product is a consumable, consumed as soon as it is paid: it can be bought again, and
  * consuming also acknowledges it (Play refunds purchases left unacknowledged for 3 days). There
- * is nothing to unlock, so purchases are not verified on a server.
+ * is nothing to unlock, so purchases are not verified on a server. Play lists the lifetime unlock
+ * and the cluster packs among the same in-app products: only tips and funding are ever touched
+ * here ([isConsumable]), the access store owns the rest.
  */
 private class PlayFeatureStore(private val billing: PlayBilling, private val history: FundingHistory) : FeatureStore, PurchasesUpdatedListener {
     private val _state = MutableStateFlow<StoreState>(StoreState.Loading)
@@ -97,7 +99,9 @@ private class PlayFeatureStore(private val billing: PlayBilling, private val his
     private fun completeUnfinished(announce: Boolean) {
         val params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()
         client.queryPurchasesAsync(params) { result, purchases ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) purchases.forEach { complete(it, announce) }
+            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                purchases.filter { it.products.all(::isConsumable) }.forEach { complete(it, announce) }
+            }
         }
     }
 
@@ -106,6 +110,8 @@ private class PlayFeatureStore(private val billing: PlayBilling, private val his
      * theirs whether or not consuming works now: a failed consume is retried on the next resume.
      */
     private fun complete(purchase: Purchase, announce: Boolean) {
+        // Never consume a product kept for good, whichever way it got here.
+        if (!purchase.products.all(::isConsumable)) return
         when (purchase.purchaseState) {
             Purchase.PurchaseState.PURCHASED -> {
                 history.record(purchase.products)

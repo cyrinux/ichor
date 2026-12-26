@@ -71,6 +71,9 @@ import name.levis.ichor.data.PlusEntitlement
 import name.levis.ichor.data.RoadmapRepository
 import name.levis.ichor.data.createFeatureStore
 import name.levis.ichor.data.createPlusStore
+import name.levis.ichor.data.createAccessStore
+import name.levis.ichor.data.createEntitlements
+import name.levis.ichor.data.OwnedProducts
 import name.levis.ichor.data.createGoogleNativeSignIn
 import name.levis.ichor.data.PrivacyMask
 import name.levis.ichor.data.MaskSwitcher
@@ -421,6 +424,10 @@ class TalosApp : Application() {
     val fundingHistory by lazy { FundingHistory(getSharedPreferences(FundingHistory.FILE, Context.MODE_PRIVATE)) }
     val featureStore by lazy { createFeatureStore(this, fundingHistory) }
     val plusStore by lazy { createPlusStore(this, PlusEntitlement(getSharedPreferences(PlusEntitlement.FILE, Context.MODE_PRIVATE), System::currentTimeMillis)) }
+    /** The lifetime unlock and the cluster packs (Play only; never read without the paywall). */
+    val accessStore by lazy { createAccessStore(this, OwnedProducts(getSharedPreferences(OwnedProducts.FILE, Context.MODE_PRIVATE))) }
+    /** What the user may use: everything, unless the build has a paywall (see [Entitlements]). */
+    val entitlements by lazy { createEntitlements(this, BuildConfig.PAYWALL, { plusStore }, { accessStore }) }
     val googleNativeSignIn by lazy { createGoogleNativeSignIn() }
 
     /** Renews the Play build's Google tokens without asking, for every Kubernetes call (see [GoCall.kube]). */

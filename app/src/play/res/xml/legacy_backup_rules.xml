@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Play build, API 30 and older: only the early-buyer flag (LegacyAccess.FILE) is backed up.
+     An include lists the only files that go: the talosconfig never does. -->
+<full-backup-content>
+    <include domain="sharedpref" path="ichor-legacy.xml" />
+</full-backup-content>

@@ -2,11 +2,9 @@ package name.levis.ichor.data
 
 import android.app.Activity
 import android.content.SharedPreferences
-import androidx.annotation.StringRes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import name.levis.ichor.R
 
 /** The Ichor Plus subscription's product id in the Play Console. */
 const val PLUS_PRODUCT_ID = "plus"
@@ -38,19 +36,10 @@ sealed interface PlusState {
     data class Subscribed(val autoRenewing: Boolean) : PlusState
 }
 
-/** What Ichor Plus unlocks, listed on the Plus screen. */
-enum class PlusPerk(@param:StringRes val title: Int) {
-    /** The Midnight and Gold launcher icons, in Settings → Appearance ([AppIcon]), and the backer badge in About. */
-    ALTERNATE_ICONS(R.string.plus_perk_icons),
-
-    /** Acknowledge a repeating critical alert from the Wear OS watch (WearAckService). */
-    WATCH_ACKNOWLEDGE(R.string.plus_perk_watch_ack),
-}
-
 /**
  * The Ichor Plus subscription (Google Play Billing in the Play build, nothing in the
- * open-source builds, see `createPlusStore`). Unlike the funding products it unlocks perks,
- * read from [entitled].
+ * open-source builds, see `createPlusStore`). Unlike the funding products it unlocks perks
+ * ([ProFeature]), read from [entitled].
  */
 interface PlusStore {
     val state: StateFlow<PlusState>
