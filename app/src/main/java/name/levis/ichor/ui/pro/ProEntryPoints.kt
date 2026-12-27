@@ -90,7 +90,7 @@ fun ProSettingsRows(onPro: () -> Unit, onFunding: () -> Unit) {
     val app = LocalContext.current.applicationContext as TalosApp
     val config by app.configRepository.config.collectAsStateWithLifecycle()
     val access = rememberAccess()
-    val status = when (proStanding(access, app.entitlements.earlyBuyer)) {
+    val status = when (proStanding(access, rememberEarlyBuyerShown())) {
         ProStanding.EARLY_BUYER -> stringResource(R.string.pro_settings_early_buyer)
         ProStanding.PRO -> stringResource(R.string.pro_status_on)
         ProStanding.FREE -> allowanceSlots(config?.summary?.contexts.orEmpty(), access).let {

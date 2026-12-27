@@ -51,7 +51,7 @@ internal fun ProStatus() {
         Text(stringResource(R.string.pro_intro), style = MaterialTheme.typography.bodyMedium)
         if (access.pro) {
             StatusPill(stringResource(R.string.pro_status_on), ok)
-            if (app.entitlements.earlyBuyer) Text(stringResource(R.string.pro_status_early_buyer), style = MaterialTheme.typography.bodyMedium)
+            if (rememberEarlyBuyerShown()) Text(stringResource(R.string.pro_status_early_buyer), style = MaterialTheme.typography.bodyMedium)
         } else {
             val slots = allowanceSlots(config?.summary?.contexts.orEmpty(), access)
             Text(
@@ -60,6 +60,7 @@ internal fun ProStatus() {
             )
             MutedText(stringResource(R.string.pro_status_free_tier))
         }
+        FreePreviewSwitch()
     }
 }
 

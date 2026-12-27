@@ -7031,4 +7031,7 @@
     <string name="pro_settings_free">Gratis · %1$s di %2$s cluster</string>
     <string name="pro_settings_early_buyer">Pro attivo · primo acquirente</string>
     <string name="pro_settings_funding_summary">Lascia una mancia o finanzia una funzione</string>
+    <string name="pro_preview_free">Anteprima come utente gratuito</string>
+    <string name="pro_preview_free_desc">Ignora lo sblocco da primo acquirente su questo telefono, per provare il livello gratuito e gli acquisti. Acquisti e Plus contano comunque.</string>
+    <string name="pro_preview_revealed">Interruttore di anteprima gratuita aggiunto alla schermata Ichor Pro</string>
 </resources>

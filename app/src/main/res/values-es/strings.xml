@@ -7031,4 +7031,7 @@
     <string name="pro_settings_free">Gratis · %1$s de %2$s clústeres</string>
     <string name="pro_settings_early_buyer">Pro activado · comprador pionero</string>
     <string name="pro_settings_funding_summary">Da una propina o financia una función</string>
+    <string name="pro_preview_free">Ver como usuario gratuito</string>
+    <string name="pro_preview_free_desc">Ignora el desbloqueo de comprador pionero en este teléfono, para probar el nivel gratuito y las compras. Las compras y Plus siguen contando.</string>
+    <string name="pro_preview_revealed">Interruptor de vista gratuita añadido a la pantalla de Ichor Pro</string>
 </resources>

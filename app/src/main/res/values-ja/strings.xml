@@ -6890,4 +6890,7 @@
     <string name="pro_settings_free">無料 · %2$s 中 %1$s クラスター</string>
     <string name="pro_settings_early_buyer">Pro 有効 · 早期購入者</string>
     <string name="pro_settings_funding_summary">開発者へのチップや機能への資金提供</string>
+    <string name="pro_preview_free">無料ユーザーとしてプレビュー</string>
+    <string name="pro_preview_free_desc">この端末で早期購入者の解除を無視し、無料プランと購入をテストします。購入と Plus は引き続き有効です。</string>
+    <string name="pro_preview_revealed">無料プレビューのスイッチを Ichor Pro 画面に追加しました</string>
 </resources>

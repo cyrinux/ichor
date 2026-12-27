@@ -7037,4 +7037,7 @@
     <string name="pro_settings_free">Free · %1$s of %2$s clusters</string>
     <string name="pro_settings_early_buyer">Pro is on · early buyer</string>
     <string name="pro_settings_funding_summary">Tip the developer or fund a feature</string>
+    <string name="pro_preview_free">Preview as free user</string>
+    <string name="pro_preview_free_desc">Ignores the early-buyer unlock on this phone, to try the free tier and test purchases. Purchases and Plus still count.</string>
+    <string name="pro_preview_revealed">Free preview switch added to the Ichor Pro screen</string>
 </resources>
