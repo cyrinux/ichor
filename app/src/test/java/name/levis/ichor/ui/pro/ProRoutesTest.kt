@@ -1,6 +1,10 @@
 package name.levis.ichor.ui.pro
 
 import name.levis.ichor.data.Access
+import name.levis.ichor.data.CLUSTER_PACK_A_ID
+import name.levis.ichor.data.CLUSTER_PACK_IDS
+import name.levis.ichor.data.PRO_LIFETIME_ID
+import name.levis.ichor.data.PlusState
 import name.levis.ichor.data.ProFeature
 import name.levis.ichor.ui.nav.Routes
 import org.junit.Assert.assertEquals
@@ -46,5 +50,29 @@ class ProRoutesTest {
         assertFalse(isLocked(null, free))
         assertFalse(isLocked(ProFeature.FLEET, Access.UNLIMITED))
         assertFalse(isLocked(ProFeature.FLEET, Access(pro = true, extraClusters = 0)))
+    }
+
+    @Test
+    fun plusIsOfferedOnlyToThoseWithoutPro() {
+        val offered = PlusState.Offered(emptyList())
+        assertTrue(showsPlus(pro = false, plus = offered))
+        assertTrue(showsPlus(pro = false, plus = PlusState.Unavailable))
+        assertFalse(showsPlus(pro = true, plus = offered))
+        assertFalse(showsPlus(pro = true, plus = PlusState.NotOnSale))
+        assertTrue(showsPlus(pro = true, plus = PlusState.Subscribed(autoRenewing = true)))
+        assertTrue(showsPlus(pro = true, plus = PlusState.Pending))
+    }
+
+    @Test
+    fun nothingOnSaleWhenPlaySellsNeitherLifetimeNorAMissingPack() {
+        assertTrue(nothingOnSale(owned = emptySet(), onSale = emptySet()))
+        assertTrue(nothingOnSale(owned = CLUSTER_PACK_IDS.toSet(), onSale = CLUSTER_PACK_IDS.toSet()))
+        assertFalse(nothingOnSale(owned = emptySet(), onSale = setOf(PRO_LIFETIME_ID)))
+        assertFalse(nothingOnSale(owned = setOf(CLUSTER_PACK_A_ID), onSale = CLUSTER_PACK_IDS.toSet()))
+    }
+
+    @Test
+    fun theEarlyBuyerLinkMailsTheProjectContact() {
+        assertEquals("mailto:ichor@levis.name?subject=Ichor%20Pro%3A%20early%20buyer", EARLY_BUYER_MAILTO)
     }
 }

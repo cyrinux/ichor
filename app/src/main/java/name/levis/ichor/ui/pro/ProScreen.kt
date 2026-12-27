@@ -130,9 +130,12 @@ private fun LazyListScope.proItems(vm: ProViewModel, subscription: @Composable (
     item { ProStatus() }
     item { ProOffers(vm) }
     item {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SectionTitle(stringResource(R.string.plus_title))
-            subscription()
+        val plus by vm.state.collectAsStateWithLifecycle()
+        if (showsPlus(rememberAccess().pro, plus)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                SectionTitle(stringResource(R.string.plus_title))
+                subscription()
+            }
         }
     }
     item { Features(paywall = true) }
