@@ -73,6 +73,6 @@ class ProRoutesTest {
 
     @Test
     fun theEarlyBuyerLinkMailsTheProjectContact() {
-        assertEquals("mailto:ichor@levis.name?subject=Ichor%20Pro%3A%20early%20buyer", EARLY_BUYER_MAILTO)
+        assertEquals("mailto:ichorformobile@proton.me?subject=Ichor%20Pro%3A%20early%20buyer", EARLY_BUYER_MAILTO)
     }
 }
