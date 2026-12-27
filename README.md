@@ -200,7 +200,7 @@ Since 27 December 2026 Ichor on Google Play is free with in-app purchases: it is
   shows its local price.
 - **Early buyers:** everyone who installed Ichor from Google Play before 28 December 2026,
   when it was a paid download, has Pro for life, detected on the phone. If the app misses
-  it, email [ichor@levis.name](mailto:ichor@levis.name) for a Google Play promo code.
+  it, email [ichorformobile@proton.me](mailto:ichorformobile@proton.me) for a Google Play promo code.
 - Clusters beyond the free allowance are never deleted, only locked. There is no account and no
   server: purchases are checked on the phone with Google Play.
 

@@ -91,8 +91,8 @@ code and with `fastlane/play-products.json`.
 - **Early buyers:** an install made before `FREE_SWITCH_AT` (`data/LegacyAccess.kt`; Play keeps
   `firstInstallTime` across updates) was a purchase, so it gets Pro for life. A flag in the
   `ichor-legacy` prefs file remembers it and is the only file the Play build backs up.
-  `FREE_SWITCH_AT` is 2026-12-28 00:00 UTC. Anyone missed emails `ichor@levis.name` (the
-  listing's public contact) and gets a promo code (see **Switching from paid to
+  `FREE_SWITCH_AT` is 2026-12-28 00:00 UTC. Anyone missed emails `ichorformobile@proton.me` (the
+  address the app's Pro screen links to) and gets a promo code (see **Switching from paid to
   free**, step 6).
 - **Checking purchases:** on the phone, with Play Billing, on every resume; no server, no
   account. Every purchase is acknowledged at once and again on the next resume if that failed
@@ -247,7 +247,7 @@ record:
 5. **Listing.** The store texts (free, with optional Pro; no prices, Play shows them) go up
    with the next release's `supply` upload; nothing to do by hand.
 6. **Early buyers who write in.** Anyone whose purchase the app missed emails
-   `ichor@levis.name`. Monetize → Promo codes: create codes for `pro_lifetime` and reply with
+   `ichorformobile@proton.me`. Monetize → Promo codes: create codes for `pro_lifetime` and reply with
    one.
 
 ## Main store listing
