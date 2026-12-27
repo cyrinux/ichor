@@ -1,0 +1,5 @@
+• Les nouvelles installations profitent d'Ichor Pro gratuitement pendant une semaine. Ensuite, surveiller vos clusters reste gratuit ; shells, opérations sur les nœuds et mises à jour font partie de Pro
+• Déjà installé ? Vous gardez tout ce que vous aviez, gratuitement
+• Les prix en euros incluent la TVA : Pro à vie à 19,99 €
+• Le tri des pods par CPU ou mémoire couvre tous les namespaces
+• Les pods de drain, de nettoyage et de recherche de logs ouvrent leur fiche et leurs actions

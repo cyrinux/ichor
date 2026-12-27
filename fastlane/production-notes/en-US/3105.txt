@@ -1,0 +1,5 @@
+• New installs get a week of Ichor Pro free. After it, watching your clusters stays free; shells, node operations and upgrades are part of Pro
+• Already installed? You keep everything you had, for free
+• Euro prices now include VAT: Pro for life is €19.99
+• Pods sorted by CPU or memory rank across all namespaces
+• Drain, clean-up and log-search pods open the pod's sheet and actions
