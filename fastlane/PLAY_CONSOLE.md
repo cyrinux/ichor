@@ -99,11 +99,10 @@ code and with `fastlane/play-products.json`.
   (Play refunds a purchase left unacknowledged for 3 days). When Play answers, the owned set
   is replaced, so a refund removes Pro; when Play cannot be asked, the last answer holds.
   `ITEM_ALREADY_OWNED` refreshes, which also restores.
-- **Known issue: euro prices include VAT twice over.** The products lane sends the file's
-  price through Play's `convertRegionPrices`, and Play treats that price as tax-exclusive, so
-  euro countries got their VAT added on top: `pro_lifetime` was charged €23.99 in France
-  instead of €19.99. A fix to the lane (send tax-inclusive prices for those regions) is
-  pending; until it lands, check the regional prices in the Console after every `apply`.
+- **Fixed (#1093): euro prices included VAT twice over.** The first products created on
+  2026-12-27 took the file price as tax-exclusive, so euro countries got VAT on top
+  (`pro_lifetime` €23.99 in France instead of €19.99). The file prices now include tax
+  (`prices_include_tax`); `-f reprice=true` brings existing products to them.
 - **The reminder:** on the Play build, a dismissible card every 10 opens, never in the first 3
   days, gone once the user has Pro. No fake urgency; "Not now" snoozes it for 10 more opens.
 
