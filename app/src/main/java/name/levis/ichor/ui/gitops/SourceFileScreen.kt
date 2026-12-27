@@ -1,5 +1,7 @@
 package name.levis.ichor.ui.gitops
 
+import name.levis.ichor.ui.pro.ProBadged
+import name.levis.ichor.data.ProFeature
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -183,7 +185,9 @@ fun SourceFileScreen(
                     if (quick != null) QuickEditMenu(quick, onOpen = { vm.quick.open(it) })
                     // An encrypted file is edited with sops on a computer: Open in browser stays.
                     if (view != null && !view.file.truncated && onEdit != null && state.sops == null) {
-                        TooltipIconButton(Icons.Outlined.Edit, stringResource(R.string.gitops_edit), onClick = onEdit, enabled = state.editBlock == null)
+                        ProBadged(ProFeature.REPO_EDIT) {
+                            TooltipIconButton(Icons.Outlined.Edit, stringResource(R.string.gitops_edit), onClick = onEdit, enabled = state.editBlock == null)
+                        }
                     }
                     if (view != null && !view.file.truncated) {
                         val copied = stringResource(R.string.gitops_source_copied)
@@ -234,7 +238,7 @@ fun SourceFileScreen(
 private fun QuickEditMenu(targets: QuickEditTargets, onOpen: (QuickSheetKind) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        TooltipIconButton(Icons.Outlined.Bolt, stringResource(R.string.gitops_quick_edit), onClick = { open = true })
+        ProBadged(ProFeature.REPO_EDIT) { TooltipIconButton(Icons.Outlined.Bolt, stringResource(R.string.gitops_quick_edit), onClick = { open = true }) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (targets.canEditImage) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.gitops_quick_image)) }, onClick = {

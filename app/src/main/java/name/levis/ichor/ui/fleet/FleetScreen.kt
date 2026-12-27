@@ -29,6 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.combine
 import name.levis.ichor.R
 import name.levis.ichor.TalosApp
+import name.levis.ichor.unlockedSummary
 import name.levis.ichor.data.FleetSources
 import name.levis.ichor.model.FleetCounts
 import name.levis.ichor.model.fleetRowsWithTags
@@ -61,7 +62,7 @@ fun FleetScreen(onBack: () -> Unit, onHome: () -> Unit, onAlertsSettings: () -> 
                 app.clusterNames.names,
                 app.uiPreferences.privacyMask,
                 app.clusterTags.tags,
-            ) { state, stored, names, mask, tags -> FleetSources(state, stored?.summary, names, mask.enabled, tags) }
+            ) { state, stored, names, mask, tags -> FleetSources(state, app.unlockedSummary(stored?.summary), names, mask.enabled, tags) }
             FleetViewModel(app.fleetRepository, sources, runCheck = { syncMonitoring(app, runNow = true) })
         },
     )

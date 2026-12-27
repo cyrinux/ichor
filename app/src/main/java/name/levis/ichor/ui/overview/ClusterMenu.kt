@@ -1,5 +1,6 @@
 package name.levis.ichor.ui.overview
 
+import name.levis.ichor.ui.pro.GoProMenuItem
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +47,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import name.levis.ichor.R
+import name.levis.ichor.data.ProFeature
+import name.levis.ichor.ui.pro.LockIcon
+import name.levis.ichor.ui.pro.ProLockBadge
+import name.levis.ichor.ui.pro.rememberLockedContexts
 import name.levis.ichor.model.TalosFeature
 import name.levis.ichor.ui.components.rememberClusterSupport
 import name.levis.ichor.data.StoredConfig
@@ -173,14 +178,14 @@ fun ClusterMenu(
                             trailingIcon = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null) },
                             onClick = { switching = true },
                         )
-                        ClusterMenuItem.FLEET -> Entry(R.string.fleet_title, Icons.Outlined.ViewAgenda, onDismiss, onFleet)
+                        ClusterMenuItem.FLEET -> Entry(R.string.fleet_title, Icons.Outlined.ViewAgenda, onDismiss, onFleet, pro = ProFeature.FLEET)
                         ClusterMenuItem.MANAGE -> Entry(R.string.clusters_manage, Icons.Outlined.Layers, onDismiss, onManage)
                         ClusterMenuItem.UPGRADE_CLUSTER -> Box(Modifier.testTag(SMOKE_CLUSTER_UPGRADE)) { Entry(R.string.cluster_upgrade_menu, Icons.Outlined.SystemUpdateAlt, onDismiss, onUpgradeCluster) }
                         ClusterMenuItem.UPGRADE_KUBERNETES -> Entry(R.string.k8s_upgrade_menu, Icons.Outlined.Upgrade, onDismiss, onUpgradeKubernetes)
                         ClusterMenuItem.ADD_NODE -> Entry(R.string.join_node_menu, Icons.Outlined.AddCircleOutline, onDismiss, onAddNode)
                         ClusterMenuItem.ROTATE_CA -> Entry(R.string.settings_rotate_ca_open, Icons.Outlined.Autorenew, onDismiss, onRotateCA, enabled = issueSupported)
                         ClusterMenuItem.UPDATES -> Entry(R.string.updates_menu, Icons.Outlined.Update, onDismiss, onUpdates)
-                        ClusterMenuItem.RUNBOOKS -> Entry(R.string.runbooks_menu, Icons.Outlined.Checklist, onDismiss, onRunbooks)
+                        ClusterMenuItem.RUNBOOKS -> Entry(R.string.runbooks_menu, Icons.Outlined.Checklist, onDismiss, onRunbooks, pro = ProFeature.RUNBOOKS)
                         ClusterMenuItem.ISSUE_CONFIG -> Entry(R.string.settings_issue_open, Icons.Outlined.VerifiedUser, onDismiss, onIssueConfig, enabled = issueSupported)
                         ClusterMenuItem.EXPORT_KUBECONFIG -> Entry(R.string.settings_kube_export, Icons.Outlined.FileDownload, onDismiss, exportKubeconfig)
                         ClusterMenuItem.INCIDENT_SUMMARY -> Entry(R.string.incident_summary_menu, Icons.Outlined.Share, onDismiss, onClick = { incident = true })
@@ -190,6 +195,7 @@ fun ClusterMenu(
                     }
                 }
             }
+            GoProMenuItem(onDismiss)
         }
     }
 }
@@ -224,7 +230,11 @@ private fun ClusterChoice(
             }
         },
         leadingIcon = { ClusterLogo(context, Color(colors.seedOf(context)), selected = false, size = 24.dp) },
-        trailingIcon = if (active) { { Icon(Icons.Outlined.Check, contentDescription = null) } } else null,
+        trailingIcon = when {
+            active -> { { Icon(Icons.Outlined.Check, contentDescription = null) } }
+            context.name in rememberLockedContexts() -> { { LockIcon() } }
+            else -> null
+        },
         onClick = {
             onDismiss()
             if (!active) onSelect()
@@ -234,10 +244,18 @@ private fun ClusterChoice(
 
 /** A menu item that closes the menu, then runs [onClick]. */
 @Composable
-private fun Entry(@StringRes label: Int, icon: ImageVector, onDismiss: () -> Unit, onClick: () -> Unit, enabled: Boolean = true) {
+private fun Entry(
+    @StringRes label: Int,
+    icon: ImageVector,
+    onDismiss: () -> Unit,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    pro: ProFeature? = null,
+) {
     DropdownMenuItem(
         text = { Text(stringResource(label)) },
         leadingIcon = { Icon(icon, contentDescription = null) },
+        trailingIcon = pro?.let { feature -> { ProLockBadge(feature) } },
         enabled = enabled,
         onClick = {
             onDismiss()

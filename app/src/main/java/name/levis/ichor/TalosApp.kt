@@ -65,7 +65,6 @@ import name.levis.ichor.data.GoCall
 import name.levis.ichor.data.GoogleTokenRenewer
 import name.levis.ichor.data.KubeRepository
 import name.levis.ichor.data.SupportBundleRepository
-import name.levis.ichor.data.SupportPrompt
 import name.levis.ichor.data.FundingHistory
 import name.levis.ichor.data.PlusEntitlement
 import name.levis.ichor.data.RoadmapRepository
@@ -420,7 +419,7 @@ class TalosApp : Application() {
     val liveFocus by lazy { LiveFocus() }
     val appLock by lazy { AppLock(PrefsLockSettings(getSharedPreferences("ichor-security", Context.MODE_PRIVATE)), clock = SystemClock::elapsedRealtime) }
 
-    val supportPrompt by lazy { SupportPrompt(getSharedPreferences("ichor-support", Context.MODE_PRIVATE)) }
+    val supportPrompt by lazy { createSupportPrompt(this) }
     val fundingHistory by lazy { FundingHistory(getSharedPreferences(FundingHistory.FILE, Context.MODE_PRIVATE)) }
     val featureStore by lazy { createFeatureStore(this, fundingHistory) }
     val plusStore by lazy { createPlusStore(this, PlusEntitlement(getSharedPreferences(PlusEntitlement.FILE, Context.MODE_PRIVATE), System::currentTimeMillis)) }
@@ -704,7 +703,7 @@ class TalosApp : Application() {
             }
         }
         publishClusterShortcuts()
-        AppIconSwitcher.applyWhenLeaving(this) { plusStore.entitled.value }
+        AppIconSwitcher.applyWhenLeaving(this) { perksOn() }
         reloadWhenVpnConnects()
         syncOfflineCache()
         // Process-wide foreground/background, so moving between our own screens never relocks.

@@ -4,7 +4,12 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import name.levis.ichor.R
+import name.levis.ichor.data.Access
 import name.levis.ichor.data.ConfigRepository
+import name.levis.ichor.model.ContextSummary
+import name.levis.ichor.model.fittingChoices
+import name.levis.ichor.model.lockedAdditions
+import name.levis.ichor.model.lockedChoices
 import name.levis.ichor.data.KubeAuthRepository
 import name.levis.ichor.data.SignInEvent
 import name.levis.ichor.model.ImportTextRoute
@@ -78,6 +83,8 @@ sealed interface ImportState {
         val choices: List<ImportChoice> = conflicts.map { ImportChoice(it.index) },
         val takenNames: Set<Int> = emptySet(),
         val error: String? = null,
+        /** The contexts over the user's cluster allowance (Play build): added, but locked until unlocked. */
+        val locked: Set<Int> = emptySet(),
     ) : ImportState {
         val canImport: Boolean get() = takenNames.isEmpty()
     }
@@ -97,6 +104,8 @@ sealed interface ImportState {
         val discovery: Map<String, String>? = null,
         /** The AWS regions the discovery could not read: clusters there, if any, are not listed. */
         val refused: List<String> = emptyList(),
+        /** Rows that cannot be checked next to the checked ones: over the cluster allowance (Play build). */
+        val locked: Set<Int> = emptySet(),
     ) : ImportState {
         val canImport: Boolean get() = takenNames.isEmpty() && choices.any { !it.skip }
 
@@ -141,6 +150,8 @@ class ImportViewModel(
     private val onBrowserDone: () -> Unit = {},
     /** A demo was added ([kube]: the Kubernetes one); the Talos one offers its tour once. */
     private val onDemoSaved: (kube: Boolean) -> Unit = {},
+    /** What the user may use: how many clusters the previews let through (unlimited without the paywall). */
+    private val access: () -> Access = { Access.UNLIMITED },
 ) : ViewModel() {
     /** The browser sign-in in progress (Omni account, cloud discovery); cancelled on reset. */
     private var browserRun: Job? = null
@@ -191,10 +202,26 @@ class ImportViewModel(
         if (route.isOmni) return ImportState.Omni(initialValues = route.values, serviceAccount = route.field == OMNI_SERVICE_ACCOUNT_KEY)
         if (route.isAwsAccessKeys) return ImportState.Invalid("", R.string.kube_import_aws_keys_refused)
         return if (kube) {
-            ImportState.KubePreview(yaml, configs.validateKube(yaml), configs.kubeImportConflicts(yaml))
+            withAllowance(ImportState.KubePreview(yaml, configs.validateKube(yaml), configs.kubeImportConflicts(yaml)))
         } else {
-            ImportState.Preview(yaml, configs.validate(yaml), configs.importConflicts(yaml))
+            withAllowance(ImportState.Preview(yaml, configs.validate(yaml), configs.importConflicts(yaml)))
         }
+    }
+
+    private fun storedContexts(): List<ContextSummary> = configs.config.value?.summary?.contexts.orEmpty()
+
+    /** [preview] with the contexts the allowance would lock marked (a talosconfig adds them all, locked). */
+    private fun withAllowance(preview: ImportState.Preview): ImportState.Preview =
+        preview.copy(locked = lockedAdditions(storedContexts(), preview.summary.contexts, access()))
+
+    /** [preview] with only the checked rows that fit the allowance kept checked, and the rows that cannot be checked marked. */
+    private fun withAllowance(preview: ImportState.KubePreview): ImportState.KubePreview {
+        val stored = storedContexts()
+        val adding = preview.summary.contexts
+        val wanted = preview.choices.filter { !it.skip }.map { it.index }.toSet()
+        val kept = fittingChoices(stored, adding, wanted, access())
+        val choices = preview.choices.map { if (it.index in wanted && it.index !in kept) it.copy(skip = true) else it }
+        return preview.copy(choices = choices, locked = lockedChoices(stored, adding, kept, access()))
     }
 
     /** Stores the conflict at [index] under [name] (blank: the suggested name). */
@@ -203,8 +230,12 @@ class ImportViewModel(
     /** Replaces the stored context of the same cluster with the conflict at [index], or not. */
     fun setReplace(index: Int, replace: Boolean) = updateChoice(index) { it.copy(replace = replace) }
 
-    /** Adds the kubeconfig context at [index], or leaves it out. */
-    fun setIncluded(index: Int, included: Boolean) = updateChoice(index) { it.copy(skip = !included) }
+    /** Adds the kubeconfig context at [index], or leaves it out; one over the allowance cannot be checked. */
+    fun setIncluded(index: Int, included: Boolean) {
+        val preview = _state.value as? ImportState.KubePreview
+        if (included && preview != null && index in preview.locked) return
+        updateChoice(index) { it.copy(skip = !included) }
+    }
 
     private fun updateChoice(index: Int, change: (ImportChoice) -> ImportChoice) {
         when (val preview = _state.value) {
@@ -214,7 +245,8 @@ class ImportViewModel(
             }
             is ImportState.KubePreview -> {
                 val choices = preview.choices.map { if (it.index == index) change(it) else it }
-                _state.value = preview.copy(choices = choices, takenNames = takenNames(preview.conflicts, choices, preview.summary), error = null)
+                val next = withAllowance(preview.copy(choices = choices))
+                _state.value = next.copy(takenNames = takenNames(preview.conflicts, next.choices, preview.summary), error = null)
             }
             else -> Unit
         }
@@ -253,7 +285,9 @@ class ImportViewModel(
             val next = runCatching {
                 val yaml = auth.discover(provider.id, secrets)
                 val refused = runCatching { auth.discoverProgress().refused }.getOrDefault(emptyList())
-                ImportState.KubePreview(yaml, configs.validateKube(yaml), configs.kubeImportConflicts(yaml), discovery = secrets, refused = refused)
+                withAllowance(
+                    ImportState.KubePreview(yaml, configs.validateKube(yaml), configs.kubeImportConflicts(yaml), discovery = secrets, refused = refused),
+                )
             }.getOrElse {
                 if (signInNeeded(it.message) != null) {
                     // The roles were offered by a session that ended: sign in again first.
@@ -380,7 +414,7 @@ class ImportViewModel(
 
     private suspend fun omniPreview(endpoint: String, identity: String) {
         val yaml = auth.discoverOmni(endpoint, identity)
-        _state.value = ImportState.Preview(yaml, configs.validate(yaml), configs.importConflicts(yaml))
+        _state.value = withAllowance(ImportState.Preview(yaml, configs.validate(yaml), configs.importConflicts(yaml)))
     }
 
     fun confirm() {

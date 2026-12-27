@@ -3,10 +3,13 @@ package name.levis.ichor.data
 import android.content.SharedPreferences
 
 /**
- * When the Play build stops being a paid download. Any install made before it was a purchase.
- * Long.MAX_VALUE until the switch PR sets the real date: with the paywall off it is never read.
+ * When the Play build stops being a paid download: 2027-01-03T00:00:00Z. Any install made before
+ * it was a purchase. The Play Console's Monetize → App pricing → Free must be done BEFORE this
+ * instant (it is irreversible): flipping early only gives a few free installs Pro, flipping late
+ * leaves the buyers in between without it. See fastlane/PLAY_CONSOLE.md. Never read without
+ * the paywall.
  */
-const val FREE_SWITCH_AT: Long = Long.MAX_VALUE
+const val FREE_SWITCH_AT: Long = 1_798_934_400_000L
 
 /**
  * Early buyers of the paid Play download keep Pro for good, with no server: an install from

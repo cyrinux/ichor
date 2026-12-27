@@ -11,6 +11,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import name.levis.ichor.ui.design.IchorCard
+import name.levis.ichor.ui.pro.ProSection
+import name.levis.ichor.data.ProFeature
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -124,7 +126,7 @@ private fun ProviderSettings(app: TalosApp, settings: AiSettings) {
         }
     }
     if (provider.id == AiSettings.DEVICE_PROVIDER) {
-        LocalModelSection(app, settings)
+        ProSection(ProFeature.AI) { LocalModelSection(app, settings) }
         return
     }
     if (provider.id == OLLAMA_CLUSTER_PROVIDER) {

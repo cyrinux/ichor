@@ -1,5 +1,7 @@
 package name.levis.ichor.ui.apihealth
 
+import name.levis.ichor.ui.pro.ProLockBadge
+import name.levis.ichor.data.ProFeature
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -121,6 +123,7 @@ private fun ApiHealthList(report: ApiHealthReport, onAudit: () -> Unit) {
             IchorOutlinedButton(onClick = onAudit, modifier = Modifier.padding(horizontal = 16.dp)) {
                 Icon(Icons.Outlined.PersonSearch, contentDescription = null)
                 Text(stringResource(R.string.audit_open), Modifier.padding(start = 8.dp))
+                ProLockBadge(ProFeature.RUNBOOKS)
             }
         }
         if (report.metricsError.isNotEmpty()) {

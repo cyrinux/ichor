@@ -15,7 +15,8 @@ import name.levis.ichor.ui.changelog.ChangelogScreen
 import name.levis.ichor.ui.diagnosis.DiagnosisScreen
 import name.levis.ichor.ui.fleet.FleetScreen
 import name.levis.ichor.ui.funding.FundingScreen
-import name.levis.ichor.ui.plus.PlusScreen
+import name.levis.ichor.ui.pro.ProAnchor
+import name.levis.ichor.ui.pro.ProScreen
 import name.levis.ichor.ui.integrations.IntegrationsScreen
 import name.levis.ichor.ui.kubebrowser.KubeLinks
 import name.levis.ichor.ui.runbooks.RunbookPlanScreen
@@ -38,11 +39,11 @@ import name.levis.ichor.ui.tour.replayDemoTour
  * search across clusters, whose results [openTarget] opens like share links, and the fleet view.
  */
 internal fun NavGraphBuilder.appGraph(nav: NavHostController, app: TalosApp, kubeLinks: KubeLinks, openTarget: (ShareTarget) -> Unit) {
-    composable(Routes.SEARCH) {
+    proComposable(nav, Routes.SEARCH) {
         // A screen of the active cluster: opened over the search, so Back returns to it.
         SearchScreen(onBack = { nav.popBackStack() }, onOpen = openTarget, onOpenRoute = { nav.navigate(it) { launchSingleTop = true } })
     }
-    composable(Routes.FLEET) {
+    proComposable(nav, Routes.FLEET) {
         FleetScreen(
             onBack = { nav.popBackStack() },
             // The cluster tapped is on screen by then: its home, with nothing over it.
@@ -50,7 +51,7 @@ internal fun NavGraphBuilder.appGraph(nav: NavHostController, app: TalosApp, kub
             onAlertsSettings = { nav.navigate(Routes.settingsPage(SettingsPage.ALERTS)) },
         )
     }
-    composable(Routes.INSIGHTS) {
+    proComposable(nav, Routes.INSIGHTS) {
         name.levis.ichor.ui.insights.InsightsScreen(
             onBack = { nav.popBackStack() },
             onFix = { addr, host, fix -> nav.navigate(Routes.machineConfig(addr, host, fix)) },
@@ -62,11 +63,19 @@ internal fun NavGraphBuilder.appGraph(nav: NavHostController, app: TalosApp, kub
         SupportedIntegrationsScreen(configs = app.configRepository, kube = app.kubeRepository, onBack = { nav.popBackStack() })
     }
     composable(Routes.FUNDING) { FundingScreen(onBack = { nav.popBackStack() }) }
-    composable(Routes.PLUS) { PlusScreen(onBack = { nav.popBackStack() }) }
+    composable(Routes.PRO, arguments = listOf(navArgument("section") { type = NavType.StringType; defaultValue = "" })) { entry ->
+        ProScreen(
+            onBack = { nav.popBackStack() },
+            onFunding = { nav.navigate(Routes.FUNDING) },
+            anchor = ProAnchor.of(entry.arguments?.getString("section")),
+        )
+    }
+    composable(Routes.PLUS) { ProScreen(onBack = { nav.popBackStack() }, onFunding = { nav.navigate(Routes.FUNDING) }) }
     composable(Routes.SUPPORT_BUNDLE) { SupportBundleScreen(onBack = { nav.popBackStack() }) }
     composable(Routes.DIAGNOSTICS) { DiagnosticsScreen(onBack = { nav.popBackStack() }) }
     composable(Routes.INTEGRATIONS) { IntegrationsScreen(onBack = { nav.popBackStack() }) }
-    composable(
+    proComposable(
+        nav,
         Routes.DIAGNOSIS,
         arguments = listOf(navArgument("note") { type = NavType.StringType; defaultValue = "" }),
     ) { entry ->
@@ -81,17 +90,17 @@ internal fun NavGraphBuilder.appGraph(nav: NavHostController, app: TalosApp, kub
         val cluster = entry.arguments?.getString("cluster").orEmpty()
         ActivityScreen(cluster = cluster, onBack = { nav.popBackStack() }, onScanReports = { nav.navigate(Routes.scanReports(cluster)) })
     }
-    composable(Routes.RUNBOOKS) {
+    proComposable(nav, Routes.RUNBOOKS) {
         RunbooksScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(Routes.runbookPlan(it)) })
     }
-    composable(Routes.RUNBOOK_PLAN, arguments = listOf(navArgument("id") { type = NavType.StringType; defaultValue = "" })) { entry ->
+    proComposable(nav, Routes.RUNBOOK_PLAN, arguments = listOf(navArgument("id") { type = NavType.StringType; defaultValue = "" })) { entry ->
         RunbookPlanScreen(
             id = entry.arguments?.getString("id").orEmpty(),
             onBack = { nav.popBackStack() },
             onRunning = { nav.navigate(Routes.RUNBOOK_RUN) { popUpTo(Routes.RUNBOOK_PLAN) { inclusive = true } } },
         )
     }
-    composable(Routes.RUNBOOK_RUN) {
+    proComposable(nav, Routes.RUNBOOK_RUN) {
         RunbookRunScreen(onBack = { nav.popBackStack() }, onActivity = { nav.navigate(Routes.activity(it)) })
     }
     composable(Routes.SCAN_REPORTS, arguments = listOf(navArgument("cluster") { type = NavType.StringType; defaultValue = "" })) { entry ->
@@ -101,6 +110,8 @@ internal fun NavGraphBuilder.appGraph(nav: NavHostController, app: TalosApp, kub
         SettingsScreen(
             onBack = { nav.popBackStack() },
             onOpen = { page -> nav.navigate(Routes.settingsPage(page)) },
+            onPro = { nav.navigate(Routes.pro()) },
+            onFunding = { nav.navigate(Routes.FUNDING) },
         )
     }
     composable(Routes.SETTINGS_PAGE, arguments = listOf(navArgument("page") { type = NavType.StringType })) { entry ->

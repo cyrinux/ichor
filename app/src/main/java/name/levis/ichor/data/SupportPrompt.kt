@@ -25,8 +25,37 @@ data class SupportState(val firstSeen: Long, val launches: Int, val lastAsked: L
     }
 }
 
-/** Occasional, dismissable "support the project" card on the overview. */
-class SupportPrompt(private val prefs: SharedPreferences, private val clock: () -> Long = System::currentTimeMillis) {
+/** Which rules time the prompt: [FOSS] asks for support rarely, [PLAY] offers Pro in the Play build with a paywall. */
+enum class SupportPolicy { FOSS, PLAY }
+
+/** The policy of a build: [SupportPolicy.PLAY] only where the paywall is on. */
+fun supportPolicy(paywall: Boolean): SupportPolicy = if (paywall) SupportPolicy.PLAY else SupportPolicy.FOSS
+
+/**
+ * The Play build's Pro offer: never in the first 3 days, then once every 10 launches
+ * ([askedAtLaunch]: the launch it was last shown or put off at, 0 before the first), and
+ * never once the user has [pro]. No "never": it stops with Pro.
+ */
+data class PlaySupportState(val firstSeen: Long, val launches: Int, val askedAtLaunch: Int, val pro: Boolean) {
+    fun shouldAsk(now: Long): Boolean =
+        !pro && now - firstSeen >= MIN_AGE && (askedAtLaunch == 0 || launches - askedAtLaunch >= EVERY_LAUNCHES)
+
+    companion object {
+        private const val MIN_AGE = 3 * 86_400_000L
+        const val EVERY_LAUNCHES = 10
+    }
+}
+
+/**
+ * Occasional, dismissable card on the overview: "support the project" ([SupportPolicy.FOSS]),
+ * or the Pro offer ([SupportPolicy.PLAY], hidden while [pro]).
+ */
+class SupportPrompt(
+    private val prefs: SharedPreferences,
+    private val clock: () -> Long = System::currentTimeMillis,
+    val policy: SupportPolicy = SupportPolicy.FOSS,
+    private val pro: () -> Boolean = { false },
+) {
     private val _visible = MutableStateFlow(false)
     val visible: StateFlow<Boolean> = _visible.asStateFlow()
 
@@ -36,12 +65,25 @@ class SupportPrompt(private val prefs: SharedPreferences, private val clock: () 
         val firstSeen = prefs.getLong(KEY_FIRST, 0).takeIf { it > 0 } ?: now.also { prefs.edit().putLong(KEY_FIRST, it).apply() }
         val launches = prefs.getInt(KEY_LAUNCHES, 0) + 1
         prefs.edit().putInt(KEY_LAUNCHES, launches).apply()
-        _visible.value = SupportState(firstSeen, launches, prefs.getLong(KEY_ASKED, 0), prefs.getBoolean(KEY_NEVER, false))
-            .shouldAsk(now)
+        _visible.value = when (policy) {
+            SupportPolicy.FOSS -> SupportState(firstSeen, launches, prefs.getLong(KEY_ASKED, 0), prefs.getBoolean(KEY_NEVER, false))
+                .shouldAsk(now)
+            SupportPolicy.PLAY -> playAsk(firstSeen, launches, now)
+        }
+    }
+
+    /** Shown at most once in [PlaySupportState.EVERY_LAUNCHES] launches: the launch is remembered. */
+    private fun playAsk(firstSeen: Long, launches: Int, now: Long): Boolean {
+        val ask = PlaySupportState(firstSeen, launches, prefs.getInt(KEY_ASKED_AT_LAUNCH, 0), pro()).shouldAsk(now)
+        if (ask) prefs.edit().putInt(KEY_ASKED_AT_LAUNCH, launches).apply()
+        return ask
     }
 
     fun later() {
-        prefs.edit().putLong(KEY_ASKED, clock()).apply()
+        when (policy) {
+            SupportPolicy.FOSS -> prefs.edit().putLong(KEY_ASKED, clock()).apply()
+            SupportPolicy.PLAY -> prefs.edit().putInt(KEY_ASKED_AT_LAUNCH, prefs.getInt(KEY_LAUNCHES, 0)).apply()
+        }
         _visible.value = false
     }
 
@@ -55,5 +97,6 @@ class SupportPrompt(private val prefs: SharedPreferences, private val clock: () 
         const val KEY_LAUNCHES = "launches"
         const val KEY_ASKED = "last_asked"
         const val KEY_NEVER = "never"
+        const val KEY_ASKED_AT_LAUNCH = "asked_at_launch"
     }
 }

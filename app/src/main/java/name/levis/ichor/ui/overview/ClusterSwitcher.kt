@@ -1,5 +1,6 @@
 package name.levis.ichor.ui.overview
 
+import name.levis.ichor.ui.pro.ClusterAllowanceHint
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.fadeIn
@@ -74,6 +75,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import name.levis.ichor.R
 import name.levis.ichor.ui.fleet.AllClustersRow
+import name.levis.ichor.ui.pro.LockIcon
+import name.levis.ichor.ui.pro.rememberLockedContexts
 import name.levis.ichor.data.StoredConfig
 import name.levis.ichor.data.activeSummary
 import name.levis.ichor.data.adjacentContext
@@ -293,6 +296,7 @@ fun ClusterSheet(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
+            ClusterAllowanceHint(Modifier.padding(horizontal = 24.dp), beforeOpen = onDismiss)
             onFleet?.let { open -> AllClustersRow { scope.launch { sheetState.hide() }.invokeOnCompletion { open() } } }
             // A long list in sections, per provider and account; a short one as it is.
             val groups = remember(contexts, labels.masked) { clusterGroups(contexts, labels.masked) }
@@ -495,6 +499,8 @@ private fun ClusterRow(
                 }
                 if (cloud != null) Text(cloudDetail(cloud), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Over the allowance (Play build): kept, opened only once unlocked.
+                    if (context.name in rememberLockedContexts()) LockIcon(Modifier.padding(end = 4.dp))
                     if (vpnOnly) {
                         Icon(
                             Icons.Outlined.VpnLock,

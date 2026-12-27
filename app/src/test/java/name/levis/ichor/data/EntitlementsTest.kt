@@ -108,8 +108,45 @@ class EntitlementsTest {
     }
 
     @Test
-    fun theTodaysPlusPerksAreStillListed() {
-        val listed = ProFeature.entries.filter { it.title != null }
-        assertEquals(listOf(ProFeature.ALTERNATE_ICONS, ProFeature.WATCH_ACKNOWLEDGE), listed)
+    fun thePackButtonSellsTheNextPackNotOwned() {
+        val onSale = packs.toSet()
+        assertEquals(CLUSTER_PACK_A_ID, nextClusterPack(emptySet(), onSale))
+        assertEquals(CLUSTER_PACK_B_ID, nextClusterPack(setOf(CLUSTER_PACK_A_ID, PRO_LIFETIME_ID), onSale))
+        assertEquals(CLUSTER_PACK_C_ID, nextClusterPack(setOf(CLUSTER_PACK_A_ID, CLUSTER_PACK_B_ID), onSale))
+        assertEquals(null, nextClusterPack(onSale, onSale))
+        assertEquals(CLUSTER_PACK_C_ID, nextClusterPack(setOf(CLUSTER_PACK_A_ID), setOf(CLUSTER_PACK_C_ID)))
+    }
+
+    @Test
+    fun onlyAPaywallBuildHasEarlyBuyers() = runTest {
+        val plus = MutableStateFlow(false)
+        val owned = MutableStateFlow(emptySet<String>())
+        assertFalse(Entitlements(paywall = false, legacy = { true }, plus = { plus }, owned = { owned }).earlyBuyer)
+        assertTrue(Entitlements(paywall = true, legacy = { true }, plus = { plus }, owned = { owned }, scope = backgroundScope).earlyBuyer)
+    }
+
+    @Test
+    fun withoutThePaywallOnlyTodaysPlusPerksAreListed() {
+        assertEquals(listOf(ProFeature.ALTERNATE_ICONS, ProFeature.WATCH_ACKNOWLEDGE), listedFeatures(paywall = false))
+        assertEquals(ProFeature.entries.toList(), listedFeatures(paywall = true))
+    }
+
+    @Test
+    fun thePerksNeverReachAnOpenSourceBuild() {
+        for (paywall in listOf(false, true)) for (plus in listOf(false, true)) {
+            assertFalse(perksAvailable(plusBuild = false, paywall = paywall, plusEntitled = plus, access = Access.UNLIMITED))
+        }
+    }
+
+    @Test
+    fun withoutThePaywallThePerksFollowTheSubscription() {
+        assertTrue(perksAvailable(plusBuild = true, paywall = false, plusEntitled = true, access = Access.UNLIMITED))
+        assertFalse(perksAvailable(plusBuild = true, paywall = false, plusEntitled = false, access = Access.UNLIMITED))
+    }
+
+    @Test
+    fun withThePaywallThePerksFollowPro() {
+        assertTrue(perksAvailable(plusBuild = true, paywall = true, plusEntitled = false, access = Access(pro = true, extraClusters = 0)))
+        assertFalse(perksAvailable(plusBuild = true, paywall = true, plusEntitled = false, access = Access(pro = false, extraClusters = 3)))
     }
 }
