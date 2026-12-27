@@ -69,7 +69,7 @@ module PlayProducts
     return "none" if price.nil?
     return "#{price["currency"]} #{format("%.2f", BigDecimal(price["amount"]))}" if price.key?("amount")
 
-    value = BigDecimal(price["units"].to_s) + (BigDecimal(price["nanos"].to_i) / 1_000_000_000)
+    value = BigDecimal(price["units"].to_i) + (BigDecimal(price["nanos"].to_i) / 1_000_000_000)
     "#{price["currencyCode"]} #{format("%.2f", value)}"
   end
 
