@@ -97,6 +97,14 @@ def subscription_problems(sub: dict, locales: set[str]) -> list[str]:
     return found
 
 
+def tax_problems(rate) -> list[str]:
+    """prices_include_tax: the reference VAT rate the file prices include (the lane converts
+    price / (1 + rate) for regions in another currency)."""
+    if isinstance(rate, (int, float)) and not isinstance(rate, bool) and 0 <= rate < 1:
+        return []
+    return [f"prices_include_tax must be a VAT rate from 0 to below 1 (0.20 for 20 %), got {rate!r}"]
+
+
 def roadmap_ids(root: Path) -> list[str]:
     roadmap = json.loads((root / ROADMAP).read_text(encoding="utf-8"))
     return list(roadmap.get("tips", [])) + [p for f in roadmap.get("features", []) for p in f.get("products", [])]
@@ -117,6 +125,7 @@ def problems(root: Path) -> list[str]:
     if not isinstance(subs, list):
         found.append("subscriptions must be a list")
         subs = []
+    found += tax_problems(products.get("prices_include_tax", 0))
     found += id_problems([p.get("id", "") for p in one_time] + [s.get("id", "") for s in subs])
     for product in one_time:
         pid = product.get("id", "?")

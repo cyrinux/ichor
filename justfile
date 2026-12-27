@@ -196,7 +196,8 @@ play-lanes-test:
 
 # The Play products in fastlane/play-products.json against the Play Console: prints create,
 # update or unchanged per product and writes nothing. `apply:true` writes, `activate:true`
-# also activates new products and base plans. Needs SUPPLY_JSON_KEY (a key file with the
+# also activates new products and base plans, `reprice:true` prints every regional price
+# change and, with apply, updates existing products' prices. Needs SUPPLY_JSON_KEY (a key file with the
 # "Manage store presence" and financial permissions; see fastlane/PLAY_CONSOLE.md).
 play-products *flags:
     fastlane android products {{flags}}

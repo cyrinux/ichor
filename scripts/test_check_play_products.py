@@ -97,6 +97,15 @@ class ProblemsTest(unittest.TestCase):
             ],
         )
 
+    def test_prices_include_tax(self):
+        for rate in (0, 0.2, 0.27):
+            self.assertEqual(self.problems({**VALID, "prices_include_tax": rate}), [])
+        for rate in (-0.1, 1, "0.2", True):
+            self.assertEqual(
+                self.problems({**VALID, "prices_include_tax": rate}),
+                [f"prices_include_tax must be a VAT rate from 0 to below 1 (0.20 for 20 %), got {rate!r}"],
+            )
+
     def test_locales_and_lengths(self):
         products = copy.deepcopy(VALID)
         products["one_time"][0]["listings"] = {"fr-FR": {"name": "n" * 56, "description": "d"}, "xx-YY": LISTING}
