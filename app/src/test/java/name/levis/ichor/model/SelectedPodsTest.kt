@@ -23,6 +23,8 @@ class SelectedPodsTest {
         assertFalse(node.showsNode)
         assertFalse(workload.showsNamespace)
         assertTrue(workload.showsNode)
+        assertNull(node.usageNamespace)
+        assertEquals("demo", workload.usageNamespace)
     }
 
     @Test

@@ -22,6 +22,9 @@ sealed interface PodSelection {
     /** Its rows run on several nodes: each row says which. */
     val showsNode: Boolean
 
+    /** The namespace its pods' usage is read for; null for every one. */
+    val usageNamespace: String?
+
     /** Key of its list narrowed to [phase] (kept in memory only, never on disk). */
     fun key(phase: PodPhaseFilter): String
 
@@ -32,6 +35,7 @@ sealed interface PodSelection {
     data class OnNode(val node: String, val kubeName: String? = null) : PodSelection {
         override val showsNamespace get() = true
         override val showsNode get() = false
+        override val usageNamespace get() = null
         override fun key(phase: PodPhaseFilter) = "nodepods|$node|${phase.query}"
     }
 
@@ -39,6 +43,7 @@ sealed interface PodSelection {
     data class OfWorkload(val kind: String, val namespace: String, val name: String) : PodSelection {
         override val showsNamespace get() = false
         override val showsNode get() = true
+        override val usageNamespace get() = namespace
         override fun key(phase: PodPhaseFilter) = "workloadpods|$kind/$namespace/$name|${phase.query}"
     }
 }
