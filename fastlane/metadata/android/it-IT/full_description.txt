@@ -38,7 +38,7 @@ I controlli in background ti avvisano quando un nodo cade o il certificato del t
 Disattivata per impostazione predefinita. Crea un rapporto sullo stato del cluster e te lo mostra; solo quando tocchi Chiedi viene inviato a Claude, a OpenAI o al tuo server con la tua chiave, oppure letto da un modello sul telefono. Nomi, indirizzi e dominio sono anonimizzati di default.
 
 <b>Gratis, con Pro opzionale</b>
-Gratis con un cluster Talos e un cluster Kubernetes: tutte le schermate, log, avvisi, shell, operazioni sui nodi e aggiornamenti. Ichor Pro, acquistato una volta o con l'abbonamento Ichor Plus, aggiunge cluster illimitati, la vista di tutti i cluster e la ricerca, la diagnosi IA, i runbook, la modifica Git e la cattura dei pacchetti.
+Gratis con un cluster Talos e un cluster Kubernetes: tutte le schermate, log, avvisi, shell, operazioni sui nodi e aggiornamenti. Ichor Pro, acquistato una volta o con l'abbonamento Ichor Plus, aggiunge cluster illimitati, la vista di tutti i cluster e la ricerca, la diagnosi IA, i runbook, la modifica Git e la cattura dei pacchetti. Le nuove installazioni provano Pro gratis per 7 giorni.
 
 Open source (Apache-2.0). La build di GitHub è gratuita, con tutto: https://github.com/cyrinux/ichor
 

@@ -38,7 +38,7 @@ Hintergrundprüfungen melden, wenn ein Node ausfällt oder das Zertifikat des Te
 Standardmäßig aus. Sie erstellt einen Bericht über den Clusterzustand und zeigt ihn Ihnen; erst wenn Sie auf Fragen tippen, geht er mit Ihrem Schlüssel an Claude, OpenAI oder Ihren Server, oder ein Modell auf dem Telefon liest ihn. Namen, Adressen und Domain werden standardmäßig anonymisiert.
 
 <b>Kostenlos, Pro optional</b>
-Kostenlos mit einem Talos-Cluster und einem Kubernetes-Cluster: alle Ansichten, Logs, Alarme, Shells, Node-Aktionen und Upgrades. Ichor Pro, einmal gekauft oder über das Abo Ichor Plus, bringt unbegrenzte Cluster, die Ansicht aller Cluster und die Suche, KI-Diagnose, Runbooks, Git-Bearbeitung und Paketmitschnitt.
+Kostenlos mit einem Talos-Cluster und einem Kubernetes-Cluster: alle Ansichten, Logs, Alarme, Shells, Node-Aktionen und Upgrades. Ichor Pro, einmal gekauft oder über das Abo Ichor Plus, bringt unbegrenzte Cluster, die Ansicht aller Cluster und die Suche, KI-Diagnose, Runbooks, Git-Bearbeitung und Paketmitschnitt. Neue Installationen testen Pro 7 Tage kostenlos.
 
 Quelloffen (Apache-2.0). Der GitHub-Build ist kostenlos, mit allem: https://github.com/cyrinux/ichor
 

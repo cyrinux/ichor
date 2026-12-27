@@ -194,6 +194,9 @@ Since 27 December 2026 Ichor on Google Play is free with in-app purchases: it is
   insights; AI diagnosis and the on-device model; runbooks and the audit log; Git repository
   and GitOps editing; network capture; the Midnight and Gold launcher icons; and acknowledging
   a repeating critical alert from the Wear OS watch.
+- **Try it first:** a new install gets every Pro feature for 7 days from its first cluster (the
+  Midnight and Gold icons and the watch acknowledge excepted). Nothing to pay or cancel; after
+  the week it goes back to the free tier.
 - **Getting Pro:** a one-time lifetime purchase (€19.99), or the **Ichor Plus** subscription
   (€1.49 a month or €9.99 a year) for the same Pro. **Cluster packs** (+3 clusters, €4.99
   each, up to three) are for people who only need more clusters. Prices are in euros; Play
