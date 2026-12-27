@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import name.levis.ichor.ui.pod.podTarget
 import name.levis.ichor.ui.design.IchorOutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -120,14 +121,24 @@ private fun PoolCard(pool: PromTargetPool, now: Long, onLink: (PromLink) -> Unit
     }
 }
 
-/** A down target: where it is scraped, why it fails, when it was last tried. */
+/**
+ * A down target: where it is scraped, why it fails, when it was last tried. A target naming a
+ * pod is on the pod component (tap for its sheet, long press for its actions); another opens
+ * its Service or monitor.
+ */
 @Composable
 private fun TargetRow(target: PromTarget, link: PromLink?, now: Long, onLink: (PromLink) -> Unit) {
     val colors = LocalStatusColors.current
     val open = stringResource(R.string.common_open)
+    val names = target.namespace.isNotEmpty() && target.pod.isNotEmpty()
+    val opens = if (names) {
+        Modifier.podTarget(target.namespace, target.pod)
+    } else {
+        Modifier.clickable(enabled = link != null, role = Role.Button, onClickLabel = open) { link?.let(onLink) }
+    }
     Column(
         Modifier.fillMaxWidth()
-            .clickable(enabled = link != null, role = Role.Button, onClickLabel = open) { link?.let(onLink) }
+            .then(opens)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
