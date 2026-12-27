@@ -7050,4 +7050,18 @@
     <string name="pro_onboarding_unlocked_title">Tout est débloqué</string>
     <string name="pro_onboarding_continue">Continuer</string>
     <string name="pro_onboarding_show_again">Revoir la page Gratuit ou Pro</string>
+    <string name="pro_trial_title">Une semaine de Pro, offerte</string>
+    <string name="pro_trial_intro">Clusters illimités et outils Pro ci-dessous débloqués pendant 7 jours. Aucun paiement, rien à résilier.</string>
+    <string name="pro_trial_unlocked_title">Débloqué pendant 7 jours</string>
+    <string name="pro_trial_after_title">Après la semaine, gratuit pour toujours</string>
+    <string name="pro_trial_start">Commencer</string>
+    <string name="pro_trial_ended_title">Votre semaine de Pro est terminée</string>
+    <string name="pro_trial_ended_intro">Gardez tous vos clusters et toutes les fonctions Pro, en un achat à vie ou par abonnement. Vos clusters restent enregistrés dans tous les cas.</string>
+    <string name="pro_trial_keep_title">À garder avec Pro</string>
+    <string name="pro_trial_keep">Garder Pro</string>
+    <string name="pro_trial_status">Après l’essai : un cluster Talos et un cluster Kubernetes gratuits. Achetez maintenant pour tout garder.</string>
+    <plurals name="pro_trial_days_left">
+        <item quantity="one">Essai Pro · %1$d jour restant</item>
+        <item quantity="other">Essai Pro · %1$d jours restants</item>
+    </plurals>
 </resources>

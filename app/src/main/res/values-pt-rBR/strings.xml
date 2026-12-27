@@ -7045,4 +7045,18 @@
     <string name="pro_onboarding_unlocked_title">Tudo está desbloqueado</string>
     <string name="pro_onboarding_continue">Continuar</string>
     <string name="pro_onboarding_show_again">Mostrar de novo a página Grátis ou Pro</string>
+    <string name="pro_trial_title">Uma semana de Pro, por nossa conta</string>
+    <string name="pro_trial_intro">Clusters ilimitados e as ferramentas Pro abaixo ficam liberados por 7 dias. Sem pagamento e nada para cancelar.</string>
+    <string name="pro_trial_unlocked_title">Liberado por 7 dias</string>
+    <string name="pro_trial_after_title">Depois da semana, grátis para sempre</string>
+    <string name="pro_trial_start">Começar a explorar</string>
+    <string name="pro_trial_ended_title">Sua semana de Pro acabou</string>
+    <string name="pro_trial_ended_intro">Mantenha todos os clusters e todos os recursos Pro, com compra vitalícia ou assinatura. Seus clusters continuam salvos de qualquer forma.</string>
+    <string name="pro_trial_keep_title">Mantenha com o Pro</string>
+    <string name="pro_trial_keep">Manter o Pro</string>
+    <string name="pro_trial_status">Após o teste: um cluster Talos e um cluster Kubernetes grátis. Compre agora para manter tudo.</string>
+    <plurals name="pro_trial_days_left">
+        <item quantity="one">Teste do Pro · falta %1$d dia</item>
+        <item quantity="other">Teste do Pro · faltam %1$d dias</item>
+    </plurals>
 </resources>

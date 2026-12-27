@@ -149,7 +149,7 @@ private fun LazyListScope.proItems(vm: ProViewModel, subscription: @Composable (
     item { ProLifetimeOffer(vm) }
     item {
         val plus by vm.state.collectAsStateWithLifecycle()
-        if (showsPlus(rememberAccess().pro, plus)) {
+        if (showsPlus(rememberAccess().paid, plus)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 SectionTitle(stringResource(R.string.plus_title))
                 subscription()

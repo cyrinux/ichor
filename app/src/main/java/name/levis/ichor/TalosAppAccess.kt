@@ -2,6 +2,7 @@ package name.levis.ichor
 
 import android.content.Context
 import name.levis.ichor.data.Access
+import name.levis.ichor.data.ProTrialState
 import name.levis.ichor.data.SupportPrompt
 import name.levis.ichor.data.perksAvailable
 import name.levis.ichor.data.supportPolicy
@@ -15,8 +16,18 @@ import name.levis.ichor.model.lockedContexts
 fun TalosApp.perksOn(): Boolean =
     BuildConfig.PLUS && perksAvailable(BuildConfig.PLUS, BuildConfig.PAYWALL, plusStore.entitled.value, currentAccess())
 
-/** What the user may use now; [Access.UNLIMITED] without the paywall, without reading anything. */
-fun TalosApp.currentAccess(): Access = if (BuildConfig.PAYWALL) entitlements.access.value else Access.UNLIMITED
+/**
+ * What the user may use now; [Access.UNLIMITED] without the paywall, without reading anything.
+ * A Pro trial past its week counts as over right away, even before the access flow catches up
+ * (background work reads this off the main thread).
+ */
+fun TalosApp.currentAccess(): Access {
+    if (!BuildConfig.PAYWALL) return Access.UNLIMITED
+    val access = entitlements.access.value
+    val trial = entitlements.proTrial ?: return access
+    trial.refreshIfDue()
+    return if (access.trial && trial.state.value !is ProTrialState.Active) access.copy(pro = false, trialEndsAt = null) else access
+}
 
 /**
  * The contexts of [summary] the user's allowance locks (see [lockedContexts]). Without the

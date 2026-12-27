@@ -6909,4 +6909,17 @@
     <string name="pro_onboarding_unlocked_title">全部已解锁</string>
     <string name="pro_onboarding_continue">继续</string>
     <string name="pro_onboarding_show_again">再次显示免费与 Pro 页面</string>
+    <string name="pro_trial_title">免费体验一周 Pro</string>
+    <string name="pro_trial_intro">无限集群和下方列出的 Pro 工具解锁 7 天。无需付款，也无需取消。</string>
+    <string name="pro_trial_unlocked_title">7 天内可用</string>
+    <string name="pro_trial_after_title">一周后，永久免费</string>
+    <string name="pro_trial_start">开始体验</string>
+    <string name="pro_trial_ended_title">你的 Pro 体验周已结束</string>
+    <string name="pro_trial_ended_intro">买断或订阅，保留所有集群和全部 Pro 功能。无论如何，你的集群都会保留。</string>
+    <string name="pro_trial_keep_title">使用 Pro 保留</string>
+    <string name="pro_trial_keep">保留 Pro</string>
+    <string name="pro_trial_status">试用结束后：免费使用一个 Talos 集群和一个 Kubernetes 集群。立即购买即可保留全部功能。</string>
+    <plurals name="pro_trial_days_left">
+        <item quantity="other">Pro 试用 · 剩余 %1$d 天</item>
+    </plurals>
 </resources>
