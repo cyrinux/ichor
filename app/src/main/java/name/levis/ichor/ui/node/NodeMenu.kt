@@ -110,11 +110,18 @@ enum class NodeMenuEntry(
     SECRETS_BUNDLE(NodeMenuGroup.OPERATE, R.string.node_menu_secrets_bundle, null, Feature.ISSUE_CONFIG),
 }
 
-/** The Pro feature an entry opens (the network capture and its files); null for the free ones. */
+/**
+ * The Pro feature an entry opens: the network capture and its files; the debug shell, upgrade,
+ * maintenance, drain, cordon and reset ([ProFeature.ACTIONS], free unless the install went through
+ * the Pro trial); null for the free ones.
+ */
 internal val NodeMenuEntry.proFeature: ProFeature?
     get() = when (this) {
         NodeMenuEntry.CAPTURE -> proFeatureOf(Routes.CAPTURE)
         NodeMenuEntry.CAPTURES -> proFeatureOf(Routes.CAPTURES)
+        NodeMenuEntry.DEBUG_SHELL, NodeMenuEntry.UPGRADE, NodeMenuEntry.MAINTENANCE, NodeMenuEntry.DRAIN,
+        NodeMenuEntry.CORDON, NodeMenuEntry.RESET,
+        -> ProFeature.ACTIONS
         else -> null
     }
 

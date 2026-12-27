@@ -1,5 +1,8 @@
 package name.levis.ichor.ui.overview
 
+import name.levis.ichor.data.ProFeature
+import name.levis.ichor.ui.pro.LocalOpenPro
+import name.levis.ichor.ui.pro.rememberLocked
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -146,6 +149,10 @@ internal fun KubeNodeActionSheets(
 ) {
     val app = LocalContext.current.applicationContext as TalosApp
     val debugShell by app.uiPreferences.nodeDebugShell.collectAsStateWithLifecycle()
+    // A cordon is a node operation ([ProFeature.ACTIONS]); the drain and the shell are screens that
+    // carry their own gate.
+    val cordonLocked = rememberLocked(ProFeature.ACTIONS)
+    val openPro = LocalOpenPro.current
     node?.let {
         KubeNodeMenuSheet(
             node = it,
@@ -155,7 +162,7 @@ internal fun KubeNodeActionSheets(
             },
             onCordon = {
                 onClose()
-                onCordoning(it)
+                if (cordonLocked) openPro() else onCordoning(it)
             },
             onDrain = {
                 onClose()

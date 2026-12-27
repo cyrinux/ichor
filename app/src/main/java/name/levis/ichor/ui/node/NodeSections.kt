@@ -159,6 +159,7 @@ internal fun LazyListScope.nodeSections(
                 enabled = powerEnabled && !down,
                 onClick = { onPower(action) },
                 color = MaterialTheme.colorScheme.error,
+                pro = ProFeature.ACTIONS,
             )
         }
     }

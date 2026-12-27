@@ -38,7 +38,7 @@ Des vérifications en arrière-plan vous préviennent quand un nœud tombe ou qu
 Désactivé par défaut. Il construit un rapport sur l'état du cluster et vous le montre ; il n'est envoyé à Claude, à OpenAI ou à votre serveur, avec votre clé, ou lu par un modèle sur le téléphone, que lorsque vous touchez Demander. Noms, adresses et domaine sont anonymisés par défaut.
 
 <b>Gratuit, avec Pro en option</b>
-Gratuit avec un cluster Talos et un cluster Kubernetes : tous les écrans, logs, alertes, shells, opérations sur les nœuds et mises à jour. Ichor Pro, acheté une fois ou via l'abonnement Ichor Plus, ajoute les clusters illimités, la vue de tous les clusters et la recherche, le diagnostic IA, les runbooks, l'édition Git et la capture de paquets. Les nouvelles installations essaient Pro gratuitement pendant 7 jours.
+Gratuit pour surveiller un cluster Talos et un cluster Kubernetes : tous les écrans, logs et alertes. Ichor Pro, acheté une fois ou via l'abonnement Ichor Plus, ajoute shells, opérations sur les nœuds et mises à jour, clusters illimités, vue de tous les clusters et recherche, diagnostic IA, runbooks, édition Git et capture de paquets. Les nouvelles installations essaient Pro gratuitement pendant 7 jours.
 
 Open source (Apache-2.0). La version GitHub est gratuite, avec tout : https://github.com/cyrinux/ichor
 

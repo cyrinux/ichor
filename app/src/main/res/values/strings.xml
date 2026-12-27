@@ -7070,4 +7070,7 @@
         <item quantity="one">Pro trial · %1$d day left</item>
         <item quantity="other">Pro trial · %1$d days left</item>
     </plurals>
+    <string name="pro_feature_actions">Shells, node operations and upgrades</string>
+    <string name="pro_trial_free_body">One Talos cluster and one Kubernetes cluster to watch: overview, health, alerts, logs, events and workloads. Shells, node operations and upgrades are part of Pro.</string>
+    <string name="pro_status_free_tier_watch">Free: one Talos cluster and one Kubernetes cluster to watch, with alerts, logs and events. Shells, node operations and upgrades are part of Pro. A Talos cluster and its kubeconfig count as one, and the demo never counts.</string>
 </resources>

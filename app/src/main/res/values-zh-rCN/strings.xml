@@ -6922,4 +6922,7 @@
     <plurals name="pro_trial_days_left">
         <item quantity="other">Pro 试用 · 剩余 %1$d 天</item>
     </plurals>
+    <string name="pro_feature_actions">Shell、节点操作和升级</string>
+    <string name="pro_trial_free_body">监控一个 Talos 集群和一个 Kubernetes 集群：概览、健康状况、告警、日志、事件和工作负载。Shell、节点操作和升级属于 Pro。</string>
+    <string name="pro_status_free_tier_watch">免费：监控一个 Talos 集群和一个 Kubernetes 集群，包含告警、日志和事件。Shell、节点操作和升级属于 Pro。Talos 集群及其 kubeconfig 算作一个，演示集群从不计入。</string>
 </resources>

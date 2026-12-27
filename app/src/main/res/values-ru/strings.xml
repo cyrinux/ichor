@@ -7330,4 +7330,7 @@
         <item quantity="many">Пробный Pro · осталось %1$d дней</item>
         <item quantity="other">Пробный Pro · осталось %1$d дня</item>
     </plurals>
+    <string name="pro_feature_actions">Оболочки, операции с узлами и обновления</string>
+    <string name="pro_trial_free_body">Один кластер Talos и один кластер Kubernetes для наблюдения: обзор, состояние, оповещения, логи, события и нагрузки. Оболочки, операции с узлами и обновления входят в Pro.</string>
+    <string name="pro_status_free_tier_watch">Бесплатно: один кластер Talos и один кластер Kubernetes для наблюдения, с оповещениями, логами и событиями. Оболочки, операции с узлами и обновления входят в Pro. Кластер Talos и его kubeconfig считаются за один, демо не считается.</string>
 </resources>

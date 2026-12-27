@@ -105,6 +105,8 @@ code and with `fastlane/play-products.json`.
   (`prices_include_tax`); `-f reprice=true` brings existing products to them.
 - **The Pro trial:** a new install gets 7 days of Pro from its first real cluster (the Plus
   perks excepted), then the free tier; nothing is charged, so nothing to set up in the Console.
+  After the trial the free tier is watch-only: shells, node operations and upgrades are Pro.
+  Installs from before the trial keep them free.
 - **The reminder:** on the Play build, a dismissible card every 10 opens, never in the first 3
   days, gone once the user has Pro. No fake urgency; "Not now" snoozes it for 10 more opens.
 

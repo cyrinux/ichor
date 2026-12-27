@@ -41,7 +41,7 @@ Background checks notify you when a node goes down or the phone's certificate is
 Off by default. It builds a report of the cluster state and shows it to you; only when you tap Ask is it sent to Claude, OpenAI or your own server with your own key, or read by a model on the phone. Names, addresses and the domain are anonymized by default.
 
 <b>Free, with an optional Pro</b>
-Free with one Talos cluster and one Kubernetes cluster: every screen, logs, alerts, shells, node operations and upgrades. Ichor Pro, bought once or through the Ichor Plus subscription, adds unlimited clusters, the all-clusters view and search, AI diagnosis, runbooks, Git editing and packet capture. New installs try Pro free for 7 days.
+Free to watch one Talos cluster and one Kubernetes cluster: every screen, logs, events and alerts. Ichor Pro, bought once or through the Ichor Plus subscription, adds shells, node operations and upgrades, unlimited clusters, the all-clusters view and search, AI diagnosis, runbooks, Git editing and packet capture. New installs try Pro free for 7 days.
 
 Open source (Apache-2.0). The GitHub build is free with every feature: https://github.com/cyrinux/ichor
 

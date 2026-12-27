@@ -97,9 +97,25 @@ class ProTrialTest {
     }
 
     @Test
-    fun anEndedTrialIsTheFreeTier() {
+    fun anEndedTrialIsTheFreeTierWithoutActions() {
         val access = accessOf(paywall = true, legacy = false, plus = false, owned = emptySet(), trial = ProTrialState.Ended)
-        assertEquals(Access(pro = false, extraClusters = 0), access)
+        assertEquals(Access(pro = false, extraClusters = 0, trialTier = true), access)
+        assertFalse(access.actions)
+    }
+
+    @Test
+    fun withoutATrialActionsStayFree() {
+        val access = accessOf(paywall = true, legacy = false, plus = false, owned = emptySet(), trial = ProTrialState.None)
+        assertFalse(access.pro)
+        assertTrue(access.actions)
+        assertFalse(listedFeatures(paywall = true, trialTier = access.trialTier).contains(ProFeature.ACTIONS))
+    }
+
+    @Test
+    fun buyingAfterTheTrialGivesActionsBack() {
+        val access = accessOf(paywall = true, legacy = false, plus = true, owned = emptySet(), trial = ProTrialState.Ended)
+        assertTrue(access.actions)
+        assertTrue(listedFeatures(paywall = true, trialTier = access.trialTier).contains(ProFeature.ACTIONS))
     }
 
     @Test

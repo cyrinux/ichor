@@ -63,7 +63,7 @@ internal fun ProStatus() {
                 stringResource(R.string.pro_status_clusters, slots.used.toString(), slots.allowed.toString()),
                 style = MaterialTheme.typography.titleSmall,
             )
-            MutedText(stringResource(R.string.pro_status_free_tier))
+            MutedText(stringResource(if (access.trialTier) R.string.pro_status_free_tier_watch else R.string.pro_status_free_tier))
         }
         FreePreviewSwitch()
     }
