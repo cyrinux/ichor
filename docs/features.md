@@ -42,7 +42,8 @@ Part of the [Ichor documentation](../README.md#documentation).
   pull secret, certificate, network, and what to do), a pod's CPU and memory in its sheet
   (`kubectl top pod`, from metrics-server) against its requests and limits, and each container's
   usage against its own request and limit (`--containers`, sidecars included), and delete one so its controller starts a new one, or only those of
-  a node or of a workload (`--field-selector spec.nodeName=`, the workload's selector), or clean up a
+  a node or of a workload (`--field-selector spec.nodeName=`, the workload's selector), each list
+  sorted by name, or by CPU or memory in use when metrics-server runs (`kubectl top pod --sort-by`), or clean up a
   namespace's dead pods in one tap from the Pods tab (Completed, Evicted, CrashLoopBackOff, ImagePullBackOff…, as k9s's `z`
   picks them, with a preview to uncheck any first; the sweep runs in the background with a progress
   notification or Live Activity, Stop, and a result when it ends); list CronJobs

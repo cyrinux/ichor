@@ -16,6 +16,9 @@ final class SelectedPodsTests: XCTestCase {
         XCTAssertFalse(PodSelection.kubeNode("worker-1").showsNode)
         XCTAssertFalse(workload.showsNamespace)
         XCTAssertTrue(workload.showsNode)
+        XCTAssertNil(node.usageNamespace)
+        XCTAssertNil(PodSelection.kubeNode("worker-1").usageNamespace)
+        XCTAssertEqual(workload.usageNamespace, "demo")
     }
 
     func testOnlyTheSelectorKindsListTheirPods() {

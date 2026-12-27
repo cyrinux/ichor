@@ -100,3 +100,10 @@ fun <T> List<T>.sortedByUsage(sort: TopSort, usage: (T) -> KubeTopPod?): List<T>
     TopSort.CPU -> sortedByDescending { usage(it)?.cpu ?: -1.0 }
     TopSort.MEMORY -> sortedByDescending { usage(it)?.memory ?: -1.0 }
 }
+
+/**
+ * Whether a list of [namespace] (null: all) ordered by [sort] is split by namespace. Not by
+ * usage: the busiest pods of the cluster would be scattered over their namespaces' groups.
+ */
+fun groupsByNamespace(namespace: String?, sort: TopSort, hasUsage: Boolean): Boolean =
+    namespace == null && (sort == TopSort.NAME || !hasUsage)

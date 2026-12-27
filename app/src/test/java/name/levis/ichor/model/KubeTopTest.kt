@@ -72,6 +72,16 @@ class KubeTopTest {
     }
 
     @Test
+    fun usageOrderIsNotSplitByNamespace() {
+        assertTrue(groupsByNamespace(null, TopSort.NAME, hasUsage = true))
+        assertFalse(groupsByNamespace(null, TopSort.CPU, hasUsage = true))
+        assertFalse(groupsByNamespace(null, TopSort.MEMORY, hasUsage = true))
+        // Metrics gone: the rows are in name order again.
+        assertTrue(groupsByNamespace(null, TopSort.CPU, hasUsage = false))
+        assertFalse(groupsByNamespace("web", TopSort.NAME, hasUsage = true))
+    }
+
+    @Test
     fun forbiddenIsNotAvailable() {
         val top = TalosJson.decodeFromString(KubeTopNodes.serializer(), """{"available":false,"forbidden":true,"nodes":[]}""")
         assertFalse(top.available)

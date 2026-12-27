@@ -3,7 +3,8 @@ import IchorCore
 
 /// The Kubernetes pods of one node or workload (`selection`, os:admin), page by page in the API
 /// server's order: the first page at once, the next ones on scroll, narrowed to a phase, with the
-/// Pods tab's rows (`PodListRow`). Never kept as the last known state.
+/// Pods tab's rows (`PodListRow`); with metrics-server, their CPU and memory in use, and the
+/// busiest first when asked. Never kept as the last known state.
 struct SelectedPodsView: View {
     let selection: PodSelection
 
@@ -15,6 +16,26 @@ struct SelectedPodsView: View {
     @State private var list: PagedList<KubePod>
     /// The node's Kubernetes name, asked of Talos once for every phase's list.
     @State private var kubeNode: KubeNodeNameCache
+    /// Pod usage from metrics-server, by pod id; empty without it (no bars nor sort then).
+    @State private var top: [String: KubeTopPod] = [:]
+    @State private var topRefreshes = 0
+    @State private var sort = TopSort.name
+
+    /// What decides the usage read: the cluster, API address and screenshot mode, and each pull
+    /// to refresh.
+    private struct TopTrigger: Hashable {
+        let context: String
+        let server: String?
+        let generation: Int
+        let refreshes: Int
+    }
+
+    /// What decides whether the pages left are loaded: ranking needs them all.
+    private struct RankTrigger: Hashable {
+        let byUsage: Bool
+        let loaded: Int
+        let settles: Int
+    }
 
     /// What decides the rows: the phase, and the cluster, API address and screenshot mode.
     private struct Trigger: Hashable {
@@ -68,6 +89,15 @@ struct SelectedPodsView: View {
             }
             await list.show(KubeScope(), model: model)
         }
+        .task(
+            id: TopTrigger(
+                context: model.activeContext, server: model.client?.kubeServer,
+                generation: model.dataGeneration, refreshes: topRefreshes)
+        ) {
+            let usage = try? await model.client?.topPods(namespace: selection.usageNamespace)
+            guard !Task.isCancelled else { return }
+            top = usage?.available == true ? usage?.byKey ?? [:] : [:]
+        }
         .task(id: LiveTrigger(rows: trigger, settles: list.settles, active: scenePhase == .active)) { await follow() }
         // Its own host: a workload's pods are pushed inside the workload sheet.
         .podActionsHost { await list.refresh(model: model) }
@@ -112,12 +142,19 @@ struct SelectedPodsView: View {
     }
 
     private func rows(_ load: PagedLoad<KubePod>) -> some View {
-        List {
+        let byUsage = sort != .name && !top.isEmpty
+        let shown = load.items.sortedByUsage(sort) { top[$0.id] }
+        return List {
             KubeDeniedSection(actions: [.deletePod], namespace: accessNamespace)
+            if !top.isEmpty && !load.items.isEmpty {
+                TopSortPicker(sort: $sort).listRowSeparator(.hidden)
+            }
             Section {
-                // In the server's order: sorting would move rows as pages arrive.
-                ForEach(load.items) { pod in
-                    PodListRow(pod: pod, showNamespace: selection.showsNamespace, showNode: selection.showsNode)
+                // In the server's order unless sorted by usage.
+                ForEach(shown) { pod in
+                    PodListRow(
+                        pod: pod, showNamespace: selection.showsNamespace, showNode: selection.showsNode,
+                        usage: top[pod.id])
                 }
                 if load.hasMore { LoadMoreRow { list.loadMore(model: model) } }
             }
@@ -125,7 +162,14 @@ struct SelectedPodsView: View {
         .overlay {
             if load.items.isEmpty { ContentUnavailableView("No pods", systemImage: "cube") }
         }
-        .refreshable { await list.refresh(model: model) }
+        .refreshable {
+            await list.refresh(model: model)
+            topRefreshes += 1
+        }
+        // The busiest pod may be on any page.
+        .task(id: RankTrigger(byUsage: byUsage, loaded: load.items.count, settles: list.settles)) {
+            if byUsage { list.loadMore(model: model, all: true) }
+        }
         .themedBackground()
     }
 

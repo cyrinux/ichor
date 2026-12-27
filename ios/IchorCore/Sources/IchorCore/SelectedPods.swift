@@ -41,6 +41,12 @@ public enum PodSelection: Hashable, Sendable {
 
     /// Its rows run on several nodes: each row says which.
     public var showsNode: Bool { !showsNamespace }
+
+    /// The namespace its pods' usage is read for; nil for every one.
+    public var usageNamespace: String? {
+        if case .workload(_, let namespace, _) = self { return namespace }
+        return nil
+    }
 }
 
 extension KubeWorkload {
