@@ -1,0 +1,7 @@
+• After the Pro trial, shells, node operations and upgrades are Pro
+• A week of Pro for new Play installs, then the free tier
+• Rollout, clean-up, drain and log-search pods open the pod's sheet and actions
+• Sorting pods by CPU or memory ranks them across all namespaces (#1095)
+• Print Play prices with no units field
+• Trial waits for Billing, never shows two pages, ends on time in the background
+• Play prices include VAT, eurozone pays the file price
