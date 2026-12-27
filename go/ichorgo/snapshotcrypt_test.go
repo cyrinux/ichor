@@ -123,7 +123,7 @@ func TestSnapshotEncryptedForAgeAndSSHKeys(t *testing.T) {
 }
 
 // A hardware key (YubiKey through age-plugin-yubikey) is given as its age1tag1 recipient;
-// decrypting needs the device, so this checks the file is encrypted to it (p256tag stanza).
+// decrypting needs the device, so this checks the file is encrypted to it (p256tagv2 stanza since age 1.4.0).
 func TestSnapshotEncryptedForHardwareKey(t *testing.T) {
 	priv, err := ecdh.P256().GenerateKey(rand.Reader)
 	if err != nil {
@@ -153,8 +153,8 @@ func TestSnapshotEncryptedForHardwareKey(t *testing.T) {
 	}
 
 	file, _, _ := encryptedSnapshot(t, wrap)
-	if !bytes.Contains(file, []byte("\n-> p256tag ")) {
-		t.Error("no p256tag stanza for the hardware key")
+	if !bytes.Contains(file, []byte("\n-> p256tagv2 ")) {
+		t.Error("no p256tagv2 stanza for the hardware key")
 	}
 
 	_, err = snapshotEncryptor("age1yubikey1qwt50d05nh5vutpdzmlg5wn80xq5negm4uj9ghv0snvdd3yysf5yw3rhl3t", "")
