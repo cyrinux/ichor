@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +31,7 @@ import kotlinx.coroutines.launch
 import name.levis.ichor.ui.userMessage
 import name.levis.ichor.ui.design.IchorCard
 import name.levis.ichor.ui.pro.rememberPerksOn
+import name.levis.ichor.ui.pro.rememberVersionTap
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,7 +69,10 @@ fun AboutSection(
     SectionTitle(stringResource(R.string.about_section))
     IchorCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Play build behind the paywall: 7 taps reveal the Pro screen's "Preview as free user".
+            val versionTap = rememberVersionTap()
+            val tappable = versionTap?.let { Modifier.fillMaxWidth().clickable(onClick = it) } ?: Modifier
+            Row(tappable.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                     style = MaterialTheme.typography.bodyMedium,

@@ -1,5 +1,9 @@
 package name.levis.ichor.ui.components
 
+import name.levis.ichor.ui.pro.ProBadged
+import name.levis.ichor.ui.pro.LockIcon
+import name.levis.ichor.ui.pro.rememberLocked
+import name.levis.ichor.data.ProFeature
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
@@ -59,9 +63,13 @@ fun <A : Enum<A>> ActionBarActions(
     groups: ActionGroups<A>? = null,
     /** The smoke test's anchor (SmokeTags.kt) for an action, on its icon or its menu item. */
     testTag: (A) -> String? = { null },
+    /** The Pro feature an action opens: a lock on it while that feature is locked (Play build). */
+    pro: (A) -> ProFeature? = { null },
+    /** Entries after "Arrange", given the menu's close (the Play build's "Go Pro"). */
+    extraMenu: @Composable (close: () -> Unit) -> Unit = {},
 ) {
     val row: @Composable () -> Unit = {
-        ActionRow(bar, look, onClick, customizeLabel, onCustomize, offered, enabled, refusal, marker, groups, testTag)
+        ActionRow(bar, look, onClick, customizeLabel, onCustomize, offered, enabled, refusal, marker, groups, testTag, pro, extraMenu)
     }
     val floating = LocalFloatingActions.current
     if (floating == null) {
@@ -88,16 +96,20 @@ private fun <A : Enum<A>> ActionRow(
     marker: (A) -> Modifier,
     groups: ActionGroups<A>?,
     testTag: (A) -> String?,
+    pro: (A) -> ProFeature?,
+    extraMenu: @Composable (close: () -> Unit) -> Unit,
 ) {
     fun tagged(action: A): Modifier = testTag(action)?.let { Modifier.testTag(it) } ?: Modifier
     bar.icons.filter(offered).forEach { action ->
-        TooltipIconButton(
-            look.icon(action),
-            look.label(action),
-            onClick = { onClick(action) },
-            modifier = marker(action).then(tagged(action)),
-            enabled = enabled(action) && refusal(action) == null,
-        )
+        ProBadged(pro(action)) {
+            TooltipIconButton(
+                look.icon(action),
+                look.label(action),
+                onClick = { onClick(action) },
+                modifier = marker(action).then(tagged(action)),
+                enabled = enabled(action) && refusal(action) == null,
+            )
+        }
     }
     var open by remember { mutableStateOf(false) }
     val inMenu = bar.menu.filter(offered).fold<A, Modifier>(Modifier) { acc, action -> acc.then(marker(action)) }
@@ -108,7 +120,7 @@ private fun <A : Enum<A>> ActionRow(
             val menu = bar.menu.filter(offered)
             val item: @Composable (A) -> Unit = { action ->
                 val refused = refusal(action)
-                MenuAction(look.icon(action), look.label(action), close, { onClick(action) }, enabled(action) && refused == null, refused, tagged(action))
+                MenuAction(look.icon(action), look.label(action), close, { onClick(action) }, enabled(action) && refused == null, refused, tagged(action), pro(action))
             }
             if (groups == null) {
                 menu.forEach { item(it) }
@@ -121,6 +133,7 @@ private fun <A : Enum<A>> ActionRow(
             }
             if (menu.isNotEmpty()) HorizontalDivider()
             MenuAction(Icons.Outlined.Edit, customizeLabel, close, onCustomize)
+            extraMenu(close)
         }
     }
 }
@@ -145,6 +158,7 @@ private fun MenuAction(
     enabled: Boolean = true,
     reason: String? = null,
     modifier: Modifier = Modifier,
+    pro: ProFeature? = null,
 ) {
     DropdownMenuItem(
         modifier = modifier,
@@ -159,6 +173,8 @@ private fun MenuAction(
             }
         },
         leadingIcon = { Icon(icon, contentDescription = null) },
+        // Only while locked: an empty trailing slot would still widen the item in every build.
+        trailingIcon = if (pro != null && rememberLocked(pro)) ({ LockIcon() }) else null,
         enabled = enabled,
         onClick = {
             close()

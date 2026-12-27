@@ -7026,4 +7026,12 @@
     <string name="pro_offer_plus_price">Plus %1$s</string>
     <string name="pro_offer_see">Voir Pro</string>
     <string name="pro_offer_buy">Acheter à vie</string>
+    <string name="pro_go">Passer à Pro</string>
+    <string name="pro_add_more">En ajouter</string>
+    <string name="pro_settings_free">Gratuit · %1$s clusters sur %2$s</string>
+    <string name="pro_settings_early_buyer">Pro activé · premier acheteur</string>
+    <string name="pro_settings_funding_summary">Laisser un pourboire ou financer une fonctionnalité</string>
+    <string name="pro_preview_free">Aperçu en utilisateur gratuit</string>
+    <string name="pro_preview_free_desc">Ignore le déblocage premier acheteur sur ce téléphone, pour essayer l\'offre gratuite et tester les achats. Les achats et Plus comptent toujours.</string>
+    <string name="pro_preview_revealed">Interrupteur d\'aperçu gratuit ajouté à l\'écran Ichor Pro</string>
 </resources>

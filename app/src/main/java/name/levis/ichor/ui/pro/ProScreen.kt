@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -45,6 +48,7 @@ import name.levis.ichor.ui.components.InfoNotice
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SectionTitle
 import name.levis.ichor.ui.components.StatusPill
+import name.levis.ichor.ui.components.TooltipIconButton
 import name.levis.ichor.ui.components.pageContent
 import name.levis.ichor.ui.design.IchorAlertDialog
 import name.levis.ichor.ui.design.IchorScaffold
@@ -89,6 +93,8 @@ class ProViewModel(private val plus: PlusStore, private val access: AccessStore?
 fun ProScreen(
     onBack: () -> Unit,
     onFunding: () -> Unit,
+    /** The section to scroll to (the cluster pack, from an allowance hint); null: the top. */
+    anchor: ProAnchor? = null,
     vm: ProViewModel = viewModel(factory = factory { ProViewModel(app.plusStore, if (BuildConfig.PAYWALL) app.accessStore else null) }),
 ) {
     val context = LocalContext.current
@@ -106,11 +112,17 @@ fun ProScreen(
             IchorTopAppBar(
                 title = { Text(stringResource(if (BuildConfig.PAYWALL) R.string.pro_title else R.string.plus_title)) },
                 navigationIcon = { BackButton(onBack) },
+                actions = {
+                    if (BuildConfig.PAYWALL) TooltipIconButton(Icons.Outlined.Restore, stringResource(R.string.pro_restore), onClick = vm::refresh)
+                },
             )
         },
     ) { padding ->
+        val listState = rememberLazyListState()
+        LaunchedEffect(anchor) { if (BuildConfig.PAYWALL && anchor == ProAnchor.PACKS) listState.animateScrollToItem(PACK_ITEM) }
         LazyColumn(
             Modifier.pageContent(padding).fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -125,10 +137,16 @@ fun ProScreen(
     }
 }
 
-/** Behind the paywall: what the user has, then what can be bought, what Pro unlocks and the links. */
+/** The index of the cluster pack's item in [proItems], where [ProAnchor.PACKS] scrolls. */
+private const val PACK_ITEM = 3
+
+/**
+ * Behind the paywall: what the user has, the lifetime unlock first, then Plus and the cluster
+ * pack ([PACK_ITEM]), what Pro unlocks, and the links (restore, tips, early buyers).
+ */
 private fun LazyListScope.proItems(vm: ProViewModel, subscription: @Composable () -> Unit, onFunding: () -> Unit) {
     item { ProStatus() }
-    item { ProOffers(vm) }
+    item { ProLifetimeOffer(vm) }
     item {
         val plus by vm.state.collectAsStateWithLifecycle()
         if (showsPlus(rememberAccess().pro, plus)) {
@@ -138,6 +156,7 @@ private fun LazyListScope.proItems(vm: ProViewModel, subscription: @Composable (
             }
         }
     }
+    item { ProPackOffer(vm) }
     item { Features(paywall = true) }
     item { ProLinks(onRestore = vm::refresh, onFunding = onFunding) }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -24,6 +25,9 @@ import name.levis.ichor.model.lockedContexts
 
 /** Opens the Pro screen, from wherever a locked feature or cluster is offered. Provided by the navigation. */
 val LocalOpenPro = staticCompositionLocalOf<() -> Unit> { {} }
+
+/** Opens the Pro screen at a section of it (the cluster pack, from the allowance hint). Provided by the navigation. */
+val LocalOpenProAt = staticCompositionLocalOf<(ProAnchor) -> Unit> { {} }
 
 /** What the user may use now: [Access.UNLIMITED] in every build without the paywall. */
 @Composable
@@ -56,6 +60,36 @@ fun rememberLockedContexts(): Set<String> {
 /** Whether [feature] is locked now. */
 @Composable
 fun rememberLocked(feature: ProFeature): Boolean = isLocked(feature, rememberAccess())
+
+/** Whether the app offers Pro now ([offersPro]): the Play build, until the user has Pro. */
+@Composable
+fun rememberOffersPro(): Boolean = offersPro(BuildConfig.PAYWALL, rememberAccess())
+
+/**
+ * [content] (an icon, an icon button) with a small lock on its corner while [feature] is
+ * locked; as it is otherwise, so a build without the paywall draws exactly what it did.
+ */
+@Composable
+fun ProBadged(feature: ProFeature?, content: @Composable () -> Unit) {
+    LockBadged(feature != null && rememberLocked(feature), content)
+}
+
+/** [content] with a small lock on its corner when [locked] (a locked cluster's logo); as it is otherwise. */
+@Composable
+fun LockBadged(locked: Boolean, content: @Composable () -> Unit) {
+    if (!locked) {
+        content()
+        return
+    }
+    BadgedBox(badge = {
+        Icon(
+            Icons.Outlined.Lock,
+            contentDescription = stringResource(R.string.pro_locked),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(12.dp),
+        )
+    }) { content() }
+}
 
 /** A small lock beside an entry point of a locked [feature]; nothing once it is unlocked. */
 @Composable

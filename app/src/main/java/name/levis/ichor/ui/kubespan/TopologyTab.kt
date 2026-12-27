@@ -1,5 +1,7 @@
 package name.levis.ichor.ui.kubespan
 
+import name.levis.ichor.ui.pro.ProLockBadge
+import name.levis.ichor.data.ProFeature
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -261,6 +263,7 @@ private fun LinkDetails(
         onCapture?.let { capture ->
             IchorOutlinedButton(onClick = capture, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.topology_link_capture))
+                ProLockBadge(ProFeature.CAPTURE)
             }
         }
     }

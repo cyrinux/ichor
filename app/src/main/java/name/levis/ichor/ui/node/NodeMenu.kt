@@ -1,5 +1,8 @@
 package name.levis.ichor.ui.node
 
+import name.levis.ichor.ui.nav.Routes
+import name.levis.ichor.ui.pro.proFeatureOf
+import name.levis.ichor.data.ProFeature
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ListAlt
@@ -106,6 +109,14 @@ enum class NodeMenuEntry(
     // warning and the "Save to…" picker on the node screen, no screen of its own.
     SECRETS_BUNDLE(NodeMenuGroup.OPERATE, R.string.node_menu_secrets_bundle, null, Feature.ISSUE_CONFIG),
 }
+
+/** The Pro feature an entry opens (the network capture and its files); null for the free ones. */
+internal val NodeMenuEntry.proFeature: ProFeature?
+    get() = when (this) {
+        NodeMenuEntry.CAPTURE -> proFeatureOf(Routes.CAPTURE)
+        NodeMenuEntry.CAPTURES -> proFeatureOf(Routes.CAPTURES)
+        else -> null
+    }
 
 /** Entries only a control plane offers: a worker's config holds none of the cluster's secrets. */
 private val CONTROL_PLANE_ONLY = setOf(NodeMenuEntry.SECRETS_BUNDLE)

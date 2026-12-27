@@ -1,5 +1,7 @@
 package name.levis.ichor.ui.machineconfig
 
+import name.levis.ichor.ui.pro.ProLockBadge
+import name.levis.ichor.data.ProFeature
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -99,7 +101,10 @@ private fun Plan(writeBack: WriteBack, hostname: String, onReview: (String, Stri
     IchorButton(
         onClick = { onReview(plan.file, encodeQuickEdit(QuickEdit.talos(hostname, plan, patch.firstPath))) },
         modifier = Modifier.fillMaxWidth(),
-    ) { Text(stringResource(R.string.talos_writeback_review)) }
+    ) {
+        Text(stringResource(R.string.talos_writeback_review))
+        ProLockBadge(ProFeature.REPO_EDIT)
+    }
 }
 
 @Composable

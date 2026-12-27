@@ -21,6 +21,6 @@ internal fun NavGraphBuilder.proComposable(
 ) {
     val feature = requireNotNull(proFeatureOf(route)) { "$route is not a Pro screen" }
     composable(route, arguments = arguments) { entry ->
-        ProGate(feature, onBack = { nav.popBackStack() }, onUnlock = { nav.navigate(Routes.PRO) }) { content(entry) }
+        ProGate(feature, onBack = { nav.popBackStack() }, onUnlock = { nav.navigate(Routes.pro()) }) { content(entry) }
     }
 }

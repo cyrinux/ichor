@@ -15,6 +15,7 @@ import name.levis.ichor.ui.changelog.ChangelogScreen
 import name.levis.ichor.ui.diagnosis.DiagnosisScreen
 import name.levis.ichor.ui.fleet.FleetScreen
 import name.levis.ichor.ui.funding.FundingScreen
+import name.levis.ichor.ui.pro.ProAnchor
 import name.levis.ichor.ui.pro.ProScreen
 import name.levis.ichor.ui.integrations.IntegrationsScreen
 import name.levis.ichor.ui.kubebrowser.KubeLinks
@@ -62,7 +63,13 @@ internal fun NavGraphBuilder.appGraph(nav: NavHostController, app: TalosApp, kub
         SupportedIntegrationsScreen(configs = app.configRepository, kube = app.kubeRepository, onBack = { nav.popBackStack() })
     }
     composable(Routes.FUNDING) { FundingScreen(onBack = { nav.popBackStack() }) }
-    composable(Routes.PRO) { ProScreen(onBack = { nav.popBackStack() }, onFunding = { nav.navigate(Routes.FUNDING) }) }
+    composable(Routes.PRO, arguments = listOf(navArgument("section") { type = NavType.StringType; defaultValue = "" })) { entry ->
+        ProScreen(
+            onBack = { nav.popBackStack() },
+            onFunding = { nav.navigate(Routes.FUNDING) },
+            anchor = ProAnchor.of(entry.arguments?.getString("section")),
+        )
+    }
     composable(Routes.PLUS) { ProScreen(onBack = { nav.popBackStack() }, onFunding = { nav.navigate(Routes.FUNDING) }) }
     composable(Routes.SUPPORT_BUNDLE) { SupportBundleScreen(onBack = { nav.popBackStack() }) }
     composable(Routes.DIAGNOSTICS) { DiagnosticsScreen(onBack = { nav.popBackStack() }) }
@@ -103,6 +110,8 @@ internal fun NavGraphBuilder.appGraph(nav: NavHostController, app: TalosApp, kub
         SettingsScreen(
             onBack = { nav.popBackStack() },
             onOpen = { page -> nav.navigate(Routes.settingsPage(page)) },
+            onPro = { nav.navigate(Routes.pro()) },
+            onFunding = { nav.navigate(Routes.FUNDING) },
         )
     }
     composable(Routes.SETTINGS_PAGE, arguments = listOf(navArgument("page") { type = NavType.StringType })) { entry ->

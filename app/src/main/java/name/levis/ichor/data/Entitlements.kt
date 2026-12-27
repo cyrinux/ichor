@@ -90,12 +90,13 @@ fun perksAvailable(plusBuild: Boolean, paywall: Boolean, plusEntitled: Boolean, 
 /**
  * The access the inputs give. Without a [paywall] (the open-source builds) everything is
  * unlimited, whatever was bought. [owned] may hold other ids:
- * only the lifetime unlock and the packs count.
+ * only the lifetime unlock and the packs count. [previewFree] ([FreePreview]) drops the
+ * early-buyer source only: it can take access away, never give it.
  */
-fun accessOf(paywall: Boolean, legacy: Boolean, plus: Boolean, owned: Set<String>): Access {
+fun accessOf(paywall: Boolean, legacy: Boolean, plus: Boolean, owned: Set<String>, previewFree: Boolean = false): Access {
     if (!paywall) return Access.UNLIMITED
     return Access(
-        pro = legacy || plus || PRO_LIFETIME_ID in owned,
+        pro = (legacy && !previewFree) || plus || PRO_LIFETIME_ID in owned,
         extraClusters = CLUSTERS_PER_PACK * CLUSTER_PACK_IDS.count { it in owned },
     )
 }
@@ -104,7 +105,8 @@ fun accessOf(paywall: Boolean, legacy: Boolean, plus: Boolean, owned: Set<String
  * The one source of truth for what the user may use. Without a [paywall] the inputs are never
  * read, so an open-source build never touches a store: they are lambdas for that reason.
  * [legacy]: an early buyer of the paid download ([LegacyAccess]); [plus]: the subscription;
- * [owned]: the non-consumables Play returned ([OwnedProducts]).
+ * [owned]: the non-consumables Play returned ([OwnedProducts]); [preview]: the hidden
+ * "Preview as free user" switch ([FreePreview]), null when not offered.
  */
 class Entitlements(
     paywall: Boolean,
@@ -112,9 +114,13 @@ class Entitlements(
     plus: () -> StateFlow<Boolean>,
     owned: () -> StateFlow<Set<String>>,
     scope: CoroutineScope? = null,
+    preview: () -> FreePreview? = { null },
 ) {
     /** An early buyer of the paid download: the Pro screen thanks them. Never without a paywall. */
     val earlyBuyer: Boolean = paywall && legacy()
+
+    /** The "Preview as free user" switch: only behind the paywall. */
+    val freePreview: FreePreview? = if (paywall) preview() else null
 
     val access: StateFlow<Access> = if (!paywall) {
         MutableStateFlow(Access.UNLIMITED).asStateFlow()
@@ -122,8 +128,9 @@ class Entitlements(
         val early = earlyBuyer
         val plusFlow = plus()
         val ownedFlow = owned()
-        val initial = accessOf(true, early, plusFlow.value, ownedFlow.value)
-        val combined = combine(plusFlow, ownedFlow) { p, o -> accessOf(true, early, p, o) }
+        val previewFlow: StateFlow<Boolean> = freePreview?.on ?: MutableStateFlow(false)
+        val initial = accessOf(true, early, plusFlow.value, ownedFlow.value, previewFlow.value)
+        val combined = combine(plusFlow, ownedFlow, previewFlow) { p, o, f -> accessOf(true, early, p, o, f) }
         combined.stateIn(requireNotNull(scope) { "a paywall build needs a scope" }, SharingStarted.Eagerly, initial)
     }
 

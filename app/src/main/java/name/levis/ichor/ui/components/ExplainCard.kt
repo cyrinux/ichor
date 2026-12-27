@@ -1,5 +1,7 @@
 package name.levis.ichor.ui.components
 
+import name.levis.ichor.ui.pro.ProLockBadge
+import name.levis.ichor.data.ProFeature
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -123,6 +125,7 @@ fun ExplainCardContent(
             onContinue?.let {
                 IchorOutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.ai_health_continue))
+                    ProLockBadge(ProFeature.AI)
                 }
             }
         }
