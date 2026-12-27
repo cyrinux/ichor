@@ -20,6 +20,7 @@ const (
 func newTestAgeIdentity(t *testing.T) *age.X25519Identity {
 	t.Helper()
 
+	//lint:ignore SA1019 classic recipients stay supported: tests cover existing keys and snapshots
 	id, err := age.GenerateX25519Identity()
 	if err != nil {
 		t.Fatal(err)
