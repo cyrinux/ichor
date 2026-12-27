@@ -12,8 +12,11 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 enum class ProOnboardingMark { UNSET, ARMED, SEEN }
 
-/** Which page shows: the free tier and Pro's prices, or the early buyer's thanks. */
-enum class ProOnboardingVariant { FREE, THANKS }
+/**
+ * Which page shows: the free tier and Pro's prices; the early buyer's thanks; the start of the
+ * week of Pro ([ProTrial]); or its end, once.
+ */
+enum class ProOnboardingVariant { FREE, THANKS, TRIAL, TRIAL_ENDED }
 
 /** What the app does about the page now. */
 sealed interface ProOnboardingStep {
@@ -26,6 +29,9 @@ sealed interface ProOnboardingStep {
     /** Never to show (clusters there at an update, or Pro already): remember it as seen. */
     data object MarkSeen : ProOnboardingStep
 
+    /** The first real cluster of a new install: start the week of Pro ([ProTrial.start]), then show it. */
+    data object StartTrial : ProOnboardingStep
+
     /** Show [variant]; dismissing it, either way, marks it seen. */
     data class Show(val variant: ProOnboardingVariant) : ProOnboardingStep
 }
@@ -35,22 +41,33 @@ sealed interface ProOnboardingStep {
  * write. At the first look ([ProOnboardingMark.UNSET]) a user who already has a real cluster
  * (an update) is never shown it; one without is armed. Armed, the first real cluster shows it:
  * the thanks to an [earlyBuyer] (not while previewing the free tier, see [FreePreview]), nothing
- * to someone with [pro] already (bought or Plus), the free tier and the offers otherwise.
+ * to someone who [paid] already (bought or Plus); otherwise the [trial] starts and its page
+ * shows, or, when it ran already (restored from a backup), the free tier and the offers.
  */
 fun proOnboardingStep(
     paywall: Boolean,
     mark: ProOnboardingMark,
     hasRealCluster: Boolean,
-    pro: Boolean,
+    paid: Boolean,
     earlyBuyer: Boolean,
+    trial: ProTrialState = ProTrialState.None,
 ): ProOnboardingStep = when {
     !paywall || mark == ProOnboardingMark.SEEN -> ProOnboardingStep.Idle
     mark == ProOnboardingMark.UNSET -> if (hasRealCluster) ProOnboardingStep.MarkSeen else ProOnboardingStep.Arm
     !hasRealCluster -> ProOnboardingStep.Idle
     earlyBuyer -> ProOnboardingStep.Show(ProOnboardingVariant.THANKS)
-    pro -> ProOnboardingStep.MarkSeen
+    paid -> ProOnboardingStep.MarkSeen
+    trial is ProTrialState.Active -> ProOnboardingStep.Show(ProOnboardingVariant.TRIAL)
+    trial == ProTrialState.None -> ProOnboardingStep.StartTrial
     else -> ProOnboardingStep.Show(ProOnboardingVariant.FREE)
 }
+
+/**
+ * Whether the "your week of Pro is over" page shows: once, behind the [paywall], after the
+ * [trial] ended, unless [endNoticeSeen] or the user [paid] meanwhile.
+ */
+fun proTrialEndShown(paywall: Boolean, trial: ProTrialState, endNoticeSeen: Boolean, paid: Boolean): Boolean =
+    paywall && trial == ProTrialState.Ended && !endNoticeSeen && !paid
 
 /**
  * The page's [mark], kept in [FILE], which no backup rule includes (the Play build backs up
@@ -69,7 +86,7 @@ class ProOnboarding(private val prefs: SharedPreferences) {
         when (step) {
             ProOnboardingStep.Arm -> arm()
             ProOnboardingStep.MarkSeen -> seen()
-            ProOnboardingStep.Idle, is ProOnboardingStep.Show -> Unit
+            ProOnboardingStep.Idle, ProOnboardingStep.StartTrial, is ProOnboardingStep.Show -> Unit
         }
     }
 

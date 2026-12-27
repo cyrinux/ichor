@@ -2,12 +2,15 @@ package name.levis.ichor.data
 
 import androidx.annotation.StringRes
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import name.levis.ichor.R
 
 /** The one-time purchase that unlocks Pro for good. */
@@ -29,9 +32,16 @@ val NON_CONSUMABLE_IDS: Set<String> = setOf(PRO_LIFETIME_ID) + CLUSTER_PACK_IDS
 
 /**
  * What the user may use. [extraClusters] adds to the free allowance (one Talos and one
- * Kubernetes cluster); [UNLIMITED] is every build without a paywall.
+ * Kubernetes cluster); [UNLIMITED] is every build without a paywall. [trialEndsAt] is set while
+ * [pro] comes only from the Pro trial ([ProTrial]): the offers stay on and the Plus perks off.
  */
-data class Access(val pro: Boolean, val extraClusters: Int) {
+data class Access(val pro: Boolean, val extraClusters: Int, val trialEndsAt: Long? = null) {
+    /** Pro from the Pro trial only, not bought. */
+    val trial: Boolean get() = trialEndsAt != null
+
+    /** Pro bought (lifetime, Plus, an early buyer): not the trial. */
+    val paid: Boolean get() = pro && !trial
+
     companion object {
         val UNLIMITED = Access(pro = true, extraClusters = Int.MAX_VALUE)
     }
@@ -85,19 +95,30 @@ fun listedFeatures(paywall: Boolean): List<ProFeature> = ProFeature.entries.filt
  * with it, Pro (lifetime, Plus or an early buyer).
  */
 fun perksAvailable(plusBuild: Boolean, paywall: Boolean, plusEntitled: Boolean, access: Access): Boolean =
-    plusBuild && if (paywall) access.pro else plusEntitled
+    plusBuild && if (paywall) access.paid else plusEntitled
 
 /**
  * The access the inputs give. Without a [paywall] (the open-source builds) everything is
  * unlimited, whatever was bought. [owned] may hold other ids:
- * only the lifetime unlock and the packs count. [previewFree] ([FreePreview]) drops the
- * early-buyer source only: it can take access away, never give it.
+ * only the lifetime unlock and the packs count. [trial] ([ProTrial]) gives Pro while it runs,
+ * unless bought. [previewFree] ([FreePreview]) drops the early-buyer source only: it can take
+ * access away, never give it.
  */
-fun accessOf(paywall: Boolean, legacy: Boolean, plus: Boolean, owned: Set<String>, previewFree: Boolean = false): Access {
+fun accessOf(
+    paywall: Boolean,
+    legacy: Boolean,
+    plus: Boolean,
+    owned: Set<String>,
+    previewFree: Boolean = false,
+    trial: ProTrialState = ProTrialState.None,
+): Access {
     if (!paywall) return Access.UNLIMITED
+    val paid = (legacy && !previewFree) || plus || PRO_LIFETIME_ID in owned
+    val trialEndsAt = (trial as? ProTrialState.Active)?.endsAt?.takeUnless { paid }
     return Access(
-        pro = (legacy && !previewFree) || plus || PRO_LIFETIME_ID in owned,
+        pro = paid || trialEndsAt != null,
         extraClusters = CLUSTERS_PER_PACK * CLUSTER_PACK_IDS.count { it in owned },
+        trialEndsAt = trialEndsAt,
     )
 }
 
@@ -107,7 +128,8 @@ fun accessOf(paywall: Boolean, legacy: Boolean, plus: Boolean, owned: Set<String
  * [legacy]: an early buyer of the paid download ([LegacyAccess]); [plus]: the subscription;
  * [owned]: the non-consumables Play returned ([OwnedProducts]); [preview]: the hidden
  * "Preview as free user" switch ([FreePreview]), null when not offered; [onboarding]: the
- * one-time "Free vs Pro" page's mark ([ProOnboarding]), likewise.
+ * one-time "Free vs Pro" page's mark ([ProOnboarding]), likewise; [trial]: the week of Pro
+ * ([ProTrial]), likewise.
  */
 class Entitlements(
     paywall: Boolean,
@@ -117,6 +139,7 @@ class Entitlements(
     scope: CoroutineScope? = null,
     preview: () -> FreePreview? = { null },
     onboarding: () -> ProOnboarding? = { null },
+    trial: () -> ProTrial? = { null },
 ) {
     /** An early buyer of the paid download: the Pro screen thanks them. Never without a paywall. */
     val earlyBuyer: Boolean = paywall && legacy()
@@ -127,6 +150,9 @@ class Entitlements(
     /** The one-time "Free vs Pro" page's mark: only behind the paywall. */
     val proOnboarding: ProOnboarding? = if (paywall) onboarding() else null
 
+    /** The week of Pro: only behind the paywall. */
+    val proTrial: ProTrial? = if (paywall) trial() else null
+
     val access: StateFlow<Access> = if (!paywall) {
         MutableStateFlow(Access.UNLIMITED).asStateFlow()
     } else {
@@ -134,12 +160,27 @@ class Entitlements(
         val plusFlow = plus()
         val ownedFlow = owned()
         val previewFlow: StateFlow<Boolean> = freePreview?.on ?: MutableStateFlow(false)
-        val initial = accessOf(true, early, plusFlow.value, ownedFlow.value, previewFlow.value)
-        val combined = combine(plusFlow, ownedFlow, previewFlow) { p, o, f -> accessOf(true, early, p, o, f) }
-        combined.stateIn(requireNotNull(scope) { "a paywall build needs a scope" }, SharingStarted.Eagerly, initial)
+        val trialFlow: StateFlow<ProTrialState> = proTrial?.state ?: MutableStateFlow(ProTrialState.None)
+        val initial = accessOf(true, early, plusFlow.value, ownedFlow.value, previewFlow.value, trialFlow.value)
+        val combined = combine(plusFlow, ownedFlow, previewFlow, trialFlow) { p, o, f, t -> accessOf(true, early, p, o, f, t) }
+        val running = requireNotNull(scope) { "a paywall build needs a scope" }
+        proTrial?.let { endTrialOnTime(running, it) }
+        combined.stateIn(running, SharingStarted.Eagerly, initial)
     }
 
     /** Whether [feature] may be used now. Every feature is Pro's: the argument names the gate at the call site. */
     @Suppress("UNUSED_PARAMETER")
     fun allows(feature: ProFeature): Boolean = access.value.pro
+
+    /** Ends a running [trial] when its week is up, while the app runs (each start rereads the clock too). */
+    private fun endTrialOnTime(scope: CoroutineScope, trial: ProTrial) {
+        scope.launch {
+            trial.state.collectLatest { state ->
+                if (state is ProTrialState.Active) {
+                    delay(trial.remainingMs() ?: return@collectLatest)
+                    trial.refresh()
+                }
+            }
+        }
+    }
 }

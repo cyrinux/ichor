@@ -15,7 +15,8 @@ class ProOnboardingTest {
         pro: Boolean = false,
         earlyBuyer: Boolean = false,
         paywall: Boolean = true,
-    ) = proOnboardingStep(paywall, mark, hasRealCluster, pro, earlyBuyer)
+        trial: ProTrialState = ProTrialState.Ended,
+    ) = proOnboardingStep(paywall, mark, hasRealCluster, pro, earlyBuyer, trial)
 
     @Test
     fun withoutThePaywallNeverAnything() {
@@ -41,8 +42,35 @@ class ProOnboardingTest {
     }
 
     @Test
-    fun theFirstRealClusterShowsTheFreeTier() {
+    fun theFirstRealClusterOfANewInstallStartsTheTrial() {
+        assertEquals(ProOnboardingStep.StartTrial, step(ARMED, hasRealCluster = true, trial = ProTrialState.None))
+    }
+
+    @Test
+    fun aRunningTrialShowsItsPage() {
+        val active = ProTrialState.Active(endsAt = 1L)
+        assertEquals(ProOnboardingStep.Show(ProOnboardingVariant.TRIAL), step(ARMED, hasRealCluster = true, trial = active))
+        assertEquals(ProOnboardingStep.Idle, step(ARMED, hasRealCluster = false, trial = active))
+    }
+
+    @Test
+    fun aTrialThatRanAlreadyShowsTheFreeTier() {
         assertEquals(ProOnboardingStep.Show(ProOnboardingVariant.FREE), step(ARMED, hasRealCluster = true))
+    }
+
+    @Test
+    fun boughtProNeverStartsTheTrial() {
+        assertEquals(ProOnboardingStep.MarkSeen, step(ARMED, hasRealCluster = true, pro = true, trial = ProTrialState.None))
+    }
+
+    @Test
+    fun theTrialEndPageShowsOnceAfterTheWeek() {
+        assertEquals(true, proTrialEndShown(paywall = true, trial = ProTrialState.Ended, endNoticeSeen = false, paid = false))
+        assertEquals(false, proTrialEndShown(paywall = true, trial = ProTrialState.Ended, endNoticeSeen = true, paid = false))
+        assertEquals(false, proTrialEndShown(paywall = true, trial = ProTrialState.Ended, endNoticeSeen = false, paid = true))
+        assertEquals(false, proTrialEndShown(paywall = true, trial = ProTrialState.Active(1L), endNoticeSeen = false, paid = false))
+        assertEquals(false, proTrialEndShown(paywall = true, trial = ProTrialState.None, endNoticeSeen = false, paid = false))
+        assertEquals(false, proTrialEndShown(paywall = false, trial = ProTrialState.Ended, endNoticeSeen = false, paid = false))
     }
 
     @Test

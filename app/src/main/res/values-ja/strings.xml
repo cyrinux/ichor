@@ -6909,4 +6909,17 @@
     <string name="pro_onboarding_unlocked_title">すべて解放済み</string>
     <string name="pro_onboarding_continue">続ける</string>
     <string name="pro_onboarding_show_again">無料と Pro のページをもう一度表示</string>
+    <string name="pro_trial_title">Pro を 1 週間無料で</string>
+    <string name="pro_trial_intro">7 日間、Pro のすべてが使えます。支払いも解約手続きも不要です。</string>
+    <string name="pro_trial_unlocked_title">7 日間使える機能</string>
+    <string name="pro_trial_after_title">1 週間の後もずっと無料</string>
+    <string name="pro_trial_start">使ってみる</string>
+    <string name="pro_trial_ended_title">Pro の 1 週間が終わりました</string>
+    <string name="pro_trial_ended_intro">すべてのクラスタと Pro 機能を、買い切りまたはサブスクリプションで使い続けられます。どちらでもクラスタは保存されたままです。</string>
+    <string name="pro_trial_keep_title">Pro で使い続ける</string>
+    <string name="pro_trial_keep">Pro を続ける</string>
+    <string name="pro_trial_status">試用後: Talos クラスタ 1 つと Kubernetes クラスタ 1 つは無料。今購入するとすべてを使い続けられます。</string>
+    <plurals name="pro_trial_days_left">
+        <item quantity="other">Pro 試用 · 残り %1$d 日</item>
+    </plurals>
 </resources>

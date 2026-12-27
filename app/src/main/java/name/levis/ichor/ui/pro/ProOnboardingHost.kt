@@ -8,6 +8,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import name.levis.ichor.BuildConfig
 import name.levis.ichor.TalosApp
 import name.levis.ichor.data.ProOnboardingStep
+import name.levis.ichor.data.ProOnboardingVariant
+import name.levis.ichor.data.proTrialEndShown
 import name.levis.ichor.data.proOnboardingStep
 import name.levis.ichor.model.isDemo
 
@@ -17,14 +19,21 @@ import name.levis.ichor.model.isDemo
  * cluster yet: armed; one already, an update: seen) happens on the import screen too; and on the
  * overview, where the first cluster added lands, with [canShow] once "What's new" is settled.
  * The lock onboarding replaces the screens until the lock is on, so it always comes first; and
- * nothing shows while the app lock does. Nothing at all without the paywall.
+ * nothing shows while the app lock does. The first real cluster of a new install starts the
+ * week of Pro ([name.levis.ichor.data.ProTrial]) and shows its page; once the week is over, the
+ * same place shows, once, what stays free and what keeping Pro costs. Nothing at all without the
+ * paywall.
  */
 @Composable
 fun ProOnboardingHost(canShow: Boolean) {
     if (!BuildConfig.PAYWALL) return
     val app = LocalContext.current.applicationContext as TalosApp
     val store = app.entitlements.proOnboarding ?: return
+    val trialStore = app.entitlements.proTrial ?: return
     val mark by store.mark.collectAsStateWithLifecycle()
+    val trial by trialStore.state.collectAsStateWithLifecycle()
+    val endNoticeSeen by trialStore.endNoticeSeen.collectAsStateWithLifecycle()
+    val access = rememberAccess()
     val config by app.configRepository.config.collectAsStateWithLifecycle()
     val locked by app.appLock.locked.collectAsStateWithLifecycle()
     val hasRealCluster = config?.summary?.contexts.orEmpty().any { !it.isDemo }
@@ -32,19 +41,30 @@ fun ProOnboardingHost(canShow: Boolean) {
         paywall = true,
         mark = mark,
         hasRealCluster = hasRealCluster,
-        pro = rememberAccess().pro,
+        paid = access.paid,
         earlyBuyer = rememberEarlyBuyerShown(),
+        trial = trial,
     )
-    LaunchedEffect(step) { store.record(step) }
-    val show = step as? ProOnboardingStep.Show ?: return
+    LaunchedEffect(step) { if (step == ProOnboardingStep.StartTrial) trialStore.start() else store.record(step) }
     if (!canShow || locked) return
     val openPro = LocalOpenPro.current
-    ProOnboardingPage(
-        variant = show.variant,
-        onContinue = store::seen,
-        onSeePro = {
-            store.seen()
-            openPro()
-        },
-    )
+    val show = step as? ProOnboardingStep.Show
+    when {
+        show != null -> ProOnboardingPage(
+            variant = show.variant,
+            onContinue = store::seen,
+            onSeePro = {
+                store.seen()
+                openPro()
+            },
+        )
+        proTrialEndShown(paywall = true, trial = trial, endNoticeSeen = endNoticeSeen, paid = access.paid) -> ProOnboardingPage(
+            variant = ProOnboardingVariant.TRIAL_ENDED,
+            onContinue = trialStore::endNoticeSeen,
+            onSeePro = {
+                trialStore.endNoticeSeen()
+                openPro()
+            },
+        )
+    }
 }

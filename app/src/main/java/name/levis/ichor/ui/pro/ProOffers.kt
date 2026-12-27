@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,7 +50,11 @@ internal fun ProStatus() {
     val ok = LocalStatusColors.current.ok
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.pro_intro), style = MaterialTheme.typography.bodyMedium)
-        if (access.pro) {
+        if (access.trial) {
+            val days = trialDaysLeft(access)
+            StatusPill(pluralStringResource(R.plurals.pro_trial_days_left, days, days), ok)
+            MutedText(stringResource(R.string.pro_trial_status))
+        } else if (access.pro) {
             StatusPill(stringResource(R.string.pro_status_on), ok)
             if (rememberEarlyBuyerShown()) Text(stringResource(R.string.pro_status_early_buyer), style = MaterialTheme.typography.bodyMedium)
         } else {
@@ -72,7 +77,7 @@ internal fun ProStatus() {
 internal fun ProLifetimeOffer(vm: ProViewModel) {
     val store by vm.storeState.collectAsStateWithLifecycle()
     val owned by vm.owned.collectAsStateWithLifecycle()
-    if (rememberAccess().pro) return
+    if (rememberAccess().paid) return
     val buy = rememberBuyAccess()
     when (val s = store) {
         StoreState.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -98,7 +103,7 @@ internal fun ProLifetimeOffer(vm: ProViewModel) {
 internal fun ProPackOffer(vm: ProViewModel) {
     val store by vm.storeState.collectAsStateWithLifecycle()
     val owned by vm.owned.collectAsStateWithLifecycle()
-    if (rememberAccess().pro) return
+    if (rememberAccess().paid) return
     val buy = rememberBuyAccess()
     val prices = (store as? StoreState.Ready)?.prices ?: return
     nextClusterPack(owned, prices.keys)?.let { pack ->

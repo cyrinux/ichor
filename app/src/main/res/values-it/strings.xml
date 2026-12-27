@@ -7050,4 +7050,18 @@
     <string name="pro_onboarding_unlocked_title">Tutto è sbloccato</string>
     <string name="pro_onboarding_continue">Continua</string>
     <string name="pro_onboarding_show_again">Mostra di nuovo la pagina Gratis o Pro</string>
+    <string name="pro_trial_title">Una settimana di Pro, in regalo</string>
+    <string name="pro_trial_intro">Tutto Pro è sbloccato per 7 giorni. Nessun pagamento e niente da disdire.</string>
+    <string name="pro_trial_unlocked_title">Sbloccato per 7 giorni</string>
+    <string name="pro_trial_after_title">Dopo la settimana, gratis per sempre</string>
+    <string name="pro_trial_start">Inizia a esplorare</string>
+    <string name="pro_trial_ended_title">La tua settimana di Pro è finita</string>
+    <string name="pro_trial_ended_intro">Mantieni tutti i cluster e tutte le funzioni Pro, con un acquisto a vita o in abbonamento. I tuoi cluster restano salvati in ogni caso.</string>
+    <string name="pro_trial_keep_title">Mantieni con Pro</string>
+    <string name="pro_trial_keep">Mantieni Pro</string>
+    <string name="pro_trial_status">Dopo la prova: un cluster Talos e un cluster Kubernetes gratis. Acquista ora per mantenere tutto.</string>
+    <plurals name="pro_trial_days_left">
+        <item quantity="one">Prova Pro · manca %1$d giorno</item>
+        <item quantity="other">Prova Pro · mancano %1$d giorni</item>
+    </plurals>
 </resources>

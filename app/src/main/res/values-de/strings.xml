@@ -7040,4 +7040,18 @@
     <string name="pro_onboarding_unlocked_title">Alles ist freigeschaltet</string>
     <string name="pro_onboarding_continue">Weiter</string>
     <string name="pro_onboarding_show_again">Seite Kostenlos oder Pro erneut zeigen</string>
+    <string name="pro_trial_title">Eine Woche Pro, geschenkt</string>
+    <string name="pro_trial_intro">Alles aus Pro ist 7 Tage lang freigeschaltet. Keine Zahlung, nichts zu kündigen.</string>
+    <string name="pro_trial_unlocked_title">7 Tage freigeschaltet</string>
+    <string name="pro_trial_after_title">Nach der Woche für immer kostenlos</string>
+    <string name="pro_trial_start">Los geht’s</string>
+    <string name="pro_trial_ended_title">Deine Pro-Woche ist vorbei</string>
+    <string name="pro_trial_ended_intro">Behalte alle Cluster und alle Pro-Funktionen, einmalig auf Lebenszeit oder im Abo. Deine Cluster bleiben in jedem Fall gespeichert.</string>
+    <string name="pro_trial_keep_title">Mit Pro behalten</string>
+    <string name="pro_trial_keep">Pro behalten</string>
+    <string name="pro_trial_status">Nach der Testphase: ein Talos-Cluster und ein Kubernetes-Cluster kostenlos. Jetzt kaufen, um alles zu behalten.</string>
+    <plurals name="pro_trial_days_left">
+        <item quantity="one">Pro-Test · noch %1$d Tag</item>
+        <item quantity="other">Pro-Test · noch %1$d Tage</item>
+    </plurals>
 </resources>

@@ -7050,4 +7050,18 @@
     <string name="pro_onboarding_unlocked_title">Todo está desbloqueado</string>
     <string name="pro_onboarding_continue">Continuar</string>
     <string name="pro_onboarding_show_again">Mostrar de nuevo la página Gratis o Pro</string>
+    <string name="pro_trial_title">Una semana de Pro, de regalo</string>
+    <string name="pro_trial_intro">Todo Pro está desbloqueado durante 7 días. Sin pago y nada que cancelar.</string>
+    <string name="pro_trial_unlocked_title">Desbloqueado durante 7 días</string>
+    <string name="pro_trial_after_title">Después de la semana, gratis para siempre</string>
+    <string name="pro_trial_start">Empezar a explorar</string>
+    <string name="pro_trial_ended_title">Tu semana de Pro ha terminado</string>
+    <string name="pro_trial_ended_intro">Conserva todos los clústeres y todas las funciones Pro, con un pago único de por vida o con una suscripción. Tus clústeres se guardan en cualquier caso.</string>
+    <string name="pro_trial_keep_title">Conserva con Pro</string>
+    <string name="pro_trial_keep">Conservar Pro</string>
+    <string name="pro_trial_status">Tras la prueba: un clúster Talos y un clúster Kubernetes gratis. Compra ahora para conservarlo todo.</string>
+    <plurals name="pro_trial_days_left">
+        <item quantity="one">Prueba de Pro · queda %1$d día</item>
+        <item quantity="other">Prueba de Pro · quedan %1$d días</item>
+    </plurals>
 </resources>
