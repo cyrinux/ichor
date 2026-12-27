@@ -7034,4 +7034,20 @@
     <string name="pro_preview_free">Aperçu en utilisateur gratuit</string>
     <string name="pro_preview_free_desc">Ignore le déblocage premier acheteur sur ce téléphone, pour essayer l\'offre gratuite et tester les achats. Les achats et Plus comptent toujours.</string>
     <string name="pro_preview_revealed">Interrupteur d\'aperçu gratuit ajouté à l\'écran Ichor Pro</string>
+    <string name="pro_onboarding_title">Ichor est gratuit</string>
+    <string name="pro_onboarding_intro">Surveillez et pilotez vos clusters sans frais. Ichor Pro ajoute davantage et finance le développement de l\'app.</string>
+    <string name="pro_onboarding_free_title">Gratuit pour toujours</string>
+    <string name="pro_onboarding_free_body">Un cluster Talos et un cluster Kubernetes, avec toute la supervision, les logs, les shells, les alertes, les opérations sur les nœuds et les mises à jour.</string>
+    <string name="pro_onboarding_pro_title">Pro ajoute</string>
+    <string name="pro_onboarding_clusters">Tous les clusters, ou trois de plus à la fois avec un pack de clusters</string>
+    <string name="pro_onboarding_prices_title">Tarifs</string>
+    <string name="pro_onboarding_lifetime">Pro à vie</string>
+    <string name="pro_onboarding_plus_desc">Pro en abonnement. Résiliable à tout moment dans Google Play.</string>
+    <string name="pro_onboarding_pack">+%1$s clusters</string>
+    <string name="pro_onboarding_continue_free">Continuer gratuitement</string>
+    <string name="pro_onboarding_thanks_title">Merci — vous avez Pro à vie</string>
+    <string name="pro_onboarding_thanks_body">Vous avez acheté Ichor avant qu\'il devienne gratuit : tout est débloqué pour de bon.</string>
+    <string name="pro_onboarding_unlocked_title">Tout est débloqué</string>
+    <string name="pro_onboarding_continue">Continuer</string>
+    <string name="pro_onboarding_show_again">Revoir la page Gratuit ou Pro</string>
 </resources>

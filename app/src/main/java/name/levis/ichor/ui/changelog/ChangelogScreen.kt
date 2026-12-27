@@ -85,17 +85,33 @@ fun ChangelogScreen(
 class WhatsNewViewModel(private val changelog: ChangelogRepository) : ViewModel() {
     private val _releases = MutableStateFlow<List<ChangelogRelease>?>(null)
     val releases: StateFlow<List<ChangelogRelease>?> = _releases.asStateFlow()
+    private val _settled = MutableStateFlow(false)
+
+    /** Whether nothing is or will be shown this launch: asked and empty, or dismissed. What may show next waits for it. */
+    val settled: StateFlow<Boolean> = _settled.asStateFlow()
 
     init {
-        viewModelScope.launch { _releases.value = changelog.pendingWhatsNew() }
+        viewModelScope.launch {
+            val pending = changelog.pendingWhatsNew()
+            _releases.value = pending
+            _settled.value = pending == null
+        }
     }
 
     /** Closes the dialog for good: this build is recorded as seen. */
     fun dismiss() {
         changelog.markSeen()
         _releases.value = null
+        _settled.value = true
     }
 }
+
+/** The activity's [WhatsNewViewModel]: asked once per launch, not each time the overview is re-entered. */
+@Composable
+fun rememberWhatsNew(): WhatsNewViewModel = viewModel(
+    viewModelStoreOwner = LocalContext.current.findFragmentActivity() ?: checkNotNull(LocalViewModelStoreOwner.current),
+    factory = factory { WhatsNewViewModel(app.changelogRepository) },
+)
 
 /**
  * Shows "What's new" once after an update. Placed on the overview, so it comes after the
@@ -104,11 +120,7 @@ class WhatsNewViewModel(private val changelog: ChangelogRepository) : ViewModel(
 @Composable
 fun WhatsNewHost(
     onFullChangelog: () -> Unit,
-    vm: WhatsNewViewModel = viewModel(
-        // Activity-scoped: asked once per launch, not each time the overview is re-entered.
-        viewModelStoreOwner = LocalContext.current.findFragmentActivity() ?: checkNotNull(LocalViewModelStoreOwner.current),
-        factory = factory { WhatsNewViewModel(app.changelogRepository) },
-    ),
+    vm: WhatsNewViewModel = rememberWhatsNew(),
 ) {
     val releases by vm.releases.collectAsStateWithLifecycle()
     releases?.let {

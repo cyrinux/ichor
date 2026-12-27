@@ -25,6 +25,7 @@ import name.levis.ichor.R
 import name.levis.ichor.TalosApp
 import name.levis.ichor.data.FreePreview
 import name.levis.ichor.ui.components.MutedText
+import name.levis.ichor.ui.design.IchorTextButton
 
 /** The hidden switch, behind the paywall only; null in every other build. */
 @Composable
@@ -76,4 +77,7 @@ internal fun FreePreviewSwitch() {
         }
         IchorSwitch(checked = on, onCheckedChange = preview::set)
     }
+    // Arms the one-time "Free vs Pro" page again: it shows at once (the free variant while previewing).
+    val onboarding = (LocalContext.current.applicationContext as TalosApp).entitlements.proOnboarding ?: return
+    IchorTextButton(onClick = onboarding::arm) { Text(stringResource(R.string.pro_onboarding_show_again)) }
 }

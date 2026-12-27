@@ -6893,4 +6893,20 @@
     <string name="pro_preview_free">無料ユーザーとしてプレビュー</string>
     <string name="pro_preview_free_desc">この端末で早期購入者の解除を無視し、無料プランと購入をテストします。購入と Plus は引き続き有効です。</string>
     <string name="pro_preview_revealed">無料プレビューのスイッチを Ichor Pro 画面に追加しました</string>
+    <string name="pro_onboarding_title">Ichor は無料です</string>
+    <string name="pro_onboarding_intro">クラスターの監視と運用を無料で。Ichor Pro はさらに機能を追加し、アプリの開発を支えます。</string>
+    <string name="pro_onboarding_free_title">ずっと無料</string>
+    <string name="pro_onboarding_free_body">Talos クラスター 1 つと Kubernetes クラスター 1 つ。監視、ログ、シェル、アラート、ノード操作、アップグレードをすべて利用できます。</string>
+    <string name="pro_onboarding_pro_title">Pro で追加</string>
+    <string name="pro_onboarding_clusters">すべてのクラスター、またはクラスターパックで 3 つずつ追加</string>
+    <string name="pro_onboarding_prices_title">価格</string>
+    <string name="pro_onboarding_lifetime">Pro 買い切り</string>
+    <string name="pro_onboarding_plus_desc">サブスクリプションの Pro。Google Play でいつでも解約できます。</string>
+    <string name="pro_onboarding_pack">+%1$s クラスター</string>
+    <string name="pro_onboarding_continue_free">無料で続ける</string>
+    <string name="pro_onboarding_thanks_title">ありがとうございます — Pro を永久にご利用いただけます</string>
+    <string name="pro_onboarding_thanks_body">無料化の前に Ichor をご購入いただいたため、すべての機能が永久に解放されています。</string>
+    <string name="pro_onboarding_unlocked_title">すべて解放済み</string>
+    <string name="pro_onboarding_continue">続ける</string>
+    <string name="pro_onboarding_show_again">無料と Pro のページをもう一度表示</string>
 </resources>

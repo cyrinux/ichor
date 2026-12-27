@@ -7294,4 +7294,20 @@
     <string name="pro_preview_free">Перегляд як безкоштовний користувач</string>
     <string name="pro_preview_free_desc">Ігнорує розблокування раннього покупця на цьому телефоні, щоб перевірити безкоштовний тариф і покупки. Покупки та Plus і далі враховуються.</string>
     <string name="pro_preview_revealed">Перемикач безкоштовного перегляду додано на екран Ichor Pro</string>
+    <string name="pro_onboarding_title">Ichor безкоштовний</string>
+    <string name="pro_onboarding_intro">Стежте за кластерами та керуйте ними безкоштовно. Ichor Pro додає більше й фінансує розробку застосунку.</string>
+    <string name="pro_onboarding_free_title">Безкоштовно назавжди</string>
+    <string name="pro_onboarding_free_body">Один кластер Talos і один кластер Kubernetes: увесь моніторинг, логи, оболонки, сповіщення, операції з вузлами та оновлення.</string>
+    <string name="pro_onboarding_pro_title">Pro додає</string>
+    <string name="pro_onboarding_clusters">Усі кластери або по три додаткові з пакетом кластерів</string>
+    <string name="pro_onboarding_prices_title">Ціни</string>
+    <string name="pro_onboarding_lifetime">Pro назавжди</string>
+    <string name="pro_onboarding_plus_desc">Pro за підпискою. Скасувати можна будь-коли в Google Play.</string>
+    <string name="pro_onboarding_pack">+%1$s кластери</string>
+    <string name="pro_onboarding_continue_free">Продовжити безкоштовно</string>
+    <string name="pro_onboarding_thanks_title">Дякуємо — у вас Pro назавжди</string>
+    <string name="pro_onboarding_thanks_body">Ви придбали Ichor до того, як він став безкоштовним, тож усе розблоковано назавжди.</string>
+    <string name="pro_onboarding_unlocked_title">Усе розблоковано</string>
+    <string name="pro_onboarding_continue">Продовжити</string>
+    <string name="pro_onboarding_show_again">Знову показати сторінку «Безкоштовно чи Pro»</string>
 </resources>
