@@ -1,0 +1,5 @@
+• New on Google Play: Ichor is free, with Ichor Pro for more clusters and power tools
+• A week of Pro for new installs, then the free tier
+• Fairer prices: euro prices now include VAT (Pro for life €19.99)
+• Rollout, clean-up, drain and log-search pods open the pod's sheet and actions
+• Sorting pods by CPU or memory ranks them across all namespaces
