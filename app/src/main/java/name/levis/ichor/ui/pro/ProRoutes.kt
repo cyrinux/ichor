@@ -38,7 +38,7 @@ fun nothingOnSale(owned: Set<String>, onSale: Set<String>): Boolean =
     PRO_LIFETIME_ID !in onSale && nextClusterPack(owned, onSale) == null
 
 /** Where an early buyer the app did not recognise writes in: the project's public contact. */
-const val EARLY_BUYER_CONTACT = "ichor@levis.name"
+const val EARLY_BUYER_CONTACT = "ichorformobile@proton.me"
 
 /** The mail the Pro screen's early-buyer link opens: [EARLY_BUYER_CONTACT], subject "Ichor Pro: early buyer". */
 const val EARLY_BUYER_MAILTO = "mailto:$EARLY_BUYER_CONTACT?subject=Ichor%20Pro%3A%20early%20buyer"
