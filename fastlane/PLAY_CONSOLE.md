@@ -91,7 +91,7 @@ code and with `fastlane/play-products.json`.
 - **Early buyers:** an install made before `FREE_SWITCH_AT` (`data/LegacyAccess.kt`; Play keeps
   `firstInstallTime` across updates) was a purchase, so it gets Pro for life. A flag in the
   `ichor-legacy` prefs file remembers it and is the only file the Play build backs up.
-  `FREE_SWITCH_AT` is 2027-01-03 00:00 UTC. Anyone missed emails `ichor@levis.name` (the
+  `FREE_SWITCH_AT` is 2026-12-28 00:00 UTC. Anyone missed emails `ichor@levis.name` (the
   listing's public contact) and gets a promo code (see **Switching from paid to
   free**, step 6).
 - **Checking purchases:** on the phone, with Play Billing, on every resume; no server, no
@@ -99,6 +99,11 @@ code and with `fastlane/play-products.json`.
   (Play refunds a purchase left unacknowledged for 3 days). When Play answers, the owned set
   is replaced, so a refund removes Pro; when Play cannot be asked, the last answer holds.
   `ITEM_ALREADY_OWNED` refreshes, which also restores.
+- **Known issue: euro prices include VAT twice over.** The products lane sends the file's
+  price through Play's `convertRegionPrices`, and Play treats that price as tax-exclusive, so
+  euro countries got their VAT added on top: `pro_lifetime` was charged €23.99 in France
+  instead of €19.99. A fix to the lane (send tax-inclusive prices for those regions) is
+  pending; until it lands, check the regional prices in the Console after every `apply`.
 - **The reminder:** on the Play build, a dismissible card every 10 opens, never in the first 3
   days, gone once the user has Pro. No fake urgency; "Not now" snoozes it for 10 more opens.
 
@@ -217,10 +222,12 @@ lane uses the same credentials.
 
 ## Switching from paid to free
 
-The one-time switch of the Play build from a paid download to free + Ichor Pro. The code ships
-in the switch release (`PAYWALL` true in the `play` build type, `FREE_SWITCH_AT` set to
-2027-01-03 00:00 UTC in `data/LegacyAccess.kt`); this page, the website and the listing go with it.
-Steps in order:
+**Done on 2026-12-27.** The Play build switched from a paid download to free + Ichor Pro on
+27 December 2026, a week earlier than the planned 3 January 2027. The code ships in the switch
+release (`PAYWALL` true in the `play` build type, `FREE_SWITCH_AT` set to
+2026-12-28 00:00 UTC in `data/LegacyAccess.kt`), so installs from before 28 December 2026 get
+Pro for life; this page, the website and the listing went with it. The steps, kept for the
+record:
 
 1. **Products.** `gh workflow run play-products.yml` and read the diff: `pro_lifetime` and
    `clusters_3_a/_b/_c` as `create`, the `plus` base plans at €1.49 and €9.99. Then
@@ -232,8 +239,8 @@ Steps in order:
 3. **Release.** Tag the switch release: CI puts it on the internal track. Test it there (an
    install from before `FREE_SWITCH_AT` shows "early buyer"; a fresh install gets the free
    tier), then promote to production at 100%: `gh workflow run play-production.yml -f tag=<tag>`.
-4. **Price.** Monetize → App pricing → **Free**, clicked **before 2027-01-03 00:00 UTC**
-   (`FREE_SWITCH_AT`). It cannot be
+4. **Price. Done:** Monetize → App pricing → **Free** was clicked on 2026-12-27, before
+   `FREE_SWITCH_AT` (2026-12-28 00:00 UTC). It cannot be
    undone: Play never lets a free app become paid again. Flipping a little early is harmless
    (the few free installs before the date also get Pro for life); flipping late wrongs real
    buyers, whose paid installs after the date would not be recognized.

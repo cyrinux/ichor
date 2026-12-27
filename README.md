@@ -184,8 +184,8 @@ feature and no limits, and no ads or tracking. To help keep it going:
 
 The app's About section and the [website](https://cyrinux.github.io/ichor/features.html#support) show them as QR codes.
 
-The Google Play version is free to install and is funded by **Ichor Pro**, all through Google
-Play Billing ([pricing](https://cyrinux.github.io/ichor/pricing.html)):
+Since 27 December 2026 Ichor on Google Play is free with in-app purchases: it is funded by
+**Ichor Pro**, all through Google Play Billing ([pricing](https://cyrinux.github.io/ichor/pricing.html)):
 
 - **Free:** one Talos cluster and one Kubernetes cluster (a Talos cluster with its own
   kubeconfig counts as one; demo clusters don't count), with every screen, logs, events,
@@ -198,9 +198,9 @@ Play Billing ([pricing](https://cyrinux.github.io/ichor/pricing.html)):
   (€1.49 a month or €9.99 a year) for the same Pro. **Cluster packs** (+3 clusters, €4.99
   each, up to three) are for people who only need more clusters. Prices are in euros; Play
   shows its local price.
-- **Early buyers:** everyone who bought the paid Play download before the switch (3 January
-  2027) has Pro for life, detected on the phone. If the app misses it, email
-  [ichor@levis.name](mailto:ichor@levis.name) for a Google Play promo code.
+- **Early buyers:** everyone who installed Ichor from Google Play before 28 December 2026,
+  when it was a paid download, has Pro for life, detected on the phone. If the app misses
+  it, email [ichor@levis.name](mailto:ichor@levis.name) for a Google Play promo code.
 - Clusters beyond the free allowance are never deleted, only locked. There is no account and no
   server: purchases are checked on the phone with Google Play.
 
