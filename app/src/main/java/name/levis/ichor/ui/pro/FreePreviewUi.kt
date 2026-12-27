@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import name.levis.ichor.ui.design.IchorSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -74,6 +74,6 @@ internal fun FreePreviewSwitch() {
             Text(stringResource(R.string.pro_preview_free), style = MaterialTheme.typography.bodyLarge)
             MutedText(stringResource(R.string.pro_preview_free_desc))
         }
-        Switch(checked = on, onCheckedChange = preview::set)
+        IchorSwitch(checked = on, onCheckedChange = preview::set)
     }
 }
