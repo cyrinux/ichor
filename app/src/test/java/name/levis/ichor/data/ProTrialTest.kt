@@ -46,6 +46,19 @@ class ProTrialTest {
     }
 
     @Test
+    fun refreshIfDueEndsItOnlyOnceDue() {
+        var now = start
+        val trial = ProTrial(MemoryPrefs()) { now }
+        trial.start()
+        now = start + PRO_TRIAL_MS - 1
+        trial.refreshIfDue()
+        assertTrue(trial.state.value is ProTrialState.Active)
+        now = start + PRO_TRIAL_MS
+        trial.refreshIfDue()
+        assertEquals(ProTrialState.Ended, trial.state.value)
+    }
+
+    @Test
     fun settingTheClockBackDoesNotReopenIt() {
         var now = start
         val prefs = MemoryPrefs()

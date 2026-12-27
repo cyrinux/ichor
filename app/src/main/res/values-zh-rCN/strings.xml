@@ -6910,7 +6910,7 @@
     <string name="pro_onboarding_continue">继续</string>
     <string name="pro_onboarding_show_again">再次显示免费与 Pro 页面</string>
     <string name="pro_trial_title">免费体验一周 Pro</string>
-    <string name="pro_trial_intro">Pro 的全部功能解锁 7 天。无需付款，也无需取消。</string>
+    <string name="pro_trial_intro">无限集群和下方列出的 Pro 工具解锁 7 天。无需付款，也无需取消。</string>
     <string name="pro_trial_unlocked_title">7 天内可用</string>
     <string name="pro_trial_after_title">一周后，永久免费</string>
     <string name="pro_trial_start">开始体验</string>

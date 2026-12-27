@@ -67,6 +67,16 @@ class ProTrial(private val prefs: SharedPreferences, private val clock: () -> Lo
         _state.value = compute()
     }
 
+    /**
+     * [refresh] only once the week is due to end: cheap enough for every access read, so that a
+     * process kept alive by background work (no foreground, a delay paused in deep sleep) still
+     * ends the trial on time.
+     */
+    fun refreshIfDue() {
+        val state = _state.value
+        if (state is ProTrialState.Active && clock() >= state.endsAt) refresh()
+    }
+
     fun endNoticeSeen() {
         prefs.edit().putBoolean(KEY_END_SEEN, true).apply()
         _endNoticeSeen.value = true

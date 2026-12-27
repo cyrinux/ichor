@@ -41,8 +41,11 @@ sealed interface ProOnboardingStep {
  * write. At the first look ([ProOnboardingMark.UNSET]) a user who already has a real cluster
  * (an update) is never shown it; one without is armed. Armed, the first real cluster shows it:
  * the thanks to an [earlyBuyer] (not while previewing the free tier, see [FreePreview]), nothing
- * to someone who [paid] already (bought or Plus); otherwise the [trial] starts and its page
- * shows, or, when it ran already (restored from a backup), the free tier and the offers.
+ * to someone who [paid] already (bought or Plus); the free tier and the offers while
+ * [previewing] the free tier (never starting the trial); otherwise, once Billing answered
+ * ([billingSettled], so that a buyer reinstalling never starts it), the [trial] starts and its
+ * page shows. A trial that ran already (a phone restored from a backup) shows nothing here: its
+ * end page ([proTrialEndShown]) covers it.
  */
 fun proOnboardingStep(
     paywall: Boolean,
@@ -51,15 +54,18 @@ fun proOnboardingStep(
     paid: Boolean,
     earlyBuyer: Boolean,
     trial: ProTrialState = ProTrialState.None,
+    previewing: Boolean = false,
+    billingSettled: Boolean = true,
 ): ProOnboardingStep = when {
     !paywall || mark == ProOnboardingMark.SEEN -> ProOnboardingStep.Idle
     mark == ProOnboardingMark.UNSET -> if (hasRealCluster) ProOnboardingStep.MarkSeen else ProOnboardingStep.Arm
     !hasRealCluster -> ProOnboardingStep.Idle
     earlyBuyer -> ProOnboardingStep.Show(ProOnboardingVariant.THANKS)
     paid -> ProOnboardingStep.MarkSeen
+    previewing -> ProOnboardingStep.Show(ProOnboardingVariant.FREE)
     trial is ProTrialState.Active -> ProOnboardingStep.Show(ProOnboardingVariant.TRIAL)
-    trial == ProTrialState.None -> ProOnboardingStep.StartTrial
-    else -> ProOnboardingStep.Show(ProOnboardingVariant.FREE)
+    trial == ProTrialState.None -> if (billingSettled) ProOnboardingStep.StartTrial else ProOnboardingStep.Idle
+    else -> ProOnboardingStep.MarkSeen
 }
 
 /**
@@ -71,7 +77,7 @@ fun proTrialEndShown(paywall: Boolean, trial: ProTrialState, endNoticeSeen: Bool
 
 /**
  * The page's [mark], kept in [FILE], which no backup rule includes (the Play build backs up
- * only ichor-legacy.xml): a new phone is a new install. Never created without the paywall.
+ * only ichor-legacy.xml and ichor-pro-trial.xml): a new phone is a new install. Never created without the paywall.
  */
 class ProOnboarding(private val prefs: SharedPreferences) {
     private val _mark = MutableStateFlow(read())

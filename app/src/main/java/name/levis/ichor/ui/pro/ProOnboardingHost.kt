@@ -3,11 +3,15 @@ package name.levis.ichor.ui.pro
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import name.levis.ichor.BuildConfig
 import name.levis.ichor.TalosApp
+import kotlinx.coroutines.flow.MutableStateFlow
+import name.levis.ichor.data.PlusState
 import name.levis.ichor.data.ProOnboardingStep
+import name.levis.ichor.data.StoreState
 import name.levis.ichor.data.ProOnboardingVariant
 import name.levis.ichor.data.proTrialEndShown
 import name.levis.ichor.data.proOnboardingStep
@@ -34,6 +38,9 @@ fun ProOnboardingHost(canShow: Boolean) {
     val trial by trialStore.state.collectAsStateWithLifecycle()
     val endNoticeSeen by trialStore.endNoticeSeen.collectAsStateWithLifecycle()
     val access = rememberAccess()
+    val previewing by (app.entitlements.freePreview?.on ?: remember { MutableStateFlow(false) }).collectAsStateWithLifecycle()
+    val accessState by app.accessStore.state.collectAsStateWithLifecycle()
+    val plusState by app.plusStore.state.collectAsStateWithLifecycle()
     val config by app.configRepository.config.collectAsStateWithLifecycle()
     val locked by app.appLock.locked.collectAsStateWithLifecycle()
     val hasRealCluster = config?.summary?.contexts.orEmpty().any { !it.isDemo }
@@ -44,6 +51,8 @@ fun ProOnboardingHost(canShow: Boolean) {
         paid = access.paid,
         earlyBuyer = rememberEarlyBuyerShown(),
         trial = trial,
+        previewing = previewing,
+        billingSettled = accessState !is StoreState.Loading && plusState !is PlusState.Loading,
     )
     LaunchedEffect(step) { if (step == ProOnboardingStep.StartTrial) trialStore.start() else store.record(step) }
     if (!canShow || locked) return

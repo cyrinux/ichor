@@ -15,8 +15,10 @@ class ProOnboardingTest {
         pro: Boolean = false,
         earlyBuyer: Boolean = false,
         paywall: Boolean = true,
-        trial: ProTrialState = ProTrialState.Ended,
-    ) = proOnboardingStep(paywall, mark, hasRealCluster, pro, earlyBuyer, trial)
+        trial: ProTrialState = ProTrialState.None,
+        previewing: Boolean = false,
+        billingSettled: Boolean = true,
+    ) = proOnboardingStep(paywall, mark, hasRealCluster, pro, earlyBuyer, trial, previewing, billingSettled)
 
     @Test
     fun withoutThePaywallNeverAnything() {
@@ -54,8 +56,24 @@ class ProOnboardingTest {
     }
 
     @Test
-    fun aTrialThatRanAlreadyShowsTheFreeTier() {
-        assertEquals(ProOnboardingStep.Show(ProOnboardingVariant.FREE), step(ARMED, hasRealCluster = true))
+    fun aTrialThatRanAlreadyShowsNothingHere() {
+        // A phone restored from a backup: the trial's end page covers it, not a second page.
+        assertEquals(ProOnboardingStep.MarkSeen, step(ARMED, hasRealCluster = true, trial = ProTrialState.Ended))
+    }
+
+    @Test
+    fun theTrialWaitsForBilling() {
+        assertEquals(ProOnboardingStep.Idle, step(ARMED, hasRealCluster = true, billingSettled = false))
+    }
+
+    @Test
+    fun anEarlyBuyerIsThankedNotGivenATrial() {
+        assertEquals(ProOnboardingStep.Show(ProOnboardingVariant.THANKS), step(ARMED, hasRealCluster = true, earlyBuyer = true))
+    }
+
+    @Test
+    fun previewingShowsTheFreeTierWithoutStartingTheTrial() {
+        assertEquals(ProOnboardingStep.Show(ProOnboardingVariant.FREE), step(ARMED, hasRealCluster = true, previewing = true))
     }
 
     @Test
@@ -94,7 +112,7 @@ class ProOnboardingTest {
         val store = ProOnboarding(MemoryPrefs())
         store.record(step(store.mark.value, hasRealCluster = false))
         assertEquals(ARMED, store.mark.value)
-        assertEquals(ProOnboardingStep.Show(ProOnboardingVariant.FREE), step(store.mark.value, hasRealCluster = true))
+        assertEquals(ProOnboardingStep.StartTrial, step(store.mark.value, hasRealCluster = true))
         store.seen()
         assertEquals(ProOnboardingStep.Idle, step(store.mark.value, hasRealCluster = true))
     }
@@ -113,7 +131,10 @@ class ProOnboardingTest {
         store.seen()
         store.arm()
         // While previewing, the early-buyer source is ignored: the free page shows again.
-        assertEquals(ProOnboardingStep.Show(ProOnboardingVariant.FREE), step(store.mark.value, hasRealCluster = true, earlyBuyer = false))
+        assertEquals(
+            ProOnboardingStep.Show(ProOnboardingVariant.FREE),
+            step(store.mark.value, hasRealCluster = true, earlyBuyer = false, previewing = true),
+        )
         assertEquals(ProOnboardingStep.Show(ProOnboardingVariant.THANKS), step(store.mark.value, hasRealCluster = true, pro = true, earlyBuyer = true))
     }
 
