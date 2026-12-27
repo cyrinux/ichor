@@ -21,16 +21,17 @@ enum class ProAnchor(val key: String) {
 
 /**
  * Whether the app offers Pro now (the "Go Pro" entries, the allowance hint): only behind the
- * [paywall] (the Play build), and only until the user has Pro. Never in the open-source builds,
+ * [paywall] (the Play build), and only until the user has bought Pro (the trial still offers it). Never in the open-source builds,
  * whose access is [Access.UNLIMITED].
  */
-fun offersPro(paywall: Boolean, access: Access): Boolean = paywall && !access.pro
+fun offersPro(paywall: Boolean, access: Access): Boolean = paywall && !access.paid
 
-/** What the Settings entry says about the user: free, Pro, or Pro as an early buyer. */
-enum class ProStanding { FREE, PRO, EARLY_BUYER }
+/** What the Settings entry says about the user: free, the week of Pro, Pro, or Pro as an early buyer. */
+enum class ProStanding { FREE, TRIAL, PRO, EARLY_BUYER }
 
 fun proStanding(access: Access, earlyBuyer: Boolean): ProStanding = when {
     !access.pro -> ProStanding.FREE
+    access.trial -> ProStanding.TRIAL
     earlyBuyer -> ProStanding.EARLY_BUYER
     else -> ProStanding.PRO
 }

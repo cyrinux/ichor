@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -93,6 +94,7 @@ fun ProSettingsRows(onPro: () -> Unit, onFunding: () -> Unit) {
     val status = when (proStanding(access, rememberEarlyBuyerShown())) {
         ProStanding.EARLY_BUYER -> stringResource(R.string.pro_settings_early_buyer)
         ProStanding.PRO -> stringResource(R.string.pro_status_on)
+        ProStanding.TRIAL -> trialDaysLeft(access).let { pluralStringResource(R.plurals.pro_trial_days_left, it, it) }
         ProStanding.FREE -> allowanceSlots(config?.summary?.contexts.orEmpty(), access).let {
             stringResource(R.string.pro_settings_free, it.used.toString(), it.allowed.toString())
         }

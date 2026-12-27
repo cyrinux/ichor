@@ -2,10 +2,13 @@
   "_comment": [
     "Google Play products, applied by `fastlane android products` (fastlane/PLAY_CONSOLE.md).",
     "Checked offline by `just play-products-check`. Every id docs/roadmap.json offers must be in one_time.",
-    "A one-time price, like a subscription base plan's, is the tax-exclusive price for other",
-    "regions (EUR or USD); Play converts it for every region.",
+    "A price (one-time or base plan) is the consumer price, VAT included: every region priced in",
+    "its currency (the eurozone for EUR) pays exactly that amount. prices_include_tax is the",
+    "reference VAT rate it includes: other regions get Play's conversion of price / (1 + rate),",
+    "with Play's local pricing patterns. The developer absorbs the VAT differences between countries.",
     "\"placeholder\": true marks a price the owner has not set yet: the lane will not apply the file then."
   ],
+  "prices_include_tax": 0.20,
   "one_time": [
     {
       "id": "tip_2",

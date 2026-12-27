@@ -40,13 +40,13 @@ class LegacyAccessTest {
     }
 
     @Test
-    fun theSwitchIsTheThirdOfJanuary2027Utc() {
-        assertEquals(java.time.Instant.parse("2027-01-03T00:00:00Z").toEpochMilli(), FREE_SWITCH_AT)
+    fun theSwitchIsTheTwentyEighthOfDecember2026Utc() {
+        assertEquals(java.time.Instant.parse("2026-12-28T00:00:00Z").toEpochMilli(), FREE_SWITCH_AT)
     }
 
     @Test
     fun withTheRealSwitchAPaidInstallIsAnEarlyBuyerAndAFreshOneIsNot() {
-        val paid = java.time.Instant.parse("2026-12-20T10:00:00Z").toEpochMilli()
+        val paid = java.time.Instant.parse("2026-12-27T10:00:00Z").toEpochMilli()
         val fresh = java.time.Instant.parse("2027-01-10T10:00:00Z").toEpochMilli()
         val early = Entitlements(true, { LegacyAccess(MemoryPrefs(), paywall = true) { paid }.isLegacy() }, { MutableStateFlow(false) }, { MutableStateFlow(emptySet()) }, TestScope())
         val free = Entitlements(true, { LegacyAccess(MemoryPrefs(), paywall = true) { fresh }.isLegacy() }, { MutableStateFlow(false) }, { MutableStateFlow(emptySet()) }, TestScope())

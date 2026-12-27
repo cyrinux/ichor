@@ -54,8 +54,9 @@ import name.levis.ichor.ui.design.IchorTextButton
 
 /**
  * The "Free vs Pro" page, full screen: what stays free, what Pro adds and Play's prices, with
- * "Continue free" first; for an early buyer, the thanks and the same list as unlocked. Back,
- * like either button, dismisses it for good.
+ * "Continue free" first; for an early buyer, the thanks and the same list as unlocked; at the
+ * start of the week of Pro, what it unlocks and what stays free after; at its end, the prices
+ * first and "Continue free" below. Back, like either button, dismisses it for good.
  */
 @Composable
 internal fun ProOnboardingPage(variant: ProOnboardingVariant, onContinue: () -> Unit, onSeePro: () -> Unit) {
@@ -72,6 +73,8 @@ internal fun ProOnboardingPage(variant: ProOnboardingVariant, onContinue: () -> 
                     when (variant) {
                         ProOnboardingVariant.FREE -> FreeContent(onContinue, onSeePro)
                         ProOnboardingVariant.THANKS -> ThanksContent(onContinue)
+                        ProOnboardingVariant.TRIAL -> TrialContent(onContinue, onSeePro)
+                        ProOnboardingVariant.TRIAL_ENDED -> TrialEndedContent(onContinue, onSeePro)
                     }
                 }
             }
@@ -82,19 +85,7 @@ internal fun ProOnboardingPage(variant: ProOnboardingVariant, onContinue: () -> 
 @Composable
 private fun FreeContent(onContinue: () -> Unit, onSeePro: () -> Unit) {
     Header(Icons.Outlined.WorkspacePremium, stringResource(R.string.pro_onboarding_title), stringResource(R.string.pro_onboarding_intro))
-    IchorOutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text(
-                    stringResource(R.string.pro_onboarding_free_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 12.dp).semantics { heading() },
-                )
-            }
-            Text(stringResource(R.string.pro_onboarding_free_body), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
+    FreeTierCard(stringResource(R.string.pro_onboarding_free_title))
     FeatureList(stringResource(R.string.pro_onboarding_pro_title))
     ProOnboardingOffers()
     Spacer(Modifier.height(4.dp))
@@ -108,6 +99,47 @@ private fun ThanksContent(onContinue: () -> Unit) {
     FeatureList(stringResource(R.string.pro_onboarding_unlocked_title))
     Spacer(Modifier.height(4.dp))
     IchorButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_onboarding_continue)) }
+}
+
+/** The week of Pro has just started: everything it unlocks, then what stays free after it. */
+@Composable
+private fun TrialContent(onContinue: () -> Unit, onSeePro: () -> Unit) {
+    Header(Icons.Outlined.AutoAwesome, stringResource(R.string.pro_trial_title), stringResource(R.string.pro_trial_intro))
+    FeatureList(stringResource(R.string.pro_trial_unlocked_title), perks = false)
+    FreeTierCard(stringResource(R.string.pro_trial_after_title))
+    Spacer(Modifier.height(4.dp))
+    IchorButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_trial_start)) }
+    IchorTextButton(onClick = onSeePro, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_offer_see)) }
+}
+
+/** The week of Pro is over: keeping it (the prices) first, then what stays free. */
+@Composable
+private fun TrialEndedContent(onContinue: () -> Unit, onSeePro: () -> Unit) {
+    Header(Icons.Outlined.WorkspacePremium, stringResource(R.string.pro_trial_ended_title), stringResource(R.string.pro_trial_ended_intro))
+    FeatureList(stringResource(R.string.pro_trial_keep_title))
+    ProOnboardingOffers()
+    FreeTierCard(stringResource(R.string.pro_onboarding_free_title))
+    Spacer(Modifier.height(4.dp))
+    IchorButton(onClick = onSeePro, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_trial_keep)) }
+    IchorTextButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_onboarding_continue_free)) }
+}
+
+/** What stays free, under [title]. */
+@Composable
+private fun FreeTierCard(title: String) {
+    IchorOutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = 12.dp).semantics { heading() },
+                )
+            }
+            Text(stringResource(R.string.pro_onboarding_free_body), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
 }
 
 /** A calm round icon, the headline and one line under it. */
@@ -137,13 +169,16 @@ private fun Header(icon: ImageVector, title: String, intro: String) {
     }
 }
 
-/** Every cluster, then what Pro unlocks ([listedFeatures]), the Plus perks last; each with its icon. */
+/**
+ * Every cluster, then what Pro unlocks ([listedFeatures]), the Plus perks last unless not
+ * [perks] (the trial does not give them); each with its icon.
+ */
 @Composable
-private fun FeatureList(title: String) {
+private fun FeatureList(title: String, perks: Boolean = true) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionTitle(title)
         FeatureRow(Icons.Outlined.AllInclusive, stringResource(R.string.pro_onboarding_clusters))
-        listedFeatures(paywall = true).sortedBy { it.perk }.forEach { FeatureRow(it.icon(), stringResource(it.title)) }
+        listedFeatures(paywall = true).filter { perks || !it.perk }.sortedBy { it.perk }.forEach { FeatureRow(it.icon(), stringResource(it.title)) }
     }
 }
 

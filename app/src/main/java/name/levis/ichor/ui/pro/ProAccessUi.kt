@@ -21,6 +21,7 @@ import name.levis.ichor.TalosApp
 import name.levis.ichor.data.Access
 import name.levis.ichor.data.ProFeature
 import name.levis.ichor.data.perksAvailable
+import name.levis.ichor.data.proTrialDaysLeft
 import name.levis.ichor.model.lockedContexts
 
 /** Opens the Pro screen, from wherever a locked feature or cluster is offered. Provided by the navigation. */
@@ -60,6 +61,13 @@ fun rememberLockedContexts(): Set<String> {
 /** Whether [feature] is locked now. */
 @Composable
 fun rememberLocked(feature: ProFeature): Boolean = isLocked(feature, rememberAccess())
+
+/**
+ * Whole days left of the week of Pro ([Access.trialEndsAt]), at least 1; 0 when not in it. The
+ * trial's own state flips the access when the week ends.
+ */
+fun trialDaysLeft(access: Access): Int =
+    access.trialEndsAt?.let { proTrialDaysLeft(it, System.currentTimeMillis()) } ?: 0
 
 /** Whether the app offers Pro now ([offersPro]): the Play build, until the user has Pro. */
 @Composable

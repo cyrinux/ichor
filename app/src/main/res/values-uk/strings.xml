@@ -3235,7 +3235,7 @@
     <string name="pod_action_open_node">Відкрити вузол</string>
     <string name="pod_action_copy_name">Копіювати назву</string>
     <string name="pod_action_terminating">Под уже завершується</string>
-    <string name="argo_net_pod_delete_text">Його буде видалено з %1$s після пільгового періоду; його контролер, якщо він є, запустить новий.</string>
+    <string name="pods_delete_text_unknown">Його буде видалено з %1$s після пільгового періоду; його контролер, якщо він є, запустить новий.</string>
     <string name="argo_net_runs_on">Працює на %1$s</string>
     <string name="argo_net_managed">Керується цим застосунком</string>
     <string name="argo_net_shared">Спільний: не керується цим застосунком</string>
@@ -7310,4 +7310,20 @@
     <string name="pro_onboarding_unlocked_title">Усе розблоковано</string>
     <string name="pro_onboarding_continue">Продовжити</string>
     <string name="pro_onboarding_show_again">Знову показати сторінку «Безкоштовно чи Pro»</string>
+    <string name="pro_trial_title">Тиждень Pro у подарунок</string>
+    <string name="pro_trial_intro">Необмежені кластери та інструменти Pro зі списку нижче відкрито на 7 днів. Без оплати й без скасування підписки.</string>
+    <string name="pro_trial_unlocked_title">Відкрито на 7 днів</string>
+    <string name="pro_trial_after_title">Після тижня — безкоштовно назавжди</string>
+    <string name="pro_trial_start">Почати</string>
+    <string name="pro_trial_ended_title">Ваш тиждень Pro закінчився</string>
+    <string name="pro_trial_ended_intro">Збережіть усі кластери й усі функції Pro — разовою покупкою назавжди або за підпискою. Кластери в будь-якому разі залишаються збереженими.</string>
+    <string name="pro_trial_keep_title">Збережіть із Pro</string>
+    <string name="pro_trial_keep">Зберегти Pro</string>
+    <string name="pro_trial_status">Після пробного періоду: один кластер Talos і один кластер Kubernetes безкоштовно. Купіть зараз, щоб зберегти все.</string>
+    <plurals name="pro_trial_days_left">
+        <item quantity="one">Пробний Pro · залишився %1$d день</item>
+        <item quantity="few">Пробний Pro · залишилося %1$d дні</item>
+        <item quantity="many">Пробний Pro · залишилося %1$d днів</item>
+        <item quantity="other">Пробний Pro · залишилося %1$d дня</item>
+    </plurals>
 </resources>
