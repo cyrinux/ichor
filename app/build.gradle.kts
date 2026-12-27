@@ -15,7 +15,10 @@ val localModel = (findProperty("ichor.localModel") as String?)?.toBoolean() ?: t
 
 android {
     namespace = "name.levis.ichor"
-    compileSdk = 37
+    compileSdk {
+        // 37.2: Compose 1.13 and termlib 0.4 need the 37.1 minor SDK or later (AAR metadata check).
+        version = release(37) { minorApiLevel = 2 }
+    }
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
@@ -40,6 +43,9 @@ android {
         buildConfigField("boolean", "FEATURE_FUNDING", "false")
         // On in the Play build: the Ichor Plus subscription (Settings → About → Ichor Plus).
         buildConfigField("boolean", "PLUS", "false")
+        // The Play build's free tier and Pro (Entitlements): off everywhere, so every build is
+        // unlimited. On in the play build type only; never in the FOSS builds.
+        buildConfigField("boolean", "PAYWALL", "false")
         // The on-device model engine (libichorllm.so, built by build.sh): off with
         // -Pichor.localModel=false, and the app then hides the "This phone" provider.
         buildConfigField("boolean", "LOCAL_MODEL", localModel.toString())
@@ -86,6 +92,9 @@ android {
             buildConfigField("boolean", "DONATIONS", "false")
             buildConfigField("boolean", "FEATURE_FUNDING", "true")
             buildConfigField("boolean", "PLUS", "true")
+            // Free download with Ichor Pro: the free tier, the Pro gates and the Pro screen
+            // (Entitlements). Installs from before FREE_SWITCH_AT (LegacyAccess.kt) keep Pro.
+            buildConfigField("boolean", "PAYWALL", "true")
             // :core-widget has no play build type.
             matchingFallbacks += listOf("release")
         }

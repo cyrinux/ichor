@@ -25,6 +25,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import name.levis.ichor.model.KIND_KUBE
+import name.levis.ichor.model.hasRoomFor
+import name.levis.ichor.ui.pro.AllowanceNotice
+import name.levis.ichor.ui.pro.rememberAccess
 import kotlinx.coroutines.launch
 import name.levis.ichor.R
 import name.levis.ichor.TalosApp
@@ -62,7 +67,12 @@ internal fun TeleportClusters(context: String, onOpen: (String) -> Unit, onAdded
     Column(Modifier.selectableGroup()) {
         clusters.forEach { cluster -> TeleportClusterRow(cluster, shown = cluster.context == context) { onOpen(cluster.context) } }
     }
-    AddTeleportCluster(onAdd = { name -> app.kubeAuthRepository.teleportAddCluster(context, name) }, onAdded = onAdded)
+    val config by app.configRepository.config.collectAsStateWithLifecycle()
+    if (hasRoomFor(config?.summary?.contexts.orEmpty(), KIND_KUBE, rememberAccess())) {
+        AddTeleportCluster(onAdd = { name -> app.kubeAuthRepository.teleportAddCluster(context, name) }, onAdded = onAdded)
+    } else {
+        AllowanceNotice(R.string.pro_add_cluster_locked)
+    }
 
     if (clusters.any { it.signedIn } || list?.user.orEmpty().isNotEmpty()) {
         IchorTextButton(onClick = { confirm = true }) {

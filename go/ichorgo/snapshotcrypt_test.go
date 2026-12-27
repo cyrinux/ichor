@@ -74,6 +74,7 @@ func decryptSnapshot(t *testing.T, file []byte, id age.Identity) string {
 }
 
 func TestSnapshotEncryptedForAgeAndSSHKeys(t *testing.T) {
+	//lint:ignore SA1019 classic recipients stay supported: tests cover existing keys and snapshots
 	ageID, err := age.GenerateX25519Identity()
 	if err != nil {
 		t.Fatal(err)
@@ -122,7 +123,7 @@ func TestSnapshotEncryptedForAgeAndSSHKeys(t *testing.T) {
 }
 
 // A hardware key (YubiKey through age-plugin-yubikey) is given as its age1tag1 recipient;
-// decrypting needs the device, so this checks the file is encrypted to it (p256tag stanza).
+// decrypting needs the device, so this checks the file is encrypted to it (p256tagv2 stanza since age 1.4.0).
 func TestSnapshotEncryptedForHardwareKey(t *testing.T) {
 	priv, err := ecdh.P256().GenerateKey(rand.Reader)
 	if err != nil {
@@ -131,6 +132,7 @@ func TestSnapshotEncryptedForHardwareKey(t *testing.T) {
 
 	//lint:ignore SA1019 only to build a test key
 	x, y := elliptic.Unmarshal(elliptic.P256(), priv.PublicKey().Bytes())
+	//lint:ignore SA1019 classic recipients stay supported: tests cover existing keys and snapshots
 	hw, err := tag.NewClassicRecipient(elliptic.MarshalCompressed(elliptic.P256(), x, y))
 	if err != nil {
 		t.Fatal(err)
@@ -151,8 +153,8 @@ func TestSnapshotEncryptedForHardwareKey(t *testing.T) {
 	}
 
 	file, _, _ := encryptedSnapshot(t, wrap)
-	if !bytes.Contains(file, []byte("\n-> p256tag ")) {
-		t.Error("no p256tag stanza for the hardware key")
+	if !bytes.Contains(file, []byte("\n-> p256tagv2 ")) {
+		t.Error("no p256tagv2 stanza for the hardware key")
 	}
 
 	_, err = snapshotEncryptor("age1yubikey1qwt50d05nh5vutpdzmlg5wn80xq5negm4uj9ghv0snvdd3yysf5yw3rhl3t", "")
@@ -191,6 +193,7 @@ func TestSnapshotEncryptedWithPassphrase(t *testing.T) {
 }
 
 func TestSnapshotEncryptorRefusals(t *testing.T) {
+	//lint:ignore SA1019 classic recipients stay supported: tests cover existing keys and snapshots
 	ageID, _ := age.GenerateX25519Identity()
 
 	cases := map[string]struct{ keys, pass, want string }{
@@ -225,6 +228,7 @@ func TestSnapshotEncryptorRefusals(t *testing.T) {
 }
 
 func TestSnapshotRecipientsRefuseMixingPostQuantumAndClassic(t *testing.T) {
+	//lint:ignore SA1019 classic recipients stay supported: tests cover existing keys and snapshots
 	classic, _ := age.GenerateX25519Identity()
 
 	pq, err := age.GenerateHybridIdentity()
@@ -255,6 +259,7 @@ func TestSnapshotRecipientsRefuseMixingPostQuantumAndClassic(t *testing.T) {
 }
 
 func TestEncryptedSnapshotFailureLeavesNoFile(t *testing.T) {
+	//lint:ignore SA1019 classic recipients stay supported: tests cover existing keys and snapshots
 	ageID, _ := age.GenerateX25519Identity()
 
 	wrap, err := snapshotEncryptor(ageID.Recipient().String(), "")

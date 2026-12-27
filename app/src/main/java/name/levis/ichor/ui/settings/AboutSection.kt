@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,8 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import name.levis.ichor.TalosApp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Code
@@ -31,6 +30,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import name.levis.ichor.ui.userMessage
 import name.levis.ichor.ui.design.IchorCard
+import name.levis.ichor.ui.pro.rememberPerksOn
+import name.levis.ichor.ui.pro.rememberVersionTap
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,7 +69,10 @@ fun AboutSection(
     SectionTitle(stringResource(R.string.about_section))
     IchorCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Play build behind the paywall: 7 taps reveal the Pro screen's "Preview as free user".
+            val versionTap = rememberVersionTap()
+            val tappable = versionTap?.let { Modifier.fillMaxWidth().clickable(onClick = it) } ?: Modifier
+            Row(tappable.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                     style = MaterialTheme.typography.bodyMedium,
@@ -92,7 +96,7 @@ fun AboutSection(
                 }
             }
             Link(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.about_website)) { openUrl(context, ICHOR_WEBSITE_URL) }
-            if (BuildConfig.PLUS) Link(Icons.Outlined.WorkspacePremium, stringResource(R.string.plus_title), onPlus)
+            if (BuildConfig.PLUS) Link(Icons.Outlined.WorkspacePremium, stringResource(if (BuildConfig.PAYWALL) R.string.pro_title else R.string.plus_title), onPlus)
             if (BuildConfig.FEATURE_FUNDING) Link(Icons.Outlined.FavoriteBorder, stringResource(R.string.funding_title), onFunding)
             if (BuildConfig.DONATIONS) {
                 Link(Icons.Outlined.FavoriteBorder, stringResource(R.string.about_sponsor)) { openUrl(context, SPONSOR_URL) }
@@ -114,8 +118,7 @@ fun AboutSection(
 /** The backer badge (Ichor Plus perk): a small "Plus" chip while the user is subscribed. */
 @Composable
 private fun PlusBadge() {
-    val app = LocalContext.current.applicationContext as TalosApp
-    val entitled by app.plusStore.entitled.collectAsStateWithLifecycle()
+    val entitled = rememberPerksOn()
     if (!entitled) return
     Text(
         stringResource(R.string.plus_badge),

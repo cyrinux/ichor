@@ -47,6 +47,7 @@ import name.levis.ichor.monitor.AlertAction
 import name.levis.ichor.monitor.AlertActionRequest
 import name.levis.ichor.ui.backup.IncomingBackup
 import name.levis.ichor.ui.changelog.WhatsNewHost
+import name.levis.ichor.ui.changelog.rememberWhatsNew
 import name.levis.ichor.ui.debug.LiveShell
 import name.levis.ichor.ui.importconfig.ImportScreen
 import name.levis.ichor.ui.newcluster.NewClusterScreen
@@ -60,6 +61,10 @@ import name.levis.ichor.ui.overview.OverviewScreenNavigation
 import name.levis.ichor.ui.share.OpenLink
 import name.levis.ichor.ui.share.parseShareLink
 import name.levis.ichor.ui.nav.LocalOpenDiagnosis
+import name.levis.ichor.ui.pro.LocalOpenPro
+import name.levis.ichor.ui.pro.LocalOpenProAt
+import name.levis.ichor.ui.pro.ProOnboardingHost
+import name.levis.ichor.ui.pro.LockedClusterGate
 import name.levis.ichor.ui.nav.Routes
 import name.levis.ichor.ui.nav.WithClusterRail
 import name.levis.ichor.ui.nav.appGraph
@@ -320,7 +325,11 @@ fun Navigation(
     WithClusterRail(nav, app) { Box(Modifier.fillMaxSize()) {
         // "Continue in Diagnosis" from an Explain with AI card, on whichever screen it is; every
         // pod's sheet, actions menu and delete confirmation, above whichever screen shows the pod.
-        PodActionsHost(podNavigation) { CompositionLocalProvider(LocalOpenDiagnosis provides { note -> nav.navigate(Routes.diagnosis(note)) }) {
+        PodActionsHost(podNavigation) { CompositionLocalProvider(
+            LocalOpenDiagnosis provides { note -> nav.navigate(Routes.diagnosis(note)) },
+            LocalOpenPro provides { nav.navigate(Routes.pro()) { launchSingleTop = true } },
+            LocalOpenProAt provides { anchor -> nav.navigate(Routes.pro(anchor)) { launchSingleTop = true } },
+        ) {
             NavHost(navController = nav, startDestination = if (startWithImport) Routes.IMPORT else Routes.OVERVIEW, modifier = Modifier.fillMaxSize()) {
                 talosGraph(nav, app)
                 kubeGraph(nav, app, kubeLinks)
@@ -370,7 +379,7 @@ fun Navigation(
                     )
                 }
                 composable(Routes.OVERVIEW) {
-                    OverviewScreen(
+                    LockedClusterGate(onManage = { nav.navigate(Routes.settingsPage(SettingsPage.CLUSTERS)) }) { OverviewScreen(
                         OverviewScreenNavigation(
                             onNode = { nav.navigate(Routes.node(it.node, it.hostname, it.role)) },
                             onNodeAction = nav::openNodeAction,
@@ -433,14 +442,19 @@ fun Navigation(
                             onFleet = { nav.navigate(Routes.FLEET) { launchSingleTop = true } },
                             onOpenTarget = openTarget,
                         ),
-                    )
+                    ) }
                     // After an update: what changed since the build that ran before.
-                    WhatsNewHost(onFullChangelog = { nav.navigate(Routes.CHANGELOG) })
+                    val whatsNew = rememberWhatsNew()
+                    WhatsNewHost(onFullChangelog = { nav.navigate(Routes.CHANGELOG) }, vm = whatsNew)
+                    // Then, once, the Play build's "Free vs Pro" page after the first real cluster.
+                    ProOnboardingHost(canShow = whatsNew.settled.collectAsStateWithLifecycle().value)
                 }
             }
         } }
         if (maskSwitching) MaskSwitchingPlaceholder()
     } }
+    // The "Free vs Pro" page's first look, from whichever screen starts (shown on the overview).
+    ProOnboardingHost(canShow = false)
 
     // Its dialogs are windows over the lock screen: kept for after the unlock.
     val locked by app.appLock.locked.collectAsStateWithLifecycle()

@@ -40,6 +40,8 @@ struct LogSearchView: View {
         }
         .navigationTitle("Log search")
         .navigationBarTitleDisplayMode(.inline)
+        // A hit's pod opens its sheet over the results.
+        .podActionsHost()
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 if case .loaded(let logs, _, _)? = result, !logs.lines.isEmpty {
@@ -338,6 +340,8 @@ private struct LogSearchLines: View {
     }
 }
 
+/// A hit: its time and pod (on the pod component when its namespace is known, else plain text),
+/// then the line.
 private struct LogSearchLine: View {
     let line: LogsLine
 
@@ -349,7 +353,13 @@ private struct LogSearchLine: View {
                     format: .dateTime.day().month().hour().minute().second()
                 )
                 .monospacedDigit()
-                if let pod = line.pod { Text(verbatim: pod).lineLimit(1) }
+                if let ref = PodRef(logLabels: line.labels) {
+                    PodLink(namespace: ref.namespace, name: ref.name) {
+                        Text(verbatim: ref.name).lineLimit(1).foregroundStyle(.tint)
+                    }
+                } else if let pod = line.pod {
+                    Text(verbatim: pod).lineLimit(1)
+                }
             }
             .font(.caption)
             .foregroundStyle(.secondary)

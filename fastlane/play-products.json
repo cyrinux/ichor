@@ -2,10 +2,13 @@
   "_comment": [
     "Google Play products, applied by `fastlane android products` (fastlane/PLAY_CONSOLE.md).",
     "Checked offline by `just play-products-check`. Every id docs/roadmap.json offers must be in one_time.",
-    "One-time prices are the Console's default price. A subscription price is the base plan's",
-    "tax-exclusive price for other regions (EUR or USD); Play converts it for every region.",
+    "A price (one-time or base plan) is the consumer price, VAT included: every region priced in",
+    "its currency (the eurozone for EUR) pays exactly that amount. prices_include_tax is the",
+    "reference VAT rate it includes: other regions get Play's conversion of price / (1 + rate),",
+    "with Play's local pricing patterns. The developer absorbs the VAT differences between countries.",
     "\"placeholder\": true marks a price the owner has not set yet: the lane will not apply the file then."
   ],
+  "prices_include_tax": 0.20,
   "one_time": [
     {
       "id": "tip_2",
@@ -501,6 +504,138 @@
           "description": "Підтримка функції допомагає її розробці. Вона не купує саму функцію чи дату випуску."
         }
       }
+    },
+    {
+      "id": "pro_lifetime",
+      "price": {
+        "currency": "EUR",
+        "amount": "19.99"
+      },
+      "listings": {
+        "en-US": {
+          "name": "Ichor Pro (lifetime)",
+          "description": "Unlocks Ichor Pro for good: unlimited clusters, fleet, search, insights, AI diagnosis, runbooks, repo editing and network capture."
+        },
+        "fr-FR": {
+          "name": "Ichor Pro (à vie)",
+          "description": "Débloque Ichor Pro pour toujours : clusters illimités, flotte, recherche, analyses, diagnostic IA, runbooks, édition du dépôt et capture réseau."
+        },
+        "de-DE": {
+          "name": "Ichor Pro (dauerhaft)",
+          "description": "Schaltet Ichor Pro dauerhaft frei: unbegrenzte Cluster, Flotte, Suche, Einblicke, KI-Diagnose, Runbooks, Repo-Bearbeitung und Netzwerkmitschnitt."
+        },
+        "es-ES": {
+          "name": "Ichor Pro (de por vida)",
+          "description": "Desbloquea Ichor Pro para siempre: clústeres ilimitados, flota, búsqueda, análisis, diagnóstico con IA, runbooks, edición del repositorio y captura de red."
+        },
+        "it-IT": {
+          "name": "Ichor Pro (a vita)",
+          "description": "Sblocca Ichor Pro per sempre: cluster illimitati, flotta, ricerca, analisi, diagnosi IA, runbook, modifica del repository e cattura di rete."
+        },
+        "uk": {
+          "name": "Ichor Pro (назавжди)",
+          "description": "Відкриває Ichor Pro назавжди: необмежені кластери, флот, пошук, аналітика, AI-діагностика, ранбуки, редагування репозиторію та захоплення трафіку."
+        }
+      }
+    },
+    {
+      "id": "clusters_3_a",
+      "price": {
+        "currency": "EUR",
+        "amount": "4.99"
+      },
+      "listings": {
+        "en-US": {
+          "name": "+3 clusters",
+          "description": "Adds three clusters to the free tier, for good. Packs stack; Ichor Pro includes unlimited clusters."
+        },
+        "fr-FR": {
+          "name": "+3 clusters",
+          "description": "Ajoute trois clusters à l'offre gratuite, pour toujours. Les packs se cumulent ; Ichor Pro inclut des clusters illimités."
+        },
+        "de-DE": {
+          "name": "+3 Cluster",
+          "description": "Fügt der kostenlosen Stufe dauerhaft drei Cluster hinzu. Pakete lassen sich kombinieren; Ichor Pro enthält unbegrenzte Cluster."
+        },
+        "es-ES": {
+          "name": "+3 clústeres",
+          "description": "Añade tres clústeres al nivel gratuito, para siempre. Los packs se acumulan; Ichor Pro incluye clústeres ilimitados."
+        },
+        "it-IT": {
+          "name": "+3 cluster",
+          "description": "Aggiunge tre cluster al livello gratuito, per sempre. I pacchetti si sommano; Ichor Pro include cluster illimitati."
+        },
+        "uk": {
+          "name": "+3 кластери",
+          "description": "Назавжди додає три кластери до безкоштовного рівня. Пакети додаються; Ichor Pro містить необмежені кластери."
+        }
+      }
+    },
+    {
+      "id": "clusters_3_b",
+      "price": {
+        "currency": "EUR",
+        "amount": "4.99"
+      },
+      "listings": {
+        "en-US": {
+          "name": "+3 clusters",
+          "description": "Adds three clusters to the free tier, for good. Packs stack; Ichor Pro includes unlimited clusters."
+        },
+        "fr-FR": {
+          "name": "+3 clusters",
+          "description": "Ajoute trois clusters à l'offre gratuite, pour toujours. Les packs se cumulent ; Ichor Pro inclut des clusters illimités."
+        },
+        "de-DE": {
+          "name": "+3 Cluster",
+          "description": "Fügt der kostenlosen Stufe dauerhaft drei Cluster hinzu. Pakete lassen sich kombinieren; Ichor Pro enthält unbegrenzte Cluster."
+        },
+        "es-ES": {
+          "name": "+3 clústeres",
+          "description": "Añade tres clústeres al nivel gratuito, para siempre. Los packs se acumulan; Ichor Pro incluye clústeres ilimitados."
+        },
+        "it-IT": {
+          "name": "+3 cluster",
+          "description": "Aggiunge tre cluster al livello gratuito, per sempre. I pacchetti si sommano; Ichor Pro include cluster illimitati."
+        },
+        "uk": {
+          "name": "+3 кластери",
+          "description": "Назавжди додає три кластери до безкоштовного рівня. Пакети додаються; Ichor Pro містить необмежені кластери."
+        }
+      }
+    },
+    {
+      "id": "clusters_3_c",
+      "price": {
+        "currency": "EUR",
+        "amount": "4.99"
+      },
+      "listings": {
+        "en-US": {
+          "name": "+3 clusters",
+          "description": "Adds three clusters to the free tier, for good. Packs stack; Ichor Pro includes unlimited clusters."
+        },
+        "fr-FR": {
+          "name": "+3 clusters",
+          "description": "Ajoute trois clusters à l'offre gratuite, pour toujours. Les packs se cumulent ; Ichor Pro inclut des clusters illimités."
+        },
+        "de-DE": {
+          "name": "+3 Cluster",
+          "description": "Fügt der kostenlosen Stufe dauerhaft drei Cluster hinzu. Pakete lassen sich kombinieren; Ichor Pro enthält unbegrenzte Cluster."
+        },
+        "es-ES": {
+          "name": "+3 clústeres",
+          "description": "Añade tres clústeres al nivel gratuito, para siempre. Los packs se acumulan; Ichor Pro incluye clústeres ilimitados."
+        },
+        "it-IT": {
+          "name": "+3 cluster",
+          "description": "Aggiunge tre cluster al livello gratuito, per sempre. I pacchetti si sommano; Ichor Pro include cluster illimitati."
+        },
+        "uk": {
+          "name": "+3 кластери",
+          "description": "Назавжди додає три кластери до безкоштовного рівня. Пакети додаються; Ichor Pro містить необмежені кластери."
+        }
+      }
     }
   ],
   "subscriptions": [
@@ -510,56 +645,56 @@
         "en-US": {
           "title": "Ichor Plus",
           "benefits": [
+            "Everything in Ichor Pro",
             "Funds Ichor's development",
-            "Perks for subscribers",
-            "Everything else stays included"
+            "Cancel anytime"
           ],
-          "description": "Ichor Plus is a subscription of the Google Play version. It unlocks extra perks and pays for the project's development. Everything the app already does stays included."
+          "description": "Ichor Plus is the subscription of the Google Play version. It unlocks the same as Ichor Pro: unlimited clusters, fleet, AI diagnosis, runbooks and more."
         },
         "fr-FR": {
           "title": "Ichor Plus",
           "benefits": [
+            "Tout Ichor Pro",
             "Finance le développement d'Ichor",
-            "Des avantages pour les abonnés",
-            "Le reste de l'app reste inclus"
+            "Résiliable à tout moment"
           ],
-          "description": "Ichor Plus est un abonnement de la version Google Play. Il débloque des avantages en plus et finance le développement du projet. Tout ce que l'app fait déjà reste inclus."
+          "description": "Ichor Plus est l'abonnement de la version Google Play. Il débloque la même chose qu'Ichor Pro : clusters illimités, flotte, diagnostic IA, runbooks et plus."
         },
         "de-DE": {
           "title": "Ichor Plus",
           "benefits": [
+            "Alles aus Ichor Pro",
             "Finanziert die Entwicklung von Ichor",
-            "Extras für Abonnenten",
-            "Alles andere bleibt enthalten"
+            "Jederzeit kündbar"
           ],
-          "description": "Ichor Plus ist ein Abo der Google-Play-Version. Es schaltet zusätzliche Extras frei und finanziert die Entwicklung des Projekts. Alles, was die App schon kann, bleibt enthalten."
+          "description": "Ichor Plus ist das Abo der Google-Play-Version. Es schaltet dasselbe frei wie Ichor Pro: unbegrenzte Cluster, Flotte, KI-Diagnose, Runbooks und mehr."
         },
         "es-ES": {
           "title": "Ichor Plus",
           "benefits": [
+            "Todo Ichor Pro",
             "Financia el desarrollo de Ichor",
-            "Ventajas para suscriptores",
-            "Todo lo demás sigue incluido"
+            "Cancela cuando quieras"
           ],
-          "description": "Ichor Plus es una suscripción de la versión de Google Play. Desbloquea ventajas adicionales y financia el desarrollo del proyecto. Todo lo que la app ya hace sigue incluido."
+          "description": "Ichor Plus es la suscripción de la versión de Google Play. Desbloquea lo mismo que Ichor Pro: clústeres ilimitados, flota, diagnóstico con IA, runbooks y más."
         },
         "it-IT": {
           "title": "Ichor Plus",
           "benefits": [
+            "Tutto Ichor Pro",
             "Finanzia lo sviluppo di Ichor",
-            "Vantaggi per gli abbonati",
-            "Tutto il resto resta incluso"
+            "Disdici quando vuoi"
           ],
-          "description": "Ichor Plus è un abbonamento della versione Google Play. Sblocca vantaggi extra e finanzia lo sviluppo del progetto. Tutto ciò che l'app fa già resta incluso."
+          "description": "Ichor Plus è l'abbonamento della versione Google Play. Sblocca lo stesso di Ichor Pro: cluster illimitati, flotta, diagnosi IA, runbook e altro."
         },
         "uk": {
           "title": "Ichor Plus",
           "benefits": [
+            "Усе з Ichor Pro",
             "Оплачує розробку Ichor",
-            "Можливості для підписників",
-            "Усе інше лишається доступним"
+            "Скасування будь-коли"
           ],
-          "description": "Ichor Plus — підписка у версії з Google Play. Вона відкриває додаткові можливості й оплачує розробку проєкту. Усе, що застосунок уже вміє, лишається доступним."
+          "description": "Ichor Plus — підписка у версії з Google Play. Вона відкриває те саме, що Ichor Pro: необмежені кластери, флот, AI-діагностику, ранбуки тощо."
         }
       },
       "base_plans": [
@@ -568,8 +703,7 @@
           "period": "P1M",
           "price": {
             "currency": "EUR",
-            "amount": "2.99",
-            "placeholder": true
+            "amount": "1.49"
           }
         },
         {
@@ -577,8 +711,7 @@
           "period": "P1Y",
           "price": {
             "currency": "EUR",
-            "amount": "29.99",
-            "placeholder": true
+            "amount": "9.99"
           }
         }
       ]

@@ -1,5 +1,7 @@
 package name.levis.ichor.ui.settings
 
+import name.levis.ichor.ui.pro.ProLockBadge
+import name.levis.ichor.data.ProFeature
 import name.levis.ichor.setPrivacyMask
 import name.levis.ichor.setOfflineCache
 import androidx.compose.foundation.layout.Column
@@ -103,6 +105,7 @@ private fun SavedFilesRows(app: TalosApp, onCaptures: () -> Unit, onSupportBundl
     if (captures) {
         IchorOutlinedButton(onClick = onCaptures, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.captures_title))
+            ProLockBadge(ProFeature.CAPTURE)
         }
     }
     if (bundles) {

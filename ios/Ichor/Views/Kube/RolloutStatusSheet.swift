@@ -4,7 +4,8 @@ import IchorCore
 /// The live rollout of a workload just restarted, like `kubectl rollout status`: the Go core
 /// reads it again each time the workload or one of its pods changes, until every pod runs the
 /// new template and is ready. Closing it only stops following; the rollout goes on in the
-/// cluster. `ended` runs once it is done, to refresh the list behind.
+/// cluster. `ended` runs once it is done, to refresh the list behind. Each pod is on the pod
+/// component: tap for its sheet, long press for its actions.
 struct RolloutStatusSheet: View {
     let workload: KubeWorkload
     let ended: () async -> Void
@@ -42,7 +43,10 @@ struct RolloutStatusSheet: View {
                         if pods.isEmpty {
                             Text("No pods yet.").foregroundStyle(.secondary)
                         }
-                        ForEach(pods) { RolloutPodRow(pod: $0) }
+                        ForEach(pods) { pod in
+                            RolloutPodRow(pod: pod)
+                                .podTarget(KubePod(namespace: workload.namespace, name: pod.name))
+                        }
                     }
                 }
             }
@@ -54,6 +58,7 @@ struct RolloutStatusSheet: View {
                 }
             }
         }
+        .podActionsHost()
         .presentationDetents([.medium, .large])
         .task(id: scenePhase == .active) { await follow() }
     }
@@ -134,6 +139,7 @@ private struct RolloutPodRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: pod.name)
                     .font(.callout.monospaced())
+                    .foregroundStyle(.tint)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 HStack(spacing: 6) {

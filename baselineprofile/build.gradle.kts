@@ -8,7 +8,10 @@ plugins {
 
 android {
     namespace = "name.levis.ichor.baselineprofile"
-    compileSdk = 37
+    compileSdk {
+        // The same SDK as :app (37.2): the Nix SDK ships only that platform.
+        version = release(37) { minorApiLevel = 2 }
+    }
     buildToolsVersion = "37.0.0"
 
     defaultConfig {

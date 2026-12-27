@@ -1,5 +1,7 @@
 package name.levis.ichor.ui.overview
 
+import name.levis.ichor.ui.pro.ProBadged
+import name.levis.ichor.data.ProFeature
 import name.levis.ichor.ui.components.SMOKE_KUBE_HOME
 import androidx.compose.ui.platform.testTag
 import name.levis.ichor.selectCluster
@@ -312,7 +314,7 @@ fun KubeHomeScreen(
         floatingActionButton = {
             if (ai.enabled && !customizing) {
                 SmallFloatingActionButton(onClick = nav.onDiagnose) {
-                    Icon(Icons.Outlined.AutoAwesome, stringResource(R.string.ai_title))
+                    ProBadged(ProFeature.AI) { Icon(Icons.Outlined.AutoAwesome, stringResource(R.string.ai_title)) }
                 }
             }
         },

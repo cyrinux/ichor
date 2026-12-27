@@ -1,5 +1,7 @@
 package name.levis.ichor.ui.overview
 
+import name.levis.ichor.ui.pro.ProBadged
+import name.levis.ichor.data.ProFeature
 import name.levis.ichor.ui.components.predictiveBackPreview
 import name.levis.ichor.ui.components.rememberClusterLabels
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -213,7 +215,7 @@ private fun TalosOverview(
             floatingActionButton = {
                 if (ai.enabled && !customizing) {
                     SmallFloatingActionButton(onClick = nav.onDiagnose) {
-                        Icon(Icons.Outlined.AutoAwesome, stringResource(R.string.ai_title))
+                        ProBadged(ProFeature.AI) { Icon(Icons.Outlined.AutoAwesome, stringResource(R.string.ai_title)) }
                     }
                 }
             },

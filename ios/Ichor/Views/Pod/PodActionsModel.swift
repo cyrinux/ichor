@@ -94,7 +94,12 @@ extension View {
             Button("Delete", role: .destructive) { onDelete(pod) }
             Button("Cancel", role: .cancel) {}
         } message: { pod in
-            if pod.owner.isEmpty {
+            if pod.owner.isEmpty, pod.isNameOnly {
+                // Known only by its name (a network map box): whether a controller owns it is not known here.
+                Text(
+                    "It is removed from \(pod.namespace) after its grace period; its controller, if any, starts a new one."
+                )
+            } else if pod.owner.isEmpty {
                 Text(
                     "It is removed from \(pod.namespace) after its grace period. No controller owns it: it will not come back."
                 )

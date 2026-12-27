@@ -13,6 +13,7 @@ import name.levis.ichor.model.sensitive
 import name.levis.ichor.ui.join.AddNodePath
 import name.levis.ichor.ui.node.KUBE_PODS_TAB
 import name.levis.ichor.ui.overview.NodeAction
+import name.levis.ichor.ui.pro.ProAnchor
 import name.levis.ichor.ui.resources.ResourceRef
 import name.levis.ichor.ui.settings.SettingsPage
 
@@ -36,7 +37,12 @@ internal object Routes {
     const val LICENSES = "licenses"
     const val SUPPORTED_INTEGRATIONS = "supported-integrations"
     const val FUNDING = "funding"
+    /** The Pro screen, scrolled to `section` ([ProAnchor.key]); [PLUS] (the Ichor Plus screen it grew from) opens it too. */
+    const val PRO = "pro?section={section}"
     const val PLUS = "plus"
+
+    /** The Pro screen at [anchor]; null: from the top. */
+    fun pro(anchor: ProAnchor? = null) = "pro?section=${anchor?.key.orEmpty()}"
     const val INSIGHTS = "insights"
     const val SEARCH = "search"
     const val FLEET = "fleet"

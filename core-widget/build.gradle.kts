@@ -8,7 +8,10 @@ plugins {
 
 android {
     namespace = "name.levis.ichor.widget.core"
-    compileSdk = 37
+    compileSdk {
+        // 37.2: Compose 1.13 and termlib 0.4 need the 37.1 minor SDK or later (AAR metadata check).
+        version = release(37) { minorApiLevel = 2 }
+    }
     buildToolsVersion = "37.0.0"
 
     defaultConfig {

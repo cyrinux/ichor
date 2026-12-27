@@ -1,0 +1,4 @@
+• One-time Free vs Pro page in the Play build
+• Hidden "Preview as free user" switch for early buyers
+• Easy access to Ichor Pro from settings, menus and every gated feature
+• The free preview switch uses the IchorSwitch wrapper

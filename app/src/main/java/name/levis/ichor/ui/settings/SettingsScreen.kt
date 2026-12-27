@@ -22,11 +22,15 @@ import name.levis.ichor.R
 import name.levis.ichor.ui.components.BackButton
 import name.levis.ichor.ui.components.SMOKE_SETTINGS_SCREEN
 import name.levis.ichor.ui.components.pageContent
+import name.levis.ichor.ui.pro.ProSettingsRows
 
-/** Settings: one row per group (see [SettingsPage]), each opening its own page. */
+/**
+ * Settings: one row per group (see [SettingsPage]), each opening its own page; in the Play build
+ * behind the paywall, Ichor Pro ([onPro]) and the tips ([onFunding]) first.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onOpen: (SettingsPage) -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onOpen: (SettingsPage) -> Unit, onPro: () -> Unit = {}, onFunding: () -> Unit = {}) {
     IchorScaffold(
         topBar = {
             IchorTopAppBar(
@@ -36,6 +40,8 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (SettingsPage) -> Unit) {
         },
     ) { padding ->
         Column(Modifier.pageContent(padding).fillMaxSize().verticalScroll(rememberScrollState()).testTag(SMOKE_SETTINGS_SCREEN)) {
+            // The Play build behind the paywall: Ichor Pro first, with what the user has.
+            ProSettingsRows(onPro, onFunding)
             SettingsPage.entries.forEach { page -> SettingsPageRow(page) { onOpen(page) } }
         }
     }

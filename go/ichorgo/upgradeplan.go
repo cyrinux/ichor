@@ -141,7 +141,7 @@ func gatherPlanFor(ctx context.Context, s *session, node string, kube kubeTarget
 		return computePlan(in)
 	}
 
-	in.defaultImage = defaultInstallerRepo + ":" + in.target.version
+	in.defaultImage = installerRepoFor(in.target.version) + ":" + in.target.version
 	in.image, in.cri, in.imageErr = planConfig(ctx, s.client, node)
 
 	if in.target.controlPlane {
@@ -337,7 +337,7 @@ func computePlan(in planInput) upgradePlan {
 		plan.CurrentImage = in.defaultImage
 
 		if in.imageErr != "" {
-			w := "could not read the installer image from the machine config (" + in.imageErr + "); assuming " + defaultInstallerRepo
+			w := "could not read the installer image from the machine config (" + in.imageErr + "); assuming " + installerRepoFor(t.version)
 			plan.Warnings = append(plan.Warnings, w)
 			plan.upgradeOnly = append(plan.upgradeOnly, w)
 		}

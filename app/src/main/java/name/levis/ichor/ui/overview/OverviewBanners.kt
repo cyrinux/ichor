@@ -24,6 +24,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import name.levis.ichor.BuildConfig
 import name.levis.ichor.R
 import name.levis.ichor.TalosApp
+import name.levis.ichor.data.SupportPolicy
+import name.levis.ichor.ui.pro.ProOfferCard
+import name.levis.ichor.ui.pro.rememberAccess
 import name.levis.ichor.data.SPONSOR_URL
 import name.levis.ichor.model.ContextSummary
 import name.levis.ichor.model.Feature
@@ -143,7 +146,8 @@ internal fun StoreUpdateBanner() {
 
 /**
  * Occasional, dismissable ask to support the project (see SupportPrompt for the timing): GitHub
- * Sponsors in the open-source builds, [onFunding] (Play in-app purchases) in the Play build.
+ * Sponsors in the open-source builds, [onFunding] (Play in-app purchases) in the Play build, the
+ * Pro offer in the Play build behind the paywall.
  */
 @Composable
 internal fun SupportCard(onFunding: () -> Unit) {
@@ -151,6 +155,11 @@ internal fun SupportCard(onFunding: () -> Unit) {
     val prompt = (context.applicationContext as TalosApp).supportPrompt
     val visible by prompt.visible.collectAsStateWithLifecycle()
     if (!visible) return
+    // Play behind the paywall: the Pro offer, gone once bought.
+    if (prompt.policy == SupportPolicy.PLAY) {
+        if (!rememberAccess().pro) ProOfferCard(prompt)
+        return
+    }
     IchorCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(stringResource(R.string.overview_support_title), style = MaterialTheme.typography.titleSmall)
