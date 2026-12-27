@@ -2,8 +2,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 import IchorCore
 
-/// The logs of a workload's pods merged by time, like `kubectl logs -l`, a chip per pod, with a
-/// filter, a time range, copy and share. Each change reads the logs again.
+/// The logs of a workload's pods merged by time, like `kubectl logs -l`, a chip per pod (on the pod
+/// component: tap for its sheet, long press for its actions), with a filter, a time range, copy
+/// and share. Each change reads the logs again.
 struct WorkloadLogsSheet: View {
     let workload: KubeWorkload
 
@@ -32,6 +33,9 @@ struct WorkloadLogsSheet: View {
             }
             .padding(.horizontal)
             .padding(.vertical, 8)
+            if case .loaded(let logs, _, _) = state, !logs.pods.isEmpty {
+                WorkloadPodChips(namespace: workload.namespace, logs: logs)
+            }
             LoadStateView(state: state, retry: { refreshes += 1 }) { logs in
                 MergedLog(logs: logs)
             }
@@ -87,6 +91,7 @@ struct WorkloadLogsSheet: View {
         .task(id: "\(filter)/\(tail)/\(refreshes)/\(model.dataGeneration)") { await load() }
         .onDisappear { removeShareFile() }
         .messageAlert($message)
+        .podActionsHost()
         // The merged lines grouped into their repeated messages, with the pods that wrote each.
         .sheet(isPresented: Binding(get: { topLines != nil }, set: { if !$0 { topLines = nil } })) {
             let lines = topLines ?? []
@@ -134,6 +139,39 @@ struct WorkloadLogsSheet: View {
     private func copy(_ text: String) {
         UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: text]], options: [.localOnly: true])
         message = String(localized: "Copied.")
+    }
+}
+
+/// A chip per pod in its colour, as the lines tag them: tap for the pod's sheet, long press for its
+/// actions.
+private struct WorkloadPodChips: View {
+    let namespace: String
+    let logs: WorkloadLogs
+
+    var body: some View {
+        let names = logs.pods.map(\.name).reduce(into: [String]()) { names, name in
+            if !names.contains(name) { names.append(name) }
+        }
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(names, id: \.self) { name in
+                    PodLink(namespace: namespace, name: name) {
+                        Text(verbatim: name.split(separator: "-").last.map(String.init) ?? name)
+                            .font(.caption.monospaced())
+                            .lineLimit(1)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(
+                                MergedLogRow.colors[logs.colorSlot(of: name)].opacity(0.35),
+                                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            )
+                            .accessibilityLabel(Text("Pod \(name)"))
+                    }
+                }
+            }
+            .padding(.horizontal)
+        }
+        .padding(.bottom, 6)
     }
 }
 
@@ -216,7 +254,7 @@ private struct MergedLogRow: View {
     }
 
     /// The pods' colours, tinting a chip under the theme's text: one per `WorkloadLogPod.color`.
-    private static let colors: [Color] = [
+    fileprivate static let colors: [Color] = [
         .blue, .orange, .green, .purple, .pink, .teal, .yellow, .gray,
     ]
 }
