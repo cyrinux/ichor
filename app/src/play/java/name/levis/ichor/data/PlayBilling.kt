@@ -17,10 +17,11 @@ import name.levis.ichor.ui.UiText
 import kotlin.coroutines.resume
 
 /**
- * The one Play Billing client of the app, shared by the funding store and the Plus store.
+ * The one Play Billing client of the app, shared by the funding, Plus and access stores.
  * Play delivers every purchase to a single listener: purchases of [PLUS_PRODUCT_ID] go to
- * [plus], the others to [funding], so the funding store never sees (and never consumes) a
- * subscription. A failed or cancelled flow goes to the store that launched it.
+ * [plus], the non-consumables ([NON_CONSUMABLE_IDS]) to [access], the others to [funding]
+ * (see [purchaseRoute]), so the funding store never sees (and never consumes) a subscription
+ * or a product kept for good. A failed or cancelled flow goes to the store that launched it.
  */
 internal class PlayBilling private constructor(context: Context) : PurchasesUpdatedListener {
     @Volatile
@@ -28,6 +29,9 @@ internal class PlayBilling private constructor(context: Context) : PurchasesUpda
 
     @Volatile
     var plus: PurchasesUpdatedListener? = null
+
+    @Volatile
+    var access: PurchasesUpdatedListener? = null
 
     /** The store whose purchase flow is open: it hears about a failure or a cancel. */
     @Volatile
@@ -56,9 +60,14 @@ internal class PlayBilling private constructor(context: Context) : PurchasesUpda
             launchedBy?.onPurchasesUpdated(result, purchases)
             return
         }
-        val (subscriptions, products) = purchases.partition { PLUS_PRODUCT_ID in it.products }
-        if (subscriptions.isNotEmpty()) plus?.onPurchasesUpdated(result, subscriptions.toMutableList())
-        if (products.isNotEmpty()) funding?.onPurchasesUpdated(result, products.toMutableList())
+        purchases.groupBy { purchaseRoute(it.products) }.forEach { (route, routed) ->
+            val listener = when (route) {
+                PurchaseRoute.PLUS -> plus
+                PurchaseRoute.ACCESS -> access
+                PurchaseRoute.FUNDING -> funding
+            }
+            listener?.onPurchasesUpdated(result, routed.toMutableList())
+        }
     }
 
     /** Connects once; later calls wait for that attempt, or retry it if it failed. */

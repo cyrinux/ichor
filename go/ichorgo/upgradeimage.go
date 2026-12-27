@@ -6,8 +6,9 @@ import (
 )
 
 const (
-	defaultInstallerRepo = "ghcr.io/siderolabs/installer"
-	factoryHost          = "factory.talos.dev"
+	defaultInstallerRepo  = "ghcr.io/siderolabs/installer"
+	heimdallInstallerRepo = "ghcr.io/heimdallos/installer"
+	factoryHost           = "factory.talos.dev"
 )
 
 var (
@@ -18,7 +19,8 @@ var (
 // UpgradeImage returns the installer image for version built like currentImage: same
 // registry, repository and Image Factory schematic, with the tag replaced (a digest is
 // dropped). "1.14.2" and "v1.14.2" both give ":v1.14.2". An empty currentImage means
-// ghcr.io/siderolabs/installer. Returns "" when version is not a Talos version (vX.Y.Z or
+// the release installer of the OS that publishes version, and so does the Talos one for a
+// HeimdallOS version (a node moved from Talos keeps it in its config). Returns "" when version is not a Talos version (vX.Y.Z or
 // vX.Y.Z-suffix).
 func UpgradeImage(currentImage, version string) (out string) {
 	defer maskResult(&out, new(error))
@@ -29,11 +31,26 @@ func UpgradeImage(currentImage, version string) (out string) {
 	}
 
 	repo, _ := splitImageRef(currentImage)
-	if repo == "" {
-		repo = defaultInstallerRepo
+	if repo == "" || repo == defaultInstallerRepo {
+		repo = installerRepoFor(v)
 	}
 
 	return repo + ":" + v
+}
+
+// isHeimdallVersion tells a HeimdallOS release (vX.Y.Z-heimdall.N) from a Talos one.
+// HeimdallOS is a Talos fork with the same API, but its own images and sources.
+func isHeimdallVersion(version string) bool {
+	return strings.HasPrefix(prereleaseOf(version), "heimdall.")
+}
+
+// installerRepoFor returns the release installer repository of the OS that publishes version.
+func installerRepoFor(version string) string {
+	if isHeimdallVersion(version) {
+		return heimdallInstallerRepo
+	}
+
+	return defaultInstallerRepo
 }
 
 // normalizeTalosVersion validates a Talos version and returns it with its leading "v".

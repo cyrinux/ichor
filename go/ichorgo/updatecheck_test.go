@@ -46,6 +46,11 @@ func TestCheckUpdate(t *testing.T) {
 		t.Fatalf("up-to-date nodes reported outdated: %+v", upToDate)
 	}
 
+	stable := append([]talosRelease{{Version: "v1.15.0"}}, releases...)
+	if fork := checkUpdate(stable, "v1.14.9,v1.15.0-heimdall.3"); fork != (talosUpdate{}) {
+		t.Fatalf("Talos release offered to a HeimdallOS node: %+v", fork)
+	}
+
 	if none := checkUpdate(nil, "v1.14.1"); none.Newer || none.Latest != "" {
 		t.Fatalf("no releases should report nothing: %+v", none)
 	}

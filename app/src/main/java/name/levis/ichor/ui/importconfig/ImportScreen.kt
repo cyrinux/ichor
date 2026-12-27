@@ -58,6 +58,8 @@ import name.levis.ichor.ui.backup.RestoreBackupButton
 import name.levis.ichor.ui.components.InfoRow
 import name.levis.ichor.ui.factory
 import name.levis.ichor.ui.theme.LocalStatusColors
+import name.levis.ichor.currentAccess
+import name.levis.ichor.ui.pro.AllowanceNotice
 import name.levis.ichor.util.daysUntil
 import name.levis.ichor.ui.components.TooltipIconButton
 import name.levis.ichor.ui.components.pageContent
@@ -83,6 +85,7 @@ fun ImportScreen(
         onBrowserDone = app::bringToFront,
         // The Kubernetes demo has another home: no tour there yet.
         onDemoSaved = { kube -> if (!kube) app.uiPreferences.offerDemoTour() },
+        access = { app.currentAccess() },
     ) }),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -228,6 +231,7 @@ private fun PreviewCard(
                         InfoRow(stringResource(R.string.common_label_roles), ctx.roles.joinToString())
                         InfoRow(stringResource(R.string.common_label_cert_expires), certExpiry(ctx.certNotAfter))
                     }
+                    if (index in preview.locked) AllowanceNotice(R.string.pro_import_locked_added)
                     preview.conflicts.firstOrNull { it.index == index }?.let { conflict ->
                         NameConflict(
                             name = ctx.name,

@@ -143,12 +143,22 @@ lane uses the same credentials.
 - **The file:** `one_time` (id, `price` `{currency, amount}`, `name` and `description` per
   locale) and `subscriptions` (id, `title`, `benefits` and `description` per locale, and
   `base_plans` with an id, a `period` such as `P1M`, and a price). Locales are those of
-  `fastlane/metadata/android/`; `en-US` is required. A one-time price is the Console's default
-  price; Play converts the other regions from it. A subscription price is the base plan's
-  tax-exclusive price for "other regions", in EUR or USD; Play converts it for every region
-  (`pricing:convertRegionPrices`, used as is). `"placeholder": true` marks a price nobody has
-  set yet: the Plus prices start that way, and the lane refuses to apply the file until they
-  are set.
+  `fastlane/metadata/android/`; `en-US` is required. A one-time product goes through the
+  one-time products API (`monetization.onetimeproducts`; the legacy `inappproducts` API is not
+  used) as one legacy-compatible buy option. `"placeholder": true` marks a price nobody has set
+  yet: the lane refuses to apply the file until it is set.
+- **Prices include VAT:** a price in the file, one-time or base plan, is what the buyer pays,
+  VAT included. Every region priced in the file's currency (all eurozone countries for EUR)
+  pays exactly that amount, €19.99 in France as in Germany, and the developer absorbs the VAT
+  differences between countries. Play's `pricing:convertRegionPrices` treats its input as
+  tax-exclusive, so the lane does not convert the file price itself: it converts the pre-tax
+  equivalent, price / (1 + `prices_include_tax`), the reference VAT rate at the top of
+  `fastlane/play-products.json` (0.20: €19.99 → €16.66 converted), and every other region gets
+  Play's conversion of that, with its local pricing patterns. The new-regions price
+  (`newRegionsConfig`, a base plan's `otherRegionsConfig`) is the file price in EUR and the
+  converted price in USD; the EUR one is the reference price the diff compares the file
+  against. For a product with no new-regions price (one made with the legacy API, say), the
+  lane reads the price of a region priced in the file's currency.
 - **Checked offline:** `just play-products-check` (also in `./build.sh check`): ids unique and
   valid, prices well formed, Play's length limits, known locales, and every product id of
   `docs/roadmap.json` present. `just play-products-test` runs the lane's logic against a fake
@@ -164,14 +174,27 @@ lane uses the same credentials.
   gh workflow run play-products.yml -f apply=true -f activate=true   # and activate new ones
   ```
 
-  Locally: `SUPPLY_JSON_KEY=<key file> just play-products` (`apply:true`, `activate:true`).
-- **Activating:** `activate` activates the products and base plans the run creates, and base
-  plans still in draft. A product or base plan someone deactivated in the Console stays
-  inactive; the lane only reports it.
+  Locally: `SUPPLY_JSON_KEY=<key file> just play-products` (`apply:true`, `activate:true`,
+  `reprice:true`).
+- **Repricing (`reprice`):** off by default. Without it the diff counts the regions whose
+  Console price differs from the computed one and changes nothing. With it the diff prints one
+  line per region, `<product> FR: EUR 23.99 → EUR 19.99`, and with `apply` the lane updates the
+  regional and new-regions prices of existing one-time products and base plans. A base plan's
+  new price applies to new subscribers only: Play keeps existing subscribers in their legacy
+  price cohort, and the lane never migrates them (`basePlans.migratePrices` is not called).
+  Review the diff first:
+
+  ```sh
+  gh workflow run play-products.yml -f reprice=true                  # every region, old → new
+  gh workflow run play-products.yml -f apply=true -f reprice=true    # update them
+  ```
+- **Activating:** `activate` activates the products and base plans the run creates, and the
+  purchase options and base plans still in draft. A product or base plan someone deactivated
+  in the Console stays inactive; the lane only reports it.
 - **What it never does:** delete or deactivate a product or a base plan (a subscription id or a
-  base plan id can never be reused once created, so check the diff before `apply`), or change
-  the price of a product that exists. It prints the old and new price instead; existing
-  subscribers keep theirs, so change a price in the Console when it is meant.
+  base plan id can never be reused once created, so check the diff before `apply`), change
+  the price of a product that exists without `reprice` (it prints the old and new price
+  instead), or move existing subscribers to a new price.
 - **Still by hand:** the payments profile and tax forms, license testers (Settings → License
   testing), and the service account's permission: invite it with the Console permission that
   covers in-app products and subscriptions for this app, on top of the release permissions in

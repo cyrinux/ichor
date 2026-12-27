@@ -1,5 +1,7 @@
 package name.levis.ichor.ui.node
 
+import name.levis.ichor.ui.pro.ProBadged
+import name.levis.ichor.data.ProFeature
 import androidx.compose.foundation.layout.Box
 import name.levis.ichor.ui.components.smokeMenuTag
 import androidx.compose.ui.platform.testTag
@@ -120,6 +122,7 @@ internal fun LazyListScope.nodeSections(
                         notice = notice,
                         enabled = entry !in busy && reachable,
                         dimmed = notice != null,
+                        pro = entry.proFeature,
                         onClick = { onPick(entry) },
                         modifier = modifier.testTag(smokeMenuTag(entry)),
                     )
@@ -135,6 +138,7 @@ internal fun LazyListScope.nodeSections(
                         notice = notice,
                         enabled = entry !in busy && notice == null,
                         onClick = { onPick(entry) },
+                        pro = entry.proFeature,
                     )
                 }
             }
@@ -197,6 +201,7 @@ private fun MenuTile(
     dimmed: Boolean,
     onClick: () -> Unit,
     modifier: Modifier,
+    pro: ProFeature? = null,
 ) {
     Surface(
         onClick = onClick,
@@ -210,7 +215,7 @@ private fun MenuTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(icon, contentDescription = null)
+            ProBadged(pro) { Icon(icon, contentDescription = null) }
             Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             notice?.let { Text(it, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center) }
         }
@@ -226,6 +231,8 @@ internal fun MenuRow(
     enabled: Boolean,
     onClick: () -> Unit,
     color: Color = MaterialTheme.colorScheme.onSurface,
+    /** The Pro feature the row opens: a lock on its icon while locked (Play build). */
+    pro: ProFeature? = null,
 ) {
     Row(
         Modifier
@@ -237,7 +244,7 @@ internal fun MenuRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = color)
+        ProBadged(pro) { Icon(icon, contentDescription = null, tint = color) }
         Column {
             Text(label, style = MaterialTheme.typography.bodyLarge, color = color)
             notice?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = color) }

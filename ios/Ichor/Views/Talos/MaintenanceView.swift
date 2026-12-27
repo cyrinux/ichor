@@ -45,6 +45,8 @@ struct MaintenanceView: View {
         }
         // A cluster without Talos drains through its kubeconfig's credentials: cluster-wide.
         .loadsKubeActionAccess(namespace: "")
+        // A pod of the plan or the run opens its sheet over the screen; the run goes on under it.
+        .podActionsHost { await loadPlan() }
     }
 
     /// Another maintenance or an upgrade runs: the cluster lock would refuse this one anyway.
@@ -279,7 +281,8 @@ struct MaintenanceView: View {
     }
 }
 
-/// A pod of the plan or the run: owner, budget, local data, and its state during the drain.
+/// A pod of the plan or the run: owner, budget, local data, and its state during the drain. On
+/// the pod component: tap for its sheet, long press for its actions.
 struct DrainPodRow: View {
     let pod: DrainPod
 
@@ -289,7 +292,7 @@ struct DrainPodRow: View {
                 stateIcon(state).frame(width: 20)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: pod.name).font(.callout.monospaced())
+                Text(verbatim: pod.name).font(.callout.monospaced()).foregroundStyle(.tint)
                 Text(verbatim: pod.owner.isEmpty ? pod.namespace : "\(pod.namespace) · \(pod.owner)")
                     .font(.caption).foregroundStyle(.secondary)
                 if pod.hasPDB || pod.emptyDir {
@@ -307,7 +310,7 @@ struct DrainPodRow: View {
                 }
             }
         }
-        .accessibilityElement(children: .combine)
+        .podTarget(KubePod(namespace: pod.namespace, name: pod.name))
     }
 
     @ViewBuilder private func stateIcon(_ state: DrainPod.State) -> some View {

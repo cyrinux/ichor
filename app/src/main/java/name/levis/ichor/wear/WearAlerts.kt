@@ -1,7 +1,7 @@
 package name.levis.ichor.wear
 
 import android.content.Context
-import name.levis.ichor.BuildConfig
+import name.levis.ichor.perksOn
 import name.levis.ichor.R
 import name.levis.ichor.TalosApp
 import name.levis.ichor.i18n.AppLocale
@@ -63,7 +63,7 @@ fun wearPayloadOf(app: TalosApp): WearPayload {
     val state = app.monitorStore.state.value
     val names = app.clusterNames.names.value
     val masked = app.uiPreferences.privacyMask.value.enabled
-    val plus = BuildConfig.PLUS && app.plusStore.entitled.value
+    val plus = app.perksOn()
     val alerts = if (plus) repeatingAlertsOf(state, app.alertAcks::isAcknowledged, { widgetLabel(it, names, masked) }) else emptyList()
     val plain = masked || app.appLock.enabled.value
     val res by lazy { AppLocale.wrap(app) }

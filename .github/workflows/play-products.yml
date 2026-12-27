@@ -6,8 +6,11 @@ name: Play products
 #   gh workflow run play-products.yml                          # the diff only, writes nothing
 #   gh workflow run play-products.yml -f apply=true            # create and update
 #   gh workflow run play-products.yml -f apply=true -f activate=true   # and activate new ones
-# The lane never deletes or deactivates a product and never changes the price of one that
-# exists. It refuses apply while a price in the file is still a placeholder.
+#   gh workflow run play-products.yml -f reprice=true              # every regional price change
+#   gh workflow run play-products.yml -f apply=true -f reprice=true    # and apply them
+# The lane never deletes or deactivates a product, and changes the prices of one that exists
+# only with reprice (a base plan's new price is for new subscribers; existing ones keep theirs).
+# It refuses apply while a price in the file is still a placeholder.
 #
 # The service account needs the Play Console permissions to manage in-app products and
 # subscriptions for this app (see fastlane/PLAY_CONSOLE.md); without them Play answers 403.
@@ -21,6 +24,11 @@ on:
         type: boolean
       activate:
         description: "Also activate new products and draft base plans (needs apply; never re-activates a deactivated one)"
+        required: false
+        default: false
+        type: boolean
+      reprice:
+        description: "Print every regional price change of existing products and, with apply, update them (base plans: new subscribers only)"
         required: false
         default: false
         type: boolean
@@ -48,12 +56,12 @@ jobs:
       - run: python3 scripts/check-play-products.py
 
       - id: auth
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
           service_account: ${{ secrets.SERVICE_ACCOUNT }}
 
-      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.4"
 
@@ -62,6 +70,7 @@ jobs:
           SUPPLY_JSON_KEY: ${{ steps.auth.outputs.credentials_file_path }}
           APPLY: ${{ inputs.apply }}
           ACTIVATE: ${{ inputs.activate }}
+          REPRICE: ${{ inputs.reprice }}
         run: |
           gem install --no-document fastlane -v '>= 2.240'
-          fastlane android products apply:"$APPLY" activate:"$ACTIVATE"
+          fastlane android products apply:"$APPLY" activate:"$ACTIVATE" reprice:"$REPRICE"

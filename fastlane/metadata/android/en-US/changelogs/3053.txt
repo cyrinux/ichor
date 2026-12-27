@@ -1,0 +1,3 @@
+• Cluster allowance, Pro gates, Play nag and Pro screen behind the paywall flag
+• Entitlements, non-consumable store and early-buyer flag behind a paywall flag
+• Products lane uses the one-time products API
