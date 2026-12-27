@@ -29,6 +29,17 @@ fun podRef(value: String): Pair<String, String>? {
 }
 
 /**
+ * The pod of a log line (a log search hit) from its labels: `pod` or `kubernetes_pod_name`, with
+ * `namespace` or `kubernetes_namespace_name` beside it; null when either is missing (the name
+ * then stays plain text: a pod cannot be opened without its namespace).
+ */
+fun logLinePod(labels: Map<String, String>): Pair<String, String>? {
+    val name = labels["pod"] ?: labels["kubernetes_pod_name"]
+    val namespace = labels["namespace"] ?: labels["kubernetes_namespace_name"]
+    return if (name.isNullOrEmpty() || namespace.isNullOrEmpty()) null else namespace to name
+}
+
+/**
  * Makes what it modifies a pod named on another screen (a row, a box, a card): a tap opens the
  * pod sheet over the current screen, a long press the pod actions menu (the whole catalogue),
  * without leaving the screen or closing the sheet it sits in. TalkBack reads "Open pod" and gets

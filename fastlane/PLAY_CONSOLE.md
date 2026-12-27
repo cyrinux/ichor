@@ -143,12 +143,14 @@ lane uses the same credentials.
 - **The file:** `one_time` (id, `price` `{currency, amount}`, `name` and `description` per
   locale) and `subscriptions` (id, `title`, `benefits` and `description` per locale, and
   `base_plans` with an id, a `period` such as `P1M`, and a price). Locales are those of
-  `fastlane/metadata/android/`; `en-US` is required. A one-time price is the Console's default
-  price; Play converts the other regions from it. A subscription price is the base plan's
-  tax-exclusive price for "other regions", in EUR or USD; Play converts it for every region
-  (`pricing:convertRegionPrices`, used as is). `"placeholder": true` marks a price nobody has
-  set yet: the Plus prices start that way, and the lane refuses to apply the file until they
-  are set.
+  `fastlane/metadata/android/`; `en-US` is required. A one-time product goes through the
+  one-time products API (`monetization.onetimeproducts`; the legacy `inappproducts` API is not
+  used) as one legacy-compatible buy option; its price, like a subscription's, is the
+  tax-exclusive price for "other regions" (new regions), in EUR or USD, and Play converts it
+  for every region (`pricing:convertRegionPrices`, used as is). For a product with no
+  new-regions price (one made with the legacy API, say), the lane reads the price of a region
+  priced in the file's currency. `"placeholder": true` marks a price nobody has set yet: the
+  Plus prices start that way, and the lane refuses to apply the file until they are set.
 - **Checked offline:** `just play-products-check` (also in `./build.sh check`): ids unique and
   valid, prices well formed, Play's length limits, known locales, and every product id of
   `docs/roadmap.json` present. `just play-products-test` runs the lane's logic against a fake
@@ -165,9 +167,9 @@ lane uses the same credentials.
   ```
 
   Locally: `SUPPLY_JSON_KEY=<key file> just play-products` (`apply:true`, `activate:true`).
-- **Activating:** `activate` activates the products and base plans the run creates, and base
-  plans still in draft. A product or base plan someone deactivated in the Console stays
-  inactive; the lane only reports it.
+- **Activating:** `activate` activates the products and base plans the run creates, and the
+  purchase options and base plans still in draft. A product or base plan someone deactivated
+  in the Console stays inactive; the lane only reports it.
 - **What it never does:** delete or deactivate a product or a base plan (a subscription id or a
   base plan id can never be reused once created, so check the diff before `apply`), or change
   the price of a product that exists. It prints the old and new price instead; existing

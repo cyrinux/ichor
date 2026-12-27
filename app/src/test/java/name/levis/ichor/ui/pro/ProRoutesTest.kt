@@ -1,0 +1,78 @@
+package name.levis.ichor.ui.pro
+
+import name.levis.ichor.data.Access
+import name.levis.ichor.data.CLUSTER_PACK_A_ID
+import name.levis.ichor.data.CLUSTER_PACK_IDS
+import name.levis.ichor.data.PRO_LIFETIME_ID
+import name.levis.ichor.data.PlusState
+import name.levis.ichor.data.ProFeature
+import name.levis.ichor.ui.nav.Routes
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ProRoutesTest {
+    @Test
+    fun theProScreensMapToTheirFeature() {
+        val expected = mapOf(
+            Routes.FLEET to ProFeature.FLEET,
+            Routes.SEARCH to ProFeature.FLEET,
+            Routes.INSIGHTS to ProFeature.FLEET,
+            Routes.DIAGNOSIS to ProFeature.AI,
+            Routes.RUNBOOKS to ProFeature.RUNBOOKS,
+            Routes.RUNBOOK_PLAN to ProFeature.RUNBOOKS,
+            Routes.RUNBOOK_RUN to ProFeature.RUNBOOKS,
+            Routes.AUDIT to ProFeature.RUNBOOKS,
+            Routes.REPO_EDIT to ProFeature.REPO_EDIT,
+            Routes.GITOPS_EDIT to ProFeature.REPO_EDIT,
+            Routes.CAPTURE to ProFeature.CAPTURE,
+            Routes.CAPTURES to ProFeature.CAPTURE,
+            Routes.CAPTURE_FILE to ProFeature.CAPTURE,
+        )
+        expected.forEach { (route, feature) -> assertEquals(route, feature, proFeatureOf(route)) }
+    }
+
+    @Test
+    fun theEverydayScreensStayFree() {
+        listOf(
+            Routes.OVERVIEW, Routes.IMPORT, Routes.DEMO, Routes.DEMO_KUBE, Routes.NEW_CLUSTER, Routes.UPGRADE,
+            Routes.LOG_SEARCH, Routes.REPO_FILE, Routes.REPO_SOURCE, Routes.GITOPS_FILE, Routes.SETTINGS,
+            Routes.PRO, Routes.PLUS, Routes.FUNDING,
+        ).forEach { assertNull(it, proFeatureOf(it)) }
+    }
+
+    @Test
+    fun onlyAProFeatureWithoutProIsLocked() {
+        val free = Access(pro = false, extraClusters = 0)
+        assertTrue(isLocked(ProFeature.FLEET, free))
+        assertFalse(isLocked(null, free))
+        assertFalse(isLocked(ProFeature.FLEET, Access.UNLIMITED))
+        assertFalse(isLocked(ProFeature.FLEET, Access(pro = true, extraClusters = 0)))
+    }
+
+    @Test
+    fun plusIsOfferedOnlyToThoseWithoutPro() {
+        val offered = PlusState.Offered(emptyList())
+        assertTrue(showsPlus(pro = false, plus = offered))
+        assertTrue(showsPlus(pro = false, plus = PlusState.Unavailable))
+        assertFalse(showsPlus(pro = true, plus = offered))
+        assertFalse(showsPlus(pro = true, plus = PlusState.NotOnSale))
+        assertTrue(showsPlus(pro = true, plus = PlusState.Subscribed(autoRenewing = true)))
+        assertTrue(showsPlus(pro = true, plus = PlusState.Pending))
+    }
+
+    @Test
+    fun nothingOnSaleWhenPlaySellsNeitherLifetimeNorAMissingPack() {
+        assertTrue(nothingOnSale(owned = emptySet(), onSale = emptySet()))
+        assertTrue(nothingOnSale(owned = CLUSTER_PACK_IDS.toSet(), onSale = CLUSTER_PACK_IDS.toSet()))
+        assertFalse(nothingOnSale(owned = emptySet(), onSale = setOf(PRO_LIFETIME_ID)))
+        assertFalse(nothingOnSale(owned = setOf(CLUSTER_PACK_A_ID), onSale = CLUSTER_PACK_IDS.toSet()))
+    }
+
+    @Test
+    fun theEarlyBuyerLinkMailsTheProjectContact() {
+        assertEquals("mailto:ichorformobile@proton.me?subject=Ichor%20Pro%3A%20early%20buyer", EARLY_BUYER_MAILTO)
+    }
+}

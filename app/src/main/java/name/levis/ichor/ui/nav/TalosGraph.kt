@@ -187,7 +187,8 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
         val addr = entry.arguments?.getString("addr").orEmpty()
         ImagesScreen(node = addr, hostname = entry.arguments?.getString("host") ?: addr, onBack = { nav.popBackStack() })
     }
-    composable(
+    proComposable(
+        nav,
         Routes.CAPTURE,
         arguments = nodeArguments() + listOf(
             navArgument("peer") { type = NavType.StringType; defaultValue = "" },
@@ -204,10 +205,10 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
             peerHost = entry.arguments?.getString("peerHost").orEmpty(),
         )
     }
-    composable(Routes.CAPTURES) {
+    proComposable(nav, Routes.CAPTURES) {
         CapturesScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(Routes.captureFile(it)) })
     }
-    composable(Routes.CAPTURE_FILE, arguments = listOf(navArgument("name") { type = NavType.StringType })) { entry ->
+    proComposable(nav, Routes.CAPTURE_FILE, arguments = listOf(navArgument("name") { type = NavType.StringType })) { entry ->
         CaptureFileScreen(name = entry.arguments?.getString("name").orEmpty(), onBack = { nav.popBackStack() })
     }
     composable(

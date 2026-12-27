@@ -37,7 +37,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import name.levis.ichor.BuildConfig
 import name.levis.ichor.R
 import name.levis.ichor.TalosApp
@@ -46,6 +45,7 @@ import name.levis.ichor.data.AppIconSwitcher
 import name.levis.ichor.data.iconAfter
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.design.IchorCard
+import name.levis.ichor.ui.pro.rememberPerksOn
 
 /**
  * Settings → Appearance → App icon: the launcher icons this build offers. Not subscribed, the
@@ -54,7 +54,7 @@ import name.levis.ichor.ui.design.IchorCard
 @Composable
 fun AppIconSetting(onPlus: () -> Unit) {
     val app = LocalContext.current.applicationContext as TalosApp
-    val entitled by app.plusStore.entitled.collectAsStateWithLifecycle()
+    val entitled = rememberPerksOn()
     val switcher = remember { AppIconSwitcher(app) }
     var chosen by remember { mutableStateOf(switcher.chosen()) }
     // The icon the launcher will show: the choice, or the default once Plus has ended. The switch

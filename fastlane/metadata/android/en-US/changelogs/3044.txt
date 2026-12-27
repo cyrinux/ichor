@@ -1,0 +1,2 @@
+• List a node's pods from its popup on the home screen (#1078)
+• Support HeimdallOS nodes

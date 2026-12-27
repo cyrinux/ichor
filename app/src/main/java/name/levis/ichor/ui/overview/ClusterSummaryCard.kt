@@ -38,6 +38,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import name.levis.ichor.R
+import name.levis.ichor.data.ProFeature
+import name.levis.ichor.ui.pro.ProLockBadge
 import name.levis.ichor.model.ClusterStatus
 import name.levis.ichor.model.ClusterSummary
 import name.levis.ichor.model.ClusterUsage
@@ -121,16 +123,17 @@ fun ClusterSummaryCard(
 @Composable
 private fun Footer(onInsights: () -> Unit, onCapacity: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SummaryFooterButton(Icons.Outlined.Insights, stringResource(R.string.overview_action_insights), onInsights)
+        SummaryFooterButton(Icons.Outlined.Insights, stringResource(R.string.overview_action_insights), onInsights, pro = ProFeature.FLEET)
         SummaryFooterButton(Icons.Outlined.Speed, stringResource(R.string.capacity_title), onCapacity)
     }
 }
 
 @Composable
-internal fun SummaryFooterButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+internal fun SummaryFooterButton(icon: ImageVector, label: String, onClick: () -> Unit, pro: ProFeature? = null) {
     IchorTextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
         Text(label, modifier = Modifier.padding(start = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        pro?.let { ProLockBadge(it) }
     }
 }
 

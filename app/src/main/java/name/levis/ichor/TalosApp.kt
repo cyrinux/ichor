@@ -65,12 +65,14 @@ import name.levis.ichor.data.GoCall
 import name.levis.ichor.data.GoogleTokenRenewer
 import name.levis.ichor.data.KubeRepository
 import name.levis.ichor.data.SupportBundleRepository
-import name.levis.ichor.data.SupportPrompt
 import name.levis.ichor.data.FundingHistory
 import name.levis.ichor.data.PlusEntitlement
 import name.levis.ichor.data.RoadmapRepository
 import name.levis.ichor.data.createFeatureStore
 import name.levis.ichor.data.createPlusStore
+import name.levis.ichor.data.createAccessStore
+import name.levis.ichor.data.createEntitlements
+import name.levis.ichor.data.OwnedProducts
 import name.levis.ichor.data.createGoogleNativeSignIn
 import name.levis.ichor.data.PrivacyMask
 import name.levis.ichor.data.MaskSwitcher
@@ -417,10 +419,14 @@ class TalosApp : Application() {
     val liveFocus by lazy { LiveFocus() }
     val appLock by lazy { AppLock(PrefsLockSettings(getSharedPreferences("ichor-security", Context.MODE_PRIVATE)), clock = SystemClock::elapsedRealtime) }
 
-    val supportPrompt by lazy { SupportPrompt(getSharedPreferences("ichor-support", Context.MODE_PRIVATE)) }
+    val supportPrompt by lazy { createSupportPrompt(this) }
     val fundingHistory by lazy { FundingHistory(getSharedPreferences(FundingHistory.FILE, Context.MODE_PRIVATE)) }
     val featureStore by lazy { createFeatureStore(this, fundingHistory) }
     val plusStore by lazy { createPlusStore(this, PlusEntitlement(getSharedPreferences(PlusEntitlement.FILE, Context.MODE_PRIVATE), System::currentTimeMillis)) }
+    /** The lifetime unlock and the cluster packs (Play only; never read without the paywall). */
+    val accessStore by lazy { createAccessStore(this, OwnedProducts(getSharedPreferences(OwnedProducts.FILE, Context.MODE_PRIVATE))) }
+    /** What the user may use: everything, unless the build has a paywall (see [Entitlements]). */
+    val entitlements by lazy { createEntitlements(this, BuildConfig.PAYWALL, { plusStore }, { accessStore }) }
     val googleNativeSignIn by lazy { createGoogleNativeSignIn() }
 
     /** Renews the Play build's Google tokens without asking, for every Kubernetes call (see [GoCall.kube]). */
@@ -697,7 +703,7 @@ class TalosApp : Application() {
             }
         }
         publishClusterShortcuts()
-        AppIconSwitcher.applyWhenLeaving(this) { plusStore.entitled.value }
+        AppIconSwitcher.applyWhenLeaving(this) { perksOn() }
         reloadWhenVpnConnects()
         syncOfflineCache()
         // Process-wide foreground/background, so moving between our own screens never relocks.

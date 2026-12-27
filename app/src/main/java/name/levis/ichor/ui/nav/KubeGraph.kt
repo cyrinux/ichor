@@ -208,7 +208,7 @@ internal fun NavGraphBuilder.kubeGraph(nav: NavHostController, app: TalosApp, ku
         )
     }
     composable(Routes.API_HEALTH) { ApiHealthScreen(onBack = { nav.popBackStack() }, onAudit = { nav.navigate(Routes.AUDIT) }) }
-    composable(Routes.AUDIT) { AuditScreen(onBack = { nav.popBackStack() }) }
+    proComposable(nav, Routes.AUDIT) { AuditScreen(onBack = { nav.popBackStack() }) }
     composable(Routes.CHECKUP) {
         val scope = rememberCoroutineScope()
         CheckupScreen(

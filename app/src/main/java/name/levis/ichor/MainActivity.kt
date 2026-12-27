@@ -112,17 +112,19 @@ class MainActivity : FragmentActivity() {
         }
         if (BuildConfig.SELF_UPDATE) app.updateManager.maybeAutoCheck(lifecycleScope)
         else app.storeUpdater.attach(this)
-        if (BuildConfig.FEATURE_FUNDING || BuildConfig.PLUS) {
+        if (BuildConfig.FEATURE_FUNDING || BuildConfig.PLUS || BuildConfig.PAYWALL) {
             lifecycleScope.launch {
                 lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                     if (BuildConfig.FEATURE_FUNDING) app.featureStore.finishPurchases()
                     // Acknowledges a new subscription, and notices one cancelled and ended (an
                     // alternate launcher icon then goes back to the default, see AppIconSwitcher).
                     if (BuildConfig.PLUS) app.plusStore.refresh()
+                    // Acknowledges a new lifetime unlock or pack, and notices a refund.
+                    if (BuildConfig.PAYWALL) app.accessStore.refresh()
                 }
             }
         }
-        if ((BuildConfig.DONATIONS || BuildConfig.FEATURE_FUNDING) && savedInstanceState == null) app.supportPrompt.onLaunch()
+        if ((BuildConfig.DONATIONS || BuildConfig.FEATURE_FUNDING || BuildConfig.PAYWALL) && savedInstanceState == null) app.supportPrompt.onLaunch()
 
         setContent {
             val themeMode by app.uiPreferences.themeMode.collectAsStateWithLifecycle()
