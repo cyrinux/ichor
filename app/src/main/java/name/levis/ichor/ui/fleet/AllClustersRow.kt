@@ -1,5 +1,9 @@
 package name.levis.ichor.ui.fleet
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
+import name.levis.ichor.ui.pro.ProLockBadge
+import name.levis.ichor.data.ProFeature
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -22,7 +26,12 @@ fun AllClustersRow(onClick: () -> Unit) {
         headlineContent = { Text(stringResource(R.string.fleet_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = { Text(stringResource(R.string.fleet_row_hint)) },
         leadingContent = { Icon(Icons.Outlined.ViewAgenda, contentDescription = null) },
-        trailingContent = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null) },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ProLockBadge(ProFeature.FLEET)
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
+            }
+        },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(onClick = onClick),
     )

@@ -1,5 +1,9 @@
 package name.levis.ichor.ui.nav
 
+import name.levis.ichor.ui.pro.rememberLockedContexts
+import name.levis.ichor.ui.pro.LockBadged
+import name.levis.ichor.ui.pro.ProBadged
+import name.levis.ichor.data.ProFeature
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -207,17 +211,20 @@ fun ClusterRail(
             NavigationRailItem(
                 selected = fleetSelected,
                 onClick = onFleet,
-                icon = { Icon(Icons.Outlined.ViewAgenda, contentDescription = null) },
+                icon = { ProBadged(ProFeature.FLEET) { Icon(Icons.Outlined.ViewAgenda, contentDescription = null) } },
                 label = { Text(stringResource(R.string.fleet_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.width(80.dp),
             )
             Column(Modifier.semantics { contentDescription = clustersLabel }) {
+                val locked = rememberLockedContexts()
                 clusters.forEach { context ->
                     val active = context.name == current.name
                     NavigationRailItem(
                         selected = active,
                         onClick = { if (!active) onCluster(context) },
-                        icon = { ClusterLogo(context, Color(colors.seedOf(context)), selected = active, size = 28.dp) },
+                        icon = {
+                            LockBadged(context.name in locked) { ClusterLogo(context, Color(colors.seedOf(context)), selected = active, size = 28.dp) }
+                        },
                         label = { Text(labels.of(context), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         modifier = Modifier.width(80.dp),
                     )

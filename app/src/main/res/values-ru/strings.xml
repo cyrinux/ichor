@@ -7290,4 +7290,9 @@
     <string name="pro_offer_plus_price">Plus %1$s</string>
     <string name="pro_offer_see">Посмотреть Pro</string>
     <string name="pro_offer_buy">Купить навсегда</string>
+    <string name="pro_go">Перейти на Pro</string>
+    <string name="pro_add_more">Добавить ещё</string>
+    <string name="pro_settings_free">Бесплатно · %1$s из %2$s кластеров</string>
+    <string name="pro_settings_early_buyer">Pro включён · ранний покупатель</string>
+    <string name="pro_settings_funding_summary">Чаевые разработчику или финансирование функции</string>
 </resources>

@@ -7016,4 +7016,9 @@
     <string name="pro_offer_plus_price">Plus %1$s</string>
     <string name="pro_offer_see">Pro ansehen</string>
     <string name="pro_offer_buy">Dauerhaft kaufen</string>
+    <string name="pro_go">Zu Pro wechseln</string>
+    <string name="pro_add_more">Mehr hinzufügen</string>
+    <string name="pro_settings_free">Kostenlos · %1$s von %2$s Clustern</string>
+    <string name="pro_settings_early_buyer">Pro ist aktiv · Erstkäufer</string>
+    <string name="pro_settings_funding_summary">Dem Entwickler Trinkgeld geben oder eine Funktion finanzieren</string>
 </resources>

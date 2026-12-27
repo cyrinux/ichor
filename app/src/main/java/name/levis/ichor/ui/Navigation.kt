@@ -61,6 +61,7 @@ import name.levis.ichor.ui.share.OpenLink
 import name.levis.ichor.ui.share.parseShareLink
 import name.levis.ichor.ui.nav.LocalOpenDiagnosis
 import name.levis.ichor.ui.pro.LocalOpenPro
+import name.levis.ichor.ui.pro.LocalOpenProAt
 import name.levis.ichor.ui.pro.LockedClusterGate
 import name.levis.ichor.ui.nav.Routes
 import name.levis.ichor.ui.nav.WithClusterRail
@@ -324,7 +325,8 @@ fun Navigation(
         // pod's sheet, actions menu and delete confirmation, above whichever screen shows the pod.
         PodActionsHost(podNavigation) { CompositionLocalProvider(
             LocalOpenDiagnosis provides { note -> nav.navigate(Routes.diagnosis(note)) },
-            LocalOpenPro provides { nav.navigate(Routes.PRO) { launchSingleTop = true } },
+            LocalOpenPro provides { nav.navigate(Routes.pro()) { launchSingleTop = true } },
+            LocalOpenProAt provides { anchor -> nav.navigate(Routes.pro(anchor)) { launchSingleTop = true } },
         ) {
             NavHost(navController = nav, startDestination = if (startWithImport) Routes.IMPORT else Routes.OVERVIEW, modifier = Modifier.fillMaxSize()) {
                 talosGraph(nav, app)

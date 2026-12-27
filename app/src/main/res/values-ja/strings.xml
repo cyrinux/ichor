@@ -6885,4 +6885,9 @@
     <string name="pro_offer_plus_price">Plus %1$s</string>
     <string name="pro_offer_see">Pro を見る</string>
     <string name="pro_offer_buy">買い切りで購入</string>
+    <string name="pro_go">Pro にアップグレード</string>
+    <string name="pro_add_more">追加する</string>
+    <string name="pro_settings_free">無料 · %2$s 中 %1$s クラスター</string>
+    <string name="pro_settings_early_buyer">Pro 有効 · 早期購入者</string>
+    <string name="pro_settings_funding_summary">開発者へのチップや機能への資金提供</string>
 </resources>

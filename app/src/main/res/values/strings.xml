@@ -7032,4 +7032,9 @@
     <string name="pro_offer_plus_price">Plus %1$s</string>
     <string name="pro_offer_see">See Pro</string>
     <string name="pro_offer_buy">Buy for life</string>
+    <string name="pro_go">Go Pro</string>
+    <string name="pro_add_more">Add more</string>
+    <string name="pro_settings_free">Free · %1$s of %2$s clusters</string>
+    <string name="pro_settings_early_buyer">Pro is on · early buyer</string>
+    <string name="pro_settings_funding_summary">Tip the developer or fund a feature</string>
 </resources>

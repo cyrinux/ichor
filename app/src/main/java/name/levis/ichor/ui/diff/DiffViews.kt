@@ -1,5 +1,7 @@
 package name.levis.ichor.ui.diff
 
+import name.levis.ichor.ui.pro.ProLockBadge
+import name.levis.ichor.data.ProFeature
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -170,6 +172,7 @@ private fun KeepLiveAction(resource: KubeDiffResource, onClick: () -> Unit) {
         IchorTextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp)) {
             Icon(Icons.Outlined.Save, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.gitops_keep_live), modifier = Modifier.padding(start = 8.dp))
+            ProLockBadge(ProFeature.REPO_EDIT)
         }
     }
 }

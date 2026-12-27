@@ -1,5 +1,6 @@
 package name.levis.ichor.ui.overview
 
+import name.levis.ichor.ui.pro.ClusterAllowanceHint
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.fadeIn
@@ -295,6 +296,7 @@ fun ClusterSheet(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
+            ClusterAllowanceHint(Modifier.padding(horizontal = 24.dp), beforeOpen = onDismiss)
             onFleet?.let { open -> AllClustersRow { scope.launch { sheetState.hide() }.invokeOnCompletion { open() } } }
             // A long list in sections, per provider and account; a short one as it is.
             val groups = remember(contexts, labels.masked) { clusterGroups(contexts, labels.masked) }

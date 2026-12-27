@@ -1,5 +1,7 @@
 package name.levis.ichor.ui.overview
 
+import name.levis.ichor.ui.pro.proFeature
+import name.levis.ichor.ui.pro.GoProMenuItem
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Extension
@@ -107,6 +109,8 @@ fun KubeHomeActions(bar: KubeHomeBar, nav: KubeHomeNavigation, argo: Boolean, fl
         customizeLabel = stringResource(R.string.kube_home_edit_title),
         onCustomize = onCustomize,
         groups = kubeHomeActionGroups,
+        pro = { it.proFeature() },
+        extraMenu = { close -> GoProMenuItem(close) },
         enabled = { it != KubeHomeAction.REPOSITORY || repository },
         offered = { (it != KubeHomeAction.GITOPS || argo || flux) && (it != KubeHomeAction.CROSSPLANE || crossplane) &&
             (it != KubeHomeAction.TAILSCALE || tailscale) && (it != KubeHomeAction.CLUSTER_LIFECYCLE || clusterLifecycle)

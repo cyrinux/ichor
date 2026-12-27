@@ -1,5 +1,6 @@
 package name.levis.ichor.ui.overview
 
+import name.levis.ichor.ui.pro.GoProMenuItem
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -194,6 +195,7 @@ fun ClusterMenu(
                     }
                 }
             }
+            GoProMenuItem(onDismiss)
         }
     }
 }

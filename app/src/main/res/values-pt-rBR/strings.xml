@@ -7021,4 +7021,9 @@
     <string name="pro_offer_plus_price">Plus %1$s</string>
     <string name="pro_offer_see">Ver o Pro</string>
     <string name="pro_offer_buy">Comprar vitalício</string>
+    <string name="pro_go">Assinar o Pro</string>
+    <string name="pro_add_more">Adicionar mais</string>
+    <string name="pro_settings_free">Grátis · %1$s de %2$s clusters</string>
+    <string name="pro_settings_early_buyer">Pro ativo · comprador antecipado</string>
+    <string name="pro_settings_funding_summary">Dê uma gorjeta ou financie um recurso</string>
 </resources>

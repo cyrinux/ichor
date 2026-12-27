@@ -63,9 +63,12 @@ internal fun ProStatus() {
     }
 }
 
-/** The lifetime unlock and the next cluster pack, with Play's prices; nothing once Pro. */
+/**
+ * The lifetime unlock with Play's price, the screen's primary button; while Play is asked, or
+ * when it sells nothing the user lacks, says so instead. Nothing once Pro.
+ */
 @Composable
-internal fun ProOffers(vm: ProViewModel) {
+internal fun ProLifetimeOffer(vm: ProViewModel) {
     val store by vm.storeState.collectAsStateWithLifecycle()
     val owned by vm.owned.collectAsStateWithLifecycle()
     if (rememberAccess().pro) return
@@ -74,19 +77,35 @@ internal fun ProOffers(vm: ProViewModel) {
         StoreState.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
         StoreState.Unavailable -> InfoNotice(stringResource(R.string.plus_unavailable))
         // Play answered without the products (not created or not active yet): say so, not a blank.
-        is StoreState.Ready -> if (nothingOnSale(owned, s.prices.keys)) InfoNotice(stringResource(R.string.plus_unavailable)) else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        is StoreState.Ready -> if (nothingOnSale(owned, s.prices.keys)) {
+            InfoNotice(stringResource(R.string.plus_unavailable))
+        } else {
             s.prices[PRO_LIFETIME_ID]?.let { price ->
-                IchorButton(onClick = { buy(PRO_LIFETIME_ID) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.pro_lifetime_buy, price.formatted))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    IchorButton(onClick = { buy(PRO_LIFETIME_ID) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.pro_lifetime_buy, price.formatted))
+                    }
+                    MutedText(stringResource(R.string.pro_lifetime_desc))
                 }
-                MutedText(stringResource(R.string.pro_lifetime_desc))
             }
-            nextClusterPack(owned, s.prices.keys)?.let { pack ->
-                IchorOutlinedButton(onClick = { buy(pack) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.pro_pack_buy, CLUSTERS_PER_PACK.toString(), s.prices.getValue(pack).formatted))
-                }
-                MutedText(stringResource(R.string.pro_pack_desc))
+        }
+    }
+}
+
+/** The next cluster pack with Play's price, below the lifetime unlock and Plus; nothing once Pro or all owned. */
+@Composable
+internal fun ProPackOffer(vm: ProViewModel) {
+    val store by vm.storeState.collectAsStateWithLifecycle()
+    val owned by vm.owned.collectAsStateWithLifecycle()
+    if (rememberAccess().pro) return
+    val buy = rememberBuyAccess()
+    val prices = (store as? StoreState.Ready)?.prices ?: return
+    nextClusterPack(owned, prices.keys)?.let { pack ->
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            IchorOutlinedButton(onClick = { buy(pack) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.pro_pack_buy, CLUSTERS_PER_PACK.toString(), prices.getValue(pack).formatted))
             }
+            MutedText(stringResource(R.string.pro_pack_desc))
         }
     }
 }

@@ -7286,4 +7286,9 @@
     <string name="pro_offer_plus_price">Plus %1$s</string>
     <string name="pro_offer_see">Переглянути Pro</string>
     <string name="pro_offer_buy">Купити назавжди</string>
+    <string name="pro_go">Перейти на Pro</string>
+    <string name="pro_add_more">Додати ще</string>
+    <string name="pro_settings_free">Безкоштовно · %1$s з %2$s кластерів</string>
+    <string name="pro_settings_early_buyer">Pro увімкнено · ранній покупець</string>
+    <string name="pro_settings_funding_summary">Чайові розробнику або фінансування функції</string>
 </resources>

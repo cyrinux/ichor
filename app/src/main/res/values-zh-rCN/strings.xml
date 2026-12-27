@@ -6885,4 +6885,9 @@
     <string name="pro_offer_plus_price">Plus %1$s</string>
     <string name="pro_offer_see">查看 Pro</string>
     <string name="pro_offer_buy">终身购买</string>
+    <string name="pro_go">升级到 Pro</string>
+    <string name="pro_add_more">添加更多</string>
+    <string name="pro_settings_free">免费 · 已用 %1$s / %2$s 个集群</string>
+    <string name="pro_settings_early_buyer">Pro 已开启 · 早期购买者</string>
+    <string name="pro_settings_funding_summary">给开发者打赏或资助功能</string>
 </resources>

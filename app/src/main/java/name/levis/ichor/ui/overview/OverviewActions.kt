@@ -1,5 +1,7 @@
 package name.levis.ichor.ui.overview
 
+import name.levis.ichor.ui.pro.proFeature
+import name.levis.ichor.ui.pro.GoProMenuItem
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Favorite
@@ -158,6 +160,8 @@ fun OverviewActions(
             marker = { if (it == OverviewAction.SETTINGS) Modifier.tourAnchor(TourAnchor.Settings) else Modifier },
             testTag = { if (it == OverviewAction.SETTINGS) SMOKE_SETTINGS else null },
             groups = overviewActionGroups,
+            pro = { it.proFeature() },
+            extraMenu = { close -> GoProMenuItem(close) },
         )
     }
 }
