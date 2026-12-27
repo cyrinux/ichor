@@ -1,0 +1,103 @@
+package name.levis.ichor.data
+
+import name.levis.ichor.data.ProOnboardingMark.ARMED
+import name.levis.ichor.data.ProOnboardingMark.SEEN
+import name.levis.ichor.data.ProOnboardingMark.UNSET
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class ProOnboardingTest {
+    private fun step(
+        mark: ProOnboardingMark,
+        hasRealCluster: Boolean,
+        pro: Boolean = false,
+        earlyBuyer: Boolean = false,
+        paywall: Boolean = true,
+    ) = proOnboardingStep(paywall, mark, hasRealCluster, pro, earlyBuyer)
+
+    @Test
+    fun withoutThePaywallNeverAnything() {
+        ProOnboardingMark.entries.forEach { mark ->
+            listOf(true, false).forEach { real ->
+                listOf(true, false).forEach { early ->
+                    assertEquals(ProOnboardingStep.Idle, step(mark, real, pro = true, earlyBuyer = early, paywall = false))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun anUpdateWithClustersNeverShowsIt() {
+        assertEquals(ProOnboardingStep.MarkSeen, step(UNSET, hasRealCluster = true))
+        assertEquals(ProOnboardingStep.MarkSeen, step(UNSET, hasRealCluster = true, earlyBuyer = true, pro = true))
+    }
+
+    @Test
+    fun noRealClusterYetArmsIt() {
+        assertEquals(ProOnboardingStep.Arm, step(UNSET, hasRealCluster = false))
+        assertEquals(ProOnboardingStep.Idle, step(ARMED, hasRealCluster = false))
+    }
+
+    @Test
+    fun theFirstRealClusterShowsTheFreeTier() {
+        assertEquals(ProOnboardingStep.Show(ProOnboardingVariant.FREE), step(ARMED, hasRealCluster = true))
+    }
+
+    @Test
+    fun anEarlyBuyerIsThanked() {
+        assertEquals(ProOnboardingStep.Show(ProOnboardingVariant.THANKS), step(ARMED, hasRealCluster = true, pro = true, earlyBuyer = true))
+    }
+
+    @Test
+    fun proAlreadyIsMarkedSeenWithoutShowing() {
+        assertEquals(ProOnboardingStep.MarkSeen, step(ARMED, hasRealCluster = true, pro = true))
+    }
+
+    @Test
+    fun seenNeverShowsAgain() {
+        assertEquals(ProOnboardingStep.Idle, step(SEEN, hasRealCluster = true))
+        assertEquals(ProOnboardingStep.Idle, step(SEEN, hasRealCluster = true, earlyBuyer = true, pro = true))
+    }
+
+    @Test
+    fun aDemoOnlyStartArmsThenTheFirstRealClusterShowsOnce() {
+        val store = ProOnboarding(MemoryPrefs())
+        store.record(step(store.mark.value, hasRealCluster = false))
+        assertEquals(ARMED, store.mark.value)
+        assertEquals(ProOnboardingStep.Show(ProOnboardingVariant.FREE), step(store.mark.value, hasRealCluster = true))
+        store.seen()
+        assertEquals(ProOnboardingStep.Idle, step(store.mark.value, hasRealCluster = true))
+    }
+
+    @Test
+    fun theMarkSurvivesARestart() {
+        val prefs = MemoryPrefs()
+        ProOnboarding(prefs).seen()
+        assertEquals(SEEN, ProOnboarding(prefs).mark.value)
+        assertEquals(UNSET, ProOnboarding(MemoryPrefs()).mark.value)
+    }
+
+    @Test
+    fun previewRearmsItForAnotherLook() {
+        val store = ProOnboarding(MemoryPrefs())
+        store.seen()
+        store.arm()
+        // While previewing, the early-buyer source is ignored: the free page shows again.
+        assertEquals(ProOnboardingStep.Show(ProOnboardingVariant.FREE), step(store.mark.value, hasRealCluster = true, earlyBuyer = false))
+        assertEquals(ProOnboardingStep.Show(ProOnboardingVariant.THANKS), step(store.mark.value, hasRealCluster = true, pro = true, earlyBuyer = true))
+    }
+
+    @Test
+    fun withoutThePaywallTheMarkIsNeverCreated() {
+        val entitlements = Entitlements(
+            paywall = false,
+            legacy = { false },
+            plus = { MutableStateFlow(false) },
+            owned = { MutableStateFlow(emptySet()) },
+            onboarding = { error("onboarding read") },
+        )
+        assertNull(entitlements.proOnboarding)
+    }
+}

@@ -47,6 +47,7 @@ import name.levis.ichor.monitor.AlertAction
 import name.levis.ichor.monitor.AlertActionRequest
 import name.levis.ichor.ui.backup.IncomingBackup
 import name.levis.ichor.ui.changelog.WhatsNewHost
+import name.levis.ichor.ui.changelog.rememberWhatsNew
 import name.levis.ichor.ui.debug.LiveShell
 import name.levis.ichor.ui.importconfig.ImportScreen
 import name.levis.ichor.ui.newcluster.NewClusterScreen
@@ -62,6 +63,7 @@ import name.levis.ichor.ui.share.parseShareLink
 import name.levis.ichor.ui.nav.LocalOpenDiagnosis
 import name.levis.ichor.ui.pro.LocalOpenPro
 import name.levis.ichor.ui.pro.LocalOpenProAt
+import name.levis.ichor.ui.pro.ProOnboardingHost
 import name.levis.ichor.ui.pro.LockedClusterGate
 import name.levis.ichor.ui.nav.Routes
 import name.levis.ichor.ui.nav.WithClusterRail
@@ -442,12 +444,17 @@ fun Navigation(
                         ),
                     ) }
                     // After an update: what changed since the build that ran before.
-                    WhatsNewHost(onFullChangelog = { nav.navigate(Routes.CHANGELOG) })
+                    val whatsNew = rememberWhatsNew()
+                    WhatsNewHost(onFullChangelog = { nav.navigate(Routes.CHANGELOG) }, vm = whatsNew)
+                    // Then, once, the Play build's "Free vs Pro" page after the first real cluster.
+                    ProOnboardingHost(canShow = whatsNew.settled.collectAsStateWithLifecycle().value)
                 }
             }
         } }
         if (maskSwitching) MaskSwitchingPlaceholder()
     } }
+    // The "Free vs Pro" page's first look, from whichever screen starts (shown on the overview).
+    ProOnboardingHost(canShow = false)
 
     // Its dialogs are windows over the lock screen: kept for after the unlock.
     val locked by app.appLock.locked.collectAsStateWithLifecycle()

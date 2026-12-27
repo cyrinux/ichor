@@ -19,6 +19,7 @@ fun createEntitlements(context: Context, paywall: Boolean, plus: () -> PlusStore
         owned = { access().owned },
         scope = ProcessLifecycleOwner.get().lifecycleScope,
         preview = { FreePreview(context.getSharedPreferences(FreePreview.FILE, Context.MODE_PRIVATE)) },
+        onboarding = { ProOnboarding(context.getSharedPreferences(ProOnboarding.FILE, Context.MODE_PRIVATE)) },
     )
 
 /**

@@ -106,7 +106,8 @@ fun accessOf(paywall: Boolean, legacy: Boolean, plus: Boolean, owned: Set<String
  * read, so an open-source build never touches a store: they are lambdas for that reason.
  * [legacy]: an early buyer of the paid download ([LegacyAccess]); [plus]: the subscription;
  * [owned]: the non-consumables Play returned ([OwnedProducts]); [preview]: the hidden
- * "Preview as free user" switch ([FreePreview]), null when not offered.
+ * "Preview as free user" switch ([FreePreview]), null when not offered; [onboarding]: the
+ * one-time "Free vs Pro" page's mark ([ProOnboarding]), likewise.
  */
 class Entitlements(
     paywall: Boolean,
@@ -115,12 +116,16 @@ class Entitlements(
     owned: () -> StateFlow<Set<String>>,
     scope: CoroutineScope? = null,
     preview: () -> FreePreview? = { null },
+    onboarding: () -> ProOnboarding? = { null },
 ) {
     /** An early buyer of the paid download: the Pro screen thanks them. Never without a paywall. */
     val earlyBuyer: Boolean = paywall && legacy()
 
     /** The "Preview as free user" switch: only behind the paywall. */
     val freePreview: FreePreview? = if (paywall) preview() else null
+
+    /** The one-time "Free vs Pro" page's mark: only behind the paywall. */
+    val proOnboarding: ProOnboarding? = if (paywall) onboarding() else null
 
     val access: StateFlow<Access> = if (!paywall) {
         MutableStateFlow(Access.UNLIMITED).asStateFlow()

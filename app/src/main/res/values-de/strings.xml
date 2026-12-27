@@ -7024,4 +7024,20 @@
     <string name="pro_preview_free">Als kostenloser Nutzer ansehen</string>
     <string name="pro_preview_free_desc">Ignoriert die Erstkäufer-Freischaltung auf diesem Telefon, um die kostenlose Stufe und Käufe zu testen. Käufe und Plus zählen weiterhin.</string>
     <string name="pro_preview_revealed">Schalter für die kostenlose Vorschau im Ichor-Pro-Bildschirm hinzugefügt</string>
+    <string name="pro_onboarding_title">Ichor ist kostenlos</string>
+    <string name="pro_onboarding_intro">Überwache und steuere deine Cluster kostenlos. Ichor Pro bietet mehr und finanziert die Entwicklung der App.</string>
+    <string name="pro_onboarding_free_title">Für immer kostenlos</string>
+    <string name="pro_onboarding_free_body">Ein Talos-Cluster und ein Kubernetes-Cluster, mit allem Monitoring, Logs, Shells, Alarmen, Node-Operationen und Upgrades.</string>
+    <string name="pro_onboarding_pro_title">Pro bietet zusätzlich</string>
+    <string name="pro_onboarding_clusters">Alle Cluster, oder drei weitere auf einmal mit einem Cluster-Paket</string>
+    <string name="pro_onboarding_prices_title">Preise</string>
+    <string name="pro_onboarding_lifetime">Pro für immer</string>
+    <string name="pro_onboarding_plus_desc">Pro als Abo. Jederzeit in Google Play kündbar.</string>
+    <string name="pro_onboarding_pack">+%1$s Cluster</string>
+    <string name="pro_onboarding_continue_free">Kostenlos weiter</string>
+    <string name="pro_onboarding_thanks_title">Danke — du hast Pro für immer</string>
+    <string name="pro_onboarding_thanks_body">Du hast Ichor gekauft, bevor es kostenlos wurde, daher ist alles dauerhaft freigeschaltet.</string>
+    <string name="pro_onboarding_unlocked_title">Alles ist freigeschaltet</string>
+    <string name="pro_onboarding_continue">Weiter</string>
+    <string name="pro_onboarding_show_again">Seite Kostenlos oder Pro erneut zeigen</string>
 </resources>
