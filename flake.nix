@@ -34,7 +34,7 @@
         pkgsi686Linux = prev.pkgsi686Linux // { inherit (final) glibc zlib ncurses5; };
       };
       android = sdkPkgs.androidenv.composeAndroidPackages {
-        platformVersions = [ "37" ];
+        platformVersions = [ "37.2" ];
         buildToolsVersions = [ buildToolsVersion ];
         includeNDK = true;
         ndkVersions = [ ndkVersion ];
