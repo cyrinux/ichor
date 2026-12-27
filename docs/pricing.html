@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing · Ichor</title>
+<link rel="canonical" href="https://cyrinux.github.io/ichor/pricing.html">
+<link rel="alternate" hreflang="en" href="https://cyrinux.github.io/ichor/pricing.html">
+<link rel="alternate" hreflang="fr" href="https://cyrinux.github.io/ichor/fr/pricing.html">
+<link rel="alternate" hreflang="es" href="https://cyrinux.github.io/ichor/es/pricing.html">
+<link rel="alternate" hreflang="uk" href="https://cyrinux.github.io/ichor/uk/pricing.html">
+<link rel="alternate" hreflang="de" href="https://cyrinux.github.io/ichor/de/pricing.html">
+<link rel="alternate" hreflang="it" href="https://cyrinux.github.io/ichor/it/pricing.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://cyrinux.github.io/ichor/zh-Hans/pricing.html">
+<link rel="alternate" hreflang="ru" href="https://cyrinux.github.io/ichor/ru/pricing.html">
+<link rel="alternate" hreflang="pt-BR" href="https://cyrinux.github.io/ichor/pt-BR/pricing.html">
+<link rel="alternate" hreflang="ja" href="https://cyrinux.github.io/ichor/ja/pricing.html">
+<link rel="alternate" hreflang="x-default" href="https://cyrinux.github.io/ichor/pricing.html">
+<meta name="description" data-i18n-attr="content" content="What Ichor costs. The open-source builds are free with every feature. On Google Play, Ichor is free with one Talos and one Kubernetes cluster, and Ichor Pro unlocks the rest.">
+<link rel="icon" href="brand/ichor.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #E9EEF2;
+    --surface: #F6F8FA;
+    --ink: #14243B;
+    --ink-2: #51627A;
+    --line: #C9D3DD;
+    --accent: #FF7A45;
+    --measure: 68ch;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101823;
+      --surface: #16212F;
+      --ink: #E4EAF1;
+      --ink-2: #9AABC0;
+      --line: #2A3A4E;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 1.0625rem/1.6 "IBM Plex Sans", system-ui, sans-serif;
+  }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 0; }
+  .brand { display: flex; align-items: center; gap: .6rem; font-weight: 600; text-decoration: none; }
+  .brand img { width: 32px; height: 32px; }
+  main { padding: 2rem 0 4rem; }
+  main > h1, main > h2, main > p, main > details { max-width: var(--measure); }
+  h1 { font-weight: 600; font-size: clamp(2rem, 4vw, 2.6rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 .5rem; }
+  h2 { font-weight: 600; font-size: 1.3rem; margin: 2.5rem 0 .75rem; }
+  h3 { font-weight: 600; font-size: 1.05rem; margin: 0 0 .25rem; }
+  .meta { color: var(--ink-2); margin: 0 0 2rem; }
+  .note { color: var(--ink-2); font-size: .95rem; }
+  .cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.25rem; }
+  .card h2 { margin: 0 0 .25rem; }
+  .card p { margin: .25rem 0 0; }
+  .card .price { font-weight: 600; color: var(--accent); }
+  .table { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { padding: .6rem .9rem; text-align: center; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  tr:last-child td { border-bottom: 0; }
+  thead th { font-weight: 600; vertical-align: bottom; }
+  .yes { color: var(--accent); font-weight: 600; }
+  .no { color: var(--ink-2); }
+  details { border-bottom: 1px solid var(--line); padding: .6rem 0; }
+  details > summary { cursor: pointer; font-weight: 600; }
+  details > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  details > p { margin: .5rem 0 0; }
+  .lang { position: relative; border: 0; padding: 0; }
+  .lang summary { list-style: none; white-space: nowrap; cursor: pointer; color: var(--ink-2); font: 500 .85rem/1.6 "IBM Plex Mono", ui-monospace, monospace; }
+  .lang summary::-webkit-details-marker { display: none; }
+  .lang summary::after { content: " ▾"; }
+  .lang ul { position: absolute; right: 0; top: calc(100% + .5rem); z-index: 10; min-width: 10rem; margin: 0; padding: .35rem; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  .lang li { margin: 0; }
+  .lang a { display: block; padding: .35rem .6rem; border-radius: 6px; text-decoration: none; }
+  .lang a:hover { background: var(--bg); }
+  .lang a[aria-current] { font-weight: 600; }
+  footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--ink-2); font-size: .92rem; }
+  footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-bottom: 1rem; }
+  @media (max-width: 40rem) {
+    .wrap { padding: 0 1rem; }
+    table { font-size: .85rem; }
+    th, td { padding: .5rem .4rem; }
+    th:first-child, td:first-child { min-width: 8.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./">
+      <img src="brand/ichor.svg" width="32" height="32" alt="">
+      Ichor
+    </a>
+    <details class="lang">
+      <summary aria-label="Language">EN</summary>
+      <ul translate="no">
+        <li><a href="pricing.html" hreflang="en" lang="en" aria-current="true">English</a></li>
+        <li><a href="fr/pricing.html" hreflang="fr" lang="fr">Français</a></li>
+        <li><a href="es/pricing.html" hreflang="es" lang="es">Español</a></li>
+        <li><a href="uk/pricing.html" hreflang="uk" lang="uk">Українська</a></li>
+        <li><a href="de/pricing.html" hreflang="de" lang="de">Deutsch</a></li>
+        <li><a href="it/pricing.html" hreflang="it" lang="it">Italiano</a></li>
+        <li><a href="zh-Hans/pricing.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li>
+        <li><a href="ru/pricing.html" hreflang="ru" lang="ru">Русский</a></li>
+        <li><a href="pt-BR/pricing.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li>
+        <li><a href="ja/pricing.html" hreflang="ja" lang="ja">日本語</a></li>
+      </ul>
+    </details>
+  </header>
+
+  <main data-pagefind-body>
+    <h1>Pricing</h1>
+    <p class="meta">Ichor is open source. Where you install it from decides what you pay.</p>
+
+    <div class="cards">
+      <div class="card">
+        <h2>Open-source builds</h2>
+        <p class="price">Free, every feature, no limits</p>
+        <p>GitHub releases, Obtainium and the iPhone build. Donations are welcome, never required.</p>
+      </div>
+      <div class="card">
+        <h2>Google Play</h2>
+        <p class="price">Free, with an optional Ichor Pro</p>
+        <p>One Talos cluster and one Kubernetes cluster, with every screen. Ichor Pro unlocks the rest.</p>
+      </div>
+    </div>
+
+    <h2>Free and Pro</h2>
+    <div class="table">
+      <table>
+        <thead>
+          <tr><th scope="col">Feature</th><th scope="col">Free on Google Play</th><th scope="col">Ichor Pro</th><th scope="col">Open-source builds</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Clusters</td><td>1 Talos + 1 Kubernetes</td><td>Unlimited</td><td>Unlimited</td></tr>
+          <tr><td>Every screen: nodes, workloads, logs, events, shells</td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td></tr>
+          <tr><td>Background alerts and widgets</td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td></tr>
+          <tr><td>Node operations, Talos and Kubernetes upgrades</td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td></tr>
+          <tr><td>Machine config edits in try mode</td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td></tr>
+          <tr><td>Import, discovery and the offline demo</td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td></tr>
+          <tr><td>All-clusters view, cross-cluster search and insights</td><td><span class="no" role="img" aria-label="Not included">—</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td></tr>
+          <tr><td>AI diagnosis and the on-device model</td><td><span class="no" role="img" aria-label="Not included">—</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td></tr>
+          <tr><td>Runbooks and the audit log</td><td><span class="no" role="img" aria-label="Not included">—</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td></tr>
+          <tr><td>Git repository and GitOps editing</td><td><span class="no" role="img" aria-label="Not included">—</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td></tr>
+          <tr><td>Network capture</td><td><span class="no" role="img" aria-label="Not included">—</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td></tr>
+          <tr><td>Midnight and Gold app icons</td><td><span class="no" role="img" aria-label="Not included">—</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td>Google Play only</td></tr>
+          <tr><td>Acknowledge a repeating critical alert from Wear OS</td><td><span class="no" role="img" aria-label="Not included">—</span></td><td><span class="yes" role="img" aria-label="Included">✓</span></td><td>Google Play only</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">A Talos cluster with its own kubeconfig counts as one cluster. Demo clusters never count.</p>
+
+    <h2>Try Pro for a week</h2>
+    <p>A new install gets every Pro feature for 7 days, from the first cluster you add (the demo does not count). No payment and nothing to cancel: after the week, Ichor goes back to the free tier, and clusters beyond the free allowance are locked, never deleted. Buy during the week and you keep everything.</p>
+
+    <h2>Ways to get Pro</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Lifetime</h3>
+        <p class="price">€19.99, once</p>
+        <p>Pro for good, on every phone signed in to your Google account.</p>
+      </div>
+      <div class="card">
+        <h3>Ichor Plus</h3>
+        <p class="price">€1.49 a month or €9.99 a year</p>
+        <p>The same Pro, as a subscription. Cancel any time in Google Play: Pro stays until the end of the period you paid for.</p>
+      </div>
+      <div class="card">
+        <h3>Cluster pack</h3>
+        <p class="price">€4.99 for 3 more clusters</p>
+        <p>For when you only need more clusters. Up to three packs; the other Pro features stay locked.</p>
+      </div>
+    </div>
+    <p>Tips (€2, €5 or €10) and <a href="features.html#support">feature funding</a> stay. They unlock nothing: they fund the work.</p>
+    <p class="note">Prices are in euros. Google Play converts them for your country and includes taxes where it does so: the prices shown in the app are Play's local prices.</p>
+
+    <h2>Early buyers</h2>
+    <p>Since 27 December 2026 Ichor on Google Play is free with in-app purchases. Installed it from Google Play before 28 December 2026, when it was a paid download? You have Pro for life, with nothing to do: the app recognizes it on your phone. If it ever does not, email <a href="mailto:ichorformobile@proton.me">ichorformobile@proton.me</a> and you will get a Google Play promo code.</p>
+
+    <h2>No account, no server</h2>
+    <p>No account, no server, no ads and no tracking. Google Play checks your purchases on the phone; the developer gets Play's sales reports, not your name or payment details. See the <a href="privacy.html">privacy policy</a> and the <a href="terms.html">terms</a>.</p>
+
+    <h2>Questions</h2>
+    <details>
+      <summary>Can I get a refund?</summary>
+      <p>Payments go through Google Play, so refunds follow <a href="https://support.google.com/googleplay/answer/2479637">Google Play's refund policy</a>. The developer cannot refund directly.</p>
+    </details>
+    <details>
+      <summary>I have several phones, or a family. Do I pay again?</summary>
+      <p>Pro belongs to the Google account that bought it. Install Ichor from Google Play with that account on another phone and Pro comes back, or tap Restore purchases on the Pro screen. Someone with another Google account needs their own purchase, or the open-source build.</p>
+    </details>
+    <details>
+      <summary>What happens to clusters beyond the free allowance?</summary>
+      <p>Nothing is deleted. Extra clusters stay in the list with a lock until you unlock them with Pro or a cluster pack, or remove another cluster to make room. Locked clusters are not checked in the background.</p>
+    </details>
+    <details>
+      <summary>Lifetime or Ichor Plus?</summary>
+      <p>Both unlock the same Pro. Plus costs less up front and ends when you cancel; lifetime is paid once and stays.</p>
+    </details>
+    <details>
+      <summary>Why are the open-source builds still free?</summary>
+      <p>Ichor is open source under Apache-2.0, and that does not change: anyone can build it, and the builds on GitHub have every feature. Paying on Google Play gets you updates through the store and funds the project. It never makes the open-source builds worse.</p>
+    </details>
+  </main>
+
+  <footer>
+    <nav aria-label="Site">
+      <a data-i18n href="./">Home</a>
+      <a data-i18n href="features.html">Every feature</a>
+      <a data-i18n href="features.html#faq">FAQ</a>
+      <a data-i18n href="privacy.html">Privacy policy</a>
+      <a data-i18n href="terms.html">Terms of Service</a>
+      <a href="https://github.com/cyrinux/ichor" translate="no">GitHub</a>
+    </nav>
+    <p>Ichor is an independent project, not affiliated with Sidero Labs. Talos is a trademark of Sidero Labs, Inc. Google Play is a trademark of Google LLC.</p>
+  </footer>
+</div>
+</body>
+</html>
