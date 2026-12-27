@@ -124,6 +124,9 @@ class PlayProductsTest < Minitest::Test
                  PlayProducts.money({ "currency" => "EUR", "amount" => "29.99" }))
     assert_equal "EUR 2.99", PlayProducts.price_text({ "currencyCode" => "EUR", "units" => "2", "nanos" => 990_000_000 })
     assert_equal "EUR 2.00", PlayProducts.price_text({ "currency" => "EUR", "amount" => "2" })
+    # Play leaves out a zero field: a price under 1 has no units, a round one no nanos.
+    assert_equal "USD 0.99", PlayProducts.price_text({ "currencyCode" => "USD", "nanos" => 990_000_000 })
+    assert_equal "JPY 320.00", PlayProducts.price_text({ "currencyCode" => "JPY", "units" => "320" })
   end
 
   def test_placeholders
