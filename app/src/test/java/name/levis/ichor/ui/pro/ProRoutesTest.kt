@@ -30,6 +30,16 @@ class ProRoutesTest {
             Routes.CAPTURE to ProFeature.CAPTURE,
             Routes.CAPTURES to ProFeature.CAPTURE,
             Routes.CAPTURE_FILE to ProFeature.CAPTURE,
+            Routes.DEBUG to ProFeature.ACTIONS,
+            Routes.POD_SHELL to ProFeature.ACTIONS,
+            Routes.KUBE_NODE_DEBUG to ProFeature.ACTIONS,
+            Routes.VM_CONSOLE to ProFeature.ACTIONS,
+            Routes.UPGRADE to ProFeature.ACTIONS,
+            Routes.CLUSTER_UPGRADE to ProFeature.ACTIONS,
+            Routes.K8S_UPGRADE to ProFeature.ACTIONS,
+            Routes.MAINTENANCE to ProFeature.ACTIONS,
+            Routes.JOIN_NODE_PRESET to ProFeature.ACTIONS,
+            Routes.ROTATE_CA to ProFeature.ACTIONS,
         )
         expected.forEach { (route, feature) -> assertEquals(route, feature, proFeatureOf(route)) }
     }
@@ -37,7 +47,7 @@ class ProRoutesTest {
     @Test
     fun theEverydayScreensStayFree() {
         listOf(
-            Routes.OVERVIEW, Routes.IMPORT, Routes.DEMO, Routes.DEMO_KUBE, Routes.NEW_CLUSTER, Routes.UPGRADE,
+            Routes.OVERVIEW, Routes.IMPORT, Routes.DEMO, Routes.DEMO_KUBE, Routes.NEW_CLUSTER, Routes.MACHINE_CONFIG,
             Routes.LOG_SEARCH, Routes.REPO_FILE, Routes.REPO_SOURCE, Routes.GITOPS_FILE, Routes.SETTINGS,
             Routes.PRO, Routes.PLUS, Routes.FUNDING,
         ).forEach { assertNull(it, proFeatureOf(it)) }
@@ -50,6 +60,18 @@ class ProRoutesTest {
         assertFalse(isLocked(null, free))
         assertFalse(isLocked(ProFeature.FLEET, Access.UNLIMITED))
         assertFalse(isLocked(ProFeature.FLEET, Access(pro = true, extraClusters = 0)))
+    }
+
+    @Test
+    fun actionsLockOnlyAfterTheTrialWithoutPro() {
+        // An install that never had the trial keeps shells, node operations and upgrades free.
+        assertFalse(isLocked(ProFeature.ACTIONS, Access(pro = false, extraClusters = 0)))
+        assertTrue(isLocked(ProFeature.FLEET, Access(pro = false, extraClusters = 0)))
+        // After the trial they are part of Pro.
+        assertTrue(isLocked(ProFeature.ACTIONS, Access(pro = false, extraClusters = 3, trialTier = true)))
+        assertFalse(isLocked(ProFeature.ACTIONS, Access(pro = true, extraClusters = 0, trialTier = true)))
+        assertFalse(isLocked(ProFeature.ACTIONS, Access(pro = true, extraClusters = 0, trialEndsAt = 1L, trialTier = true)))
+        assertFalse(isLocked(ProFeature.ACTIONS, Access.UNLIMITED))
     }
 
     @Test

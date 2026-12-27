@@ -25,6 +25,9 @@ import androidx.compose.material3.Text
 import name.levis.ichor.ui.design.IchorTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import name.levis.ichor.data.ProFeature
+import name.levis.ichor.ui.pro.LocalOpenPro
+import name.levis.ichor.ui.pro.rememberLocked
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -321,11 +324,24 @@ fun NodeDetailScreen(
         }
     }
 
-    if (confirmingCordon) {
+    // Power, cordon and reset are node operations ([ProFeature.ACTIONS]): when they are locked, any
+    // way in (the menu, the power rows, a deep link from the overview) opens the Pro screen instead.
+    val actionsLocked = rememberLocked(ProFeature.ACTIONS)
+    val openPro = LocalOpenPro.current
+    val wantsAction = confirming != null || confirmingCordon || confirmingReset
+    LaunchedEffect(actionsLocked, wantsAction) {
+        if (actionsLocked && wantsAction) {
+            confirming = null
+            confirmingCordon = false
+            confirmingReset = false
+            openPro()
+        }
+    }
+    if (confirmingCordon && !actionsLocked) {
         CordonDialog(hostname, cordoned[node], onConfirm = ::cordon, onDismiss = { confirmingCordon = false })
     }
 
-    if (confirmingReset) {
+    if (confirmingReset && !actionsLocked) {
         ResetConfirmDialog(vm = reset, hostname = hostname, onConfirm = ::resetConfirmed, onDismiss = { confirmingReset = false })
     }
 
@@ -345,7 +361,7 @@ fun NodeDetailScreen(
         )
     }
 
-    confirming?.let { action ->
+    confirming?.takeUnless { actionsLocked }?.let { action ->
         PowerConfirmDialog(
             action = action,
             hostname = hostname,

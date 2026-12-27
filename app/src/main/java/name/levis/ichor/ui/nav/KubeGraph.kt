@@ -91,7 +91,8 @@ internal fun NavGraphBuilder.kubeGraph(nav: NavHostController, app: TalosApp, ku
             onOwner = kubeLinks.onObject,
         )
     }
-    composable(
+    proComposable(
+        nav,
         Routes.KUBE_NODE_DEBUG,
         arguments = listOf("ctx", "node", "ns").map { navArgument(it) { type = NavType.StringType; defaultValue = "" } },
     ) { entry ->
@@ -103,7 +104,8 @@ internal fun NavGraphBuilder.kubeGraph(nav: NavHostController, app: TalosApp, ku
             onBack = { nav.popBackStack() },
         )
     }
-    composable(
+    proComposable(
+        nav,
         Routes.POD_SHELL,
         arguments = listOf("ctx", "ns", "pod", "c").map { navArgument(it) { type = NavType.StringType; defaultValue = "" } },
     ) { entry ->
@@ -195,7 +197,8 @@ internal fun NavGraphBuilder.kubeGraph(nav: NavHostController, app: TalosApp, ku
         )
     }
     composable(Routes.ARGO_ROLLOUTS) { ArgoRolloutsScreen(onBack = { nav.popBackStack() }) }
-    composable(
+    proComposable(
+        nav,
         Routes.VM_CONSOLE,
         arguments = listOf("ctx", "ns", "vm").map { navArgument(it) { type = NavType.StringType; defaultValue = "" } },
     ) { entry ->

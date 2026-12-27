@@ -7054,4 +7054,7 @@
         <item quantity="one">Pro-Test · noch %1$d Tag</item>
         <item quantity="other">Pro-Test · noch %1$d Tage</item>
     </plurals>
+    <string name="pro_feature_actions">Shells, Node-Operationen und Upgrades</string>
+    <string name="pro_trial_free_body">Ein Talos-Cluster und ein Kubernetes-Cluster zum Beobachten: Übersicht, Zustand, Alarme, Logs, Ereignisse und Workloads. Shells, Node-Operationen und Upgrades gehören zu Pro.</string>
+    <string name="pro_status_free_tier_watch">Kostenlos: ein Talos-Cluster und ein Kubernetes-Cluster zum Beobachten, mit Alarmen, Logs und Ereignissen. Shells, Node-Operationen und Upgrades gehören zu Pro. Ein Talos-Cluster und seine kubeconfig zählen als einer, die Demo zählt nie.</string>
 </resources>

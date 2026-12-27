@@ -35,9 +35,16 @@ val NON_CONSUMABLE_IDS: Set<String> = setOf(PRO_LIFETIME_ID) + CLUSTER_PACK_IDS
  * Kubernetes cluster); [UNLIMITED] is every build without a paywall. [trialEndsAt] is set while
  * [pro] comes only from the Pro trial ([ProTrial]): the offers stay on and the Plus perks off.
  */
-data class Access(val pro: Boolean, val extraClusters: Int, val trialEndsAt: Long? = null) {
+data class Access(val pro: Boolean, val extraClusters: Int, val trialEndsAt: Long? = null, val trialTier: Boolean = false) {
     /** Pro from the Pro trial only, not bought. */
     val trial: Boolean get() = trialEndsAt != null
+
+    /**
+     * Whether shells, node operations and upgrades ([ProFeature.ACTIONS]) may be used: with Pro,
+     * and always for an install that never had the Pro trial ([trialTier] false: early users keep
+     * the free tier they were promised). After the trial they are part of Pro.
+     */
+    val actions: Boolean get() = pro || !trialTier
 
     /** Pro bought (lifetime, Plus, an early buyer): not the trial. */
     val paid: Boolean get() = pro && !trial
@@ -73,6 +80,12 @@ enum class ProFeature(@param:StringRes val title: Int, val perk: Boolean = false
 
     /** Network capture. */
     CAPTURE(R.string.pro_feature_capture),
+
+    /**
+     * Shells and consoles, node power and maintenance, upgrades: free for the installs that never
+     * had the Pro trial, part of Pro after it ([Access.actions]).
+     */
+    ACTIONS(R.string.pro_feature_actions),
 }
 
 /**
@@ -84,9 +97,11 @@ fun nextClusterPack(owned: Set<String>, onSale: Set<String>): String? =
 
 /**
  * The features the Pro (or Plus) screen lists: without a [paywall] only today's Plus perks, as
- * the Plus screen did; with it, everything Pro unlocks.
+ * the Plus screen did; with it, everything Pro unlocks, [ProFeature.ACTIONS] only for a
+ * [trialTier] install (the others have them free).
  */
-fun listedFeatures(paywall: Boolean): List<ProFeature> = ProFeature.entries.filter { paywall || it.perk }
+fun listedFeatures(paywall: Boolean, trialTier: Boolean = true): List<ProFeature> =
+    ProFeature.entries.filter { (paywall || it.perk) && (trialTier || it != ProFeature.ACTIONS) }
 
 /**
  * Whether the Plus perks ([ProFeature.perk]: icons, watch acknowledge, backer badge) are on. Only
@@ -119,6 +134,7 @@ fun accessOf(
         pro = paid || trialEndsAt != null,
         extraClusters = CLUSTERS_PER_PACK * CLUSTER_PACK_IDS.count { it in owned },
         trialEndsAt = trialEndsAt,
+        trialTier = trial != ProTrialState.None,
     )
 }
 
@@ -168,9 +184,8 @@ class Entitlements(
         combined.stateIn(running, SharingStarted.Eagerly, initial)
     }
 
-    /** Whether [feature] may be used now. Every feature is Pro's: the argument names the gate at the call site. */
-    @Suppress("UNUSED_PARAMETER")
-    fun allows(feature: ProFeature): Boolean = access.value.pro
+    /** Whether [feature] may be used now: [Access.actions] for [ProFeature.ACTIONS], Pro for the others. */
+    fun allows(feature: ProFeature): Boolean = if (feature == ProFeature.ACTIONS) access.value.actions else access.value.pro
 
     /** Ends a running [trial] when its week is up, while the app runs (each start rereads the clock too). */
     private fun endTrialOnTime(scope: CoroutineScope, trial: ProTrial) {

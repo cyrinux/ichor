@@ -7064,4 +7064,7 @@
         <item quantity="one">Prueba de Pro · queda %1$d día</item>
         <item quantity="other">Prueba de Pro · quedan %1$d días</item>
     </plurals>
+    <string name="pro_feature_actions">Shells, operaciones de nodo y actualizaciones</string>
+    <string name="pro_trial_free_body">Un clúster Talos y un clúster Kubernetes para vigilar: resumen, estado, alertas, logs, eventos y cargas de trabajo. Las shells, las operaciones de nodo y las actualizaciones forman parte de Pro.</string>
+    <string name="pro_status_free_tier_watch">Gratis: un clúster Talos y un clúster Kubernetes para vigilar, con alertas, logs y eventos. Las shells, las operaciones de nodo y las actualizaciones forman parte de Pro. Un clúster Talos y su kubeconfig cuentan como uno, y la demo nunca cuenta.</string>
 </resources>

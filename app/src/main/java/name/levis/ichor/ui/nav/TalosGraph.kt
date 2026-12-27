@@ -211,7 +211,8 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
     proComposable(nav, Routes.CAPTURE_FILE, arguments = listOf(navArgument("name") { type = NavType.StringType })) { entry ->
         CaptureFileScreen(name = entry.arguments?.getString("name").orEmpty(), onBack = { nav.popBackStack() })
     }
-    composable(
+    proComposable(
+        nav,
         Routes.UPGRADE,
         arguments = nodeArguments() + navArgument("version") { type = NavType.StringType; defaultValue = "" },
     ) { entry ->
@@ -227,7 +228,8 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
             },
         )
     }
-    composable(
+    proComposable(
+        nav,
         Routes.MAINTENANCE,
         arguments = nodeArguments() + navArgument("drain") { type = NavType.BoolType; defaultValue = false },
     ) { entry ->
@@ -243,7 +245,8 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
         val addr = entry.arguments?.getString("addr").orEmpty()
         NodeMetaScreen(node = addr, hostname = entry.arguments?.getString("host") ?: addr, onBack = { nav.popBackStack() })
     }
-    composable(
+    proComposable(
+        nav,
         Routes.CLUSTER_UPGRADE,
         arguments = listOf(navArgument("version") { type = NavType.StringType; defaultValue = "" }),
     ) { entry ->
@@ -253,8 +256,9 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
         val addr = entry.arguments?.getString("addr").orEmpty()
         NetToolsScreen(node = addr, hostname = entry.arguments?.getString("host") ?: addr, onBack = { nav.popBackStack() })
     }
-    composable(Routes.K8S_UPGRADE) { K8sUpgradeScreen(onBack = { nav.popBackStack() }) }
-    composable(
+    proComposable(nav, Routes.K8S_UPGRADE) { K8sUpgradeScreen(onBack = { nav.popBackStack() }) }
+    proComposable(
+        nav,
         Routes.JOIN_NODE_PRESET,
         arguments = listOf(
             navArgument("template") { type = NavType.StringType; defaultValue = "" },
@@ -308,7 +312,7 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
     }
     composable(Routes.OMNI_ALLOCATE) { OmniAllocateScreen(onBack = { nav.popBackStack() }) }
     composable(Routes.ISSUE_CONFIG) { IssueConfigScreen(onBack = { nav.popBackStack() }) }
-    composable(Routes.ROTATE_CA) {
+    proComposable(nav, Routes.ROTATE_CA) {
         RotateCAScreen(
             onBack = { nav.popBackStack() },
             onIssueConfig = {
@@ -385,7 +389,8 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
             onBack = { nav.popBackStack() },
         )
     }
-    composable(
+    proComposable(
+        nav,
         Routes.DEBUG,
         arguments = listOf(
             navArgument("addr") { type = NavType.StringType },

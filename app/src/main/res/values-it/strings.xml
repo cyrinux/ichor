@@ -7064,4 +7064,7 @@
         <item quantity="one">Prova Pro · manca %1$d giorno</item>
         <item quantity="other">Prova Pro · mancano %1$d giorni</item>
     </plurals>
+    <string name="pro_feature_actions">Shell, operazioni sui nodi e aggiornamenti</string>
+    <string name="pro_trial_free_body">Un cluster Talos e un cluster Kubernetes da monitorare: panoramica, stato, avvisi, log, eventi e workload. Shell, operazioni sui nodi e aggiornamenti fanno parte di Pro.</string>
+    <string name="pro_status_free_tier_watch">Gratis: un cluster Talos e un cluster Kubernetes da monitorare, con avvisi, log ed eventi. Shell, operazioni sui nodi e aggiornamenti fanno parte di Pro. Un cluster Talos e il suo kubeconfig contano come uno, e la demo non conta mai.</string>
 </resources>

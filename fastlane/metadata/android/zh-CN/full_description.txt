@@ -40,7 +40,7 @@ Ichor 可通过 kubeconfig 打开任意 Kubernetes 集群：EKS、GKE、AKS、Di
 默认关闭。它会生成一份集群状态报告并先展示给你；只有在你点按“提问”时，才会用你自己的密钥发送给 Claude、OpenAI 或你自己的服务器，或由手机上的模型读取。默认情况下，名称、地址和域名会被匿名化。
 
 <b>免费，Pro 可选</b>
-免费支持一个 Talos 集群和一个 Kubernetes 集群：所有页面、日志、告警、Shell、节点操作和升级。Ichor Pro（一次性购买，或订阅 Ichor Plus）解锁不限数量的集群、所有集群视图与搜索、AI 诊断、运行手册、Git 编辑和抓包。新安装可免费试用 Pro 7 天。
+免费监控一个 Talos 集群和一个 Kubernetes 集群：所有页面、日志和告警。Ichor Pro（一次性购买，或订阅 Ichor Plus）解锁 Shell、节点操作和升级、不限数量的集群、所有集群视图与搜索、AI 诊断、运行手册、Git 编辑和抓包。新安装可免费试用 Pro 7 天。
 
 开源（Apache-2.0）。GitHub 版本免费且包含全部功能：https://github.com/cyrinux/ichor
 

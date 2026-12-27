@@ -7059,4 +7059,7 @@
         <item quantity="one">Teste do Pro · falta %1$d dia</item>
         <item quantity="other">Teste do Pro · faltam %1$d dias</item>
     </plurals>
+    <string name="pro_feature_actions">Shells, operações de nó e atualizações</string>
+    <string name="pro_trial_free_body">Um cluster Talos e um cluster Kubernetes para acompanhar: visão geral, saúde, alertas, logs, eventos e workloads. Shells, operações de nó e atualizações fazem parte do Pro.</string>
+    <string name="pro_status_free_tier_watch">Grátis: um cluster Talos e um cluster Kubernetes para acompanhar, com alertas, logs e eventos. Shells, operações de nó e atualizações fazem parte do Pro. Um cluster Talos e seu kubeconfig contam como um, e a demo nunca conta.</string>
 </resources>

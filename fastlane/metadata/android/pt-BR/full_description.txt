@@ -40,7 +40,7 @@ Verificações em segundo plano avisam quando um nó cai ou o certificado do cel
 Desativado por padrão. Ele monta um relatório do cluster e o mostra a você; só ao tocar em Perguntar ele é enviado ao Claude, à OpenAI ou ao seu servidor com a sua chave, ou lido por um modelo no celular. Nomes, endereços e domínio são anonimizados por padrão.
 
 <b>Grátis, com Pro opcional</b>
-Grátis com um cluster Talos e um cluster Kubernetes: todas as telas, logs, alertas, shells, operações em nós e atualizações. O Ichor Pro, comprado uma vez ou pela assinatura Ichor Plus, adiciona clusters ilimitados, a visão de todos os clusters e a busca, o diagnóstico por IA, runbooks, edição no Git e captura de pacotes. Novas instalações experimentam o Pro grátis por 7 dias.
+Grátis para acompanhar um cluster Talos e um cluster Kubernetes: todas as telas, logs e alertas. O Ichor Pro, comprado uma vez ou pela assinatura Ichor Plus, adiciona shells, operações em nós e atualizações, clusters ilimitados, a visão de todos os clusters e a busca, o diagnóstico por IA, runbooks, edição no Git e captura de pacotes. Novas instalações experimentam o Pro grátis por 7 dias.
 
 Código aberto (Apache-2.0). A versão do GitHub é grátis, com tudo: https://github.com/cyrinux/ichor
 

@@ -7064,4 +7064,7 @@
         <item quantity="one">Essai Pro · %1$d jour restant</item>
         <item quantity="other">Essai Pro · %1$d jours restants</item>
     </plurals>
+    <string name="pro_feature_actions">Shells, opérations sur les nœuds et mises à jour</string>
+    <string name="pro_trial_free_body">Un cluster Talos et un cluster Kubernetes à surveiller : vue d’ensemble, santé, alertes, logs, événements et workloads. Les shells, les opérations sur les nœuds et les mises à jour font partie de Pro.</string>
+    <string name="pro_status_free_tier_watch">Gratuit : un cluster Talos et un cluster Kubernetes à surveiller, avec alertes, logs et événements. Les shells, les opérations sur les nœuds et les mises à jour font partie de Pro. Un cluster Talos et son kubeconfig comptent pour un, et la démo ne compte jamais.</string>
 </resources>

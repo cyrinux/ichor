@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.NetworkCheck
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material.icons.outlined.WorkspacePremium
@@ -85,7 +86,7 @@ internal fun ProOnboardingPage(variant: ProOnboardingVariant, onContinue: () -> 
 @Composable
 private fun FreeContent(onContinue: () -> Unit, onSeePro: () -> Unit) {
     Header(Icons.Outlined.WorkspacePremium, stringResource(R.string.pro_onboarding_title), stringResource(R.string.pro_onboarding_intro))
-    FreeTierCard(stringResource(R.string.pro_onboarding_free_title))
+    FreeTierCard(stringResource(R.string.pro_onboarding_free_title), stringResource(R.string.pro_onboarding_free_body))
     FeatureList(stringResource(R.string.pro_onboarding_pro_title))
     ProOnboardingOffers()
     Spacer(Modifier.height(4.dp))
@@ -106,7 +107,7 @@ private fun ThanksContent(onContinue: () -> Unit) {
 private fun TrialContent(onContinue: () -> Unit, onSeePro: () -> Unit) {
     Header(Icons.Outlined.AutoAwesome, stringResource(R.string.pro_trial_title), stringResource(R.string.pro_trial_intro))
     FeatureList(stringResource(R.string.pro_trial_unlocked_title), perks = false)
-    FreeTierCard(stringResource(R.string.pro_trial_after_title))
+    FreeTierCard(stringResource(R.string.pro_trial_after_title), stringResource(R.string.pro_trial_free_body))
     Spacer(Modifier.height(4.dp))
     IchorButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_trial_start)) }
     IchorTextButton(onClick = onSeePro, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_offer_see)) }
@@ -118,15 +119,15 @@ private fun TrialEndedContent(onContinue: () -> Unit, onSeePro: () -> Unit) {
     Header(Icons.Outlined.WorkspacePremium, stringResource(R.string.pro_trial_ended_title), stringResource(R.string.pro_trial_ended_intro))
     FeatureList(stringResource(R.string.pro_trial_keep_title))
     ProOnboardingOffers()
-    FreeTierCard(stringResource(R.string.pro_onboarding_free_title))
+    FreeTierCard(stringResource(R.string.pro_onboarding_free_title), stringResource(R.string.pro_trial_free_body))
     Spacer(Modifier.height(4.dp))
     IchorButton(onClick = onSeePro, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_trial_keep)) }
     IchorTextButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_onboarding_continue_free)) }
 }
 
-/** What stays free, under [title]. */
+/** What stays free ([body]), under [title]. */
 @Composable
-private fun FreeTierCard(title: String) {
+private fun FreeTierCard(title: String, body: String) {
     IchorOutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -137,7 +138,7 @@ private fun FreeTierCard(title: String) {
                     modifier = Modifier.padding(start = 12.dp).semantics { heading() },
                 )
             }
-            Text(stringResource(R.string.pro_onboarding_free_body), style = MaterialTheme.typography.bodyMedium)
+            Text(body, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -178,7 +179,7 @@ private fun FeatureList(title: String, perks: Boolean = true) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionTitle(title)
         FeatureRow(Icons.Outlined.AllInclusive, stringResource(R.string.pro_onboarding_clusters))
-        listedFeatures(paywall = true).filter { perks || !it.perk }.sortedBy { it.perk }.forEach { FeatureRow(it.icon(), stringResource(it.title)) }
+        listedFeatures(paywall = true, rememberAccess().trialTier).filter { perks || !it.perk }.sortedBy { it.perk }.forEach { FeatureRow(it.icon(), stringResource(it.title)) }
     }
 }
 
@@ -203,4 +204,5 @@ private fun ProFeature.icon(): ImageVector = when (this) {
     ProFeature.RUNBOOKS -> Icons.Outlined.Checklist
     ProFeature.REPO_EDIT -> Icons.Outlined.AccountTree
     ProFeature.CAPTURE -> Icons.Outlined.NetworkCheck
+    ProFeature.ACTIONS -> Icons.Outlined.Terminal
 }

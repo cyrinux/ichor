@@ -188,8 +188,9 @@ Since 27 December 2026 Ichor on Google Play is free with in-app purchases: it is
 **Ichor Pro**, all through Google Play Billing ([pricing](https://cyrinux.github.io/ichor/pricing.html)):
 
 - **Free:** one Talos cluster and one Kubernetes cluster (a Talos cluster with its own
-  kubeconfig counts as one; demo clusters don't count), with every screen, logs, events,
-  shells, alerts, node operations, upgrades, the machine config try mode, import and the demo.
+  kubeconfig counts as one; demo clusters don't count) to watch: every screen, logs, events,
+  alerts, the machine config try mode, import and the demo. Shells, node operations and upgrades
+  come with the 7-day trial, then with Pro; installs from before the trial keep them free.
 - **Ichor Pro** unlocks unlimited clusters; the all-clusters view, cross-cluster search and
   insights; AI diagnosis and the on-device model; runbooks and the audit log; Git repository
   and GitOps editing; network capture; the Midnight and Gold launcher icons; and acknowledging

@@ -6922,4 +6922,7 @@
     <plurals name="pro_trial_days_left">
         <item quantity="other">Pro 試用 · 残り %1$d 日</item>
     </plurals>
+    <string name="pro_feature_actions">シェル、ノード操作、アップグレード</string>
+    <string name="pro_trial_free_body">Talos クラスタ 1 つと Kubernetes クラスタ 1 つを監視: 概要、状態、アラート、ログ、イベント、ワークロード。シェル、ノード操作、アップグレードは Pro に含まれます。</string>
+    <string name="pro_status_free_tier_watch">無料: Talos クラスタ 1 つと Kubernetes クラスタ 1 つを監視でき、アラート、ログ、イベントも使えます。シェル、ノード操作、アップグレードは Pro に含まれます。Talos クラスタとその kubeconfig は 1 つと数え、デモは数えません。</string>
 </resources>

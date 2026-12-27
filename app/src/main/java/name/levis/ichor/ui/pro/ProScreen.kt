@@ -165,7 +165,7 @@ private fun LazyListScope.proItems(vm: ProViewModel, subscription: @Composable (
 private fun Features(paywall: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SectionTitle(stringResource(if (paywall) R.string.pro_features_title else R.string.plus_perks_title))
-        listedFeatures(paywall).forEach { Text("• " + stringResource(it.title), style = MaterialTheme.typography.bodyMedium) }
+        listedFeatures(paywall, rememberAccess().trialTier).forEach { Text("• " + stringResource(it.title), style = MaterialTheme.typography.bodyMedium) }
     }
 }
 
