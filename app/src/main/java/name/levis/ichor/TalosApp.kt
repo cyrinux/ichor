@@ -668,8 +668,8 @@ class TalosApp : Application() {
                     alertMutes.retain(it.summary.contexts.map { c -> c.fingerprint })
                     alertAcks.retain(it.summary.contexts.map { c -> c.fingerprint })
                     monitorStore.retainAlertRules(it.summary.contexts.map { c -> c.fingerprint })
-                    kubeServers.sync(it.summary)
-                    kubeAccess.sync(it.summary)
+                    launch(Dispatchers.IO) { kubeServers.sync(it.summary) }
+                    launch(Dispatchers.IO) { kubeAccess.sync(it.summary) }
                     // Omni sign-ins are kept under their own key, not a fingerprint.
                     launch(Dispatchers.IO) { kubeAuthStore.retain(it.summary.contexts.map { c -> c.fingerprint } + signInKeys(it.summary.contexts)) }
                     kubeScopes.sync(it.summary)
