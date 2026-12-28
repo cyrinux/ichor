@@ -1,5 +1,6 @@
 package name.levis.ichor.ui.components
 
+import name.levis.ichor.data.NetStatus
 import name.levis.ichor.data.UiStyle
 import name.levis.ichor.ui.design.IchorLoadingBox
 import name.levis.ichor.ui.design.LocalUiStyle
@@ -75,6 +76,17 @@ fun ErrorBox(message: UiText, onRetry: () -> Unit, modifier: Modifier = Modifier
         VpnRequiredBox(onRetry, modifier)
         return
     }
+    val net = LocalNetStatus.current
+    when {
+        message == UiText.Offline && net is NetStatus.Offline -> OfflineBox(onRetry, modifier)
+        message == UiText.Offline || message is UiText.Unreachable -> when {
+            net is NetStatus.Offline -> OfflineBox(onRetry, modifier)
+            net is NetStatus.VpnOnly || LocalVpnUp.current -> VpnDownBox(onRetry, modifier)
+            else -> UnreachableBox(onRetry, modifier)
+        }
+        else -> Unit
+    }
+    if (message == UiText.Offline || message is UiText.Unreachable) return
     val text = message.asString()
     // "This node's Talos version cannot do that" is information, not a failure. Retry stays:
     // a node that is still booting may answer the same before its API is complete.

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import name.levis.ichor.TalosApp
 import name.levis.ichor.data.MaskScoped
+import name.levis.ichor.data.NetStatus
 import name.levis.ichor.data.TalosRepository
 import name.levis.ichor.model.ReadProgress
 import name.levis.ichor.model.pollReadProgress
@@ -103,8 +104,22 @@ abstract class LoadingViewModel<T> : ViewModel() {
         if (!switching) refresh(reset = true)
     }
 
+    /** The app's network since app start, null in a view model built without it (unit tests). */
+    protected open val network: Flow<NetStatus>? = null
+
+    /** Retries a read that failed while the phone had no network, once [network] is back. */
+    protected fun retryWhenOnline(net: Flow<NetStatus>) =
+        viewModelScope.launch {
+            net.collect { status ->
+                val state = _state.value
+                val failed = state is UiState.Failed || (state is UiState.Loaded && state.error != null)
+                if (status is NetStatus.Online && failed) refresh()
+            }
+        }
+
     /** [reset] drops the current data first, e.g. when the data source (context) changed. */
     fun refresh(reset: Boolean = false) {
+        network?.let { if (job == null) retryWhenOnline(it) }
         started = true
         if (maskWatch == null) maskWatch = mask.watch(viewModelScope, ::forgetMasked)
         job?.cancel()

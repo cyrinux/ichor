@@ -31,6 +31,17 @@ sealed interface UiText {
     /** A call through the SSH bastion failed ([problem]): screens offer the bastion settings. */
     data class Bastion(val problem: BastionProblem) : UiText
 
+    /** The phone has no network (see [name.levis.ichor.data.NetMonitor]): not the cluster's fault. */
+    data object Offline : UiText
+
+    /**
+     * A call that could not reach the cluster at all, with what the core said ([reason]):
+     * a dial failure, a DNS failure, a timeout. Rendered as "you are offline" when the phone
+     * has no network, as "VPN has no connection" when a VPN is up with nothing under it, and
+     * as "Can't reach the cluster" otherwise.
+     */
+    data class Unreachable(val reason: String) : UiText
+
     fun resolve(context: Context): String = when (this) {
         is Raw -> text
         is Res -> context.getString(id, *args.map { if (it is UiText) it.resolve(context) else it }.toTypedArray())
@@ -38,6 +49,8 @@ sealed interface UiText {
             ?: method.takeIf { it.isNotEmpty() }?.let { context.getString(R.string.kube_signin_required_error, it) }
             ?: context.getString(R.string.kube_signin_required_error_plain)
         is Bastion -> context.getString(problem.text)
+        Offline -> context.getString(R.string.common_offline_title)
+        is Unreachable -> reason
     }
 }
 
@@ -67,10 +80,39 @@ fun UiText.asString(): String = resolve(LocalContext.current)
 /** An exception whose message is shown to the user, translated. */
 open class LocalizedException(val text: UiText) : Exception(text.toString())
 
-fun Throwable.uiText(): UiText = (this as? LocalizedException)?.text
-    ?: bastionProblem(message)?.let { UiText.Bastion(it) }
-    ?: signInNeeded(message)?.let { UiText.SignInRequired(it.method, it.reason) }
-    ?: UiText.Raw(userMessage())
+fun Throwable.uiText(): UiText = when (this) {
+    is LocalizedException -> text
+    else -> bastionProblem(message)?.let { UiText.Bastion(it) }
+        ?: signInNeeded(message)?.let { UiText.SignInRequired(it.method, it.reason) }
+        ?: unreachableReason(message)?.let { UiText.Unreachable(it) }
+        ?: UiText.Raw(userMessage())
+}
+/**
+ * The core's prefix for a node it could not dial (go/ichorgo/errors.go friendlyError): the phone
+ * has no route to the cluster (no network, off its VPN, wrong LAN), not a cluster failure.
+ */
+internal const val UNREACHABLE_PREFIX = "unreachable: "
+
+/** [message] when the core said it could not dial at all: "unreachable: <reason>". */
+internal fun unreachableMessage(message: String?): String? =
+    message?.takeIf { it.startsWith(UNREACHABLE_PREFIX) }?.removePrefix(UNREACHABLE_PREFIX)
+
+/**
+ * [message] when the core said it could not reach the cluster from this device at all, the
+ * Kubernetes wording included ("Kubernetes API not reachable from this device (host: reason)").
+ * Null for an answer from the cluster: a refusal, a permission error, a missing object.
+ */
+internal fun unreachableReason(message: String?): String? =
+    unreachableMessage(message)
+        ?: message?.takeIf { it.startsWith(KUBE_NOT_REACHABLE_PREFIX) }?.let { reasonOfKubeNotReachable(it) }
+
+internal const val KUBE_NOT_REACHABLE_PREFIX = "Kubernetes API not reachable from this device ("
+
+/** The inside of "(host: unknown host name)" → "unknown host name", keeping the host name out. */
+private fun reasonOfKubeNotReachable(message: String): String {
+    val inside = message.removePrefix(KUBE_NOT_REACHABLE_PREFIX).substringBeforeLast(')')
+    return inside.substringAfterLast(": ").ifBlank { inside }
+}
 
 /** The sentence of a bastion [BastionProblem]: what failed and where to look. */
 @get:StringRes

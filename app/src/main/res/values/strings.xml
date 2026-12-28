@@ -70,6 +70,17 @@
     <string name="common_vpn_required">This cluster is set to be reached over a VPN only, and no VPN is connected. Connect it: this screen reloads by itself.</string>
     <string name="common_vpn_settings">VPN settings</string>
 
+
+    <string name="common_offline_title">You are offline</string>
+    <string name="common_offline_body">This phone has no network. Connect to Wi-Fi or mobile data: this screen reloads by itself.</string>
+    <string name="common_offline_banner">You are offline</string>
+    <string name="common_offline_banner_unverified">No internet connection yet</string>
+    <string name="common_unreachable_title">Can\'t reach the cluster</string>
+    <string name="common_unreachable_body">The phone has a network, but nothing answered. Check the cluster\'s VPN, its network, or its endpoints.</string>
+    <string name="common_vpn_down_title">VPN has no connection</string>
+    <string name="common_vpn_down_body">A VPN is connected but nothing underneath it can carry traffic. Turn off airplane mode, or reconnect your VPN: this screen reloads by itself.</string>
+    <string name="common_vpn_down_banner">VPN has no connection</string>
+
     <!-- Overview -->
     <string name="overview_title">Cluster</string>
     <string name="overview_action_health">Cluster health</string>

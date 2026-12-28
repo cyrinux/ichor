@@ -12,6 +12,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -39,12 +42,16 @@ import name.levis.ichor.security.secureWhileLockIsOn
 import name.levis.ichor.data.ConfigUnreadableException
 import name.levis.ichor.data.StoredConfig
 import name.levis.ichor.data.activeSummary
+import name.levis.ichor.data.net
 import name.levis.ichor.model.seedOf
 import name.levis.ichor.monitor.AlertActionRequest
 import name.levis.ichor.monitor.AlertActionToken
 import name.levis.ichor.ui.DeepLink
 import name.levis.ichor.ui.Navigation
 import name.levis.ichor.ui.components.LoadingBox
+import name.levis.ichor.ui.components.LocalNetStatus
+import name.levis.ichor.ui.components.LocalVpnUp
+import name.levis.ichor.ui.components.OfflineBanner
 import name.levis.ichor.ui.components.startOrientation
 import name.levis.ichor.ui.debug.DebugShellService
 import name.levis.ichor.ui.importconfig.ConfigUnreadableScreen
@@ -325,22 +332,29 @@ private fun Loaded(app: TalosApp, targets: LaunchTargets, config: StoredConfig?,
             },
         )
         else -> {
+            val net by app.net.status.collectAsStateWithLifecycle()
+            val vpnUp by app.vpn.up.collectAsStateWithLifecycle()
             // Read when the navigation (re)starts, e.g. on the overview after the onboarding.
             val startWithImport = remember { app.configRepository.config.value == null }
-            Navigation(
-                app,
-                startWithImport = startWithImport,
-                deepLink = link,
-                onDeepLinkHandled = { targets.deepLink.value = null },
-                openCluster = cluster,
-                onClusterOpened = { targets.cluster.value = null },
-                incomingBackup = backup,
-                onIncomingBackupRead = { targets.backupFile.value = null },
-                openShell = shell,
-                onShellOpened = { targets.shell.value = null },
-                openLink = shareLink,
-                onLinkOpened = { targets.shareLink.value = null },
-            )
+            CompositionLocalProvider(LocalNetStatus provides net, LocalVpnUp provides vpnUp) {
+                Column(Modifier.fillMaxSize()) {
+                    OfflineBanner(net)
+                    Navigation(
+                        app,
+                        startWithImport = startWithImport,
+                        deepLink = link,
+                        onDeepLinkHandled = { targets.deepLink.value = null },
+                        openCluster = cluster,
+                        onClusterOpened = { targets.cluster.value = null },
+                        incomingBackup = backup,
+                        onIncomingBackupRead = { targets.backupFile.value = null },
+                        openShell = shell,
+                        onShellOpened = { targets.shell.value = null },
+                        openLink = shareLink,
+                        onLinkOpened = { targets.shareLink.value = null },
+                    )
+                }
+            }
         }
     }
 }

@@ -76,6 +76,15 @@
     <string name="common_role_notice_no_roles">жодних ролей</string>
     <string name="common_no_config">Talosconfig або kubeconfig не імпортовано</string>
     <string name="common_vpn_required">Цей кластер налаштовано лише для доступу через VPN, а VPN не підключено. Підключіть його: цей екран оновиться сам.</string>
+    <string name="common_offline_title">Ви офлайн</string>
+    <string name="common_offline_body">У телефону немає мережі. Підключіться до Wi-Fi або мобільного інтернету: цей екран оновиться сам.</string>
+    <string name="common_offline_banner">Ви офлайн</string>
+    <string name="common_offline_banner_unverified">Ще немає підключення до інтернету</string>
+    <string name="common_unreachable_title">Кластер недосяжний</string>
+    <string name="common_unreachable_body">У телефону є мережа, але ніхто не відповів. Перевірте VPN кластера, його мережу або кінцеві точки.</string>
+    <string name="common_vpn_down_title">VPN без з\'єднання</string>
+    <string name="common_vpn_down_body">VPN підключено, але під ним нема чому передавати трафік. Вимкніть режим польоту або перепідключіть VPN: цей екран оновиться сам.</string>
+    <string name="common_vpn_down_banner">VPN без з\'єднання</string>
     <string name="common_vpn_settings">Налаштування VPN</string>
 
     <!-- Overview -->

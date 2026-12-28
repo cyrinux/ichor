@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,23 +34,36 @@ class VpnMonitor(context: Context) {
     val networkChanges: StateFlow<Int> = _networkChanges.asStateFlow()
 
     init {
-        connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+        val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
+                _up.value = isUp()
                 _networkChanges.update { it + 1 }
             }
 
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                _up.value = capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+                _up.value = isUp()
             }
 
             override fun onLost(network: Network) {
                 _up.value = isUp()
                 _networkChanges.update { it + 1 }
             }
-        })
+        }
+        connectivity.registerDefaultNetworkCallback(callback)
+        // A VPN that is not the default network either (airplane mode keeps Tailscale up).
+        connectivity.registerNetworkCallback(
+            NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_VPN)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build(),
+            callback,
+        )
     }
 
     /** Asked at each call rather than read from [up]: the worker may run before the callback reported. */
-    fun isUp(): Boolean = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
-        ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+    fun isUp(): Boolean = vpnNetwork() != null
+
+    /** The VPN's network, default or not: airplane mode keeps one up with nothing underneath it. */
+    private fun vpnNetwork() = connectivity.allNetworks
+        .firstOrNull { connectivity.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true }
 }

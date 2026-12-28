@@ -66,6 +66,15 @@
     <string name="common_role_notice_no_roles">keine Rollen</string>
     <string name="common_no_config">Keine talosconfig oder kubeconfig importiert</string>
     <string name="common_vpn_required">Dieser Cluster ist nur über ein VPN erreichbar eingestellt, und kein VPN ist verbunden. Verbinde es: dieser Bildschirm lädt dann von selbst neu.</string>
+    <string name="common_offline_title">Du bist offline</string>
+    <string name="common_offline_body">Dieses Telefon hat kein Netz. Verbinde dich mit WLAN oder Mobilfunk: dieser Bildschirm lädt sich selbst neu.</string>
+    <string name="common_offline_banner">Du bist offline</string>
+    <string name="common_offline_banner_unverified">Noch keine Internetverbindung</string>
+    <string name="common_unreachable_title">Cluster nicht erreichbar</string>
+    <string name="common_unreachable_body">Das Telefon hat ein Netz, aber nichts hat geantwortet. Prüfe das VPN des Clusters, sein Netzwerk oder seine Endpunkte.</string>
+    <string name="common_vpn_down_title">VPN ohne Verbindung</string>
+    <string name="common_vpn_down_body">Ein VPN ist verbunden, aber darunter kann nichts Verkehr befördern. Schalte den Flugmodus aus oder verbinde dein VPN neu: dieser Bildschirm lädt sich selbst neu.</string>
+    <string name="common_vpn_down_banner">VPN ohne Verbindung</string>
     <string name="common_vpn_settings">VPN-Einstellungen</string>
 
     <!-- Overview -->

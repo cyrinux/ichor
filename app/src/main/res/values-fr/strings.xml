@@ -66,6 +66,15 @@
     <string name="common_role_notice_no_roles">aucun rôle</string>
     <string name="common_no_config">Aucun talosconfig ni kubeconfig importé</string>
     <string name="common_vpn_required">Ce cluster est configuré pour n\'être joint que via un VPN, et aucun VPN n\'est connecté. Connectez-le : cet écran se recharge tout seul.</string>
+    <string name="common_offline_title">Vous êtes hors ligne</string>
+    <string name="common_offline_body">Ce téléphone n\'a aucun réseau. Connectez-vous au Wi-Fi ou aux données mobiles : cet écran se recharge tout seul.</string>
+    <string name="common_offline_banner">Vous êtes hors ligne</string>
+    <string name="common_offline_banner_unverified">Pas encore de connexion Internet</string>
+    <string name="common_unreachable_title">Impossible d\'atteindre le cluster</string>
+    <string name="common_unreachable_body">Le téléphone a un réseau, mais rien n\'a répondu. Vérifiez le VPN du cluster, son réseau ou ses points de terminaison.</string>
+    <string name="common_vpn_down_title">Le VPN n\'a pas de connexion</string>
+    <string name="common_vpn_down_body">Un VPN est connecté mais rien en dessous ne peut transporter de trafic. Désactivez le mode avion ou reconnectez votre VPN : cet écran se recharge tout seul.</string>
+    <string name="common_vpn_down_banner">Le VPN n\'a pas de connexion</string>
     <string name="common_vpn_settings">Réglages VPN</string>
 
     <!-- Overview -->

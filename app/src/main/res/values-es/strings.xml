@@ -66,6 +66,15 @@
     <string name="common_role_notice_no_roles">ningún rol</string>
     <string name="common_no_config">No se ha importado ningún talosconfig ni kubeconfig</string>
     <string name="common_vpn_required">Este clúster está configurado para alcanzarse solo por VPN y no hay ninguna VPN conectada. Conéctala: esta pantalla se recarga sola.</string>
+    <string name="common_offline_title">Estás sin conexión</string>
+    <string name="common_offline_body">Este teléfono no tiene red. Conéctate al Wi-Fi o a los datos móviles: esta pantalla se recarga sola.</string>
+    <string name="common_offline_banner">Estás sin conexión</string>
+    <string name="common_offline_banner_unverified">Aún no hay conexión a Internet</string>
+    <string name="common_unreachable_title">No se puede alcanzar el clúster</string>
+    <string name="common_unreachable_body">El teléfono tiene red, pero nada respondió. Revisa la VPN del clúster, su red o sus endpoints.</string>
+    <string name="common_vpn_down_title">La VPN no tiene conexión</string>
+    <string name="common_vpn_down_body">Hay una VPN conectada pero nada debajo puede transportar tráfico. Desactiva el modo avión o reconecta tu VPN: esta pantalla se recarga sola.</string>
+    <string name="common_vpn_down_banner">La VPN no tiene conexión</string>
     <string name="common_vpn_settings">Ajustes de VPN</string>
 
     <!-- Overview -->
