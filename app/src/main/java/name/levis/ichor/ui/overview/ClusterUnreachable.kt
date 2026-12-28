@@ -42,11 +42,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import name.levis.ichor.R
+import name.levis.ichor.data.NetStatus
 import name.levis.ichor.model.ClusterOutage
 import name.levis.ichor.model.OutageCause
 import name.levis.ichor.model.OutageRecovery
 import name.levis.ichor.model.RecoveryAction
 import name.levis.ichor.model.RecoveryExplanation
+import name.levis.ichor.ui.components.LocalNetStatus
+import name.levis.ichor.ui.components.LocalVpnUp
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.theme.LocalStatusColors
 
@@ -72,7 +75,10 @@ fun ClusterUnreachableBox(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalStatusColors.current
-    val (icon, tint, body) = outageLook(outage.cause)
+    val net = LocalNetStatus.current
+    val offline = net is NetStatus.Offline
+    val vpnDown = net is NetStatus.VpnOnly || (offline && LocalVpnUp.current)
+    val (icon, tint, body) = outageLook(outage.cause, offline, vpnDown)
     // At least the screen's height, so the content is centered and still scrolls (pull to refresh).
     BoxWithConstraints(modifier.fillMaxSize()) {
         Column(
@@ -82,7 +88,17 @@ fun ClusterUnreachableBox(
         ) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(48.dp))
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.overview_unreachable_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            Text(
+                stringResource(
+                    when {
+                        offline -> R.string.common_offline_title
+                        vpnDown -> R.string.common_vpn_down_title
+                        else -> R.string.overview_unreachable_title
+                    },
+                ),
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
+            )
             Spacer(Modifier.height(8.dp))
             Text(stringResource(body), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             recovery.explanation?.let {
@@ -164,13 +180,25 @@ fun LastKnownBanner(
     onReplaceConfig: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val (icon, tint, body) = outageLook(outage.cause)
+    val net = LocalNetStatus.current
+    val offline = net is NetStatus.Offline
+    val vpnDown = net is NetStatus.VpnOnly || (offline && LocalVpnUp.current)
+    val (icon, tint, body) = outageLook(outage.cause, offline, vpnDown)
     IchorCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(12.dp))
-                Text(stringResource(R.string.overview_unreachable_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(
+                        when {
+                            offline -> R.string.common_offline_title
+                            vpnDown -> R.string.common_vpn_down_title
+                            else -> R.string.overview_unreachable_title
+                        },
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
             Text(stringResource(body), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
             MutedText(
@@ -195,10 +223,14 @@ fun LastKnownBanner(
 
 /** Icon, tint and explanation of an outage, the same in the full-screen notice and the banner. */
 @Composable
-private fun outageLook(cause: OutageCause): Triple<ImageVector, Color, Int> {
+private fun outageLook(cause: OutageCause, offline: Boolean = false, vpnDown: Boolean = false): Triple<ImageVector, Color, Int> {
     val colors = LocalStatusColors.current
     return when (cause) {
-        OutageCause.NETWORK -> Triple(Icons.Outlined.CloudOff, colors.warn, R.string.overview_unreachable_network)
+        OutageCause.NETWORK -> when {
+            offline -> Triple(Icons.Outlined.CloudOff, colors.warn, R.string.common_offline_body)
+            vpnDown -> Triple(Icons.Outlined.CloudOff, colors.warn, R.string.common_vpn_down_body)
+            else -> Triple(Icons.Outlined.CloudOff, colors.warn, R.string.overview_unreachable_network)
+        }
         OutageCause.CREDENTIALS -> Triple(Icons.Outlined.Lock, colors.bad, R.string.overview_unreachable_credentials)
         OutageCause.OTHER -> Triple(Icons.Outlined.ErrorOutline, colors.bad, R.string.overview_unreachable_other)
     }

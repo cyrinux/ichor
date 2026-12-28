@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import name.levis.ichor.R
+import name.levis.ichor.data.NetStatus
 import name.levis.ichor.model.versionNotice
 import name.levis.ichor.ui.UiState
 import name.levis.ichor.ui.UiText
@@ -37,6 +38,17 @@ import name.levis.ichor.ui.theme.LocalStatusColors
 fun LoadFailureRow(message: UiText, onRetry: (() -> Unit)?, modifier: Modifier = Modifier, compact: Boolean = false) {
     if (message.isVpnRequired) {
         FailureLine(stringResource(R.string.common_vpn_required), onRetry, modifier, compact, vpn = true)
+        return
+    }
+    if (message == UiText.Offline || message is UiText.Unreachable) {
+        val net = LocalNetStatus.current
+        val text = when {
+            net is NetStatus.Offline -> stringResource(R.string.common_offline_banner)
+            net is NetStatus.VpnOnly || LocalVpnUp.current -> stringResource(R.string.common_vpn_down_title)
+            else -> stringResource(R.string.common_unreachable_title)
+        }
+        val vpn = net is NetStatus.VpnOnly || LocalVpnUp.current
+        FailureLine(text, onRetry, modifier, compact, vpn)
         return
     }
     LoadFailureRow(message.asString(), onRetry, modifier, compact)
@@ -83,7 +95,7 @@ private fun FailureLine(text: String, onRetry: (() -> Unit)?, modifier: Modifier
 }
 
 @Composable
-private fun RetryButton(onRetry: () -> Unit) {
+internal fun RetryButton(onRetry: () -> Unit) {
     IchorTextButton(onClick = onRetry) { Text(stringResource(R.string.common_retry)) }
 }
 

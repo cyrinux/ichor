@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import name.levis.ichor.util.StartupTrace
 import androidx.compose.runtime.getValue
@@ -39,6 +40,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.platform.LocalContext
 import name.levis.ichor.TalosApp
 import name.levis.ichor.data.ConfigRepository
+import name.levis.ichor.data.NetStatus
+import name.levis.ichor.data.net
 import name.levis.ichor.data.activeSummary
 import name.levis.ichor.model.isDemo
 import name.levis.ichor.model.needsEndpoint
@@ -75,6 +78,7 @@ class OverviewViewModel(
     val configs: ConfigRepository,
     /** The last background check's view of the cluster, when nothing is cached (see [LoadingViewModel.seed]). */
     private val monitorSeed: () -> TalosRepository.Timed<ClusterOverview>? = { null },
+    override val network: Flow<NetStatus>? = null,
 ) : LoadingViewModel<ClusterOverview>() {
     // Read on each context and invalidation by the screen (init collects state).
     override val loadsOnOpen = false
@@ -108,7 +112,7 @@ class OverviewViewModel(
 @Composable
 fun OverviewScreen(
     nav: OverviewScreenNavigation,
-    vm: OverviewViewModel = viewModel(factory = factory { OverviewViewModel(app.talosRepository, app.configRepository, app::overviewSeed) }),
+    vm: OverviewViewModel = viewModel(factory = factory { OverviewViewModel(app.talosRepository, app.configRepository, app::overviewSeed, app.net.status) }),
     timeVm: ClusterTimeViewModel = viewModel(factory = factory { ClusterTimeViewModel(app.talosRepository) }),
     liveVm: ClusterLiveViewModel = viewModel(factory = factory { ClusterLiveViewModel(app.talosRepository) }),
     discoveryVm: NodeDiscoveryViewModel = viewModel(factory = factory { NodeDiscoveryViewModel(app.nodeLifecycleRepository) }),

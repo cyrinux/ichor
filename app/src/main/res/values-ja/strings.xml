@@ -61,6 +61,15 @@
     <string name="common_role_notice_no_roles">ロールなし</string>
     <string name="common_no_config">talosconfig も kubeconfig もインポートされていません</string>
     <string name="common_vpn_required">このクラスターは VPN 経由でのみ接続する設定ですが、VPN が接続されていません。VPN に接続すると、この画面は自動的に再読み込みされます。</string>
+    <string name="common_offline_title">オフラインです</string>
+    <string name="common_offline_body">このスマートフォンにはネットワークがありません。Wi-Fi かモバイルデータに接続してください。この画面は自動で再読み込みされます。</string>
+    <string name="common_offline_banner">オフラインです</string>
+    <string name="common_offline_banner_unverified">インターネット接続がまだありません</string>
+    <string name="common_unreachable_title">クラスタに到達できません</string>
+    <string name="common_unreachable_body">ネットワークはありますが、応答がありませんでした。クラスタの VPN、ネットワーク、エンドポイントを確認してください。</string>
+    <string name="common_vpn_down_title">VPN の接続がありません</string>
+    <string name="common_vpn_down_body">VPN は接続中ですが、その下にトラフィックを運ぶものがありません。機内モードをオフにするか VPN を再接続してください。この画面は自動で再読み込みされます。</string>
+    <string name="common_vpn_down_banner">VPN の接続がありません</string>
     <string name="common_vpn_settings">VPN 設定</string>
 
     <!-- Overview -->

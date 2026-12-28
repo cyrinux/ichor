@@ -61,6 +61,15 @@
     <string name="common_role_notice_no_roles">无角色</string>
     <string name="common_no_config">尚未导入 talosconfig 或 kubeconfig</string>
     <string name="common_vpn_required">此集群设置为仅通过 VPN 访问，但当前未连接 VPN。连接后此页面会自动重新加载。</string>
+    <string name="common_offline_title">您已离线</string>
+    <string name="common_offline_body">此手机没有网络。请连接 Wi-Fi 或移动数据：此屏幕会自动重新加载。</string>
+    <string name="common_offline_banner">您已离线</string>
+    <string name="common_offline_banner_unverified">尚无互联网连接</string>
+    <string name="common_unreachable_title">无法连接到集群</string>
+    <string name="common_unreachable_body">手机有网络，但无人应答。请检查集群的 VPN、网络或端点。</string>
+    <string name="common_vpn_down_title">VPN 无连接</string>
+    <string name="common_vpn_down_body">VPN 已连接，但其下没有可承载流量的网络。请关闭飞行模式或重新连接 VPN：此屏幕会自动重新加载。</string>
+    <string name="common_vpn_down_banner">VPN 无连接</string>
     <string name="common_vpn_settings">VPN 设置</string>
 
     <!-- Overview -->
