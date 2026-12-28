@@ -1,0 +1,2 @@
+• Show a Garage node's background workers when it is opened
+• Indent the Garage node row modifiers as swift-format wants
