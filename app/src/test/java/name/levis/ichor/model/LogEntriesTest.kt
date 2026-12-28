@@ -61,6 +61,15 @@ class LogEntriesTest {
     }
 
     @Test
+    fun aNumberedEntryResolvesItsLevelOnce() {
+        val e = listOf(entry("error")).numbered().first()
+        assertEquals(LogLevel.ERROR, e.level)
+        assertEquals(LogLevel.ERROR, e.level)
+        assertTrue(LogLevel.WARN.matches(LogLevelFilter.WARNINGS))
+        assertTrue(!LogLevel.INFO.matches(LogLevelFilter.WARNINGS))
+    }
+
+    @Test
     fun countsPerChip() {
         val entries = listOf(entry("error"), entry("warn"), entry("warn"), entry("info"), entry("")).numbered()
         assertEquals(LogLevelCounts(all = 5, warnings = 3, errors = 1), levelCounts(entries))
