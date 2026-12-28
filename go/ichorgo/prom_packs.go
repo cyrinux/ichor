@@ -31,11 +31,15 @@ var promPacks = []promPack{
 		// By name pattern: v1 has no insert queue, and the sum must not need it.
 		{ID: "garage-metadata-queue", Title: "Garage metadata sync queue", Unit: "count", Legend: "{{pod}} {{instance}}",
 			Query: `sum by (pod, instance) ({__name__=~"table_(merkle_updater_todo|insert|gc_todo)_queue_length"})`},
+		// The same queues by metadata table, the busiest pod's: which table holds the backlog.
+		{ID: "garage-table-queues", Title: "Garage metadata queues by table", Unit: "count", Legend: "{{table_name}}",
+			Query: `max by (table_name) (sum by (table_name, pod, instance) ({__name__=~"table_(merkle_updater_todo|insert|gc_todo)_queue_length"}))`},
 	}, needs: map[string]string{
 		"garage-partitions":     "cluster_partitions_all_ok",
 		"garage-resync-queue":   "block_resync_queue_length",
 		"garage-resync-errors":  "block_resync_errored_blocks",
 		"garage-metadata-queue": "table_merkle_updater_todo_queue_length",
+		"garage-table-queues":   "table_merkle_updater_todo_queue_length",
 	}},
 }
 

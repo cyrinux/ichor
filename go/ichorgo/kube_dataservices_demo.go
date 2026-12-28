@@ -2,6 +2,7 @@ package ichorgo
 
 import (
 	"encoding/json"
+	"fmt"
 	"slices"
 	"strings"
 	"time"
@@ -430,5 +431,48 @@ func addDemoLonghornSnapshots(volumes []longhornVolume, ms func(time.Duration) i
 			v.BackupCount = 1
 			v.BackupStale = true
 		}
+	}
+}
+
+const demoGarageSyncError = "Network error: Not connected: 9c2f61a0d4e8b7c3"
+
+// demoGarageWorkers matches the demo instance: zone-3 is down, so the block_ref sync of the
+// two others keeps failing and its Merkle queue piles up; the down node does not answer.
+func demoGarageWorkers(garageNode string) garageWorkerNode {
+	none := func() []string { return []string{} }
+	table := func(id int64, table, kind, state string, queue int64) garageWorker {
+		return garageWorker{ID: id, Name: table + " " + map[string]string{"merkle": "Merkle", "sync": "sync", "gc": "GC", "queue": "queue"}[kind],
+			Table: table, Kind: kind, State: state, Queue: queue, LastErrorSecs: -1, Tranquility: -1, PersistentErrors: -1, Freeform: none()}
+	}
+	resync := func(id int64, tranquility, queue int64) garageWorker {
+		return garageWorker{ID: id, Name: fmt.Sprintf("Block resync worker #%d", id), Kind: "resync", State: "idle",
+			Tranquility: tranquility, Queue: queue, LastErrorSecs: -1, PersistentErrors: 648, Freeform: none()}
+	}
+	failing := func(w garageWorker, errs, runs, secs int64) garageWorker {
+		w.State, w.Errors, w.ConsecutiveErrors, w.LastError, w.LastErrorSecs = "busy", errs, runs, demoGarageSyncError, secs
+
+		return w
+	}
+	node := func(tranquility, merkle, runs int64) garageWorkerNode {
+		return garageWorkerNode{ID: garageNode, Workers: []garageWorker{
+			failing(table(47, "block_ref", "sync", "busy", 1), 240, runs, 34),
+			table(46, "block_ref", "merkle", "busy", merkle),
+			table(26, "object", "merkle", "busy", 281),
+			resync(1, tranquility, 655),
+			resync(2, tranquility, 655),
+			{ID: 9, Name: "Block scrub worker", Kind: "scrub", State: "idle", Tranquility: 4, Queue: -1, LastErrorSecs: -1, PersistentErrors: -1, Freeform: none()},
+			table(28, "object", "gc", "idle", 1290),
+			table(48, "block_ref", "gc", "idle", 8891),
+			{ID: 50, Name: "object lifecycle worker", Kind: "lifecycle", State: "idle", Queue: -1, Tranquility: -1, LastErrorSecs: -1, PersistentErrors: -1, Freeform: none()},
+		}}
+	}
+
+	switch garageNode {
+	case "1b7e44c9a2f03d58": // garage-4kq7z
+		return node(0, 27265, 239)
+	case "6d03b8f15e9a2c47": // garage-q8m2d
+		return node(2, 25120, 212)
+	default:
+		return garageWorkerNode{ID: garageNode, Error: demoGarageSyncError, Workers: []garageWorker{}}
 	}
 }

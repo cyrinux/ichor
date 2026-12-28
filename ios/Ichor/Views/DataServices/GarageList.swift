@@ -481,7 +481,18 @@ private struct InstanceSection: View {
                 let busy = request.map { setting.contains($0.id) } ?? false
                 // A layout role is given to a connected node, changed or taken from a member; the operator's clusters keep theirs.
                 let editable = actionable && !managed && node.nodeID.count == 64 && (node.storage || node.up)
-                NodeRow(node: node, busy: busy)
+                // Tapping a connected node opens its background workers.
+                Group {
+                    if actionable && node.up {
+                        NavigationLink {
+                            GarageWorkersView(instance: instance, node: node)
+                        } label: {
+                            NodeRow(node: node, busy: busy)
+                        }
+                    } else {
+                        NodeRow(node: node, busy: busy)
+                    }
+                }
                     .swipeActions(edge: .trailing) {
                         if let request, !busy {
                             Button {

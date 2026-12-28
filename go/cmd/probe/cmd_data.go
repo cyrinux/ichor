@@ -259,6 +259,12 @@ var dataCommands = []command{
 
 		return out, err
 	}},
+	{name: "garage-workers", args: "NAMESPACE POD GARAGENODE", run: func(e env) (out string, err error) {
+		// garage-workers NAMESPACE POD NODE_ID: one node's background workers (read-only).
+		out, err = ichorgo.KubeGarageWorkers(e.cfg, e.context, e.kubeServer, flag.Arg(1), flag.Arg(2), flag.Arg(3))
+
+		return out, err
+	}},
 	{name: "garage-operator", args: "", run: func(e env) (out string, err error) {
 		// garage-operator: the garage-operator's clusters, buckets, keys and nodes (read-only).
 		out, err = ichorgo.KubeGarageOperator(e.cfg, e.context, e.kubeServer)

@@ -79,6 +79,9 @@ class GarageActions(
     /** The cluster layout: its sheet, the role editor, staging, apply and revert. */
     val layout = GarageLayoutActions(scope, dataServices, onChanged)
 
+    /** The background workers of the node the user opened. */
+    val workers = GarageWorkersActions(scope, dataServices)
+
     /** Keys ([tuningKey]) of the nodes whose tranquility change is in flight. */
     val tuning: StateFlow<Set<String>> get() = actions.busy
 

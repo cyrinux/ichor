@@ -14,6 +14,7 @@ import name.levis.ichor.model.GarageInstance
 import name.levis.ichor.model.GarageLayout
 import name.levis.ichor.model.KubeGreenNamespace
 import name.levis.ichor.model.GarageRepairResult
+import name.levis.ichor.model.GarageWorkerNode
 import name.levis.ichor.model.LonghornAction
 import name.levis.ichor.model.LonghornSnapshotAction
 import name.levis.ichor.model.VeleroBackups
@@ -76,6 +77,11 @@ class DataServicesRepository(go: GoCall) : GoRepository(go) {
     /** What the blocks failing to resync in a Garage cluster are, run in its ready pod (os:admin). Never cached. */
     suspend fun garageBlockErrors(instance: GarageInstance): GarageBlockReport = go.kube { cfg, ctx, server ->
         TalosJson.decodeFromString(GarageBlockReport.serializer(), Ichorgo.kubeGarageBlockErrors(cfg, ctx, server, instance.namespace, instance.pod))
+    }
+
+    /** One Garage node's background workers, run in the cluster's ready pod (os:admin). Never cached. */
+    suspend fun garageWorkers(instance: GarageInstance, nodeId: String): GarageWorkerNode = go.kube { cfg, ctx, server ->
+        TalosJson.decodeFromString(GarageWorkerNode.serializer(), Ichorgo.kubeGarageWorkers(cfg, ctx, server, instance.namespace, instance.pod, nodeId))
     }
 
     /** Launches the safe repairs for those blocks (os:admin); Garage runs them in the background. */

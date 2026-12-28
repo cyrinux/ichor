@@ -28,7 +28,7 @@ func detectPacks(t *testing.T, answer string) ([]promPack, error) {
 
 func TestPromDetectPacks(t *testing.T) {
 	packs, err := detectPacks(t, `{"status":"success","data":["block_resync_errored_blocks","block_resync_queue_length","cluster_partitions_all_ok","table_merkle_updater_todo_queue_length"]}`)
-	if err != nil || len(packs) != 1 || packs[0].ID != "garage" || len(packs[0].Panels) != 4 {
+	if err != nil || len(packs) != 1 || packs[0].ID != "garage" || len(packs[0].Panels) != 5 {
 		t.Fatalf("garage: %+v %v", packs, err)
 	}
 

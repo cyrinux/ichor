@@ -83,6 +83,7 @@ fun GarageTab(status: GarageStatus, actions: GarageActions, onObject: (KubeObjec
     val tuning by actions.tuning.collectAsStateWithLifecycle()
     val sheet by actions.sheet.collectAsStateWithLifecycle()
     val layoutSheet by actions.layout.sheet.collectAsStateWithLifecycle()
+    val workersSheet by actions.workers.sheet.collectAsStateWithLifecycle()
     val editor by actions.layout.editor.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<TranquilityChange?>(null) }
     var custom by remember { mutableStateOf<TranquilityInput?>(null) }
@@ -124,6 +125,7 @@ fun GarageTab(status: GarageStatus, actions: GarageActions, onObject: (KubeObjec
     }
     sheet?.let { GarageBlocksSheet(it, onReload = actions::reload, onRepair = actions::repair, onDismiss = actions::closeReport) }
     layoutSheet?.let { GarageLayoutSheet(it, actions.layout) }
+    workersSheet?.let { GarageWorkersSheet(it, onReload = actions.workers::reload, onDismiss = actions.workers::close) }
     editor?.let { GarageRoleSheet(it, onStage = actions.layout::stageRole, onDismiss = actions.layout::closeEditor) }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -142,6 +144,7 @@ fun GarageTab(status: GarageStatus, actions: GarageActions, onObject: (KubeObjec
                 onCustomTranquility = { node -> custom = TranquilityInput(inst, node) },
                 onEditRole = { node -> actions.layout.editRole(inst, node.id) },
                 onRemoveRole = { node -> confirmRemove = RoleRemoval(inst, node) },
+                onWorkers = { node -> actions.workers.open(inst, node) },
             )
         }
     }
@@ -178,6 +181,7 @@ private fun InstanceCard(
     onCustomTranquility: (GarageNode) -> Unit,
     onEditRole: (GarageNode) -> Unit,
     onRemoveRole: (GarageNode) -> Unit,
+    onWorkers: (GarageNode) -> Unit,
 ) {
     val colors = LocalStatusColors.current
     // Actions run Garage's CLI in a ready pod, which only a full (cli-json) reading names.
@@ -226,6 +230,8 @@ private fun InstanceCard(
                         // A layout role is given to a connected node, changed or taken from a member; the operator's clusters keep theirs.
                         onEditRole = { onEditRole(node) }.takeIf { actionable && !managed && (node.storage || node.up) && node.id.length == 64 },
                         onRemoveRole = { onRemoveRole(node) }.takeIf { actionable && !managed && node.storage && node.id.length == 64 },
+                        // Only a connected node answers with its workers.
+                        onOpen = { onWorkers(node) }.takeIf { actionable && node.up },
                     )
                 }
             }
@@ -293,7 +299,8 @@ private fun CountTile(value: String, label: String, part: Int, total: Int, modif
  * A node: where it runs, its data disk as a meter, a warn tag while it has blocks to resync.
  * The ⋮ menu offers what is not null: its resync speed ([onTranquility] for a preset,
  * [onCustomTranquility] for a typed value, set together), a layout role to
- * give or change ([onEditRole]), its removal from the layout ([onRemoveRole]).
+ * give or change ([onEditRole]), its removal from the layout ([onRemoveRole]). Tapping it
+ * opens its background workers ([onOpen]).
  */
 @Composable
 private fun NodeRow(
@@ -303,6 +310,7 @@ private fun NodeRow(
     onCustomTranquility: (() -> Unit)?,
     onEditRole: (() -> Unit)?,
     onRemoveRole: (() -> Unit)?,
+    onOpen: (() -> Unit)?,
 ) {
     val colors = LocalStatusColors.current
     val down = !node.up && node.storage
@@ -338,6 +346,7 @@ private fun NodeRow(
                 NodeMenu(node, tuning, onTranquility, onCustomTranquility, onEditRole, onRemoveRole)
             }
         },
+        onClick = onOpen,
     ) {
         if (node.dataTotal > 0) {
             val used = usedFraction(node.dataTotal, node.dataAvail)
