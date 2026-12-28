@@ -113,6 +113,15 @@ extension TalosClient {
         }
     }
 
+    /// One Garage node's background workers: state, queue, errors, last error (os:admin).
+    func garageWorkers(_ instance: GarageInstance, node: String) async throws -> GarageWorkerNode {
+        let (namespace, pod) = (instance.namespace, instance.pod)
+        return try await Self.json {
+            [config = self.kubeConfig, context = self.kubeContext, kubeServer = self.kubeAPIServer] in
+            IchorgoKubeGarageWorkers(config, context, kubeServer, namespace, pod, node, $0)
+        }
+    }
+
     /// Launches the safe repairs for the blocks failing to resync (os:admin); they run asynchronously.
     func garageRepairBlocks(_ instance: GarageInstance) async throws -> GarageRepairResult {
         let (namespace, pod) = (instance.namespace, instance.pod)
