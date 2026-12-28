@@ -49,7 +49,7 @@ import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SectionTitle
 import name.levis.ichor.ui.overview.ArgoSummary
 import name.levis.ichor.ui.overview.SyncingLine
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /** What the app sheet needs to show the app's Argo CD Applications; null where Argo CD is not offered. */
 data class AppArgoUi(
@@ -135,7 +135,7 @@ private fun ArgoAppCard(app: ArgoApp, busy: Boolean, onSync: () -> Unit, onRefre
                         Text(app.sync, style = MaterialTheme.typography.labelMedium)
                     }
                     Text(
-                        listOf(app.versionLabel, timeAgo(app.deployedAt)).filter { it.isNotEmpty() }.joinToString(" · "),
+                        listOf(app.versionLabel, rememberTimeAgo(app.deployedAt)).filter { it.isNotEmpty() }.joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = FontFamily.Monospace,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

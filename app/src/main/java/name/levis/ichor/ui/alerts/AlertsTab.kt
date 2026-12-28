@@ -45,7 +45,7 @@ import name.levis.ichor.ui.components.LoadingBox
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SearchField
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * The alerts, grouped by alertname, worst severity first: the state chips (firing, silenced,
@@ -165,7 +165,7 @@ private fun AlertRow(alert: AmAlert, incident: OnCallIncident?) {
         )
         val parts = listOfNotNull(
             alert.where.takeIf { it.isNotEmpty() && alert.summary.isNotEmpty() },
-            timeAgo(alert.startsAt).takeIf { it.isNotEmpty() },
+            rememberTimeAgo(alert.startsAt).takeIf { it.isNotEmpty() },
             stateLabel(alert).takeIf { alert.suppressed },
         )
         if (parts.isNotEmpty()) MutedText(parts.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -64,7 +64,7 @@ import name.levis.ichor.ui.components.rememberTwoPanes
 import name.levis.ichor.ui.components.groupedCardRows
 import name.levis.ichor.ui.factory
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filter
 import name.levis.ichor.data.KUBE_WATCH_RETRY_MILLIS
@@ -310,7 +310,7 @@ private fun WorkloadRowContent(workload: KubeWorkload, restarting: Boolean, onRe
                     )
                 }
                 if (workload.restartedAt > 0) {
-                    val ago = timeAgo(workload.restartedAt)
+                    val ago = rememberTimeAgo(workload.restartedAt)
                     Text(stringResource(R.string.workloads_restarted_ago, ago), style = MaterialTheme.typography.labelSmall, color = muted)
                 }
             }

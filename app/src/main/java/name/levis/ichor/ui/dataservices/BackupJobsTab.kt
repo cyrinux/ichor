@@ -30,7 +30,7 @@ import name.levis.ichor.ui.components.StatusPill
 import name.levis.ichor.ui.components.Tag
 import name.levis.ichor.ui.components.cardRows
 import name.levis.ichor.ui.components.color
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -51,7 +51,7 @@ fun BackupJobsTab(status: BackupJobStatus) {
 
 @Composable
 private fun BackupJobRow(j: BackupCronJob, now: Long) {
-    val subtitle = if (j.lastSuccess > 0) stringResource(R.string.backup_last_success, timeAgo(j.lastSuccess, now)) else stringResource(R.string.backup_never_succeeded)
+    val subtitle = if (j.lastSuccess > 0) stringResource(R.string.backup_last_success, rememberTimeAgo(j.lastSuccess, now)) else stringResource(R.string.backup_never_succeeded)
     ResourceRow(
         j.rowHealth(now),
         j.label,

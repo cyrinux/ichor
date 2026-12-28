@@ -31,7 +31,7 @@ import name.levis.ichor.ui.components.HealthDot
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SectionTitle
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * What [tree]'s app waits for, indented by depth with each link's health (a missing one
@@ -84,7 +84,7 @@ fun FluxDriftLine(app: FluxApp) {
     var expanded by rememberSaveable(app.key) { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (app.drifted) {
-            ArgoBadge(Icons.Outlined.Difference, stringResource(R.string.flux_drift_detected, timeAgo(app.driftAt)), colors.warn)
+            ArgoBadge(Icons.Outlined.Difference, stringResource(R.string.flux_drift_detected, rememberTimeAgo(app.driftAt)), colors.warn)
             if (app.driftMessage.isNotEmpty()) {
                 Text(
                     app.driftMessage,

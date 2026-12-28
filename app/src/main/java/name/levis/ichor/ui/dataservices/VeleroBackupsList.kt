@@ -47,7 +47,7 @@ import name.levis.ichor.ui.components.rememberKubeDenial
 import name.levis.ichor.ui.theme.LocalStatusColors
 import name.levis.ichor.ui.uiText
 import name.levis.ichor.util.formatDate
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /** "Back up now" for a schedule, disabled with the reason when Velero or the credentials would refuse it. */
 @Composable
@@ -123,7 +123,7 @@ private fun VeleroBackupRow(namespace: String, b: VeleroBackupDetail, actions: V
             Text(
                 listOfNotNull(
                     b.phase.ifEmpty { null },
-                    timeAgo(b.at).ifEmpty { null },
+                    rememberTimeAgo(b.at).ifEmpty { null },
                     counts(b.errors, b.warnings),
                     b.expiresAt.takeIf { it > 0 }?.let { stringResource(R.string.velero_expires, formatDate(it)) },
                     stringResource(R.string.velero_deleting).takeIf { deleting },

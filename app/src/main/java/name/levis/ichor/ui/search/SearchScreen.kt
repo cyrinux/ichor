@@ -75,7 +75,7 @@ import name.levis.ichor.ui.components.SectionTitle
 import name.levis.ichor.ui.components.TooltipIconButton
 import name.levis.ichor.ui.components.rememberClusterLabels
 import name.levis.ichor.ui.factory
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * Search across clusters (U3): the nodes, pods, workloads, CronJobs, Argo CD and Flux apps
@@ -274,7 +274,7 @@ private fun Results(
 @Composable
 private fun ResultRow(result: SearchResult, now: Long, onOpen: (ShareTarget) -> Unit) {
     val target = result.target
-    val lastSeen = if (result.isStale(now)) stringResource(R.string.search_last_seen, timeAgo(result.at, now)) else null
+    val lastSeen = if (result.isStale(now)) stringResource(R.string.search_last_seen, rememberTimeAgo(result.at, now)) else null
     IchorListItem(
         headlineContent = { Text(result.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = {

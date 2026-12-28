@@ -44,7 +44,7 @@ import name.levis.ichor.ui.operations.OperationText
 import name.levis.ichor.ui.operations.res
 import name.levis.ichor.ui.operations.resolve
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /** The scan in the cluster's namespace, named in the hint. */
 const val IMAGESCAN_NAMESPACE = "ichor-imagescan"
@@ -155,7 +155,7 @@ private fun ScanBody(ui: AppScanUi) {
 /** "Last scan 3 min ago" and the severities it found. */
 @Composable
 private fun LastScanLines(finished: Long, summary: VulnSummary) {
-    MutedText(stringResource(R.string.imagescan_last_scan, timeAgo(finished)))
+    MutedText(stringResource(R.string.imagescan_last_scan, rememberTimeAgo(finished)))
     SeverityPills(summary)
 }
 

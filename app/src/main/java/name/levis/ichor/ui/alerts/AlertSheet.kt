@@ -54,7 +54,7 @@ import name.levis.ichor.ui.components.SectionTitle
 import name.levis.ichor.ui.components.StatusPill
 import name.levis.ichor.ui.theme.LocalStatusColors
 import name.levis.ichor.util.formatDateTime
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /** Annotations the sheet already shows on their own. */
 private val SHOWN_ANNOTATIONS = setOf("summary", "description", "message", "runbook_url", "runbook")
@@ -148,7 +148,7 @@ fun AlertDetail(
         if (alert.summary.isNotEmpty()) Text(alert.summary, style = MaterialTheme.typography.bodyLarge)
         if (alert.description.isNotEmpty()) MutedText(alert.description)
         if (alert.startsAt > 0) {
-            InfoRow(stringResource(R.string.alerts_started), "${timeAgo(alert.startsAt)} · ${formatDateTime(alert.startsAt)}")
+            InfoRow(stringResource(R.string.alerts_started), "${rememberTimeAgo(alert.startsAt)} · ${formatDateTime(alert.startsAt)}")
         }
         if (alert.receivers.isNotEmpty()) InfoRow(stringResource(R.string.alerts_receivers), alert.receivers.joinToString(", "))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

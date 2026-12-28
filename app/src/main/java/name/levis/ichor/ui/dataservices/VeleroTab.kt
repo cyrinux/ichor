@@ -50,7 +50,7 @@ import name.levis.ichor.ui.components.cardGroupTitle
 import name.levis.ichor.ui.components.cardRows
 import name.levis.ichor.ui.components.color
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * Velero's storage locations, its schedules (problems first) with their last backup, opening to
@@ -172,7 +172,7 @@ private fun AdhocRow(b: VeleroAdhocBackup, actions: VeleroActions, onDelete: () 
         Column(Modifier.weight(1f)) {
             Text(b.label, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                listOfNotNull(b.phase, timeAgo(b.completedAt.takeIf { it > 0 } ?: b.startedAt).ifEmpty { null }, countsText(b.errors, b.warnings), b.failureReason.ifEmpty { null })
+                listOfNotNull(b.phase, rememberTimeAgo(b.completedAt.takeIf { it > 0 } ?: b.startedAt).ifEmpty { null }, countsText(b.errors, b.warnings), b.failureReason.ifEmpty { null })
                     .joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
                 color = b.serviceHealth.color(),
@@ -194,7 +194,7 @@ private fun AdhocRow(b: VeleroAdhocBackup, actions: VeleroActions, onDelete: () 
 private fun lastBackupText(b: VeleroBackup?): String {
     if (b == null) return stringResource(R.string.velero_no_backup)
     val at = b.completedAt.takeIf { it > 0 } ?: b.startedAt
-    return listOf(b.phase, timeAgo(at)).filter { it.isNotEmpty() }.joinToString(" ")
+    return listOf(b.phase, rememberTimeAgo(at)).filter { it.isNotEmpty() }.joinToString(" ")
 }
 
 /** "2 errors, 3 warnings", null when both are 0. */

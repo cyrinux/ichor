@@ -36,7 +36,7 @@ import name.levis.ichor.model.FluxCondition
 import name.levis.ichor.model.FluxHistory
 import name.levis.ichor.model.FluxResource
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * One row per condition: type and status, reason, message and when it last changed. A false
@@ -52,7 +52,7 @@ fun FluxConditions(conditions: List<FluxCondition>) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(8.dp).background(color, CircleShape))
                         Text("${c.type}: ${c.status}", style = MaterialTheme.typography.labelLarge, color = color, modifier = Modifier.padding(start = 8.dp).weight(1f))
-                        Text(timeAgo(c.at), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(rememberTimeAgo(c.at), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (c.reason.isNotEmpty()) Text(c.reason, style = MaterialTheme.typography.labelMedium)
                     if (c.message.isNotEmpty()) Text(c.message, style = MaterialTheme.typography.bodySmall)
@@ -130,7 +130,7 @@ fun FluxHistoryRow(entry: FluxHistory, current: Boolean, last: Boolean) {
             Text(
                 listOf(
                     entry.appVersion.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.flux_app_version, it) }.orEmpty(),
-                    timeAgo(entry.deployedAt),
+                    rememberTimeAgo(entry.deployedAt),
                 ).filter { it.isNotEmpty() }.joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

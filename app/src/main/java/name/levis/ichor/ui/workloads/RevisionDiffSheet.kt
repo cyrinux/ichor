@@ -46,7 +46,7 @@ import name.levis.ichor.ui.diff.DiffLines
 import name.levis.ichor.ui.node.HostnameConfirmDialog
 import name.levis.ichor.ui.theme.LocalStatusColors
 import name.levis.ichor.ui.uiStateOf
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * What a rollback of [workload] to [revision] undoes: the images from → to on top, then the
@@ -86,7 +86,7 @@ fun RevisionDiffSheet(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text("${workload.kind}  ·  ${workload.namespace}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (revision.created > 0) MutedText(timeAgo(revision.created))
+                if (revision.created > 0) MutedText(rememberTimeAgo(revision.created))
                 if (revision.changeCause.isNotEmpty()) MutedText(revision.changeCause)
             }
             when (val s = diff) {

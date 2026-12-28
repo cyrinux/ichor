@@ -28,7 +28,7 @@ import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.ResourceDetails
 import name.levis.ichor.ui.components.ResourceRow
 import name.levis.ichor.util.formatBytes
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 private fun ratio(r: CapiReplicas) = "${r.ready}/${r.desired}"
 
@@ -58,7 +58,7 @@ fun MachineRow(m: CapiMachine, onClick: () -> Unit) {
         m.version.takeIf { it.isNotEmpty() },
         m.addresses.takeIf { it.isNotEmpty() }?.joinToString(", "),
         if (!m.stuck) null
-        else if (m.stuckSince > 0) stringResource(R.string.cluster_lifecycle_stuck, timeAgo(m.stuckSince))
+        else if (m.stuckSince > 0) stringResource(R.string.cluster_lifecycle_stuck, rememberTimeAgo(m.stuckSince))
         else stringResource(R.string.cluster_lifecycle_stuck_plain),
     ).joinToString(" · ")
     ResourceRow(m.serviceHealth, m.name, Modifier.padding(horizontal = 16.dp), onClick = onClick) {

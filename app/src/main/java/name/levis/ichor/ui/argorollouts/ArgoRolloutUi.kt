@@ -29,7 +29,7 @@ import name.levis.ichor.ui.components.ResultToasts
 import name.levis.ichor.ui.components.Tag
 import name.levis.ichor.ui.theme.LocalStatusColors
 import name.levis.ichor.ui.uiText
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /** Outcome of [action] on the rollout [target] ("namespace/name"): null [error] when it went through. */
 data class ArgoRolloutOutcome(val action: ArgoRolloutAction, val target: String, val error: UiText?)
@@ -136,7 +136,7 @@ fun ArgoRolloutPauseLine(rollout: ArgoRollout) {
     when {
         rollout.aborted -> Text(stringResource(R.string.argo_rollout_aborted), style = MaterialTheme.typography.bodySmall, color = colors.bad)
         rollout.paused -> {
-            val since = stringResource(R.string.argo_rollout_paused_since, timeAgo(rollout.pausedSince)).trim()
+            val since = stringResource(R.string.argo_rollout_paused_since, rememberTimeAgo(rollout.pausedSince)).trim()
             Text(
                 (listOf(since) + rollout.pauseReasons).joinToString("  ·  "),
                 style = MaterialTheme.typography.bodySmall,

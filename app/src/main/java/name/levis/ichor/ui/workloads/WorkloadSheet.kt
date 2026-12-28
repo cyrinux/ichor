@@ -87,7 +87,7 @@ import name.levis.ichor.ui.components.StatusPill
 import name.levis.ichor.ui.node.HostnameConfirmDialog
 import name.levis.ichor.ui.theme.LocalStatusColors
 import name.levis.ichor.ui.uiStateOf
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /** A workload's sheet on a phone: [content] is its [WorkloadDetail], fully expanded. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -316,7 +316,7 @@ private fun RevisionRow(revision: KubeRevision, enabled: Boolean, onOpen: () -> 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.workloads_revision, revision.revision), style = MaterialTheme.typography.bodyMedium)
                 if (revision.created > 0) {
-                    MutedText(timeAgo(revision.created))
+                    MutedText(rememberTimeAgo(revision.created))
                 }
                 if (revision.current) StatusPill(stringResource(R.string.workloads_revision_current), colors.ok)
             }

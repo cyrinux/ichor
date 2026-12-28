@@ -24,7 +24,7 @@ import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.StatusPill
 import name.levis.ichor.ui.components.Tag
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * One BGP session of the node: the peer and its state, the AS numbers, the prefixes received
@@ -59,7 +59,7 @@ internal fun BgpPeerRow(peer: BgpPeer) {
                 peer.instance.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.network_bgp_instance, it) },
             ).joinToString("  ·  "),
         )
-        val up = timeAgo(peer.sinceMillis).takeIf { peer.established && it.isNotEmpty() }
+        val up = rememberTimeAgo(peer.sinceMillis).takeIf { peer.established && it.isNotEmpty() }
         MutedText(
             listOfNotNull(
                 stringResource(R.string.network_bgp_prefixes, peer.received.toString(), peer.advertised.toString()),

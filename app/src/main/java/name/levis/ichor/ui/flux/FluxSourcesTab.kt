@@ -49,7 +49,7 @@ import name.levis.ichor.model.sortedSources
 import name.levis.ichor.ui.components.EmptyText
 import name.levis.ichor.ui.components.InlineError
 import name.levis.ichor.ui.components.TooltipIconButton
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /** The Git, OCI and Helm repositories and buckets, worst first, each with Reconcile and Suspend/Resume ([onAct]). */
 @Composable
@@ -99,7 +99,7 @@ private fun SourceRow(src: FluxSource, busy: Boolean, onAct: (FluxAction) -> Uni
                 listOf(
                     src.ref,
                     shortFluxRevision(src.revision),
-                    timeAgo(src.fetchedAt).ifEmpty { stringResource(R.string.flux_never_fetched) },
+                    rememberTimeAgo(src.fetchedAt).ifEmpty { stringResource(R.string.flux_never_fetched) },
                     pluralStringResource(R.plurals.argo_apps, src.apps, src.apps),
                 ).filter { it.isNotEmpty() }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,

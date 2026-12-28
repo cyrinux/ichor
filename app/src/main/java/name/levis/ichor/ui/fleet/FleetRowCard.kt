@@ -34,9 +34,9 @@ import name.levis.ichor.model.FleetTone
 import name.levis.ichor.model.seedOf
 import name.levis.ichor.model.subjectShown
 import name.levis.ichor.ui.components.MutedText
+import name.levis.ichor.ui.components.rememberTimeAgo
 import name.levis.ichor.ui.components.StatusPill
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
 
 /**
  * One cluster of the fleet: its tone dot in the cluster's colour ring, its name, "2/3 ready",
@@ -136,6 +136,6 @@ internal fun trackLabel(finding: FleetFinding): Int = when (finding.track) {
 @Composable
 private fun checkedText(row: FleetRow, now: Long): String = when {
     row.checkedAt <= 0 -> stringResource(R.string.fleet_never_checked)
-    row.stale -> stringResource(R.string.fleet_last_checked, timeAgo(row.checkedAt, now))
-    else -> stringResource(R.string.fleet_checked, timeAgo(row.checkedAt, now))
+    row.stale -> stringResource(R.string.fleet_last_checked, rememberTimeAgo(row.checkedAt, now))
+    else -> stringResource(R.string.fleet_checked, rememberTimeAgo(row.checkedAt, now))
 }

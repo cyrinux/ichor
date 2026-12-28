@@ -68,7 +68,7 @@ import name.levis.ichor.ui.apps.AppIconTile
 import name.levis.ichor.ui.components.StatusPill
 import name.levis.ichor.ui.components.localizedDuration
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * One CronJob: who it is, when it runs, how its last runs went, Run now and a More menu
@@ -169,7 +169,7 @@ private fun CronJobTiming(cronJob: KubeCronJob) {
             // Not from cached data that has gone by.
             cronJob.nextRun > System.currentTimeMillis() -> {
                 // Mid-sentence: "next in 3 minutes", not the "In 3 minutes" the platform gives.
-                val next = timeAgo(cronJob.nextRun).replaceFirstChar { it.lowercase() }
+                val next = rememberTimeAgo(cronJob.nextRun).replaceFirstChar { it.lowercase() }
                 MetaChip(Icons.Outlined.Update, stringResource(R.string.cronjobs_next_run, next))
             }
         }
@@ -220,7 +220,7 @@ private fun runHistorySummary(runs: List<KubeJobRun>): String {
 @Composable
 private fun LastRunText(run: KubeJobRun?) {
     val text = run?.let { r ->
-        val ago = timeAgo(r.started)
+        val ago = rememberTimeAgo(r.started)
         val duration = r.durationMillis?.let { localizedDuration(it / 1000) }
         listOfNotNull(stringResource(R.string.cronjobs_last_run, ago), duration).joinToString("  ·  ")
     } ?: stringResource(R.string.cronjobs_no_runs)
@@ -284,7 +284,7 @@ private fun RunRow(run: KubeJobRun) {
         Box(Modifier.size(8.dp).background(run.runState.color(), CircleShape))
         Column(Modifier.weight(1f)) {
             Text(run.name, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val ago = timeAgo(run.started)
+            val ago = rememberTimeAgo(run.started)
             val parts = listOfNotNull(stringResource(run.runState.label), ago.toString(), run.durationMillis?.let { localizedDuration(it / 1000) })
             Text(parts.joinToString("  ·  "), style = MaterialTheme.typography.labelSmall, color = muted)
         }
