@@ -112,6 +112,7 @@ class MainActivity : FragmentActivity() {
         }
         if (BuildConfig.SELF_UPDATE) app.updateManager.maybeAutoCheck(lifecycleScope)
         else app.storeUpdater.attach(this)
+        app.reviewPrompter.attach(this)
         if (BuildConfig.FEATURE_FUNDING || BuildConfig.PLUS || BuildConfig.PAYWALL) {
             lifecycleScope.launch {
                 lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {

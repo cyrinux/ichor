@@ -738,6 +738,7 @@
     <string name="about_license">Ліцензія: Apache 2.0</string>
     <string name="about_licenses">Ліцензії відкритого коду</string>
     <string name="about_website">Вебсайт Ichor</string>
+    <string name="about_rate_play">Оцінити Ichor у Google Play</string>
     <string name="supported_integrations_platform">Платформа</string>
     <string name="about_talos">Talos Linux (talos.dev)</string>
     <string name="supported_integrations_title">Інтеграції</string>

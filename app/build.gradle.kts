@@ -252,10 +252,11 @@ dependencies {
     // Compiles the baseline profile at install time where the store does not (sideloads, F-Droid).
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))
-    // Feature funding, in-app updates and Sign in with Google for GKE, Play build only (see
+    // Feature funding, in-app updates and reviews, and Sign in with Google for GKE, Play build only (see
     // sourceSets above).
     "playImplementation"(libs.billing)
     "playImplementation"(libs.play.app.update)
+    "playImplementation"(libs.play.review)
     "playImplementation"(libs.play.services.auth)
     // The Wear OS tile's Data Layer sync (src/play/.../wear); the open-source builds have none.
     "playImplementation"(libs.play.services.wearable)
