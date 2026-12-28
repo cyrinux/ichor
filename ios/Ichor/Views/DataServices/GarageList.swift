@@ -493,50 +493,50 @@ private struct InstanceSection: View {
                         NodeRow(node: node, busy: busy)
                     }
                 }
-                    .swipeActions(edge: .trailing) {
-                        if let request, !busy {
+                .swipeActions(edge: .trailing) {
+                    if let request, !busy {
+                        Button {
+                            onTranquility(request)
+                        } label: {
+                            TranquilityLabel(fullSpeed: request.fullSpeed)
+                        }
+                        .tint(request.fullSpeed ? .orange : .blue)
+                    }
+                }
+                .contextMenu {
+                    if let request, !busy {
+                        ForEach(request.presets, id: \.value) { preset in
                             Button {
-                                onTranquility(request)
+                                onTranquility(preset)
                             } label: {
-                                TranquilityLabel(fullSpeed: request.fullSpeed)
+                                TranquilityLabel(fullSpeed: preset.fullSpeed)
                             }
-                            .tint(request.fullSpeed ? .orange : .blue)
+                        }
+                        Button {
+                            onCustomTranquility(request)
+                        } label: {
+                            Label("Custom resync speed…", systemImage: "gauge.with.dots.needle.50percent")
                         }
                     }
-                    .contextMenu {
-                        if let request, !busy {
-                            ForEach(request.presets, id: \.value) { preset in
-                                Button {
-                                    onTranquility(preset)
-                                } label: {
-                                    TranquilityLabel(fullSpeed: preset.fullSpeed)
-                                }
-                            }
-                            Button {
-                                onCustomTranquility(request)
-                            } label: {
-                                Label("Custom resync speed…", systemImage: "gauge.with.dots.needle.50percent")
-                            }
-                        }
-                        if editable {
-                            Button {
-                                onEditRole(node)
-                            } label: {
-                                if node.storage {
-                                    Label("Change role…", systemImage: "slider.horizontal.3")
-                                } else {
-                                    Label("Add to layout…", systemImage: "plus.circle")
-                                }
-                            }
+                    if editable {
+                        Button {
+                            onEditRole(node)
+                        } label: {
                             if node.storage {
-                                Button(role: .destructive) {
-                                    onRemoveRole(node)
-                                } label: {
-                                    Label("Remove from layout", systemImage: "minus.circle")
-                                }
+                                Label("Change role…", systemImage: "slider.horizontal.3")
+                            } else {
+                                Label("Add to layout…", systemImage: "plus.circle")
+                            }
+                        }
+                        if node.storage {
+                            Button(role: .destructive) {
+                                onRemoveRole(node)
+                            } label: {
+                                Label("Remove from layout", systemImage: "minus.circle")
                             }
                         }
                     }
+                }
             }
         } header: {
             SectionHeader(
