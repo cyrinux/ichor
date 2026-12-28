@@ -677,6 +677,7 @@
     <string name="about_license">License: Apache 2.0</string>
     <string name="about_licenses">Open-source licenses</string>
     <string name="about_website">Ichor website</string>
+    <string name="about_rate_play">Rate Ichor on Google Play</string>
     <string name="supported_integrations_platform">Platform</string>
     <string name="about_talos">Talos Linux (talos.dev)</string>
     <string name="supported_integrations_title">Integrations</string>

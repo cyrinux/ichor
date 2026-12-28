@@ -46,6 +46,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import name.levis.ichor.BuildConfig
+import name.levis.ichor.TalosApp
+import androidx.compose.material.icons.outlined.StarOutline
 import name.levis.ichor.data.REPO_URL_BASE
 import name.levis.ichor.data.SPONSOR_URL
 import name.levis.ichor.data.ICHOR_WEBSITE_URL
@@ -96,6 +98,9 @@ fun AboutSection(
                 }
             }
             Link(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.about_website)) { openUrl(context, ICHOR_WEBSITE_URL) }
+            // Play build: rating it is always one tap away, whatever the app asked before.
+            val reviewer = (context.applicationContext as TalosApp).reviewPrompter.reviewer
+            if (reviewer.available) Link(Icons.Outlined.StarOutline, stringResource(R.string.about_rate_play)) { reviewer.openListing(context) }
             if (BuildConfig.PLUS) Link(Icons.Outlined.WorkspacePremium, stringResource(if (BuildConfig.PAYWALL) R.string.pro_title else R.string.plus_title), onPlus)
             if (BuildConfig.FEATURE_FUNDING) Link(Icons.Outlined.FavoriteBorder, stringResource(R.string.funding_title), onFunding)
             if (BuildConfig.DONATIONS) {

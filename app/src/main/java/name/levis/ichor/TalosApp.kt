@@ -443,6 +443,7 @@ class TalosApp : Application() {
     }
     /** Google Play in-app updates in the Play build (the others use [updateManager]). */
     val storeUpdater by lazy { createStoreUpdater(this) }
+    val reviewPrompter by lazy { name.levis.ichor.review.newReviewPrompter(this) }
     private val wearSync by lazy { createWearSnapshotSync(this) }
 
     /**

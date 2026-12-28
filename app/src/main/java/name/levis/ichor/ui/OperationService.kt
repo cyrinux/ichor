@@ -114,6 +114,8 @@ class OperationService : Service() {
         (shownRunning - runningKinds).forEach { manager.cancel(it.progressId) }
         val ended = states.filter { !it.running && it.result != null && it.kind !in resultPosted && (it.kind in shownRunning || it.kind in started) }
         ended.forEach { notify(it.kind.resultId, resultNotification(it)) }
+        // Something went well: a moment to ask for a store review (see ReviewPrompter).
+        if (ended.any { it.succeeded }) (application as TalosApp).reviewPrompter.succeeded()
         resultPosted = resultPosted - runningKinds + ended.map { it.kind }
         shownRunning = runningKinds
         started = emptySet()

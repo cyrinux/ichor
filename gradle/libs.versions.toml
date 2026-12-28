@@ -26,6 +26,7 @@ termlib = "0.4.0"
 aboutLibraries = "15.3.0"
 billing = "9.2.1"
 appUpdate = "2.1.0"
+playReview = "2.0.2"
 playServicesAuth = "22.0.0"
 yubikit = "3.4.0"
 slf4j = "2.0.20"
@@ -80,6 +81,7 @@ androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", 
 aboutlibraries-compose-m3 = { module = "com.mikepenz:aboutlibraries-compose-m3", version.ref = "aboutLibraries" }
 billing = { module = "com.android.billingclient:billing", version.ref = "billing" }
 play-app-update = { module = "com.google.android.play:app-update", version.ref = "appUpdate" }
+play-review = { module = "com.google.android.play:review", version.ref = "playReview" }
 play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playServicesAuth" }
 yubikit-android = { module = "com.yubico.yubikit:android", version.ref = "yubikit" }
 yubikit-fido = { module = "com.yubico.yubikit:fido", version.ref = "yubikit" }

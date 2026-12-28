@@ -12,6 +12,8 @@ data class OperationState(
     val running: Boolean,
     val progress: OperationNotification?,
     val result: OperationResult?,
+    /** Ended without an error. */
+    val succeeded: Boolean = false,
 )
 
 /** A kind of run, its manager's state and what its notification's buttons do. */
@@ -28,7 +30,11 @@ class FollowedOperation<T : FollowedRun>(
     fun act(action: OperationAction) = control(action)
 
     private fun stateOf(run: T?): OperationState? = run?.let {
-        if (it.running) OperationState(kind, true, presenter.progress(it), null) else OperationState(kind, false, null, presenter.result(it))
+        if (it.running) {
+            OperationState(kind, true, presenter.progress(it), null)
+        } else {
+            OperationState(kind, false, null, presenter.result(it), succeeded = it.error == null)
+        }
     }
 }
 

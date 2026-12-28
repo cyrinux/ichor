@@ -642,6 +642,7 @@
     <string name="about_license">许可证：Apache 2.0</string>
     <string name="about_licenses">开源许可证</string>
     <string name="about_website">Ichor 网站</string>
+    <string name="about_rate_play">在 Google Play 上为 Ichor 评分</string>
     <string name="supported_integrations_platform">平台</string>
     <string name="about_talos">Talos Linux（talos.dev）</string>
     <string name="supported_integrations_title">集成</string>

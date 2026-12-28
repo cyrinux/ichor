@@ -642,6 +642,7 @@
     <string name="about_license">ライセンス：Apache 2.0</string>
     <string name="about_licenses">オープンソースライセンス</string>
     <string name="about_website">Ichor のウェブサイト</string>
+    <string name="about_rate_play">Google Play で Ichor を評価</string>
     <string name="supported_integrations_platform">プラットフォーム</string>
     <string name="about_talos">Talos Linux（talos.dev）</string>
     <string name="supported_integrations_title">連携</string>
