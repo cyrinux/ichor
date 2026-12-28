@@ -19,4 +19,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getplumber/plumber@f2818a49b87f65b0b8f73c6bd5d255a4ac6f194d # v0.7.40
+      # Plumber reads every third-party action's source from
+      # raw.githubusercontent.com (20 s timeout, no retry). One failed read
+      # is an "Action source could not be verified" finding (ISSUE-716),
+      # which the score turns into a HIGH attack path and fails the gate:
+      # 6 of 30 runs after v0.7.40, a different action each time. So the
+      # first run only reports; a second one, after a pause, is the gate.
+      # A real finding fails both.
+      - id: first
+        uses: getplumber/plumber@f2818a49b87f65b0b8f73c6bd5d255a4ac6f194d # v0.7.40
+        with:
+          soft-fail: true
+      - if: steps.first.outputs.passed != 'true'
+        run: sleep 30
+      - if: steps.first.outputs.passed != 'true'
+        uses: getplumber/plumber@f2818a49b87f65b0b8f73c6bd5d255a4ac6f194d # v0.7.40
+        with:
+          artifact-name: plumber-report-retry
