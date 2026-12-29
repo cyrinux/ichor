@@ -295,7 +295,8 @@ public func upgradeTimeline(_ events: [UpgradeProgress], finished: Bool = false,
         strayMessagesToCurrent: true, phase: { UpgradePhase(go: $0.phase) }, at: \.at, message: \.message)
 }
 
-/// TalosUpdateCheck's answer: the latest stable Talos and how many nodes run an older one.
+/// TalosUpdateCheck's answer: the latest stable release of the nodes' OS (Talos or HeimdallOS)
+/// and how many nodes run an older one.
 public struct TalosUpdateInfo: Decodable, Equatable, Sendable {
     public let latest: String
     public let latestDate: String
@@ -307,9 +308,12 @@ public struct TalosUpdateInfo: Decodable, Equatable, Sendable {
     public let oldest: String
     /// Release notes URL.
     public let notes: String
+    /// The OS whose release `latest` is: "Talos" or "HeimdallOS".
+    public let os: String
 
     public init(
-        latest: String, latestDate: String = "", newer: Bool, outdated: Int = 0, oldest: String = "", notes: String = ""
+        latest: String, latestDate: String = "", newer: Bool, outdated: Int = 0, oldest: String = "",
+        notes: String = "", os: String = "Talos"
     ) {
         self.latest = latest
         self.latestDate = latestDate
@@ -317,9 +321,10 @@ public struct TalosUpdateInfo: Decodable, Equatable, Sendable {
         self.outdated = outdated
         self.oldest = oldest
         self.notes = notes
+        self.os = os
     }
 
-    private enum CodingKeys: String, CodingKey { case latest, latestDate, newer, outdated, oldest, notes }
+    private enum CodingKeys: String, CodingKey { case latest, latestDate, newer, outdated, oldest, notes, os }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -336,6 +341,7 @@ public struct TalosUpdateInfo: Decodable, Equatable, Sendable {
         }
         oldest = try c.field(.oldest, "")
         notes = try c.field(.notes, "")
+        os = try c.field(.os, "Talos")
     }
 }
 
@@ -347,9 +353,66 @@ public func shouldCheckTalosUpdate(lastCheck: Date?, now: Date = Date()) -> Bool
     return now.timeIntervalSince(lastCheck) >= talosUpdateCheckInterval || now < lastCheck
 }
 
-/// A node version older than `latest` (unknown versions are not counted).
+/// A node version older than `latest` (unknown versions are not counted); pre-releases of the
+/// same numbers compare part by part, so -heimdall.9 is behind -heimdall.10.
 public func isOutdatedTalos(_ version: String, latest: String) -> Bool {
-    isTalosDowngrade(from: latest, to: version)
+    (compareTalosVersions(version, latest) ?? 0) < 0
+}
+
+/// Orders two versions like the Go core: major.minor.patch, then a pre-release before its
+/// release, then pre-releases identifier by identifier (semver rule 11). nil when either does
+/// not parse.
+public func compareTalosVersions(_ a: String, _ b: String) -> Int? {
+    guard let na = talosVersionParts(a), let nb = talosVersionParts(b) else { return nil }
+    if na != nb { return na.lexicographicallyPrecedes(nb) ? -1 : 1 }
+    let pa = talosPrerelease(a)
+    let pb = talosPrerelease(b)
+    switch (pa.isEmpty, pb.isEmpty) {
+    case (true, true): return 0
+    case (true, false): return 1
+    case (false, true): return -1
+    default: return comparePrerelease(pa, pb)
+    }
+}
+
+/// The pre-release part of "v1.15.0-heimdall.2" ("heimdall.2"); "" when there is none.
+func talosPrerelease(_ version: String) -> String {
+    let trimmed = version.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let dash = trimmed.firstIndex(of: "-") else { return "" }
+    return String(trimmed[trimmed.index(after: dash)...])
+}
+
+private func comparePrerelease(_ a: String, _ b: String) -> Int {
+    let ia = a.split(separator: ".", omittingEmptySubsequences: false)
+    let ib = b.split(separator: ".", omittingEmptySubsequences: false)
+    for (x, y) in zip(ia, ib) {
+        let c: Int
+        switch (UInt64(x), UInt64(y)) {
+        case let (nx?, ny?): c = nx == ny ? 0 : (nx < ny ? -1 : 1)
+        case (.some, nil): c = -1
+        case (nil, .some): c = 1
+        default: c = x == y ? 0 : (x < y ? -1 : 1)
+        }
+        if c != 0 { return c }
+    }
+    return ia.count == ib.count ? 0 : (ia.count < ib.count ? -1 : 1)
+}
+
+/// The OS that publishes `version`: "HeimdallOS" for vX.Y.Z-heimdall.N, else "Talos".
+public func talosOSName(_ version: String) -> String {
+    talosPrerelease(version).hasPrefix("heimdall.") ? "HeimdallOS" : "Talos"
+}
+
+/// The version whose OS's releases the cluster upgrade lists: the `offered` one when the
+/// overview passed it, else the oldest of `nodeVersions` ("" when none is known).
+public func releaseListVersion(offered: String, nodeVersions: [String]) -> String {
+    let trimmed = offered.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !trimmed.isEmpty { return trimmed }
+    return nodeVersions.filter { talosVersionParts($0) != nil }
+        .reduce(nil as String?) { oldest, v in
+            guard let oldest else { return v }
+            return isOutdatedTalos(v, latest: oldest) ? v : oldest
+        } ?? ""
 }
 
 /// TalosUpdateCheck's input: one known version per node (duplicates kept, Go counts the

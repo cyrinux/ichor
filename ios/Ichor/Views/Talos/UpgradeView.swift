@@ -54,7 +54,8 @@ struct UpgradeView: View {
         .clusterScreenTitle(Text(verbatim: String(localized: "Upgrade · \(hostname)")))
         .navigationBarTitleDisplayMode(.inline)
         .task { await loadPlan() }
-        .task { await loadReleases() }
+        // The releases of the OS the node runs: read once its version is known.
+        .task(id: loadedPlan?.currentVersion) { await loadReleases() }
         .sheet(isPresented: $showingPull) { ImagePullSheet() }
         // The node runs another Talos version now: what it can do is asked again.
         .onChange(of: job.outcome) { _, outcome in
@@ -358,8 +359,9 @@ struct UpgradeView: View {
     }
 
     private func loadReleases() async {
+        guard let current = loadedPlan?.currentVersion else { return }
         do {
-            releases = try await TalosClient.talosReleases()
+            releases = try await TalosClient.osReleases(current: current)
             releasesError = nil
             suggestDefaultVersion()
         } catch {

@@ -345,6 +345,7 @@ private fun UpgradeSetup(
     var version by rememberSaveable { mutableStateOf(initialVersion) }
     var stage by rememberSaveable { mutableStateOf(false) }
     var drain by rememberSaveable { mutableStateOf(true) }
+    LaunchedEffect(plan.currentVersion) { targetVm.loadReleases(plan.currentVersion) }
     LaunchedEffect(plan.currentImage, plan.currentVersion, version) { targetVm.setVersion(plan.currentImage, plan.currentVersion, version) }
     val image = if (target.version == version.trim() && !target.pending) target.image else ""
     val versionRisk = if (image.isNotEmpty()) target.risk else ""
@@ -379,7 +380,7 @@ private fun UpgradeSetup(
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
             modifier = Modifier.fillMaxWidth(),
         )
-        ReleaseChips(releases, plan.currentVersion, version, targetVm::loadReleases) { version = it }
+        ReleaseChips(releases, plan.currentVersion, version, { targetVm.loadReleases(plan.currentVersion, force = true) }) { version = it }
 
         if (image.isNotEmpty()) {
             Text(stringResource(R.string.upgrade_image), style = MaterialTheme.typography.labelMedium)

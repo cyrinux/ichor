@@ -48,15 +48,19 @@ class UpgradeTargetViewModel(private val upgrades: UpgradeManager) : ViewModel()
     val target: StateFlow<TargetImage> = _target.asStateFlow()
     private var imageJob: Job? = null
 
-    init {
-        loadReleases()
-    }
+    /** The node version the releases were read for (null: not yet). */
+    private var releasesFor: String? = null
 
-    /** Reads the Talos releases for the suggestions; again on Retry after a failed read. */
-    fun loadReleases() {
+    /**
+     * Reads the releases of the OS that publishes [currentVersion] (the node's) for the
+     * suggestions: once per version, and again on Retry ([force]) after a failed read.
+     */
+    fun loadReleases(currentVersion: String, force: Boolean = false) {
+        if (!force && releasesFor == currentVersion) return
+        releasesFor = currentVersion
         _releases.value = UiState.Loading
         viewModelScope.launch {
-            _releases.value = uiStateOf { upgrades.releases() }
+            _releases.value = uiStateOf { upgrades.releases(currentVersion) }
         }
     }
 

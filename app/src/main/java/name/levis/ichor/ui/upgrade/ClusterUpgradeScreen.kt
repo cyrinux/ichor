@@ -39,6 +39,7 @@ import name.levis.ichor.model.isDemo
 import name.levis.ichor.data.UpgradeManager
 import name.levis.ichor.model.ClusterUpgradePlan
 import name.levis.ichor.model.TalosRelease
+import name.levis.ichor.model.releaseListVersion
 import name.levis.ichor.model.releaseSuggestions
 import name.levis.ichor.security.AuthResult
 import name.levis.ichor.security.authenticate
@@ -57,6 +58,8 @@ class ClusterUpgradeViewModel(
     private val lifecycle: NodeLifecycleRepository,
     private val upgrades: UpgradeManager,
     initialVersion: String,
+    /** A version the nodes run, for which OS's releases to list (see releaseListVersion). */
+    nodeVersion: String,
 ) : ViewModel() {
     private val _releases = MutableStateFlow<UiState<List<TalosRelease>>>(UiState.Loading)
     val releases: StateFlow<UiState<List<TalosRelease>>> = _releases.asStateFlow()
@@ -68,7 +71,7 @@ class ClusterUpgradeViewModel(
 
     init {
         viewModelScope.launch {
-            val loaded = uiStateOf { releaseSuggestions(upgrades.releases(), includePrerelease = false) }
+            val loaded = uiStateOf { releaseSuggestions(upgrades.releases(nodeVersion), includePrerelease = false) }
             _releases.value = loaded
             // The overview's version when it offered one, else the newest stable release.
             if (_version.value.isEmpty()) (loaded as? UiState.Loaded)?.data?.firstOrNull()?.let { pick(it.version) }
@@ -101,7 +104,12 @@ fun ClusterUpgradeScreen(
     onBack: () -> Unit,
     vm: ClusterUpgradeViewModel = viewModel(
         key = "cluster-upgrade",
-        factory = factory { ClusterUpgradeViewModel(app.nodeLifecycleRepository, app.upgradeManager, initialVersion) },
+        factory = factory {
+            // The overview's offer is a release of the nodes' OS; else the versions it last checked.
+            val checked = app.talosUpdateChecker.result.value?.first.orEmpty()
+            val nodeVersion = releaseListVersion(initialVersion, checked)
+            ClusterUpgradeViewModel(app.nodeLifecycleRepository, app.upgradeManager, initialVersion, nodeVersion)
+        },
     ),
 ) {
     val context = LocalContext.current

@@ -1694,12 +1694,12 @@
     <plurals name="captures_total">
         <item quantity="other">%1$d 个抓包 · %2$s</item>
     </plurals>
-    <string name="overview_talos_update">Talos %1$s 可用</string>
+    <string name="overview_os_update">%1$s %2$s 可用</string>
     <string name="overview_talos_release_notes">发行说明</string>
     <string name="overview_talos_tap_upgrade">轻点以升级节点。</string>
     <string name="overview_talos_pick_node">升级到 %1$s</string>
     <string name="overview_talos_skip">跳过 %1$s</string>
-    <string name="overview_talos_skipped">已跳过 Talos %1$s，直到下一个版本</string>
+    <string name="overview_os_skipped">已跳过 %1$s %2$s，直到下一个版本</string>
     <string name="overview_talos_rollout_control_plane">控制平面 · 已完成 %1$d/%2$d</string>
     <string name="overview_talos_rollout_workers">工作节点 · 已完成 %1$d/%2$d</string>
     <string name="overview_talos_rollout_workers_wait">控制平面完成后可用。</string>

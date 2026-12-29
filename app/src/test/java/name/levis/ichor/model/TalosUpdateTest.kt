@@ -40,6 +40,44 @@ class TalosUpdateTest {
     }
 
     @Test
+    fun heimdallReleasesOrderByTheirNumber() {
+        assertTrue(isOlderVersion("v1.15.0-heimdall.9", "v1.15.0-heimdall.10"))
+        assertTrue(isOlderVersion("v1.15.0-heimdall.3", "v1.15.0-heimdall.4"))
+        assertFalse(isOlderVersion("v1.15.0-heimdall.10", "v1.15.0-heimdall.9"))
+        assertFalse(isOlderVersion("v1.15.0-heimdall.2", "v1.15.0-heimdall.2"))
+        assertTrue(isOlderVersion("v1.15.0-beta.1", "v1.15.0-beta.2"))
+        assertTrue(isOlderVersion("v1.15.0-beta.9", "v1.15.0-rc.0"))
+        assertFalse(isOlderVersion("v1.15.0", "v1.15.0-heimdall.1"))
+    }
+
+    @Test
+    fun decodesTheOs() {
+        val c = TalosJson.decodeFromString(
+            TalosUpdateCheck.serializer(),
+            """{"latest":"v1.15.0-heimdall.3","newer":true,"outdated":1,"os":"HeimdallOS","notes":"https://github.com/HeimdallOS/heimdall/releases/tag/v1.15.0-heimdall.3"}""",
+        )
+        assertEquals("HeimdallOS", c.os)
+        assertEquals("Talos", TalosJson.decodeFromString(TalosUpdateCheck.serializer(), """{"latest":"v1.14.2"}""").os)
+        val nodes = listOf(node("a", "v1.15.0-heimdall.2"), node("b", "v1.15.0-heimdall.3"))
+        assertEquals(TalosUpdateOffer(c.latest, c.notes, outdated = 1, os = "HeimdallOS"), talosUpdateOffer(c, nodes, skipped = null))
+    }
+
+    @Test
+    fun osName() {
+        assertEquals("HeimdallOS", osNameOf("v1.15.0-heimdall.2"))
+        assertEquals("Talos", osNameOf("v1.15.0"))
+        assertEquals("Talos", osNameOf("v1.15.0-alpha.1"))
+    }
+
+    @Test
+    fun clusterUpgradeListsTheReleasesOfTheNodesOs() {
+        assertEquals("v1.15.0-heimdall.3", releaseListVersion("v1.15.0-heimdall.3", "v1.14.1"))
+        assertEquals("v1.15.0-heimdall.2", releaseListVersion("", "v1.15.0-heimdall.10,v1.15.0-heimdall.2"))
+        assertEquals("v1.13.5", releaseListVersion("", "v1.14.1,v1.13.5"))
+        assertEquals("", releaseListVersion("", ""))
+    }
+
+    @Test
     fun outdatedOldestFirst() {
         val nodes = listOf(node("b", "v1.14.1"), node("a", "v1.13.5"), node("c", "v1.14.2"), node("d", "v1.13.0", reachable = false), node("e", "v1.14.1"))
         assertEquals(listOf("a", "b", "e"), outdatedNodes(nodes, "v1.14.2").map { it.hostname })

@@ -46,6 +46,7 @@ import name.levis.ichor.model.hasArgoCD
 import name.levis.ichor.model.hasFlux
 import name.levis.ichor.model.needsAttention
 import name.levis.ichor.model.outage
+import name.levis.ichor.model.osNameOf
 import name.levis.ichor.model.outageRecovery
 import name.levis.ichor.ui.UiState
 import name.levis.ichor.ui.apps.AppsViewModel
@@ -294,7 +295,7 @@ internal fun refreshOverview(
     scope.launch { discoveryVm.discover() }
 }
 
-/** Skips the Talos release offered on this cluster's update card; the snackbar takes it back. */
+/** Skips the Talos (or HeimdallOS) release offered on this cluster's update card; the snackbar takes it back. */
 internal fun skipTalosUpdateAction(
     app: TalosApp,
     context: Context,
@@ -310,7 +311,7 @@ internal fun skipTalosUpdateAction(
             // Not queued behind another cluster's: its undo would come too late.
             snackbar.currentSnackbarData?.dismiss()
             val result = snackbar.showSnackbar(
-                context.getString(R.string.overview_talos_skipped, version),
+                context.getString(R.string.overview_os_skipped, osNameOf(version), version),
                 actionLabel = context.getString(R.string.common_undo),
                 duration = SnackbarDuration.Long,
             )

@@ -1755,12 +1755,12 @@
         <item quantity="one">%1$d cattura · %2$s</item>
         <item quantity="other">%1$d catture · %2$s</item>
     </plurals>
-    <string name="overview_talos_update">Talos %1$s è disponibile</string>
+    <string name="overview_os_update">%1$s %2$s è disponibile</string>
     <string name="overview_talos_release_notes">Note di rilascio</string>
     <string name="overview_talos_tap_upgrade">Tocca per aggiornare un nodo.</string>
     <string name="overview_talos_pick_node">Aggiorna a %1$s</string>
     <string name="overview_talos_skip">Salta %1$s</string>
-    <string name="overview_talos_skipped">Talos %1$s saltato fino alla prossima versione</string>
+    <string name="overview_os_skipped">%1$s %2$s saltato fino alla prossima versione</string>
     <string name="overview_talos_rollout_control_plane">Control plane · %1$d/%2$d completati</string>
     <string name="overview_talos_rollout_workers">Worker · %1$d/%2$d completati</string>
     <string name="overview_talos_rollout_workers_wait">Disponibili dopo il control plane.</string>
