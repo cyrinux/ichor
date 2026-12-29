@@ -56,7 +56,8 @@ final class ClusterGroupsTests: XCTestCase {
             ClusterGroup(key: "digitalocean", provider: .digitalOcean))
         XCTAssertEqual(clusterGroupKey(kube("aks-sample", auth: "azure"), masked: false).provider, .azure)
         XCTAssertEqual(clusterGroupKey(kube("rancher-sample", auth: "rancher"), masked: false).provider, .rancher)
-        let ovh = ContextSummary(name: "web.gra7.ovh", kind: ContextKind.kube, endpoints: ["https://abc123.c1.gra7.k8s.ovh.net"])
+        let ovh = ContextSummary(
+            name: "web.gra7.ovh", kind: ContextKind.kube, endpoints: ["https://abc123.c1.gra7.k8s.ovh.net"])
         XCTAssertEqual(clusterGroupKey(ovh, masked: false), ClusterGroup(key: "ovh", provider: .ovh))
         XCTAssertEqual(
             clusterGroupKey(kube("eks-sample", auth: "eks"), masked: false), ClusterGroup(key: "aws", provider: .aws))
