@@ -199,6 +199,20 @@ func (r *hetznerSnapshotRun) prepare(ctx context.Context) error {
 		return err
 	}
 
+	media, err := cloudImageMedia(r.config, r.context, r.spec.TemplateNode)
+	if err != nil {
+		return err
+	}
+
+	for _, warning := range media.Warnings {
+		r.emit(hetznerPhaseKey, warning)
+	}
+
+	r.target = media.target()
+	r.target.secureBoot = false
+	r.target.arch = cmp.Or(arch, r.target.arch)
+	r.spec.TemplateNode = media.TemplateNode
+
 	if r.spec.Location = strings.TrimSpace(r.spec.Location); r.spec.Location == "" {
 		return errors.New("pick a location")
 	}
@@ -215,20 +229,6 @@ func (r *hetznerSnapshotRun) prepare(ctx context.Context) error {
 	if readOnly {
 		return errHetznerReadOnly
 	}
-
-	media, err := cloudImageMedia(r.config, r.context, r.spec.TemplateNode)
-	if err != nil {
-		return err
-	}
-
-	for _, warning := range media.Warnings {
-		r.emit(hetznerPhaseKey, warning)
-	}
-
-	r.target = media.target()
-	r.target.secureBoot = false
-	r.target.arch = cmp.Or(arch, r.target.arch)
-	r.spec.TemplateNode = media.TemplateNode
 
 	types, err := hetznerList[hetznerAPIType](ctx, r.client, "/server_types", "server_types")
 	if err != nil {
@@ -247,12 +247,19 @@ func (r *hetznerSnapshotRun) prepare(ctx context.Context) error {
 
 // cloudImageMedia reads the template's version, architecture and schematic for an image made at a
 // cloud provider. An image lasts: one silently without the cluster's extensions is worse than
-// none, so a template whose install image cannot be read is refused.
+// none, so a template whose install image cannot be read is refused. A HeimdallOS template is
+// refused too (cloudImageSupported): every image run reads this before its first cloud request.
 func cloudImageMedia(configYAML, contextName, templateNode string) (bootMedia, error) {
 	return withSession(configYAML, contextName, configPreviewTimeout, func(ctx context.Context, s *session) (bootMedia, error) {
 		src, err := readBootSource(ctx, s, templateNode)
 		if err != nil {
 			return bootMedia{}, err
+		}
+
+		if version, _, err := bootSourceVersion(src); err == nil {
+			if err := cloudImageSupported(version); err != nil {
+				return bootMedia{}, err
+			}
 		}
 
 		if src.imageErr != "" {

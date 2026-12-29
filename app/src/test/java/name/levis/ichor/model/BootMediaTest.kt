@@ -46,4 +46,22 @@ class BootMediaTest {
         assertEquals("siderolink.api=https://omni.example.com?jointoken=sample", got.omni?.kernelArgs)
         assertEquals(1, got.warnings.size)
     }
+
+    @Test
+    fun decodesHeimdallReleaseMediaWithBlankFactoryFields() {
+        val release = "https://github.com/HeimdallOS/heimdall/releases/download/v1.15.0-heimdall.3"
+        val got = TalosJson.decodeFromString(
+            BootMedia.serializer(),
+            """{"talosVersion":"v1.15.0-heimdall.3","schematic":"","schematicSource":"","arch":"amd64","secureBoot":false,
+               "templateNode":"192.0.2.10","iso":"$release/metal-amd64.iso","ipxe":"","kernel":"$release/vmlinuz-amd64",
+               "initramfs":"$release/initramfs-amd64.xz","cmdline":"","booterDocker":"","booterPodman":"","omni":null,
+               "warnings":["HeimdallOS release media: plain image, no system extensions. Build another with the HeimdallOS imager"]}""",
+        )
+        assertTrue(got.fromHeimdallRelease)
+        assertFalse(got.fromMember)
+        assertEquals("$release/metal-amd64.iso", got.iso)
+        assertEquals("", got.ipxe)
+        assertEquals("", got.booterDocker)
+        assertFalse(TalosJson.decodeFromString(BootMedia.serializer(), """{"talosVersion":"v1.14.0"}""").fromHeimdallRelease)
+    }
 }

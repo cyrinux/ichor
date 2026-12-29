@@ -263,6 +263,8 @@ struct BootMediaView: View {
                 Text(verbatim: error).foregroundStyle(.statusBad)
                 Button("Retry") { Task { await load() } }
             }
+            // Keep the choices: an architecture or Secure Boot the OS has no media for can be undone here.
+            Section { targetChoices }
         case .loaded(let value, _, _):
             targetSection(value)
             mediaSections(value)
@@ -282,23 +284,23 @@ struct BootMediaView: View {
     @ViewBuilder
     private func targetSection(_ media: BootMedia) -> some View {
         Section {
-            Text(verbatim: "Talos \(media.talosVersion)").font(.headline)
+            Text(verbatim: media.osTitle).font(.headline)
             VStack(alignment: .leading, spacing: 4) {
                 Group {
-                    if media.fromMember {
+                    if media.fromHeimdallRelease {
+                        Text("HeimdallOS release files, without extensions")
+                    } else if media.fromMember {
                         Text("Schematic of \(media.templateNode)")
                     } else {
                         Text("Image Factory default schematic, without extensions")
                     }
                 }
                 .font(.footnote).foregroundStyle(.secondary)
-                Text(verbatim: media.schematic).font(.caption.monospaced()).textSelection(.enabled)
+                if !media.schematic.isEmpty {
+                    Text(verbatim: media.schematic).font(.caption.monospaced()).textSelection(.enabled)
+                }
             }
-            Picker("Architecture", selection: Binding(get: { arch }, set: { select(arch: $0) })) {
-                ForEach(bootArchitectures, id: \.self) { Text(verbatim: $0).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            Toggle("Secure Boot", isOn: Binding(get: { secureBoot }, set: { set(secureBoot: $0) }))
+            targetChoices
             ForEach(media.warnings, id: \.self) { warning in
                 Label {
                     Text(verbatim: warning)
@@ -310,25 +312,39 @@ struct BootMediaView: View {
         }
     }
 
+    /// The architecture and Secure Boot choices, also shown when the media failed so they can be undone.
+    @ViewBuilder private var targetChoices: some View {
+        Picker("Architecture", selection: Binding(get: { arch }, set: { select(arch: $0) })) {
+            ForEach(bootArchitectures, id: \.self) { Text(verbatim: $0).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        Toggle("Secure Boot", isOn: Binding(get: { secureBoot }, set: { set(secureBoot: $0) }))
+    }
+
+    /// One card per medium; a card with no value (HeimdallOS: booter, iPXE) is not drawn.
     @ViewBuilder
     private func mediaSections(_ media: BootMedia) -> some View {
-        BootMediaCard(
-            title: String(localized: "Laptop on the machine's network: run booter"), values: media.booterValues,
-            hint: String(
-                localized:
-                    "Serves the network boot (DHCP proxy and TFTP) from a Linux machine of the same network. Then power on the new machine with network boot."
+        if !media.booterValues.isEmpty {
+            BootMediaCard(
+                title: String(localized: "Laptop on the machine's network: run booter"), values: media.booterValues,
+                hint: String(
+                    localized:
+                        "Serves the network boot (DHCP proxy and TFTP) from a Linux machine of the same network. Then power on the new machine with network boot."
+                )
             )
-        )
-        BootMediaCard(
-            title: String(localized: "USB stick or virtual media: ISO"), values: [BootValue(label: "", text: media.iso)]
-        )
-        BootMediaCard(
-            title: String(localized: "iPXE or UEFI HTTP boot: script URL"),
-            values: [BootValue(label: "", text: media.ipxe)])
-        BootMediaCard(
-            title: String(localized: "Your own PXE server: kernel, initramfs, command line"),
-            values: media.pxeFileValues)
-        if let omni = media.omni {
+        }
+        if !media.isoValues.isEmpty {
+            BootMediaCard(title: String(localized: "USB stick or virtual media: ISO"), values: media.isoValues)
+        }
+        if !media.ipxeValues.isEmpty {
+            BootMediaCard(title: String(localized: "iPXE or UEFI HTTP boot: script URL"), values: media.ipxeValues)
+        }
+        if !media.pxeFileValues.isEmpty {
+            BootMediaCard(
+                title: String(localized: "Your own PXE server: kernel, initramfs, command line"),
+                values: media.pxeFileValues)
+        }
+        if let omni = media.omni, !omni.values.isEmpty {
             BootMediaCard(
                 title: String(localized: "Omni: join the instance"), values: omni.values,
                 hint: String(

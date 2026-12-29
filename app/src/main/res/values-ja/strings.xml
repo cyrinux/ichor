@@ -5034,6 +5034,7 @@
     <string name="boot_media_target">Talos %1$s</string>
     <string name="boot_media_schematic_member">%1$s の schematic</string>
     <string name="boot_media_schematic_default">Image Factory の既定 schematic（拡張なし）</string>
+    <string name="boot_media_release_files">HeimdallOS リリースのファイル（拡張なし）</string>
     <string name="boot_media_secure_boot">Secure Boot</string>
     <string name="boot_media_booter">マシンと同じネットワークのノート PC：booter を実行</string>
     <string name="boot_media_booter_hint">同じネットワーク上の Linux マシンからネットワークブート（DHCP プロキシと TFTP）を提供します。その後、新しいマシンをネットワークブートで起動してください。</string>

@@ -232,7 +232,14 @@ func cloudBootMedia(configYAML, contextName, templateNode string) (bootMedia, er
 			return bootMedia{}, err
 		}
 
-		return buildBootMedia(src, "", false)
+		// HeimdallOS has no cloud image (withImages says so): its release media are amd64, and
+		// the architecture would only name them, so an arm64 template is not refused here.
+		arch := ""
+		if version, _, err := bootSourceVersion(src); err == nil && isHeimdallVersion(version) {
+			arch = bootArchAMD64
+		}
+
+		return buildBootMedia(src, arch, false)
 	})
 }
 
@@ -244,6 +251,13 @@ func (d *cloudUserData) withImages(media bootMedia) {
 	d.TalosVersion, d.Schematic = media.TalosVersion, media.Schematic
 	if d.TemplateNode == "" {
 		d.TemplateNode = media.TemplateNode
+	}
+
+	if err := cloudImageSupported(target.version); err != nil {
+		d.Images = []cloudImage{}
+		d.Warnings = append(d.Warnings, err.Error())
+
+		return
 	}
 
 	d.Images = cloudImages(target)

@@ -5034,6 +5034,7 @@
     <string name="boot_media_target">Talos %1$s</string>
     <string name="boot_media_schematic_member">%1$s 的 schematic</string>
     <string name="boot_media_schematic_default">Image Factory 默认 schematic，不含扩展</string>
+    <string name="boot_media_release_files">HeimdallOS 发行版文件，不含扩展</string>
     <string name="boot_media_secure_boot">Secure Boot</string>
     <string name="boot_media_booter">机器所在网络中的笔记本：运行 booter</string>
     <string name="boot_media_booter_hint">从同一网络中的 Linux 机器提供网络启动（DHCP 代理和 TFTP）。然后以网络启动方式开启新机器。</string>

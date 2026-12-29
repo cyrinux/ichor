@@ -188,17 +188,6 @@ func (r *ovhImageRun) prepare(ctx context.Context) error {
 		return errors.New("pick a region")
 	}
 
-	client, err := newOVHClient(r.credJSON)
-	if err != nil {
-		return err
-	}
-
-	r.client = client
-
-	if _, err := client.pickProject(ctx); err != nil {
-		return err
-	}
-
 	media, err := cloudImageMedia(r.config, r.context, r.spec.TemplateNode)
 	if err != nil {
 		return err
@@ -213,6 +202,17 @@ func (r *ovhImageRun) prepare(ctx context.Context) error {
 	// Public Cloud instances are x86: the image is for the instance, whatever the template runs.
 	r.target.arch = bootArchAMD64
 	r.spec.TemplateNode = media.TemplateNode
+
+	client, err := newOVHClient(r.credJSON)
+	if err != nil {
+		return err
+	}
+
+	r.client = client
+
+	if _, err := client.pickProject(ctx); err != nil {
+		return err
+	}
 
 	if r.flavor, _, err = client.imageFlavor(ctx, r.spec.Region, strings.TrimSpace(r.spec.FlavorID)); err != nil {
 		return err

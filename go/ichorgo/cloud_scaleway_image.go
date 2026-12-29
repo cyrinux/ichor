@@ -186,6 +186,20 @@ func (r *scwImageRun) prepare(ctx context.Context) error {
 		return err
 	}
 
+	media, err := cloudImageMedia(r.config, r.context, r.spec.TemplateNode)
+	if err != nil {
+		return err
+	}
+
+	for _, warning := range media.Warnings {
+		r.emit(cloudPhaseCreating, warning)
+	}
+
+	r.target = media.target()
+	r.target.secureBoot = false
+	r.target.arch = cmp.Or(arch, r.target.arch)
+	r.spec.TemplateNode = media.TemplateNode
+
 	if r.client, err = newScwClient(r.credJSON); err != nil {
 		return err
 	}
@@ -206,20 +220,6 @@ func (r *scwImageRun) prepare(ctx context.Context) error {
 	if checked && !can {
 		return errScwNoImageRight
 	}
-
-	media, err := cloudImageMedia(r.config, r.context, r.spec.TemplateNode)
-	if err != nil {
-		return err
-	}
-
-	for _, warning := range media.Warnings {
-		r.emit(cloudPhaseCreating, warning)
-	}
-
-	r.target = media.target()
-	r.target.secureBoot = false
-	r.target.arch = cmp.Or(arch, r.target.arch)
-	r.spec.TemplateNode = media.TemplateNode
 
 	var compatible []string
 

@@ -199,6 +199,20 @@ func (r *awsImageRun) prepare(ctx context.Context) error {
 		return err
 	}
 
+	media, err := cloudImageMedia(r.config, r.context, r.spec.TemplateNode)
+	if err != nil {
+		return err
+	}
+
+	for _, warning := range media.Warnings {
+		r.emit(awsPhaseCreating, warning)
+	}
+
+	r.target = media.target()
+	r.target.secureBoot = false
+	r.target.arch = cmp.Or(arch, r.target.arch)
+	r.spec.TemplateNode = media.TemplateNode
+
 	if r.spec.SubnetID = strings.TrimSpace(r.spec.SubnetID); r.spec.SubnetID == "" {
 		return errors.New("pick a subnet that reaches the internet")
 	}
@@ -219,19 +233,6 @@ func (r *awsImageRun) prepare(ctx context.Context) error {
 		return err
 	}
 
-	media, err := cloudImageMedia(r.config, r.context, r.spec.TemplateNode)
-	if err != nil {
-		return err
-	}
-
-	for _, warning := range media.Warnings {
-		r.emit(awsPhaseCreating, warning)
-	}
-
-	r.target = media.target()
-	r.target.secureBoot = false
-	r.target.arch = cmp.Or(arch, r.target.arch)
-	r.spec.TemplateNode = media.TemplateNode
 	r.instanceType = cmp.Or(strings.TrimSpace(r.spec.InstanceType), awsImageType(r.target.arch))
 
 	if err := r.checkNetwork(ctx); err != nil {

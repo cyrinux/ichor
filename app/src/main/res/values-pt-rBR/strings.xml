@@ -5161,6 +5161,7 @@
     <string name="boot_media_target">Talos %1$s</string>
     <string name="boot_media_schematic_member">Schematic de %1$s</string>
     <string name="boot_media_schematic_default">Schematic padrão da Image Factory, sem extensões</string>
+    <string name="boot_media_release_files">Arquivos da versão do HeimdallOS, sem extensões</string>
     <string name="boot_media_secure_boot">Secure Boot</string>
     <string name="boot_media_booter">Notebook na rede da máquina: execute o booter</string>
     <string name="boot_media_booter_hint">Serve a inicialização pela rede (proxy DHCP e TFTP) a partir de uma máquina Linux da mesma rede. Depois ligue a nova máquina com inicialização pela rede.</string>

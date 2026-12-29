@@ -29106,6 +29106,65 @@
         }
       }
     },
+    "HeimdallOS release files, without extensions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers de la version HeimdallOS, sans extensions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos de la versión de HeimdallOS, sin extensiones"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien des HeimdallOS-Release, ohne Erweiterungen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File della release di HeimdallOS, senza estensioni"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файли релізу HeimdallOS, без розширень"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HeimdallOS 发行版文件，不含扩展"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HeimdallOS リリースのファイル（拡張なし）"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos da versão do HeimdallOS, sem extensões"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы релиза HeimdallOS, без расширений"
+          }
+        }
+      }
+    },
     "Laptop on the machine's network: run booter" : {
       "extractionState" : "manual",
       "localizations" : {
