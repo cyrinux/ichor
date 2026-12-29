@@ -66,4 +66,33 @@ class MetricsWindowTest {
             MetricsRange.entries.map { it.seconds },
         )
     }
+
+    @Test
+    fun aRightDragOfHalfTheWidthEndsHalfAWindowAgo() {
+        val past = MetricsWindow().panned(0.5f, now)
+        assertEquals(now - 1800, past.end)
+    }
+
+    @Test
+    fun theSameDragBackToTheLeftReturnsToLive() {
+        val past = MetricsWindow().panned(0.5f, now)
+        assertEquals(MetricsWindow(), past.panned(-0.5f, now))
+    }
+
+    @Test
+    fun aLeftDragOnALiveWindowStaysLive() {
+        assertEquals(MetricsWindow(), MetricsWindow().panned(-0.8f, now))
+    }
+
+    @Test
+    fun aShortDragIsIgnored() {
+        val past = MetricsWindow(MetricsRange.HOUR_1, end = now - 7200)
+        assertEquals(past, past.panned(0.03f, now))
+        assertEquals(past, past.panned(-0.03f, now))
+    }
+
+    @Test
+    fun theFractionIsClampedToOneWindow() {
+        assertEquals(now - 3600, MetricsWindow().panned(3f, now).end)
+    }
 }

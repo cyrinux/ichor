@@ -2,6 +2,8 @@ package name.levis.ichor.ui.metrics
 
 import androidx.annotation.StringRes
 import name.levis.ichor.R
+import kotlin.math.abs
+import kotlin.math.roundToLong
 
 /** The time ranges offered in the time bar above the panels (the Go core refuses more than 31 days). */
 enum class MetricsRange(val seconds: Long, @StringRes val label: Int) {
@@ -38,11 +40,25 @@ data class MetricsWindow(val range: MetricsRange = MetricsRange.HOUR_1, val end:
     /** Half a window earlier ([direction] −1) or later (+1). */
     fun stepped(direction: Int, now: Long): MetricsWindow = shifted(direction * range.seconds / 2, now)
 
+    /**
+     * Dragged sideways by [byFraction] of the chart width (positive = towards the right): the
+     * window moves the other way in time, so a right drag shows earlier data and a left drag
+     * comes back, ending live at [now]. A drag under [MIN_PAN] of the width changes nothing.
+     */
+    fun panned(byFraction: Float, now: Long): MetricsWindow {
+        val fraction = byFraction.coerceIn(-1f, 1f)
+        if (abs(fraction) < MIN_PAN) return this
+        return shifted(-(fraction.toDouble() * range.seconds).roundToLong(), now)
+    }
+
     /** Another length, same right edge: a past window stays where it ends, a live one stays live. */
     fun withRange(range: MetricsRange): MetricsWindow = MetricsWindow(range, end?.let { floored(it, range) })
 
-    private companion object {
+    companion object {
+        /** A drag shorter than this fraction of the chart width is a shaky tap, not a pan. */
+        const val MIN_PAN = 0.05f
+
         /** The Go core refuses a start at or under 0. */
-        fun floored(end: Long, range: MetricsRange) = maxOf(end, range.seconds + 1)
+        private fun floored(end: Long, range: MetricsRange) = maxOf(end, range.seconds + 1)
     }
 }

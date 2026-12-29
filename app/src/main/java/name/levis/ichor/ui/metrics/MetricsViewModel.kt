@@ -157,6 +157,9 @@ class MetricsViewModel(
     /** Half a window earlier ([direction] −1) or later (+1). */
     fun step(direction: Int) = setWindow(_state.value.window.stepped(direction, nowSeconds()))
 
+    /** A chart was dragged sideways by [fraction] of its width (positive = right = earlier). */
+    fun pan(fraction: Float) = setWindow(_state.value.window.panned(fraction, nowSeconds()))
+
     fun backToNow() = setWindow(_state.value.window.copy(end = null))
 
     private fun setWindow(window: MetricsWindow) {
