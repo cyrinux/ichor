@@ -1862,12 +1862,12 @@
         <item quantity="many">%1$d захватов · %2$s</item>
         <item quantity="other">%1$d захвата · %2$s</item>
     </plurals>
-    <string name="overview_talos_update">Доступен Talos %1$s</string>
+    <string name="overview_os_update">Доступен %1$s %2$s</string>
     <string name="overview_talos_release_notes">Примечания к выпуску</string>
     <string name="overview_talos_tap_upgrade">Нажмите, чтобы обновить узел.</string>
     <string name="overview_talos_pick_node">Обновить до %1$s</string>
     <string name="overview_talos_skip">Пропустить %1$s</string>
-    <string name="overview_talos_skipped">Talos %1$s пропущен до следующего выпуска</string>
+    <string name="overview_os_skipped">%1$s %2$s пропущен до следующего выпуска</string>
     <string name="overview_talos_rollout_control_plane">Control plane · готово %1$d/%2$d</string>
     <string name="overview_talos_rollout_workers">Рабочие узлы · готово %1$d/%2$d</string>
     <string name="overview_talos_rollout_workers_wait">Доступно после control plane.</string>

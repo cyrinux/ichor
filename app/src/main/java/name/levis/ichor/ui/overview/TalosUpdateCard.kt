@@ -45,7 +45,7 @@ fun rememberTalosUpdateCheck(nodes: List<NodeOverview>): TalosUpdateCheck? {
 }
 
 /**
- * "Talos vX is available · N nodes on older versions", with the release notes and [onSkip] to
+ * "Talos vX is available · N nodes on older versions" (HeimdallOS when the check says so), with the release notes and [onSkip] to
  * leave that release aside. An os:admin ([canUpgrade]) taps it to open the rollout ([onRollout]).
  */
 @Composable
@@ -54,7 +54,7 @@ fun TalosUpdateCard(offer: TalosUpdateOffer, canUpgrade: Boolean, onRollout: () 
     val content: @Composable () -> Unit = {
         Column(Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp)) {
             Text(
-                stringResource(R.string.overview_talos_update, offer.latest) + " · " +
+                stringResource(R.string.overview_os_update, offer.os, offer.latest) + " · " +
                     pluralStringResource(R.plurals.overview_talos_outdated, offer.outdated, offer.outdated),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,

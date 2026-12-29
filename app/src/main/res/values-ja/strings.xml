@@ -1694,12 +1694,12 @@
     <plurals name="captures_total">
         <item quantity="other">%1$d件のキャプチャ · %2$s</item>
     </plurals>
-    <string name="overview_talos_update">Talos %1$s が利用可能です</string>
+    <string name="overview_os_update">%1$s %2$s が利用可能です</string>
     <string name="overview_talos_release_notes">リリースノート</string>
     <string name="overview_talos_tap_upgrade">タップしてノードをアップグレードします。</string>
     <string name="overview_talos_pick_node">%1$s にアップグレード</string>
     <string name="overview_talos_skip">%1$s をスキップ</string>
-    <string name="overview_talos_skipped">Talos %1$s は次のリリースまでスキップされます</string>
+    <string name="overview_os_skipped">%1$s %2$s は次のリリースまでスキップされます</string>
     <string name="overview_talos_rollout_control_plane">コントロールプレーン · %1$d/%2$d 完了</string>
     <string name="overview_talos_rollout_workers">ワーカー · %1$d/%2$d 完了</string>
     <string name="overview_talos_rollout_workers_wait">コントロールプレーンの後に利用可能です。</string>

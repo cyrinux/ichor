@@ -1,7 +1,7 @@
 import SwiftUI
 import IchorCore
 
-/// "Talos v1.14.2 is available · 8 nodes on older versions", one of the overview's arranged
+/// "Talos v1.14.2 is available · 8 nodes on older versions" (HeimdallOS on its nodes), one of the overview's arranged
 /// sections. Admins open the rollout (TalosRolloutView); other roles get the info only. That
 /// release can be skipped for the cluster: the next one shows the section again.
 struct TalosUpdateSection: View {
@@ -42,7 +42,7 @@ struct TalosUpdateSection: View {
                 // Two controls in one row: each takes its own taps.
                 .buttonStyle(.borderless)
                 .confirmationDialog(
-                    String(localized: "Skip Talos \(info.latest)?"), isPresented: $confirmSkip,
+                    String(localized: "Skip \(info.os) \(info.latest)?"), isPresented: $confirmSkip,
                     titleVisibility: .visible
                 ) {
                     Button("Skip") { withAnimation { model.skipTalosUpdate(info.latest) } }
@@ -57,7 +57,7 @@ struct TalosUpdateSection: View {
     private func bannerLabel(count: Int) -> some View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Talos \(info.latest) is available") + Text(verbatim: " · ")
+                Text("\(info.os) \(info.latest) is available") + Text(verbatim: " · ")
                     + Text("\(count) nodes on older versions")
                 if canUpgrade {
                     Text("Tap to upgrade a node.").font(.caption).foregroundStyle(.secondary)

@@ -310,8 +310,19 @@ var nodeCommands = []command{
 
 		return out, err
 	}},
-	{name: "talos-releases", args: "", run: func(e env) (out string, err error) {
-		out, err = ichorgo.TalosReleases()
+	{name: "talos-releases", args: "[VERSION]", run: func(e env) (out string, err error) {
+		// The releases of the OS that publishes VERSION (HeimdallOS for -heimdall.N, else Talos).
+		if flag.Arg(1) == "" {
+			out, err = ichorgo.TalosReleases()
+		} else {
+			out, err = ichorgo.OSReleases(flag.Arg(1))
+		}
+
+		return out, err
+	}},
+	{name: "update-check", args: "VERSIONS", run: func(e env) (out string, err error) {
+		// VERSIONS: one per node, comma-separated (v1.15.0-heimdall.1,v1.15.0-heimdall.2).
+		out, err = ichorgo.TalosUpdateCheck(flag.Arg(1))
 
 		return out, err
 	}},

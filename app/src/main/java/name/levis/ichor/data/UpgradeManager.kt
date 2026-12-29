@@ -48,9 +48,12 @@ class UpgradeManager(
         TalosJson.decodeFromString(UpgradePlan.serializer(), Ichorgo.upgradePlan(cfg, ctx, server, node))
     }
 
-    /** Known Talos releases, newest first (from the network; may fail offline). */
-    suspend fun releases(): List<TalosRelease> = withContext(Dispatchers.IO) {
-        TalosJson.decodeFromString(ListSerializer(TalosRelease.serializer()), Ichorgo.talosReleases())
+    /**
+     * Known releases of the OS that publishes [currentVersion] (HeimdallOS for -heimdall.N,
+     * else Talos), newest first (from the network; may fail offline).
+     */
+    suspend fun releases(currentVersion: String = ""): List<TalosRelease> = withContext(Dispatchers.IO) {
+        TalosJson.decodeFromString(ListSerializer(TalosRelease.serializer()), Ichorgo.osReleases(currentVersion))
     }
 
     /** The installer image for [version], keeping the registry and Image Factory schematic of [currentImage]. */

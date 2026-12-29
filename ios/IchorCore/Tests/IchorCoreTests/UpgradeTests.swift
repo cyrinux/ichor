@@ -216,4 +216,36 @@ final class UpgradeTests: XCTestCase {
         let doubled = offeredVersions(["v1.12.1", "", "v1.12.1", "v1.12.0"], selected: "v1.12.0", showAll: false)
         XCTAssertEqual(doubled.versions, ["v1.12.1", "v1.12.0"])
     }
+
+    func testHeimdallReleasesOrderByTheirNumber() {
+        XCTAssertTrue(isOutdatedTalos("v1.15.0-heimdall.9", latest: "v1.15.0-heimdall.10"))
+        XCTAssertTrue(isOutdatedTalos("v1.15.0-heimdall.3", latest: "v1.15.0-heimdall.4"))
+        XCTAssertFalse(isOutdatedTalos("v1.15.0-heimdall.10", latest: "v1.15.0-heimdall.9"))
+        XCTAssertFalse(isOutdatedTalos("v1.15.0-heimdall.2", latest: "v1.15.0-heimdall.2"))
+        XCTAssertTrue(isOutdatedTalos("v1.15.0-beta.1", latest: "v1.15.0-beta.2"))
+        XCTAssertTrue(isOutdatedTalos("v1.15.0-beta.9", latest: "v1.15.0-rc.0"))
+        XCTAssertFalse(isOutdatedTalos("v1.15.0", latest: "v1.15.0-heimdall.1"))
+        XCTAssertTrue(isOutdatedTalos("v1.13.4", latest: "v1.14.2"))
+        XCTAssertNil(compareTalosVersions("garbage", "v1.14.2"))
+    }
+
+    func testUpdateInfoNamesTheOS() throws {
+        let info = try TalosJSON.decode(
+            TalosUpdateInfo.self,
+            from: #"{"latest":"v1.15.0-heimdall.3","newer":true,"outdated":1,"os":"HeimdallOS"}"#)
+        XCTAssertEqual(info.os, "HeimdallOS")
+        XCTAssertEqual(try TalosJSON.decode(TalosUpdateInfo.self, from: #"{"latest":"v1.14.2"}"#).os, "Talos")
+        XCTAssertEqual(talosOSName("v1.15.0-heimdall.2"), "HeimdallOS")
+        XCTAssertEqual(talosOSName("v1.15.0-alpha.1"), "Talos")
+    }
+
+    func testClusterUpgradeListsTheReleasesOfTheNodesOS() {
+        XCTAssertEqual(
+            releaseListVersion(offered: "v1.15.0-heimdall.3", nodeVersions: ["v1.14.1"]), "v1.15.0-heimdall.3")
+        XCTAssertEqual(
+            releaseListVersion(offered: "", nodeVersions: ["v1.15.0-heimdall.10", "v1.15.0-heimdall.2"]),
+            "v1.15.0-heimdall.2")
+        XCTAssertEqual(releaseListVersion(offered: "", nodeVersions: ["v1.14.1", "v1.13.5", ""]), "v1.13.5")
+        XCTAssertEqual(releaseListVersion(offered: "", nodeVersions: []), "")
+    }
 }

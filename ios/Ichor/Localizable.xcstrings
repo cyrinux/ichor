@@ -128863,43 +128863,44 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Установка во время перезагрузки, а не до неё — для узлов, у которых используемые файлы блокируют обновление." } }
       }
     },
-    "Talos %@ is available" : {
+    "%@ %@ is available" : {
       "extractionState" : "manual",
       "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ %2$@ is available" } },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Talos %@ ist verfügbar"
+            "value" : "%1$@ %2$@ ist verfügbar"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Talos %@ está disponible"
+            "value" : "%1$@ %2$@ está disponible"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Talos %@ est disponible"
+            "value" : "%1$@ %2$@ est disponible"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Talos %@ è disponibile"
+            "value" : "%1$@ %2$@ è disponibile"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доступний Talos %@"
+            "value" : "Доступний %1$@ %2$@"
           }
         },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Talos %@ 已可用" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Talos %@ が利用可能です" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Talos %@ está disponível" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Доступен Talos %@" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ %2$@ 已可用" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ %2$@ が利用可能です" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ %2$@ está disponível" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Доступен %1$@ %2$@" } }
       }
     },
     "%lld nodes on older versions" : {
@@ -179239,43 +179240,44 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Пропустить %@" } }
       }
     },
-    "Skip Talos %@?" : {
+    "Skip %@ %@?" : {
       "extractionState" : "manual",
       "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Skip %1$@ %2$@?" } },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignorer Talos %@ ?"
+            "value" : "Ignorer %1$@ %2$@ ?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Omitir Talos %@?"
+            "value" : "¿Omitir %1$@ %2$@?"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пропустити Talos %@?"
+            "value" : "Пропустити %1$@ %2$@?"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Talos %@ überspringen?"
+            "value" : "%1$@ %2$@ überspringen?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saltare Talos %@?"
+            "value" : "Saltare %1$@ %2$@?"
           }
         },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跳过 Talos %@？" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Talos %@ をスキップしますか？" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Pular o Talos %@?" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Пропустить Talos %@?" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跳过 %1$@ %2$@？" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ %2$@ をスキップしますか？" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Pular o %1$@ %2$@?" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Пропустить %1$@ %2$@?" } }
       }
     },
     "Skip" : {

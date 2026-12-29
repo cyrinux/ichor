@@ -191,7 +191,9 @@ struct ClusterUpgradePlanView: View {
     private func load() async {
         if version.isEmpty { version = initialVersion }
         do {
-            releases = try await TalosClient.talosReleases()
+            // The overview's offer is a release of the nodes' OS; else the versions it last checked.
+            let current = releaseListVersion(offered: initialVersion, nodeVersions: TalosUpdateChecker.lastVersions)
+            releases = try await TalosClient.osReleases(current: current)
             if version.isEmpty { version = releases.first { !$0.prerelease }?.version ?? "" }
         } catch {
             // The screenshot walk opens a set version: GitHub's answer is not part of its picture.

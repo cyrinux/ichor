@@ -131,6 +131,11 @@ enum TalosUpdateChecker {
     private static var versions: String?
     private static var lastCheck: Date?
 
+    /// The node versions last checked (the active cluster's, as the overview saw them).
+    static var lastVersions: [String] {
+        versions?.split(separator: ",").map(String.init) ?? []
+    }
+
     static func refresh(nodeVersions: [String]) async -> TalosUpdateInfo? {
         let csv = talosVersionsCSV(nodeVersions)
         guard !csv.isEmpty else { return nil }

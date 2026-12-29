@@ -114,9 +114,10 @@ extension TalosClient {
         }
     }
 
-    /// Recent Talos releases from GitHub, newest first.
-    static func talosReleases() async throws -> [TalosRelease] {
-        try await json { IchorgoTalosReleases($0) }
+    /// Recent releases from GitHub of the OS that publishes `current` (HeimdallOS for
+    /// -heimdall.N, else Talos), newest first.
+    static func osReleases(current: String) async throws -> [TalosRelease] {
+        try await json { IchorgoOSReleases(current, $0) }
     }
 
     /// Latest stable Talos against the given node versions (GitHub, no node call).

@@ -1860,12 +1860,12 @@
         <item quantity="many">%1$d захоплень · %2$s</item>
         <item quantity="other">%1$d захоплення · %2$s</item>
     </plurals>
-    <string name="overview_talos_update">Доступний Talos %1$s</string>
+    <string name="overview_os_update">Доступний %1$s %2$s</string>
     <string name="overview_talos_release_notes">Примітки до випуску</string>
     <string name="overview_talos_tap_upgrade">Торкніться, щоб оновити вузол.</string>
     <string name="overview_talos_pick_node">Оновити до %1$s</string>
     <string name="overview_talos_skip">Пропустити %1$s</string>
-    <string name="overview_talos_skipped">Talos %1$s пропущено до наступного випуску</string>
+    <string name="overview_os_skipped">%1$s %2$s пропущено до наступного випуску</string>
     <string name="overview_talos_rollout_control_plane">Площина керування · %1$d/%2$d готово</string>
     <string name="overview_talos_rollout_workers">Робочі вузли · %1$d/%2$d готово</string>
     <string name="overview_talos_rollout_workers_wait">Доступні після площини керування.</string>
