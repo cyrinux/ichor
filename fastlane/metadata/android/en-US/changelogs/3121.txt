@@ -1,0 +1,1 @@
+• Say offline or VPN down instead of a raw dial failure (#1104)
