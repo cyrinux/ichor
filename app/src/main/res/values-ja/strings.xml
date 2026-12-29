@@ -4175,6 +4175,7 @@
     <string name="help_cloud_aks">AKS: サービスプリンシパル (テナント、サブスクリプション、クライアント ID とシークレット)。</string>
     <string name="help_cloud_digitalocean">DigitalOcean: API トークン。</string>
     <string name="help_cloud_rancher">Rancher: サーバーのアドレスと API キー。</string>
+    <string name="help_cloud_ovh">OVHcloud：プロジェクトの Kubernetes クラスターを読み取れるサービスアカウント（クライアント ID とシークレット）。</string>
     <string name="help_kube_signin">サインインが必要なクラスター (OIDC、EKS、GKE、AKS、DigitalOcean、Rancher) は、追加後にサインインを求めます。</string>
     <string name="help_talos_title">この端末用の Talos ID</string>
     <string name="help_bring_title">ファイルを端末に転送</string>
@@ -4204,6 +4205,7 @@
     <string name="kube_signin_method_azure">Azure AKS</string>
     <string name="kube_signin_method_digitalocean">DigitalOcean</string>
     <string name="kube_signin_method_rancher">Rancher</string>
+    <string name="kube_signin_method_ovh">OVHcloud</string>
     <string name="kube_field_aws_access_key">アクセスキー ID</string>
     <string name="kube_field_aws_secret_key">シークレットアクセスキー</string>
     <string name="kube_field_aws_session_token">セッショントークン</string>
@@ -4244,6 +4246,10 @@
     <string name="kube_field_do_token">API トークン</string>
     <string name="kube_field_rancher_server">Rancher の URL（https://…）</string>
     <string name="kube_field_rancher_key">API キー（token-…:…）</string>
+    <string name="kube_field_ovh_endpoint">エンドポイント（eu、ca、us）</string>
+    <string name="kube_field_ovh_client_id">サービスアカウントのクライアント ID</string>
+    <string name="kube_field_ovh_client_secret">サービスアカウントのクライアントシークレット</string>
+    <string name="kube_field_ovh_projects">プロジェクト ID（任意）</string>
     <string name="kube_field_optional">%1$s（任意）</string>
     <string name="kube_field_from_file">ファイルからインポート</string>
     <string name="kube_signin_option_aws_sso">IAM Identity Center</string>
@@ -4288,6 +4294,10 @@
     <string name="kube_discover_body">アプリがアカウントのクラスターを一覧表示するので、追加するものを選択してください。追加したクラスターはこの認証情報でサインインします。</string>
     <string name="kube_discover_least_privilege">アカウントの管理者キーではなく、クラスターの一覧と読み取りのみが可能な認証情報を使用してください。</string>
     <string name="kube_discover_find">クラスターを検索</string>
+    <string name="kube_discover_ovh_use_stored">保存済みのサービスアカウント %1$s を使う</string>
+    <string name="kube_discover_ovh_show_policy">IAM ポリシーを表示</string>
+    <string name="kube_discover_ovh_policy_hint">OVHcloud でサービスアカウントにこの読み取り専用 IAM ポリシーを付与してください。プロジェクトのクラスターを一覧し、その kubeconfig を読み取ります。</string>
+    <string name="kube_discover_ovh_admin_caption">OVHcloud が提供する kubeconfig はクラスターの管理者証明書です。アプリロックはオンのままにしてください。</string>
     <string name="kube_signin_required_error">続行するには、このクラスターにサインインしてください（%1$s）。</string>
     <string name="kube_signin_required_error_plain">続行するには、このクラスターにサインインしてください。</string>
     <!-- kube browser -->

@@ -59,6 +59,8 @@ class ClusterGroupsTest {
         assertEquals(ClusterGroup("digitalocean", "digital-ocean", ClusterProvider.DIGITALOCEAN), clusterGroupKey(kube("do-sample", "digitalocean"), masked = false))
         assertEquals(ClusterProvider.AZURE, clusterGroupKey(kube("aks-sample", "azure"), masked = false).provider)
         assertEquals(ClusterProvider.RANCHER, clusterGroupKey(kube("rancher-sample", "rancher"), masked = false).provider)
+        val ovh = ContextSummary(name = "web.gra7.ovh", kind = KIND_KUBE, endpoints = listOf("https://abc123.c1.gra7.k8s.ovh.net"))
+        assertEquals(ClusterGroup("ovh", "ovh", ClusterProvider.OVH), clusterGroupKey(ovh, masked = false))
         assertEquals(ClusterGroup("aws", "aws", ClusterProvider.AWS), clusterGroupKey(kube("eks-sample", "eks"), masked = false))
     }
 

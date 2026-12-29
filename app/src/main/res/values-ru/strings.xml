@@ -4502,6 +4502,7 @@
     <string name="help_cloud_aks">AKS: субъект-служба (тенант, подписка, ID клиента и секрет).</string>
     <string name="help_cloud_digitalocean">DigitalOcean: токен API.</string>
     <string name="help_cloud_rancher">Rancher: адрес сервера и ключ API.</string>
+    <string name="help_cloud_ovh">OVHcloud: сервисный аккаунт (ID клиента и секрет) с правом читать кластеры Kubernetes проекта.</string>
     <string name="help_kube_signin">Кластер со входом (OIDC, EKS, GKE, AKS, DigitalOcean, Rancher) попросит войти после добавления.</string>
     <string name="help_talos_title">Удостоверение Talos для этого телефона</string>
     <string name="help_bring_title">Перенесите файл на телефон</string>
@@ -4531,6 +4532,7 @@
     <string name="kube_signin_method_azure">Azure AKS</string>
     <string name="kube_signin_method_digitalocean">DigitalOcean</string>
     <string name="kube_signin_method_rancher">Rancher</string>
+    <string name="kube_signin_method_ovh">OVHcloud</string>
     <string name="kube_field_aws_access_key">Access key ID</string>
     <string name="kube_field_aws_secret_key">Secret access key</string>
     <string name="kube_field_aws_session_token">Токен сеанса</string>
@@ -4571,6 +4573,10 @@
     <string name="kube_field_do_token">Токен API</string>
     <string name="kube_field_rancher_server">URL Rancher (https://…)</string>
     <string name="kube_field_rancher_key">Ключ API (token-…:…)</string>
+    <string name="kube_field_ovh_endpoint">Конечная точка (eu, ca или us)</string>
+    <string name="kube_field_ovh_client_id">ID клиента сервисного аккаунта</string>
+    <string name="kube_field_ovh_client_secret">Секрет клиента сервисного аккаунта</string>
+    <string name="kube_field_ovh_projects">ID проектов (необязательно)</string>
     <string name="kube_field_optional">%1$s (необязательно)</string>
     <string name="kube_field_from_file">Импортировать из файла</string>
     <string name="kube_signin_option_aws_sso">IAM Identity Center</string>
@@ -4615,6 +4621,10 @@
     <string name="kube_discover_body">Приложение покажет список кластеров аккаунта, а вы выберете, какие добавить. Затем вход в них выполняется с этими учётными данными.</string>
     <string name="kube_discover_least_privilege">Используйте учётные данные, которые могут только получать список кластеров и читать их, а не админские ключи вашего аккаунта.</string>
     <string name="kube_discover_find">Найти кластеры</string>
+    <string name="kube_discover_ovh_use_stored">Использовать сохранённый сервисный аккаунт %1$s</string>
+    <string name="kube_discover_ovh_show_policy">Показать политику IAM</string>
+    <string name="kube_discover_ovh_policy_hint">Назначьте сервисному аккаунту эту политику IAM только для чтения в OVHcloud: она выводит список кластеров проекта и читает их kubeconfig.</string>
+    <string name="kube_discover_ovh_admin_caption">Kubeconfig от OVHcloud — это сертификат администратора кластера. Не отключайте блокировку приложения.</string>
     <string name="kube_signin_required_error">Войдите в этот кластер, чтобы продолжить (%1$s).</string>
     <string name="kube_signin_required_error_plain">Войдите в этот кластер, чтобы продолжить.</string>
     <!-- kube browser -->

@@ -189,6 +189,9 @@ class KubeAuthRepository(
         Ichorgo.discoverClusters(provider, encodeSecrets(secrets))
     }
 
+    /** The read-only IAM policy OVHcloud discovery needs, for [endpoint] (eu, ca, us) and [project] when known. */
+    suspend fun ovhKubePolicy(endpoint: String, project: String): String = withContext(Dispatchers.IO) { Ichorgo.ovhKubePolicy(endpoint, project) }
+
     /** How far the running [discover] got. */
     fun discoverProgress(): DiscoveryProgress = TalosJson.decodeFromString(DiscoveryProgress.serializer(), Ichorgo.discoverProgress())
 

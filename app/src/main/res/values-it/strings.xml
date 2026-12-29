@@ -4289,6 +4289,7 @@
     <string name="help_cloud_aks">AKS: un\'entità servizio (tenant, sottoscrizione, ID client e segreto).</string>
     <string name="help_cloud_digitalocean">DigitalOcean: un token API.</string>
     <string name="help_cloud_rancher">Rancher: l\'indirizzo del server e una chiave API.</string>
+    <string name="help_cloud_ovh">OVHcloud: un account di servizio (ID client e segreto) autorizzato a leggere i cluster Kubernetes del progetto.</string>
     <string name="help_kube_signin">Un cluster che richiede l\'accesso (OIDC, EKS, GKE, AKS, DigitalOcean, Rancher) lo chiede una volta aggiunto.</string>
     <string name="help_talos_title">Un\'identità Talos per questo telefono</string>
     <string name="help_bring_title">Trasferisci il file sul telefono</string>
@@ -4318,6 +4319,7 @@
     <string name="kube_signin_method_azure">Azure AKS</string>
     <string name="kube_signin_method_digitalocean">DigitalOcean</string>
     <string name="kube_signin_method_rancher">Rancher</string>
+    <string name="kube_signin_method_ovh">OVHcloud</string>
     <string name="kube_field_aws_access_key">ID chiave di accesso</string>
     <string name="kube_field_aws_secret_key">Chiave di accesso segreta</string>
     <string name="kube_field_aws_session_token">Token di sessione</string>
@@ -4358,6 +4360,10 @@
     <string name="kube_field_do_token">Token API</string>
     <string name="kube_field_rancher_server">URL di Rancher (https://…)</string>
     <string name="kube_field_rancher_key">Chiave API (token-…:…)</string>
+    <string name="kube_field_ovh_endpoint">Endpoint (eu, ca o us)</string>
+    <string name="kube_field_ovh_client_id">ID client dell\'account di servizio</string>
+    <string name="kube_field_ovh_client_secret">Segreto client dell\'account di servizio</string>
+    <string name="kube_field_ovh_projects">ID dei progetti (facoltativo)</string>
     <string name="kube_field_optional">%1$s (facoltativo)</string>
     <string name="kube_field_from_file">Importa da un file</string>
     <string name="kube_signin_option_aws_sso">IAM Identity Center</string>
@@ -4402,6 +4408,10 @@
     <string name="kube_discover_body">L\'app elenca i cluster dell\'account; scegli quali aggiungere. Poi accedono con queste credenziali.</string>
     <string name="kube_discover_least_privilege">Usa credenziali che possono solo elencare e leggere i cluster, non le chiavi admin del tuo account.</string>
     <string name="kube_discover_find">Trova cluster</string>
+    <string name="kube_discover_ovh_use_stored">Usa l\'account di servizio salvato %1$s</string>
+    <string name="kube_discover_ovh_show_policy">Mostra la policy IAM</string>
+    <string name="kube_discover_ovh_policy_hint">Assegna all\'account di servizio questa policy IAM di sola lettura su OVHcloud: elenca i cluster del progetto e ne legge il kubeconfig.</string>
+    <string name="kube_discover_ovh_admin_caption">Il kubeconfig fornito da OVHcloud è il certificato di amministratore del cluster. Tieni attivo il blocco dell\'app.</string>
     <string name="kube_signin_required_error">Accedi a questo cluster per continuare (%1$s).</string>
     <string name="kube_signin_required_error_plain">Accedi a questo cluster per continuare.</string>
     <!-- kube browser -->

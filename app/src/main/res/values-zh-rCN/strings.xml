@@ -4175,6 +4175,7 @@
     <string name="help_cloud_aks">AKS：服务主体（租户、订阅、客户端 ID 和密钥）。</string>
     <string name="help_cloud_digitalocean">DigitalOcean：API 令牌。</string>
     <string name="help_cloud_rancher">Rancher：服务器地址和 API 密钥。</string>
+    <string name="help_cloud_ovh">OVHcloud：有权读取项目 Kubernetes 集群的服务账号（客户端 ID 和密钥）。</string>
     <string name="help_kube_signin">需要登录的集群（OIDC、EKS、GKE、AKS、DigitalOcean、Rancher）会在添加后提示登录。</string>
     <string name="help_talos_title">为此手机创建 Talos 身份</string>
     <string name="help_bring_title">将文件传到手机上</string>
@@ -4204,6 +4205,7 @@
     <string name="kube_signin_method_azure">Azure AKS</string>
     <string name="kube_signin_method_digitalocean">DigitalOcean</string>
     <string name="kube_signin_method_rancher">Rancher</string>
+    <string name="kube_signin_method_ovh">OVHcloud</string>
     <string name="kube_field_aws_access_key">访问密钥 ID</string>
     <string name="kube_field_aws_secret_key">私有访问密钥</string>
     <string name="kube_field_aws_session_token">会话令牌</string>
@@ -4244,6 +4246,10 @@
     <string name="kube_field_do_token">API 令牌</string>
     <string name="kube_field_rancher_server">Rancher URL（https://…）</string>
     <string name="kube_field_rancher_key">API 密钥（token-…:…）</string>
+    <string name="kube_field_ovh_endpoint">端点（eu、ca 或 us）</string>
+    <string name="kube_field_ovh_client_id">服务账号客户端 ID</string>
+    <string name="kube_field_ovh_client_secret">服务账号客户端密钥</string>
+    <string name="kube_field_ovh_projects">项目 ID（可选）</string>
     <string name="kube_field_optional">%1$s（可选）</string>
     <string name="kube_field_from_file">从文件导入</string>
     <string name="kube_signin_option_aws_sso">IAM Identity Center</string>
@@ -4288,6 +4294,10 @@
     <string name="kube_discover_body">应用会列出该账户的集群，由你选择要添加哪些。之后它们会使用这些凭据登录。</string>
     <string name="kube_discover_least_privilege">使用只能列出和读取集群的凭据，而不是你账户的管理员密钥。</string>
     <string name="kube_discover_find">查找集群</string>
+    <string name="kube_discover_ovh_use_stored">使用已保存的服务账号 %1$s</string>
+    <string name="kube_discover_ovh_show_policy">显示 IAM 策略</string>
+    <string name="kube_discover_ovh_policy_hint">在 OVHcloud 为服务账号授予此只读 IAM 策略：它可列出项目的集群并读取其 kubeconfig。</string>
+    <string name="kube_discover_ovh_admin_caption">OVHcloud 提供的 kubeconfig 是集群的管理员证书。请保持应用锁开启。</string>
     <string name="kube_signin_required_error">登录此集群以继续（%1$s）。</string>
     <string name="kube_signin_required_error_plain">登录此集群以继续。</string>
     <!-- kube browser -->

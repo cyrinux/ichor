@@ -7,6 +7,10 @@ private const val LOGO_TALOS = "talos"
 private const val LOGO_KUBERNETES = "kubernetes"
 private const val LOGO_AWS = "aws"
 private const val LOGO_GCP = "google-cloud"
+private const val LOGO_OVH = "ovh"
+
+/** OVHcloud Managed Kubernetes API servers (from OVHcloud's documentation; same on iOS). */
+private const val OVH_KUBE_HOST_SUFFIX = ".k8s.ovh.net"
 
 /** The cloud a kubeconfig context signs in to, by its sign-in method (the Go core's auth). */
 private val authLogos = mapOf(
@@ -17,9 +21,13 @@ private val authLogos = mapOf(
     "rancher" to "rancher",
 )
 
-/** The cloud of a discovery provider (DiscoveryProvider.id): AKS signs in as "azure"; Omni's clusters are Talos ones. */
+/**
+ * The cloud of a discovery provider (DiscoveryProvider.id): AKS signs in as "azure"; Omni's clusters
+ * are Talos ones; OVHcloud's carry a client certificate, so no sign-in method tells them.
+ */
 fun discoveryLogo(provider: String): String = when (provider) {
     "omni" -> LOGO_TALOS
+    "ovh" -> LOGO_OVH
     "aks" -> authLogos.getValue("azure")
     else -> authLogos[provider] ?: LOGO_KUBERNETES
 }
@@ -29,6 +37,7 @@ private val hostLogos = mapOf(
     ".eks.amazonaws.com" to LOGO_AWS,
     ".azmk8s.io" to "azure",
     ".k8s.ondigitalocean.com" to "digital-ocean",
+    OVH_KUBE_HOST_SUFFIX to LOGO_OVH,
 )
 
 /**

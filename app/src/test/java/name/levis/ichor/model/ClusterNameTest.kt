@@ -136,6 +136,7 @@ class ClusterNameTest {
         assertEquals("aws", clusterLogo(kube(server = "https://ABCD.gr7.eu-west-1.eks.amazonaws.com")))
         assertEquals("azure", clusterLogo(kube(server = "https://aks-dns-1234.hcp.westeurope.azmk8s.io:443")))
         assertEquals("digital-ocean", clusterLogo(kube(server = "https://1234-abcd.k8s.ondigitalocean.com")))
+        assertEquals("ovh", clusterLogo(kube(server = "https://abc123.c1.gra7.k8s.ovh.net")))
         assertEquals("kubernetes", clusterLogo(kube()))
         assertEquals("kubernetes", clusterLogo(kube(auth = "oidc")))
     }
@@ -143,7 +144,7 @@ class ClusterNameTest {
     @Test
     fun discoveryProvidersShowTheirCloudLogo() {
         assertEquals(
-            listOf("aws", "google-cloud", "azure", "digital-ocean", "rancher", "talos"),
+            listOf("aws", "google-cloud", "azure", "digital-ocean", "rancher", "ovh", "talos"),
             DiscoveryProvider.entries.map { discoveryLogo(it.id) },
         )
         assertEquals("kubernetes", discoveryLogo("other"))

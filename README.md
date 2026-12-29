@@ -5,7 +5,7 @@
 
 **Any Kubernetes cluster from its kubeconfig, and the whole Talos layer, from your phone.**
 Ichor is a free, open-source Android and iOS app to monitor and operate Kubernetes clusters:
-workloads, pods, logs, Argo CD and Flux, on EKS, GKE, AKS, DigitalOcean, Rancher, Omni or your
+workloads, pods, logs, Argo CD and Flux, on EKS, GKE, AKS, DigitalOcean, Rancher, OVHcloud, Omni or your
 own (see [Kubernetes clusters without Talos](docs/clusters.md#kubernetes-clusters-without-talos)). On
 [Talos Linux](https://www.talos.dev) clusters it goes down to the nodes: node health, etcd,
 KubeSpan, upgrades, machine config and live graphs in your pocket, and a notification the
@@ -49,7 +49,7 @@ tour** shows it again.
   the EKS control plane upgraded one minor at a time, and GKE node pools listed),
   policies, virtual machines, capacity, live events and Alertmanager (acknowledge or resolve the
   PagerDuty or Grafana IRM incident from the alert), with RBAC checked before you tap. Clusters come from a kubeconfig or a cloud account: EKS, GKE, AKS, DigitalOcean,
-  Rancher, Omni, OIDC, Teleport, also behind the kubeconfig's `proxy-url` (HTTP or SOCKS5) or an SSH bastion with a pinned host key. The `?` on the add screen says what each way in needs: a cloud
+  Rancher, OVHcloud, Omni, OIDC, Teleport, also behind the kubeconfig's `proxy-url` (HTTP or SOCKS5) or an SSH bastion with a pinned host key. The `?` on the add screen says what each way in needs: a cloud
   account, a kubeconfig or a Talos identity for the phone. Tag clusters (prod, staging, a region)
   and filter the list of all clusters by tag.
 - **GitOps:** Argo CD and Flux apps with the diff a sync would apply, Argo Rollouts, the files

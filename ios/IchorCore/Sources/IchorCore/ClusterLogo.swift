@@ -7,6 +7,10 @@ private let logoTalos = "talos"
 private let logoKubernetes = "kubernetes"
 private let logoAWS = "aws"
 private let logoGCP = "google-cloud"
+private let logoOVH = "ovh"
+
+/// OVHcloud Managed Kubernetes API servers (from OVHcloud's documentation; same on Android).
+private let ovhKubeHostSuffix = ".k8s.ovh.net"
 
 /// The cloud a kubeconfig context signs in to, by its sign-in method (the Go core's auth).
 private let authLogos = [
@@ -18,9 +22,11 @@ private let authLogos = [
 ]
 
 /// The cloud of a discovery provider (kubeDiscoverProviders, or "omni"): AKS signs in as
-/// "azure"; Omni's clusters are Talos ones.
+/// "azure"; Omni's clusters are Talos ones; OVHcloud's carry a client certificate, so no
+/// sign-in method tells them.
 public func discoveryLogo(_ provider: String) -> String {
     if provider == "omni" { return logoTalos }
+    if provider == "ovh" { return logoOVH }
     return authLogos[provider == "aks" ? "azure" : provider] ?? logoKubernetes
 }
 
@@ -29,6 +35,7 @@ private let hostLogos = [
     (".eks.amazonaws.com", logoAWS),
     (".azmk8s.io", "azure"),
     (".k8s.ondigitalocean.com", "digital-ocean"),
+    (ovhKubeHostSuffix, logoOVH),
 ]
 
 /// The bundled logo of `context`'s cluster: Talos for a talosconfig context, else its cloud when

@@ -63,6 +63,7 @@ CLUSTER_ICONS = {
     "google-cloud": "google-cloud-platform",
     "azure": "azure",
     "digital-ocean": "digital-ocean",
+    "ovh": "ovh",
 }
 CATEGORIES = {
     "system", "networking", "storage", "observability", "security", "database",

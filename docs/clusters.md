@@ -392,12 +392,27 @@ page, which hands the sign-in back to the app; if the browser cannot open the ap
 shows a sign-in code to paste. The code is useless without the key only the app holds (PKCE).
 
 **Add from a cloud account** (on the add screen) lists the clusters of an AWS, Google Cloud,
-Azure, DigitalOcean or Rancher account and adds the ones you pick, signed in with the same
+Azure, DigitalOcean, Rancher or OVHcloud account and adds the ones you pick, signed in with the same
 credentials. For Google Cloud that is a service account key, the gcloud user credentials of
 your own account, your Google account in the browser like gcloud (every build), **Sign in with Google** (Play build, and iOS builds that carry Ichor's Google
 client), or your organisation's OAuth client in the browser, with no file to paste: the app then
 looks through every project you can see (or the project IDs you enter), and the clusters you add
 reuse that sign-in without a second prompt.
+
+**OVHcloud Managed Kubernetes**: on **Add from a cloud account**, pick OVHcloud.
+
+1. At OVHcloud, create a service account (Identity and Access Management → Service accounts) and
+   note its client ID and secret.
+2. In the app, tap **Show the IAM policy**, copy it and create that policy at OVHcloud for the
+   service account: it may only list the project's clusters and read their kubeconfig.
+3. Enter the endpoint (`eu` by default, `ca` or `us`, the one your account signs in at), the
+   client ID and the secret, and optionally the project IDs to look in (all the projects the
+   account sees otherwise). A service account already stored for **Create at OVHcloud** fills the
+   form in one tap, but its policy usually lacks the Kubernetes actions: add them.
+
+The clusters show as `<name>.<region>.ovh`. OVHcloud's kubeconfig carries the cluster's admin
+client certificate, so there is nothing to sign in to afterwards; keep the app lock on. When the
+certificate ends, run the discovery again. The service account itself is not stored.
 
 **EKS with IAM Identity Center, no kubeconfig**: on **Add from a cloud account**, pick EKS, then
 "IAM Identity Center", and enter your access portal's start URL and its region. **Sign in and
