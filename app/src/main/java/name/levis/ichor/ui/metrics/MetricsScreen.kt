@@ -228,6 +228,7 @@ private fun PanelList(state: MetricsState, vm: MetricsViewModel, onEdit: (PromPa
                 onMove = { vm.movePanel(panel.id, it) },
                 onDelete = { vm.deletePanel(panel.id) },
                 onRetry = { vm.refreshPanel(panel) },
+                onPan = vm::pan,
             )
         }
     }
@@ -272,6 +273,7 @@ private fun PanelCard(
     onMove: (Int) -> Unit,
     onDelete: () -> Unit,
     onRetry: () -> Unit,
+    onPan: (Float) -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
     IchorCard(Modifier.fillMaxWidth()) {
@@ -291,15 +293,18 @@ private fun PanelCard(
             Column(Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (result.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 result.error?.let { LoadFailureRow(it, onRetry, compact = true) }
-                result.result?.let { res -> PromChart(panel, res) }
+                result.result?.let { res -> PromChart(panel, res, onPan) }
             }
         }
     }
 }
 
-/** A result as a chart, with its notes: no data, dropped series, server warnings. */
+/**
+ * A result as a chart, with its notes: no data, dropped series, server warnings. With [onPan],
+ * dragging the chart sideways moves the time window (see [TimeSeriesChart]).
+ */
 @Composable
-internal fun PromChart(panel: PromPanel, res: name.levis.ichor.model.PromResult) {
+internal fun PromChart(panel: PromPanel, res: name.levis.ichor.model.PromResult, onPan: ((Float) -> Unit)? = null) {
     if (res.series.isEmpty()) {
         MutedText(stringResource(R.string.metrics_no_data))
     } else {
@@ -311,6 +316,7 @@ internal fun PromChart(panel: PromPanel, res: name.levis.ichor.model.PromResult)
             times = res.times,
             lines = res.series.mapIndexed { i, series -> TimeLine(labels[i], series.values) },
             format = { formatMetric(it, panel.unit) },
+            onPan = onPan,
         )
     }
     if (res.truncated) MutedText(pluralStringResource(R.plurals.metrics_truncated, res.series.size, res.series.size, res.total))

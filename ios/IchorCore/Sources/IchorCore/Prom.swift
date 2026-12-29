@@ -328,6 +328,18 @@ public struct MetricsWindow: Equatable, Sendable {
         shifted(by: Int64(direction) * range.seconds / 2, now: now)
     }
 
+    /// A drag shorter than this fraction of the chart width is a shaky tap, not a pan.
+    public static let minPan = 0.05
+
+    /// Dragged sideways by `fraction` of the chart width (positive = towards the right): the
+    /// window moves the other way in time, so a right drag shows earlier data and a left drag
+    /// comes back, ending live at `now`. A drag under `minPan` of the width changes nothing.
+    public func panned(byFraction fraction: Double, now: Int64) -> MetricsWindow {
+        let clamped = min(max(fraction, -1), 1)
+        guard abs(clamped) >= Self.minPan else { return self }
+        return shifted(by: Int64((-clamped * Double(range.seconds)).rounded()), now: now)
+    }
+
     /// Another length, same right edge: a past window stays where it ends, a live one stays live.
     public func withRange(_ range: MetricsRange) -> MetricsWindow {
         MetricsWindow(range: range, end: end.map { Self.floored($0, range) })

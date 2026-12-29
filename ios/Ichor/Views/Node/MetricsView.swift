@@ -167,7 +167,9 @@ struct MetricsView: View {
             }
             ForEach(Array(config.panels.enumerated()), id: \.element.id) { index, panel in
                 Section {
-                    PanelCard(panel: panel, result: results[panel.id] ?? PanelResult(loading: true), retry: refresh)
+                    PanelCard(
+                        panel: panel, result: results[panel.id] ?? PanelResult(loading: true), retry: refresh,
+                        onPan: { window = window.panned(byFraction: $0, now: Int64(Date().timeIntervalSince1970)) })
                 } header: {
                     HStack {
                         Text(panel.title)
@@ -348,20 +350,23 @@ private struct PanelCard: View {
     let panel: PromPanel
     let result: PanelResult
     let retry: () async -> Void
+    let onPan: (Double) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if result.loading && result.result == nil { ProgressView().frame(maxWidth: .infinity) }
             if let error = result.error { LoadFailureRow(message: error, retry: retry, compact: true) }
-            if let res = result.result { PromChartView(panel: panel, result: res) }
+            if let res = result.result { PromChartView(panel: panel, result: res, onPan: onPan) }
         }
     }
 }
 
-/// A result as a chart with its notes: no data, dropped series, server warnings.
+/// A result as a chart with its notes: no data, dropped series, server warnings. With `onPan`,
+/// dragging the chart sideways moves the time window (see `MetricsChartInteraction`).
 struct PromChartView: View {
     let panel: PromPanel
     let result: PromResult
+    var onPan: ((Double) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -371,7 +376,7 @@ struct PromChartView: View {
                 TimeSeriesChart(
                     title: panel.title.isEmpty ? panel.query : panel.title, times: result.times,
                     lines: result.series.map { ($0.legend(panel.legend), $0.values) },
-                    format: { formatMetric($0, unit: panel.unit) })
+                    format: { formatMetric($0, unit: panel.unit) }, onPan: onPan)
             }
             if result.truncated {
                 Text("Series shown: \(result.series.count) of \(result.total)").font(.caption).foregroundStyle(
@@ -383,7 +388,8 @@ struct PromChartView: View {
 }
 
 /// One y-axis from the lowest value (or 0) to the highest; gaps break the line; drag to
-/// scrub. The first three lines take the chart colors in order (color follows the series,
+/// scrub (or, with `onPan`, drag to move the time window and long press then drag to scrub).
+/// The first three lines take the chart colors in order (color follows the series,
 /// not its rank); the others stay muted, never a made-up hue. Every line is listed below
 /// with its value at the scrubbed (or latest) time, so identity never rests on color alone.
 struct TimeSeriesChart: View {
@@ -391,6 +397,7 @@ struct TimeSeriesChart: View {
     let times: [Int64]
     let lines: [(label: String, values: [Double?])]
     let format: (Double) -> String
+    var onPan: ((Double) -> Void)?
 
     @State private var selection: Date?
 
@@ -462,7 +469,7 @@ struct TimeSeriesChart: View {
             .chartXAxis {
                 AxisMarks(values: .automatic(desiredCount: 3)) { AxisValueLabel(format: .dateTime.hour().minute()) }
             }
-            .chartXSelection(value: $selection)
+            .modifier(MetricsChartInteraction(selection: $selection, onPan: onPan))
             .chartHeight(140)
             .accessibilityLabel(Text("Chart of \(title) over time"))
             ForEach(Array(lines.enumerated()), id: \.offset) { li, line in

@@ -110,6 +110,29 @@ final class PromTests: XCTestCase {
         XCTAssertTrue(MetricsWindow(range: .hour1, end: now - 600).stepped(1, now: now).isLive)
     }
 
+    func testRightDragOfHalfTheWidthEndsHalfAWindowAgo() {
+        XCTAssertEqual(MetricsWindow().panned(byFraction: 0.5, now: now).end, now - 1800)
+    }
+
+    func testTheSameDragBackToTheLeftReturnsToLive() {
+        let past = MetricsWindow().panned(byFraction: 0.5, now: now)
+        XCTAssertEqual(past.panned(byFraction: -0.5, now: now), MetricsWindow())
+    }
+
+    func testLeftDragOnALiveWindowStaysLive() {
+        XCTAssertEqual(MetricsWindow().panned(byFraction: -0.8, now: now), MetricsWindow())
+    }
+
+    func testShortDragIsIgnored() {
+        let past = MetricsWindow(range: .hour1, end: now - 7200)
+        XCTAssertEqual(past.panned(byFraction: 0.03, now: now), past)
+        XCTAssertEqual(past.panned(byFraction: -0.03, now: now), past)
+    }
+
+    func testPanFractionIsClampedToOneWindow() {
+        XCTAssertEqual(MetricsWindow().panned(byFraction: 3, now: now).end, now - 3600)
+    }
+
     func testWithRangeKeepsThePastEnd() {
         let wider = MetricsWindow(range: .hour1, end: now - 7200).withRange(.day1)
         XCTAssertEqual(wider.range, .day1)
