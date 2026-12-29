@@ -23,4 +23,13 @@ func TestDefaultKubernetesVersionSkipsPreReleases(t *testing.T) {
 	if got := defaultKubernetesVersion(constants.DefaultKubernetesVersion); !kubeVersionOK(got) {
 		t.Errorf("the default for new clusters is %q, not a stable 1.x.y", got)
 	}
+
+	// A final machinery tag defaults to a stable Kubernetes: the fallback is not used then.
+	if got := defaultKubernetesVersion(constants.DefaultKubernetesVersion); got != constants.DefaultKubernetesVersion {
+		t.Errorf("machinery %q default fell back to %q", constants.DefaultKubernetesVersion, got)
+	}
+
+	if lastStableKubernetes != "1.38.0" {
+		t.Errorf("lastStableKubernetes = %q, want machinery v1.15.0's default 1.38.0", lastStableKubernetes)
+	}
 }

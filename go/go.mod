@@ -11,7 +11,7 @@ require (
 	github.com/gopacket/gopacket v1.8.1
 	github.com/siderolabs/crypto v0.7.1
 	github.com/siderolabs/go-api-signature v0.4.1
-	github.com/siderolabs/talos/pkg/machinery v1.15.0-rc.0
+	github.com/siderolabs/talos/pkg/machinery v1.15.0
 	go.yaml.in/yaml/v4 v4.0.0
 	golang.org/x/crypto v0.62.0
 	golang.org/x/net v0.65.0
@@ -95,7 +95,6 @@ require (
 	gopkg.in/evanphx/json-patch.v4 v4.13.0 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 	k8s.io/kube-openapi v0.0.0-20261001230523-97fa35140926 // indirect
-	k8s.io/utils v0.0.0-20261023123148-ca04ba58ecab // indirect
 )
 
 tool (
