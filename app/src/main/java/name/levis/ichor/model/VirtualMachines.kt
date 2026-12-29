@@ -78,7 +78,7 @@ data class VirtualMachine(
      * also kept off while the instance runs (migrating, paused) or is going away (stopping).
      */
     fun allows(action: VmAction): Boolean = when (action) {
-        VmAction.START -> status !in setOf("Running", "Starting", "Provisioning", "Migrating", "Paused", "Stopping")
+        VmAction.START -> status !in VM_RUNNING_OR_LEAVING
         VmAction.STOP -> status != "Stopped" && status != "Stopping"
         VmAction.RESTART -> runStrategy != "Halted" && status == "Running"
         VmAction.MIGRATE -> !migrationInFlight && status == "Running"
@@ -144,3 +144,5 @@ enum class VmAction(val wire: String, val kubeAction: KubeAction) {
     PAUSE("pause", KubeAction.VM_PAUSE),
     UNPAUSE("unpause", KubeAction.VM_UNPAUSE),
 }
+
+private val VM_RUNNING_OR_LEAVING = setOf("Running", "Starting", "Provisioning", "Migrating", "Paused", "Stopping")
