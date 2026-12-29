@@ -488,6 +488,46 @@ key, and needs an access policy on the cluster (or the Operator role), as `omnic
 does. Issuing a talosconfig for a teammate is not available for Omni clusters: download one from
 Omni instead.
 
+## HeimdallOS clusters
+
+[HeimdallOS](https://heimdallos.github.io) is a community fork of Talos Linux with the same API.
+Its talosconfig imports like a Talos one (see [Creating a talosconfig for the
+phone](#creating-a-talosconfig-for-the-phone)), and the roles are the same, so every Talos
+screen works on it. Its releases are named `vX.Y.Z-heimdall.N` and come from the HeimdallOS
+repository; the app reads a node's version and changes the following:
+
+- **Release suggestions:** the upgrade screens of a HeimdallOS node list HeimdallOS releases
+  and no Talos ones. GitHub flags every HeimdallOS release as a pre-release; the app counts
+  `-heimdall.N` as a release and `heimdall.10` as newer than `heimdall.9`.
+- **Update notice:** when every node runs HeimdallOS, the overview says "HeimdallOS vX.Y.Z… is
+  available", with the number of nodes behind and a link to its release notes. A cluster that
+  mixes Talos and HeimdallOS nodes gets no update notice.
+- **Installer image:** an upgrade to a HeimdallOS version uses `ghcr.io/heimdallos/installer`
+  when the node's config names no installer image or the default Talos one. An image from a
+  private registry stays as it is.
+- **Moving a node from Talos:** type the HeimdallOS version on the node's upgrade screen (a
+  Talos node is offered Talos releases only). The upgrade asks you to acknowledge that the
+  node changes operating system, on its own screen and in the cluster plan, and the way back
+  to Talos uses `ghcr.io/siderolabs/installer`. An Image Factory image with a HeimdallOS
+  version is flagged before anything starts: the factory does not build HeimdallOS. The
+  HeimdallOS release installer carries no system extensions, and the upgrade names the ones
+  the node would lose. See [Kubernetes](kubernetes.md) for the other upgrade checks.
+- **Config editor:** the machine config's fields are described from the HeimdallOS schema of
+  the node's version.
+- **Add a node:** the boot media are the release's own ISO, kernel and initramfs, for amd64
+  only, with no Secure Boot, no iPXE and no system extensions. The cloud cards stop before
+  anything is created, as HeimdallOS publishes no cloud images; the cloud user data still
+  gives the machine config for a server started from your own image.
+
+Not there:
+
+- New clusters and cloud images are Talos only.
+- Omni does not manage HeimdallOS nodes.
+- The Talos Image Factory does not build HeimdallOS: a node that needs extensions takes an
+  installer built with the HeimdallOS imager, set by hand in its config.
+
+HeimdallOS is an independent project; Ichor is not affiliated with it, nor with Sidero Labs.
+
 ## Share links
 
 **Share link** sends a link to the screen on show, for a teammate whose Ichor holds a

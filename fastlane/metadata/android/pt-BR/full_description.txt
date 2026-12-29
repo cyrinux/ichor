@@ -2,7 +2,7 @@ Qualquer cluster Kubernetes no seu celular, mais toda a camada Talos.
 
 O Ichor abre qualquer cluster Kubernetes a partir do kubeconfig: EKS, GKE, AKS, DigitalOcean, Rancher, Omni ou o seu próprio, com login via OIDC e provedores de nuvem. Cargas de trabalho, pods, logs, eventos, Argo CD e Flux, até onde o RBAC permitir.
 
-No Talos Linux ele desce até os nós: integridade dos nós, etcd, atualizações e a configuração da máquina. Ele usa o cliente Go oficial da API do Talos, o mesmo do talosctl, então contextos do talosconfig, mTLS e o proxy para os nós funcionam como na sua estação de trabalho.
+No Talos Linux ele desce até os nós: integridade dos nós, etcd, atualizações e a configuração da máquina. Ele usa o cliente Go oficial da API do Talos, o mesmo do talosctl, então contextos do talosconfig, mTLS e o proxy para os nós funcionam como na sua estação de trabalho. Também funciona com o HeimdallOS, o fork comunitário do Talos Linux.
 
 O app precisa do kubeconfig ou talosconfig do seu cluster; não tem servidor nem conta própria.
 

@@ -34,6 +34,23 @@ field names, not opinions. Check a link resolves before citing it (`web-fetch` o
 | Watchdog timer (Talos ≥ 1.7, commit 9456489 "feat: support hardware watchdog timers"): `WatchdogTimerConfig` document (`apiVersion: v1alpha1`, `device: /dev/watchdog0`, `timeout: 2m0s`; default 1m, minimum 10s; errors "watchdog device: empty value", "watchdog timeout: minimum value is 10s"), COSI `runtime.WatchdogTimerConfig` (id `timer`) and `runtime.WatchdogTimerStatus` (`device`, `timeout`, `feedInterval` = timeout/3; absent when not configured), controller opens only the configured path (error "failed to open watchdog device"), magic-close "V" on removal, no module loading. Talos kernel: softdog NOT built (`# CONFIG_SOFT_WATCHDOG is not set`), modules shipped: i6300esb, iTCO_wdt, sp5100_tco, wdat_wdt, xen_wdt, ipmi_watchdog, f71808e_wdt; QEMU provisioner adds `-device i6300esb,id=watchdog0`. Talos sets sysctl `kernel.panic=10` by default (panics already reboot) | https://docs.siderolabs.com/talos/v1.12/reference/configuration/runtime/watchdogtimerconfig · https://github.com/siderolabs/talos/blob/main/pkg/machinery/config/types/runtime/watchdog_timer.go · https://github.com/siderolabs/talos/blob/main/pkg/machinery/resources/runtime/watchdog_timer_status.go · https://github.com/siderolabs/talos/blob/main/internal/app/machined/pkg/controllers/runtime/watchdog_timer.go · https://github.com/siderolabs/talos/blob/main/internal/integration/api/watchdog.go · https://github.com/siderolabs/talos/blob/main/hack/test/patches/watchdog.yaml · https://github.com/siderolabs/pkgs/blob/main/kernel/build/config-amd64 · https://github.com/siderolabs/talos/blob/main/internal/app/machined/pkg/controllers/runtime/kernel_param_defaults.go · https://www.kernel.org/doc/html/latest/watchdog/watchdog-api.html |
 | Joining nodes (maintenance mode) | https://www.talos.dev/latest/talos-guides/install/ (bare-metal "maintenance mode") |
 
+## HeimdallOS (`area:talos`)
+
+HeimdallOS is a community fork of Talos Linux with the same API, releases `vX.Y.Z-heimdall.N`
+(GitHub flags them pre-release), installer `ghcr.io/heimdallos/installer`, amd64 release media.
+In the app: `go/ichorgo/upgradeimage.go` (`isHeimdallVersion`), `releases.go`, `updatecheck.go`,
+`upgradeext.go`, `boot_media.go`; user docs `docs/clusters.md#heimdallos-clusters`.
+
+| What | Where |
+|---|---|
+| Repository, releases | https://github.com/HeimdallOS/heimdall · https://github.com/HeimdallOS/heimdall/releases |
+| Site and docs | https://heimdallos.github.io |
+| Differences from Talos | https://heimdallos.github.io/docs/project/differences/ |
+| Names and defaults (what still says "talos") | https://heimdallos.github.io/docs/explanation/names-and-defaults/ |
+| Moving from Talos, upgrading | https://heimdallos.github.io/docs/how-to/move-from-talos/ · https://heimdallos.github.io/docs/how-to/upgrade-heimdallos/ |
+| Custom images, image-builder | https://heimdallos.github.io/docs/how-to/custom-images/ · https://github.com/HeimdallOS/image-builder |
+| In-cluster discovery | https://heimdallos.github.io/docs/how-to/in-cluster-discovery/ |
+
 ## Kubernetes core (`area:kubernetes`, `area:large-clusters`)
 
 | What | Where |

@@ -2,7 +2,7 @@
 
 Ichor は kubeconfig からあらゆる Kubernetes クラスターを開きます。EKS、GKE、AKS、DigitalOcean、Rancher、Omni、または自前のクラスターに、OIDC やクラウドのサインインで接続できます。ワークロード、Pod、ログ、イベント、Argo CD、Flux を、RBAC が許す範囲で操作できます。
 
-Talos Linux ではノードのレベルまで踏み込みます。ノードのヘルス、etcd、アップグレード、マシン構成。talosctl と同じ公式の Go クライアントで Talos API と通信するため、talosconfig のコンテキスト、mTLS、エンドポイントからノードへのプロキシは、作業用のマシンとまったく同じように動作します。
+Talos Linux ではノードのレベルまで踏み込みます。ノードのヘルス、etcd、アップグレード、マシン構成。talosctl と同じ公式の Go クライアントで Talos API と通信するため、talosconfig のコンテキスト、mTLS、エンドポイントからノードへのプロキシは、作業用のマシンとまったく同じように動作します。Talos Linux のコミュニティフォークである HeimdallOS にも対応しています。
 
 クラスターは各自でご用意ください：自分が運用するクラスターの kubeconfig または talosconfig が必要です。アプリ独自のサーバーやアカウントはありません。
 

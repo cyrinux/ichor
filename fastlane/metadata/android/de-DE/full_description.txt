@@ -1,6 +1,6 @@
 Ichor bringt jeden Kubernetes-Cluster aufs Smartphone, aus seiner kubeconfig: EKS, GKE, AKS, DigitalOcean, Rancher, Omni oder Ihr eigener. Workloads, Pods, Logs, Argo CD und Flux, so weit seine RBAC es erlaubt.
 
-Auf Talos Linux geht die App bis zu den Nodes: etcd, Upgrades, Maschinenkonfiguration. Sie nutzt den offiziellen Go-Client der Talos-API, denselben Code wie talosctl: talosconfig-Kontexte, mTLS und das Weiterleiten zum Node verhalten sich wie an Ihrem Arbeitsplatz.
+Auf Talos Linux geht die App bis zu den Nodes: etcd, Upgrades, Maschinenkonfiguration. Sie nutzt den offiziellen Go-Client der Talos-API, denselben Code wie talosctl: talosconfig-Kontexte, mTLS und das Weiterleiten zum Node verhalten sich wie an Ihrem Arbeitsplatz. Auch HeimdallOS, der Community-Fork von Talos Linux, wird unterstützt.
 
 Bringen Sie Ihren eigenen Cluster mit: Die App braucht eine kubeconfig oder eine talosconfig für einen Cluster, den Sie betreiben. Sie hat weder einen eigenen Server noch ein Konto.
 

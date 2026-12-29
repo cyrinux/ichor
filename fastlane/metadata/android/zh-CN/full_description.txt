@@ -2,7 +2,7 @@
 
 Ichor 可通过 kubeconfig 打开任意 Kubernetes 集群：EKS、GKE、AKS、DigitalOcean、Rancher、Omni 或你自建的集群，支持 OIDC 和云平台登录。在 RBAC 允许的范围内查看工作负载、Pod、日志、事件、Argo CD 和 Flux。
 
-在 Talos Linux 上，它可以深入到节点：节点健康状况、etcd、升级和机器配置。它使用官方 Go 客户端（与 talosctl 相同的代码）与 Talos API 通信，因此 talosconfig 上下文、mTLS 以及端点到节点的代理，行为与在你的工作站上完全一致。
+在 Talos Linux 上，它可以深入到节点：节点健康状况、etcd、升级和机器配置。它使用官方 Go 客户端（与 talosctl 相同的代码）与 Talos API 通信，因此 talosconfig 上下文、mTLS 以及端点到节点的代理，行为与在你的工作站上完全一致。也支持 HeimdallOS，即 Talos Linux 的社区分支。
 
 自带集群：应用需要你所运行集群的 kubeconfig 或 talosconfig。它没有自己的服务器，也没有账号。
 

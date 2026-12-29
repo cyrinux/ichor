@@ -2,6 +2,9 @@
 
 Part of the [Ichor documentation](../README.md#documentation).
 
+- **HeimdallOS:** a cluster of the community fork of Talos Linux works like a Talos one, with
+  its own releases, update notice, installer and boot media. See
+  [HeimdallOS clusters](clusters.md#heimdallos-clusters).
 - **Viewing:** node status, services, resources, logs, etcd and the cluster health check.
 - **Node files:** a node's menu → **Files** browses `/var/log`, `/system/state`, `/etc`,
   `/proc/net` and `/run` (or any absolute path) and opens a text file, up to 512 KiB, with Copy

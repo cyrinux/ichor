@@ -99,6 +99,8 @@
   "How a cluster gets in": "クラスターの追加方法",
   "Talos Linux": "Talos Linux",
   "A talosconfig, with the roles baked into its certificate: node health, logs, etcd, KubeSpan, upgrades, the Talos API end to end.": "証明書にロールが組み込まれた talosconfig：ノードのヘルス、ログ、etcd、KubeSpan、アップグレードなど、Talos API をエンドツーエンドで。",
+  "HeimdallOS": "HeimdallOS",
+  "The community fork of Talos Linux, with the same API: its talosconfig imports like a Talos one. Upgrades, update notices and boot media follow HeimdallOS releases.": "Talos Linux のコミュニティフォークで、API も同じです。talosconfig は Talos のものと同じようにインポートできます。アップグレード、更新のお知らせ、ブートメディアは HeimdallOS のリリースに従います。",
   "Sidero Omni": "Sidero Omni",
   "Sign in to the instance as omnictl does, pick the clusters it lists. Omni's role for your identity is what the app may do.": "omnictl と同じ方法でインスタンスにサインインし、一覧からクラスターを選びます。アプリでできる操作は、自分の ID に対する Omni のロールで決まります。",
   "Managed Kubernetes": "マネージド Kubernetes",
