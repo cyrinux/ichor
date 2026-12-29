@@ -267,6 +267,12 @@ func TestUpgradeVersionCheck(t *testing.T) {
 		{"v1.12.0", "v1.11.9", "older"},
 		{"v1.12.0", "latest", ""},
 		{"", "v1.12.0", ""},
+		{"v1.14.8", "v1.15.0-heimdall.3", "v1.15.0-heimdall.3 is HeimdallOS, a fork of Talos: the node changes operating system"},
+		{"v1.15.0-heimdall.3", "v1.15.1", "v1.15.1 is Talos, which HeimdallOS forked: the node changes operating system"},
+		{"v1.15.0-heimdall.2", "v1.15.0-heimdall.3", ""},
+		// The downgrade and skipped-minor checks keep priority over the crossing.
+		{"v1.15.0-heimdall.3", "v1.14.8", "older"},
+		{"v1.13.4", "v1.15.0-heimdall.3", "skips minor versions"},
 	}
 
 	for _, c := range cases {

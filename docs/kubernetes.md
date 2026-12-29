@@ -320,6 +320,10 @@ kubelets asked so far for the volumes. `just probe checkup` prints the same step
   version. Any extension with no build is named, since the node would come back without it.
   An image from another registry, or a factory that cannot be reached, is said to be
   unchecked.
+- **Between Talos and HeimdallOS:** an upgrade from one to the other asks you to acknowledge
+  that the node changes operating system, on its own upgrade screen and in the cluster plan.
+  The release installer is swapped for the other system's, and an Image Factory image with a
+  HeimdallOS version is flagged before anything starts: the factory does not build HeimdallOS.
 - **Drain before an upgrade:** a Talos version that upgrades without draining the node first
   (1.18 and later, through the LifecycleService) gets a "Drain the node first" switch on the
   upgrade screen, on by default. The upgrade then runs as a node maintenance: cordon, drain

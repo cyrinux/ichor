@@ -498,7 +498,8 @@ func onlyEndpoint(t planPeer, endpoints []string) bool {
 
 // UpgradeVersionCheck returns the risk of upgrading from one Talos version to another, to
 // acknowledge before StartUpgrade, or "": Talos supports upgrading one minor version at a
-// time, and a downgrade is not an upgrade path it tests.
+// time, a downgrade is not an upgrade path it tests, and an upgrade between Talos and
+// HeimdallOS changes the node's operating system.
 func UpgradeVersionCheck(fromVersion, toVersion string) (out string) {
 	defer maskResult(&out, new(error))
 
@@ -520,6 +521,21 @@ func versionRisk(fromVersion, toVersion string) string {
 		return fmt.Sprintf("%s is older than %s: downgrading Talos is not a tested path and may not boot", to, from)
 	case b[0] != a[0] || b[1] > a[1]+1:
 		return fmt.Sprintf("%s skips minor versions from %s: Talos supports upgrading one minor version at a time", to, from)
+	}
+
+	return crossingRisk(to, isHeimdallVersion(from), isHeimdallVersion(to))
+}
+
+// crossingRisk is the risk of an upgrade between Talos and its fork HeimdallOS: the same
+// API, but another operating system on the node.
+func crossingRisk(to string, fromHeimdall, toHeimdall bool) string {
+	switch {
+	case toHeimdall && !fromHeimdall:
+		return fmt.Sprintf("%s is HeimdallOS, a fork of Talos: the node changes operating system. "+
+			"Going back is an upgrade to a Talos installer image", to)
+	case fromHeimdall && !toHeimdall:
+		return fmt.Sprintf("%s is Talos, which HeimdallOS forked: the node changes operating system. "+
+			"Going back is an upgrade to a HeimdallOS installer image", to)
 	}
 
 	return ""

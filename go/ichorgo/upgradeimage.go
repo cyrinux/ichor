@@ -19,9 +19,10 @@ var (
 // UpgradeImage returns the installer image for version built like currentImage: same
 // registry, repository and Image Factory schematic, with the tag replaced (a digest is
 // dropped). "1.14.2" and "v1.14.2" both give ":v1.14.2". An empty currentImage means
-// the release installer of the OS that publishes version, and so does the Talos one for a
-// HeimdallOS version (a node moved from Talos keeps it in its config). Returns "" when version is not a Talos version (vX.Y.Z or
-// vX.Y.Z-suffix).
+// the release installer of the OS that publishes version, and so does either release
+// installer: a node that crosses between Talos and HeimdallOS keeps the other one in its
+// config. Private registries and Image Factory images keep their repository. Returns ""
+// when version is not a Talos version (vX.Y.Z or vX.Y.Z-suffix).
 func UpgradeImage(currentImage, version string) (out string) {
 	defer maskResult(&out, new(error))
 
@@ -31,7 +32,7 @@ func UpgradeImage(currentImage, version string) (out string) {
 	}
 
 	repo, _ := splitImageRef(currentImage)
-	if repo == "" || repo == defaultInstallerRepo {
+	if repo == "" || repo == defaultInstallerRepo || repo == heimdallInstallerRepo {
 		repo = installerRepoFor(v)
 	}
 

@@ -180,6 +180,14 @@ func clusterNodeOf(node string, up upgradePlan, version string, leader bool) clu
 
 	n.Warnings = append(n.Warnings, up.Acknowledge...)
 
+	// Crossing between Talos and HeimdallOS: the roll refuses it unless acknowledged, so the
+	// plan names it on each node that would change operating system.
+	if n.State == clusterNodePending && up.CurrentVersion != "" {
+		if risk := crossingRisk(version, isHeimdallVersion(up.CurrentVersion), isHeimdallVersion(version)); risk != "" {
+			n.Warnings = append(n.Warnings, risk)
+		}
+	}
+
 	vn := versionUpgradeNotes(up.CurrentVersion, version, up.cri, up.criErr)
 	n.Warnings = append(n.Warnings, vn.warnings...)
 

@@ -100,7 +100,17 @@ func checkExtensions(installed []extensionInfo, image string, official func(vers
 		}
 	}
 
-	if version == "" || !strings.HasPrefix(repo, factoryHost+"/") {
+	if version == "" {
+		out.Unknown = true
+
+		return out
+	}
+
+	if isHeimdallVersion(version) {
+		return heimdallImageCheck(out, repo)
+	}
+
+	if !strings.HasPrefix(repo, factoryHost+"/") {
 		out.Unknown = true
 
 		return out
@@ -126,6 +136,31 @@ func checkExtensions(installed []extensionInfo, image string, official func(vers
 		if !known[path.Base(e.Name)] {
 			out.Missing = append(out.Missing, e.Name)
 		}
+	}
+
+	return out
+}
+
+// heimdallImageCheck is the extension check of a HeimdallOS target, without the Image
+// Factory: it builds no HeimdallOS image, so a factory image with a HeimdallOS tag does not
+// exist, and the HeimdallOS release installer carries no extension. Any other repository (a
+// mirror, an image-builder installer) cannot be checked.
+func heimdallImageCheck(out extensionCheck, repo string) extensionCheck {
+	out.Unknown = true
+
+	switch {
+	case strings.HasPrefix(repo, factoryHost+"/"):
+		out.Error = fmt.Sprintf("%s does not build HeimdallOS: this image does not exist. Use %s:%s, "+
+			"or an installer built with the HeimdallOS imager when the node needs extensions",
+			factoryHost, heimdallInstallerRepo, out.TargetVersion)
+	case repo == heimdallInstallerRepo && len(out.Installed) > 0:
+		names := make([]string, 0, len(out.Installed))
+		for _, e := range out.Installed {
+			names = append(names, e.Name)
+		}
+
+		out.Error = "the HeimdallOS release installer carries no system extensions: " +
+			strings.Join(names, ", ") + " would be gone after the upgrade"
 	}
 
 	return out
