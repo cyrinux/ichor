@@ -314,14 +314,19 @@ func OVHServiceAccountPolicy(project string) string {
 	project = cmp.Or(strings.TrimSpace(project), "PROJECT_ID")
 
 	allow := []map[string]string{}
-	for _, action := range []string{"get", "region/get", "flavor/get", "image/get", "instance/get", "instance/create", "instance/delete", "operation/get"} {
+	// The image run adds rescue mode, the stop, the snapshot and reading or deleting snapshots.
+	actions := []string{
+		"get", "region/get", "flavor/get", "image/get", "instance/get", "instance/create", "instance/delete", "operation/get",
+		"instance/rescueMode/create", "instance/stop", "instance/snapshot", "snapshot/get", "snapshot/delete",
+	}
+	for _, action := range actions {
 		allow = append(allow, map[string]string{"action": "publicCloudProject:apiovh:" + action})
 	}
 
 	// A map of plain values: it always encodes.
 	out, _ := toJSON(map[string]any{ //nolint:errcheck
 		"name":        "ichor-add-node",
-		"description": "Create and delete Public Cloud instances of one project",
+		"description": "Create and delete Public Cloud instances and Talos snapshots of one project",
 		"identities":  []string{"SERVICE_ACCOUNT_URN"},
 		"permissions": map[string]any{"allow": allow},
 		"resources":   []map[string]string{{"urn": "urn:v1:eu:resource:publicCloudProject:" + project}},
@@ -380,6 +385,8 @@ type ovhAPIImage struct {
 	Type       string `json:"type"`
 	Status     string `json:"status"`
 	Visibility string `json:"visibility"`
+
+	snapshot bool // listed by GET snapshot: what the image run makes
 }
 
 // OVHOptions lists the project's regions, flavors with their hourly price and images, Talos and
@@ -432,6 +439,11 @@ func (c *ovhClient) options(ctx context.Context) (ovhOptions, error) {
 		return ovhOptions{}, err
 	}
 
+	images, err := c.withSnapshots(ctx, images)
+	if err != nil {
+		return ovhOptions{}, err
+	}
+
 	currency, prices := c.catalog(ctx)
 
 	slices.Sort(regions)
@@ -440,6 +452,31 @@ func (c *ovhClient) options(ctx context.Context) (ovhOptions, error) {
 		Project: c.project, Currency: currency, Regions: regions,
 		Flavors: ovhFlavors(flavors, prices), Images: ovhImages(images),
 	}, nil
+}
+
+// withSnapshots adds the project's snapshots, the images the image run makes, as private images.
+// An account whose policy predates the run may not list them: its images are listed without.
+func (c *ovhClient) withSnapshots(ctx context.Context, images []ovhAPIImage) ([]ovhAPIImage, error) {
+	var snapshots []ovhAPISnapshot
+
+	err := c.do(ctx, http.MethodGet, c.path("/snapshot"), nil, &snapshots)
+
+	var e *ovhError
+
+	switch {
+	case errors.As(err, &e) && e.status == http.StatusForbidden:
+		return images, nil
+	case err != nil:
+		return nil, err
+	}
+
+	for _, s := range snapshots {
+		if !slices.ContainsFunc(images, func(i ovhAPIImage) bool { return i.ID == s.ID }) {
+			images = append(images, ovhAPIImage{ID: s.ID, Name: s.Name, Region: s.Region, Status: s.Status, Visibility: "private", snapshot: true})
+		}
+	}
+
+	return images, nil
 }
 
 // ovhFlavors keeps what a Linux instance can be ordered on, the smallest first.
@@ -465,33 +502,47 @@ func ovhFlavors(flavors []ovhAPIFlavor, prices map[string]string) []ovhFlavor {
 // ovhImages puts the Talos images first, then the project's own. Every usable image is listed: one
 // uploaded by hand may not carry the word. Windows cannot run Talos.
 func ovhImages(images []ovhAPIImage) []ovhImage {
-	out := make([]ovhImage, 0, len(images))
+	type ranked struct {
+		ovhImage
+
+		rank int
+	}
+
+	list := make([]ranked, 0, len(images))
 
 	for _, i := range images {
 		if i.Type == "windows" || (i.Status != "" && i.Status != "active") {
 			continue
 		}
 
-		out = append(out, ovhImage{
+		image := ovhImage{
 			ID: i.ID, Name: i.Name, Region: i.Region, Private: i.Visibility == "private",
 			Talos: strings.Contains(strings.ToLower(i.Name), "talos"),
-		})
-	}
-
-	rank := func(i ovhImage) int {
-		switch {
-		case i.Talos:
-			return 0
-		case i.Private:
-			return 1
 		}
 
-		return 2 //nolint:mnd // the rest
+		// The image run's snapshots first: they carry the cluster's version and schematic.
+		rank := 3 //nolint:mnd // the rest
+
+		switch {
+		case image.Talos && i.snapshot:
+			rank = 0
+		case image.Talos:
+			rank = 1
+		case image.Private:
+			rank = 2 //nolint:mnd // the project's own
+		}
+
+		list = append(list, ranked{image, rank})
 	}
 
-	slices.SortStableFunc(out, func(a, b ovhImage) int {
-		return cmp.Or(cmp.Compare(rank(a), rank(b)), strings.Compare(a.Name, b.Name))
+	slices.SortStableFunc(list, func(a, b ranked) int {
+		return cmp.Or(cmp.Compare(a.rank, b.rank), strings.Compare(a.Name, b.Name))
 	})
+
+	out := make([]ovhImage, len(list))
+	for i, r := range list {
+		out[i] = r.ovhImage
+	}
 
 	return out
 }

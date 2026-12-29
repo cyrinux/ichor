@@ -411,7 +411,17 @@ kubelets asked so far for the volumes. `just probe checkup` prints the same step
     a create that gets no clear answer deletes nothing and says to check the project, because
     instances carry no label to find them by. The Talos image is uploaded once from a computer:
     download the Image Factory's `openstack-<arch>.raw.xz`, unpack it, then
-    `openstack image create --disk-format raw --file openstack-amd64.raw talos`. The secret stays
+    `openstack image create --disk-format raw --file openstack-amd64.raw talos`. The app's core
+    can also make it without a computer, the way the Hetzner snapshot is made (the sheet in the
+    app comes next; until then the probe's `ovh image TEMPLATE REGION -yes` runs it): a throwaway
+    Debian instance of the cheapest flavor, billed by OVHcloud for a few minutes, is put in rescue
+    mode, the rescue system writes the Image Factory's image for your Talos version and schematic
+    to the instance's own disk (it refuses when it cannot tell which disk that is), and the stopped
+    instance becomes a snapshot named `talos-<version>-<schematic>` in that region, listed first
+    on the create card; the instance is deleted on every path. The snapshot's storage is then
+    billed per GB-month. The run needs five more actions in the IAM policy the app prints (rescue
+    mode, stop, snapshot, read and delete snapshots); an account with the older policy still lists
+    its images. The secret stays
     sealed on the device and is not in backups. Other OpenStack hosts use **Another provider** and
     paste the user data. Elsewhere the app calls no provider API.
   - **At Scaleway, from the phone (Add a node… → A server at a cloud provider → Scaleway):** add an

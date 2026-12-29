@@ -389,9 +389,11 @@ func (r *hetznerSnapshotRun) make(ctx context.Context) error {
 	url := cloudImageURL(r.target, cloudPlatformHetzner)
 	r.emit(hetznerPhaseWriting, "writing "+url)
 
-	if err := conn.writeImage(ctx, url, func(line string) { r.emit(hetznerPhaseWriting, line) }); err != nil {
+	if err := conn.writeImage(ctx, url, hetznerRescueDisk, func(line string) { r.emit(hetznerPhaseWriting, line) }); err != nil {
 		return err
 	}
+
+	conn.shutdown()
 
 	if err := r.waitOff(ctx); err != nil {
 		return err

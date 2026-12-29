@@ -27,6 +27,7 @@ type fakeOVH struct {
 	expireFirstToken bool
 	noCreateRight    bool
 	noCatalog        bool
+	noSnapshotRight  bool
 	buildFails       bool
 	createStatus     int
 	tokens           int
@@ -101,6 +102,8 @@ func (f *fakeOVH) handle(w http.ResponseWriter, r *http.Request) {
 			{"id":"i-talos","name":"Talos v1.14","region":"GRA11","type":"linux","status":"active","visibility":"private"},
 			{"id":"i-win","name":"Windows","region":"GRA11","type":"windows","status":"active","visibility":"public"}
 		]`)
+	case r.URL.Path == project+"/snapshot":
+		f.snapshots(w)
 	case r.Method == http.MethodPost && r.URL.Path == project+"/instance":
 		f.create(w, r)
 	case r.Method == http.MethodDelete && r.URL.Path == project+"/instance/"+ovhTestInstance:
@@ -110,6 +113,20 @@ func (f *fakeOVH) handle(w http.ResponseWriter, r *http.Request) {
 	default:
 		ovhFail(w, http.StatusNotFound, r.URL.Path)
 	}
+}
+
+// snapshots holds one Talos snapshot the image run made, and one the image list also has.
+func (f *fakeOVH) snapshots(w http.ResponseWriter) {
+	if f.noSnapshotRight {
+		ovhFail(w, http.StatusForbidden, "action publicCloudProject:apiovh:snapshot/get denied")
+
+		return
+	}
+
+	fmt.Fprint(w, `[
+		{"id":"s-talos","name":"talos-v1.14.2-376567988ad3","region":"GRA11","status":"active","size":1.2},
+		{"id":"i-own","name":"node base","region":"GRA11","status":"active"}
+	]`)
 }
 
 func (f *fakeOVH) token(w http.ResponseWriter, r *http.Request) {
@@ -214,18 +231,24 @@ func TestOVHTest(t *testing.T) {
 
 func TestOVHOptions(t *testing.T) {
 	cases := []struct {
-		name       string
-		noCatalog  bool
-		wantHourly string
-		wantCur    string
+		name         string
+		noCatalog    bool
+		noSnapshots  bool
+		wantHourly   string
+		wantCur      string
+		wantImageIDs []string
 	}{
-		{name: "with the catalog", wantHourly: "0.0512", wantCur: "EUR"},
-		{name: "without it, no price and no failure", noCatalog: true},
+		{name: "with the catalog", wantHourly: "0.0512", wantCur: "EUR", wantImageIDs: []string{"s-talos", "i-talos", "i-own", "i-debian"}},
+		{name: "without it, no price and no failure", noCatalog: true, wantImageIDs: []string{"s-talos", "i-talos", "i-own", "i-debian"}},
+		{
+			name: "a policy without snapshot/get lists the images", noSnapshots: true, wantHourly: "0.0512", wantCur: "EUR",
+			wantImageIDs: []string{"i-talos", "i-own", "i-debian"},
+		},
 	}
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			startFakeOVH(t, &fakeOVH{noCatalog: c.noCatalog})
+			startFakeOVH(t, &fakeOVH{noCatalog: c.noCatalog, noSnapshotRight: c.noSnapshots})
 
 			out, err := OVHOptions("", "", ovhTestCred)
 			if err != nil {
@@ -252,7 +275,7 @@ func TestOVHOptions(t *testing.T) {
 			}
 
 			images := names(func(i int) string { return got.Images[i].ID }, len(got.Images))
-			if !slices.Equal(images, []string{"i-talos", "i-own", "i-debian"}) || !got.Images[0].Talos {
+			if !slices.Equal(images, c.wantImageIDs) || !got.Images[0].Talos || !got.Images[0].Private {
 				t.Errorf("images = %+v", got.Images)
 			}
 
@@ -271,6 +294,13 @@ func TestOVHPolicyNamesTheProject(t *testing.T) {
 	out := OVHServiceAccountPolicy("scratch")
 	if !strings.Contains(out, "publicCloudProject:scratch") || !strings.Contains(out, "instance/create") {
 		t.Errorf("policy = %s", out)
+	}
+
+	// The image run's calls.
+	for _, action := range []string{"instance/rescueMode/create", "instance/stop", "instance/snapshot", "snapshot/get", "snapshot/delete"} {
+		if !strings.Contains(out, `"publicCloudProject:apiovh:`+action+`"`) {
+			t.Errorf("policy lacks %s: %s", action, out)
+		}
 	}
 }
 

@@ -264,7 +264,10 @@ func (h *ovhCreate) waitRunning(ctx context.Context) error {
 }
 
 // transient: worth polling again (rate limit, a server error, no answer).
-func (h *ovhCreate) transient(err error) bool {
+func (h *ovhCreate) transient(err error) bool { return ovhTransient(err) }
+
+// ovhTransient: worth polling again (rate limit, a server error, no answer).
+func ovhTransient(err error) bool {
 	var e *ovhError
 	if errors.As(err, &e) {
 		return e.status == http.StatusTooManyRequests || e.status >= http.StatusInternalServerError
