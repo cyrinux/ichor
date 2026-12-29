@@ -1,0 +1,7 @@
+• Make the Talos image of an OVHcloud project from the Go core
+• Add the Kubernetes clusters of an OVHcloud account from the add-cluster screen
+• Discover OVHcloud Managed Kubernetes clusters in the Go core
+• Load the stored OVHcloud accounts from a row, not the Section
+• Stop stacking monitor reads behind a hung cluster (#1111)
+• Resolve a log line's level once, not on every pass (#1108)
+• Commit the Kubernetes prefs off the main thread (#1109)
