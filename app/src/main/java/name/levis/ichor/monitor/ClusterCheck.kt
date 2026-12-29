@@ -53,13 +53,33 @@ private class PinnedReads(app: TalosApp, context: String) {
 // its result unused, so it never holds the other clusters back.
 private val checks = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-/** [read] within [CLUSTER_CHECK_TIMEOUT_MS], else null (as for a cluster that could not be read). */
-suspend fun <T : Any> readWithin(timeoutMs: Long = CLUSTER_CHECK_TIMEOUT_MS, read: suspend () -> T?): T? {
+/**
+ * The clusters whose read is still going, by [monitorKeyOf]: a read that ran past its time keeps
+ * its job here until it ends, so the next run does not stack a second read behind a hung one. A
+ * key leaves as soon as the read itself finishes.
+ */
+private val leftover = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.Job>()
+
+/** Whether [key] still has a read going in Go (see [leftover]). */
+internal fun readingLeftover(key: String): Boolean = leftover.containsKey(key)
+
+/**
+ * [read] within [CLUSTER_CHECK_TIMEOUT_MS], else null (as for a cluster that could not be read).
+ * [key] (a cluster's [monitorKeyOf], "" for none) keeps at most one read of that cluster going: a
+ * check past its time is left to finish in Go, and the next one returns null while it still is.
+ */
+suspend fun <T : Any> readWithin(
+    key: String = "",
+    timeoutMs: Long = CLUSTER_CHECK_TIMEOUT_MS,
+    read: suspend () -> T?,
+): T? {
+    if (key.isNotEmpty() && leftover.containsKey(key)) return null
     val running = checks.async { runCatching { read() }.getOrNull() }
-    return withTimeoutOrNull(timeoutMs) { running.await() } ?: run {
-        running.cancel()
-        null
+    if (key.isNotEmpty()) {
+        leftover[key] = running
+        running.invokeOnCompletion { leftover.remove(key, running) }
     }
+    return withTimeoutOrNull(timeoutMs) { running.await() }
 }
 
 /** A check's first read, null when it failed; a read the cluster switch cut goes on up (see [readClusterOrSkip]). */
