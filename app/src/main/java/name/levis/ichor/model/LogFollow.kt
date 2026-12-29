@@ -7,9 +7,15 @@ const val FOLLOW_TAIL_LINES = 200
 const val MAX_FOLLOW_LINES = 5000
 
 /** [this] plus [added], keeping only the last [cap]. */
-fun <T> List<T>.appendCapped(added: List<T>, cap: Int = MAX_FOLLOW_LINES): List<T> =
-    if (size + added.size <= cap) this + added else (this + added).takeLast(cap)
-
+fun <T> List<T>.appendCapped(added: List<T>, cap: Int = MAX_FOLLOW_LINES): List<T> {
+    if (size + added.size <= cap) return this + added
+    val keep = (size + added.size - cap).coerceAtMost(size)
+    val out = ArrayList<T>(cap)
+    out.addAll(subList(keep, size))
+    val take = (cap - (size - keep)).coerceAtLeast(0)
+    out.addAll(added.takeLast(take))
+    return out
+}
 /**
  * A followed log line, numbered so rows keep their keys as the oldest are dropped: [text]
  * without its ANSI escapes, [spans] its colours (empty when it had none).
