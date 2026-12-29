@@ -69,6 +69,9 @@ struct HelpSheet: View {
             Text("AKS: a service principal (tenant, subscription, client ID and secret).").font(.footnote)
             Text("DigitalOcean: an API token.").font(.footnote)
             Text("Rancher: the server address and an API key.").font(.footnote)
+            Text(
+                "OVHcloud: a service account (client ID and secret) allowed to read the project's Kubernetes clusters."
+            ).font(.footnote)
             Text("Sidero Omni: your omniconfig").font(.footnote.bold())
             Text(
                 "Import or scan your omniconfig.yaml, or the talosconfig Omni gives for your whole account: the Omni sign-in opens with the address and account filled in, then adds every cluster. These files hold no secret."

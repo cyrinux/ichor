@@ -8,7 +8,7 @@ public let clusterGroupFrom = 6
 
 /// Where a cluster runs.
 public enum ClusterProvider: String, CaseIterable, Sendable {
-    case talos, omni, aws, gcp, azure, digitalOcean, rancher, kubernetes
+    case talos, omni, aws, gcp, azure, digitalOcean, rancher, ovh, kubernetes
 
     /// Its bundled logo (appicons).
     public var logo: String {
@@ -19,6 +19,7 @@ public enum ClusterProvider: String, CaseIterable, Sendable {
         case .azure: "azure"
         case .digitalOcean: "digital-ocean"
         case .rancher: "rancher"
+        case .ovh: "ovh"
         case .kubernetes: "kubernetes"
         }
     }
@@ -33,6 +34,7 @@ public enum ClusterProvider: String, CaseIterable, Sendable {
         case .azure: "Azure"
         case .digitalOcean: "DigitalOcean"
         case .rancher: "Rancher"
+        case .ovh: "OVHcloud"
         case .kubernetes: "Kubernetes"
         }
     }

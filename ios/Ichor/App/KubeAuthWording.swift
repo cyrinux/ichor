@@ -30,6 +30,10 @@ enum KubeAuthWording {
         case "doApiToken": String(localized: "DigitalOcean API token")
         case "rancherApiKey": String(localized: "Rancher API key")
         case "rancherServer": String(localized: "Rancher server URL")
+        case "ovhEndpoint": String(localized: "Endpoint (eu, ca or us)")
+        case "ovhClientId": String(localized: "Service account client ID")
+        case "ovhClientSecret": String(localized: "Service account client secret")
+        case "ovhProjects": String(localized: "Project IDs (optional)")
         case "serviceAccountKey": String(localized: "Service account key (OMNI_SERVICE_ACCOUNT_KEY)")
         default: field
         }
@@ -44,6 +48,7 @@ enum KubeAuthWording {
         case "awsAccountId": "123456789012"
         case "rancherApiKey": "token-xxxxx:secret"
         case "rancherServer": "https://rancher.example.com"
+        case "ovhEndpoint": "eu"
         case "gcpProjects": "sample-proj-1, sample-proj-2"
         case "gcpOAuthClientId": "123-abc.apps.googleusercontent.com"
         case "gcpOAuthRedirectUrl": "https://cyrinux.github.io/ichor/auth/google/"
@@ -129,6 +134,7 @@ enum KubeAuthWording {
         case "aks": "Azure AKS"
         case "digitalocean": "DigitalOcean"
         case "rancher": "Rancher"
+        case "ovh": "OVHcloud"
         case "omni": "Sidero Omni"
         default: provider
         }

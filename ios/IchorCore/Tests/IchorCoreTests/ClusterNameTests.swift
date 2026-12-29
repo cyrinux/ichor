@@ -119,13 +119,15 @@ final class ClusterNameTests: XCTestCase {
         XCTAssertEqual(clusterLogo(kube(server: "https://ABCD.gr7.eu-west-1.eks.amazonaws.com")), "aws")
         XCTAssertEqual(clusterLogo(kube(server: "https://aks-dns-1234.hcp.westeurope.azmk8s.io:443")), "azure")
         XCTAssertEqual(clusterLogo(kube(server: "https://1234-abcd.k8s.ondigitalocean.com")), "digital-ocean")
+        XCTAssertEqual(clusterLogo(kube(server: "https://abc123.c1.gra7.k8s.ovh.net")), "ovh")
         XCTAssertEqual(clusterLogo(kube()), "kubernetes")
         XCTAssertEqual(clusterLogo(kube(auth: "oidc")), "kubernetes")
     }
 
     func testDiscoveryProvidersShowTheirCloudLogo() {
         XCTAssertEqual(
-            kubeDiscoverProviders.map(discoveryLogo), ["aws", "google-cloud", "azure", "digital-ocean", "rancher"])
+            kubeDiscoverProviders.map(discoveryLogo),
+            ["aws", "google-cloud", "azure", "digital-ocean", "rancher", "ovh"])
         XCTAssertEqual(discoveryLogo("other"), "kubernetes")
         XCTAssertEqual(discoveryLogo("omni"), "talos")
     }

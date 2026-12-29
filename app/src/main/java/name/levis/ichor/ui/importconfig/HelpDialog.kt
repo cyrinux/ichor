@@ -61,6 +61,7 @@ private val CLOUD_LINES = listOf(
     R.string.help_cloud_aks,
     R.string.help_cloud_digitalocean,
     R.string.help_cloud_rancher,
+    R.string.help_cloud_ovh,
 )
 
 /** The three ways to add a cluster, most common first: a cloud account, a kubeconfig, a Talos identity. */

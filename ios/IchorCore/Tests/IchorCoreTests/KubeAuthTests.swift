@@ -276,6 +276,11 @@ final class KubeAuthTests: XCTestCase {
         XCTAssertEqual(kubeFieldInput("rancherApiKey"), .secret)
         XCTAssertEqual(kubeFieldInput("awsAccessKeyId"), .plain)
         XCTAssertEqual(kubeFieldInput("rancherServer"), .plain)
+        XCTAssertEqual(kubeFieldInput("ovhClientSecret"), .secret)
+        XCTAssertEqual(kubeFieldInput("ovhClientId"), .plain)
+        XCTAssertTrue(kubeFieldOptional("ovhEndpoint"))
+        XCTAssertTrue(kubeFieldOptional("ovhProjects"))
+        XCTAssertFalse(kubeFieldOptional("ovhClientSecret"))
         XCTAssertTrue(kubeFieldOptional("awsSessionToken"))
         XCTAssertFalse(kubeFieldOptional("awsAccessKeyId"))
     }
@@ -299,7 +304,7 @@ final class KubeAuthTests: XCTestCase {
         let fields = try decodeKubeDiscoverFields(
             #"{"eks":["awsRegion","awsAccessKeyId"],"gke":["gcpServiceAccountJson"]}"#)
         XCTAssertEqual(fields["eks"], ["awsRegion", "awsAccessKeyId"])
-        XCTAssertEqual(kubeDiscoverProviders, ["eks", "gke", "aks", "digitalocean", "rancher"])
+        XCTAssertEqual(kubeDiscoverProviders, ["eks", "gke", "aks", "digitalocean", "rancher", "ovh"])
 
         // GKE takes a service account key or gcloud user credentials; the others their one set.
         let options = try decodeKubeDiscoverOptions(

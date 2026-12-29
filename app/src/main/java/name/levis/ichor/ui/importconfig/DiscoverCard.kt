@@ -167,6 +167,9 @@ internal fun DiscoverCard(
         // Google's own sign-in or gcloud's: nothing to type but the optional projects.
         val typed = fields.filter { it != GCP_GOOGLE_SIGN_IN && it != GCP_GCLOUD_SIGN_IN }
         CredentialFields(typed, values, onValue = { name, value -> values[name] = value }, enabled = !state.running && !choosing)
+        if (provider == DiscoveryProvider.OVH) {
+            OVHDiscoverExtras(values, enabled = !state.running) { name, value -> values[name] = value }
+        }
         if (choosing) {
             RoleChecklist(state.choices, picked, enabled = !state.running) { choice, on -> if (on) picked.add(choice) else picked.remove(choice) }
         }

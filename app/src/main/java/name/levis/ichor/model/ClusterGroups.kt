@@ -15,6 +15,7 @@ enum class ClusterProvider(val logo: String, val brand: String) {
     AZURE("azure", "Azure"),
     DIGITALOCEAN("digital-ocean", "DigitalOcean"),
     RANCHER("rancher", "Rancher"),
+    OVH("ovh", "OVHcloud"),
     KUBERNETES("kubernetes", "Kubernetes"),
 }
 

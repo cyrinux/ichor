@@ -102,7 +102,7 @@
   "Sidero Omni": "Sidero Omni",
   "Sign in to the instance as omnictl does, pick the clusters it lists. Omni's role for your identity is what the app may do.": "像 omnictl 一样登录实例，选择它列出的集群。Omni 为你的身份分配的角色决定了应用可执行的操作。",
   "Managed Kubernetes": "托管 Kubernetes",
-  "EKS, GKE, AKS, DigitalOcean and Rancher: list the clusters of the account and add them, or import the kubeconfig the CLI wrote. Exec plugins are replaced by a sign-in on the phone: IAM Identity Center from its start URL, your Google account or your organisation's OAuth client, Entra ID.": "EKS、GKE、AKS、DigitalOcean 和 Rancher：列出账号下的集群并添加，或导入 CLI 生成的 kubeconfig。exec 插件由手机上的登录替代：通过起始 URL 登录 IAM Identity Center，使用你的 Google 账号或组织的 OAuth 客户端，或 Entra ID。",
+  "EKS, GKE, AKS, DigitalOcean, Rancher and OVHcloud: list the clusters of the account and add them, or import the kubeconfig the CLI wrote. Exec plugins are replaced by a sign-in on the phone: IAM Identity Center from its start URL, your Google account or your organisation's OAuth client, Entra ID.": "EKS、GKE、AKS、DigitalOcean、Rancher 和 OVHcloud：列出账号下的集群并添加，或导入 CLI 生成的 kubeconfig。exec 插件由手机上的登录替代：通过起始 URL 登录 IAM Identity Center，使用你的 Google 账号或组织的 OAuth 客户端，或 Entra ID。",
   "Anything else": "其他一切",
   "A client certificate, a ServiceAccount token, or OIDC with kubelogin, in the browser or with a device code. Teleport, an SSH bastion or the kubeconfig's proxy. k3s, RKE2, kubeadm, OpenShift: if kubectl reaches it, so does Ichor.": "客户端证书、ServiceAccount 令牌，或通过 kubelogin 进行 OIDC 登录（在浏览器中或使用设备码）。Teleport、SSH 堡垒机或 kubeconfig 中的代理。k3s、RKE2、kubeadm、OpenShift：kubectl 能访问的，Ichor 也能访问。",
   "Signed in like your laptop, sealed like a key": "登录如同在笔记本电脑上，保管如同一把钥匙",

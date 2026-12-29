@@ -21,6 +21,12 @@ extension TalosClient {
         IchorgoOVHServiceAccountPolicy(project)
     }
 
+    /// The read-only IAM policy OVHcloud discovery needs, for `endpoint` (eu, ca, us) and `project`
+    /// when known.
+    static func ovhKubePolicy(endpoint: String, project: String) -> String {
+        IchorgoOVHKubePolicy(endpoint, project)
+    }
+
     /// Creates the instance with the new node's user data and follows it (StartOVHCreate). As for
     /// Hetzner, only `stop` stops it: it deletes a billable instance.
     func startOVHCreate(

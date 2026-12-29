@@ -211,6 +211,10 @@ private val FIELDS = listOf(
     CredentialField("doApiToken", R.string.kube_field_do_token, FieldKind.SECRET),
     CredentialField("rancherServer", R.string.kube_field_rancher_server, FieldKind.TEXT),
     CredentialField("rancherApiKey", R.string.kube_field_rancher_key, FieldKind.SECRET),
+    CredentialField(OVH_ENDPOINT, R.string.kube_field_ovh_endpoint, FieldKind.TEXT, optional = true),
+    CredentialField(OVH_CLIENT_ID, R.string.kube_field_ovh_client_id, FieldKind.TEXT),
+    CredentialField(OVH_CLIENT_SECRET, R.string.kube_field_ovh_client_secret, FieldKind.SECRET),
+    CredentialField(OVH_PROJECTS, R.string.kube_field_ovh_projects, FieldKind.TEXT, optional = true),
     CredentialField("serviceAccountKey", R.string.kube_field_omni_service_account_key, FieldKind.SECRET),
     CredentialField("omniUrl", R.string.omni_field_url, FieldKind.TEXT),
     CredentialField("omniEmail", R.string.omni_field_email, FieldKind.TEXT),
@@ -231,6 +235,12 @@ fun credentialsFor(fields: List<String>, values: Map<String, String>): Map<Strin
 
 /** GKE's field for the application_default_credentials.json gcloud writes for a Google account. */
 const val GCP_USER_CREDENTIALS = "gcpUserCredentialsJson"
+
+/** OVHcloud discovery's fields (DiscoverClusters "ovh"): endpoint eu, ca or us, a service account, optional project IDs. */
+const val OVH_ENDPOINT = "ovhEndpoint"
+const val OVH_CLIENT_ID = "ovhClientId"
+const val OVH_CLIENT_SECRET = "ovhClientSecret"
+const val OVH_PROJECTS = "ovhProjects"
 
 /** GKE discovery's optional project IDs, for a Google account in a large organisation. */
 const val GCP_PROJECTS = "gcpProjects"
@@ -274,6 +284,7 @@ enum class DiscoveryProvider(val id: String, @StringRes val label: Int) {
     AKS("aks", R.string.kube_signin_method_azure),
     DIGITALOCEAN("digitalocean", R.string.kube_signin_method_digitalocean),
     RANCHER("rancher", R.string.kube_signin_method_rancher),
+    OVH("ovh", R.string.kube_signin_method_ovh),
     /** Talos clusters of a Sidero Omni account (talosconfigs, not kubeconfigs): see OmniCard. */
     OMNI("omni", R.string.kube_signin_method_omni),
 }

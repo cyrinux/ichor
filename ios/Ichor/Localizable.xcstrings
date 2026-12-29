@@ -1,6 +1,478 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Endpoint (eu, ca or us)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point de terminaison (eu, ca ou us)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endpoint (eu, ca o us)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кінцева точка (eu, ca або us)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endpunkt (eu, ca oder us)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endpoint (eu, ca o us)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端点（eu、ca 或 us）"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンドポイント（eu、ca、us）"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endpoint (eu, ca ou us)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конечная точка (eu, ca или us)"
+          }
+        }
+      }
+    },
+    "Give the service account this read-only IAM policy at OVHcloud: it lists the project's clusters and reads their kubeconfig." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donnez au compte de service cette politique IAM en lecture seule chez OVHcloud : elle liste les clusters du projet et lit leur kubeconfig."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asigna a la cuenta de servicio esta política IAM de solo lectura en OVHcloud: lista los clústeres del proyecto y lee su kubeconfig."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надайте сервісному обліковому запису цю політику IAM лише для читання в OVHcloud: вона показує кластери проєкту й читає їхній kubeconfig."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib dem Dienstkonto diese schreibgeschützte IAM-Richtlinie bei OVHcloud: Sie listet die Cluster des Projekts auf und liest ihre kubeconfig."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assegna all'account di servizio questa policy IAM di sola lettura su OVHcloud: elenca i cluster del progetto e ne legge il kubeconfig."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 OVHcloud 为服务账号授予此只读 IAM 策略：它可列出项目的集群并读取其 kubeconfig。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVHcloud でサービスアカウントにこの読み取り専用 IAM ポリシーを付与してください。プロジェクトのクラスターを一覧し、その kubeconfig を読み取ります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dê à conta de serviço esta política IAM somente leitura na OVHcloud: ela lista os clusters do projeto e lê o kubeconfig deles."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назначьте сервисному аккаунту эту политику IAM только для чтения в OVHcloud: она выводит список кластеров проекта и читает их kubeconfig."
+          }
+        }
+      }
+    },
+    "OVHcloud: a service account (client ID and secret) allowed to read the project's Kubernetes clusters." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVHcloud : un compte de service (ID client et secret) autorisé à lire les clusters Kubernetes du projet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVHcloud: una cuenta de servicio (ID de cliente y secreto) con permiso para leer los clústeres de Kubernetes del proyecto."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVHcloud: сервісний обліковий запис (ID клієнта й секрет) з правом читати кластери Kubernetes проєкту."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVHcloud: ein Dienstkonto (Client-ID und Secret), das die Kubernetes-Cluster des Projekts lesen darf."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVHcloud: un account di servizio (ID client e segreto) autorizzato a leggere i cluster Kubernetes del progetto."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVHcloud：有权读取项目 Kubernetes 集群的服务账号（客户端 ID 和密钥）。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVHcloud：プロジェクトの Kubernetes クラスターを読み取れるサービスアカウント（クライアント ID とシークレット）。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVHcloud: uma conta de serviço (ID do cliente e segredo) com permissão para ler os clusters Kubernetes do projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVHcloud: сервисный аккаунт (ID клиента и секрет) с правом читать кластеры Kubernetes проекта."
+          }
+        }
+      }
+    },
+    "Service account client ID" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID client du compte de service"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID de cliente de la cuenta de servicio"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID клієнта сервісного облікового запису"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client-ID des Dienstkontos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID client dell'account di servizio"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务账号客户端 ID"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービスアカウントのクライアント ID"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID do cliente da conta de serviço"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID клиента сервисного аккаунта"
+          }
+        }
+      }
+    },
+    "Service account client secret" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secret client du compte de service"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secreto de cliente de la cuenta de servicio"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Секрет клієнта сервісного облікового запису"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client-Secret des Dienstkontos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segreto client dell'account di servizio"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务账号客户端密钥"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービスアカウントのクライアントシークレット"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segredo do cliente da conta de serviço"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Секрет клиента сервисного аккаунта"
+          }
+        }
+      }
+    },
+    "Show the IAM policy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher la politique IAM"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar la política IAM"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати політику IAM"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IAM-Richtlinie anzeigen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra la policy IAM"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 IAM 策略"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IAM ポリシーを表示"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar a política IAM"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать политику IAM"
+          }
+        }
+      }
+    },
+    "The kubeconfig OVHcloud gives is the cluster's admin certificate. Keep the app lock on." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le kubeconfig fourni par OVHcloud est le certificat administrateur du cluster. Gardez le verrouillage de l'app activé."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El kubeconfig que da OVHcloud es el certificado de administrador del clúster. Mantén activado el bloqueo de la app."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kubeconfig від OVHcloud — це сертифікат адміністратора кластера. Не вимикайте блокування застосунку."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die kubeconfig von OVHcloud ist das Admin-Zertifikat des Clusters. Lass die App-Sperre eingeschaltet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il kubeconfig fornito da OVHcloud è il certificato di amministratore del cluster. Tieni attivo il blocco dell'app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVHcloud 提供的 kubeconfig 是集群的管理员证书。请保持应用锁开启。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVHcloud が提供する kubeconfig はクラスターの管理者証明書です。アプリロックはオンのままにしてください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O kubeconfig fornecido pela OVHcloud é o certificado de administrador do cluster. Mantenha o bloqueio do app ativado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kubeconfig от OVHcloud — это сертификат администратора кластера. Не отключайте блокировку приложения."
+          }
+        }
+      }
+    },
+    "Use the stored service account %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser le compte de service enregistré %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar la cuenta de servicio guardada %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використати збережений сервісний обліковий запис %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeichertes Dienstkonto %@ verwenden"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa l'account di servizio salvato %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用已保存的服务账号 %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存済みのサービスアカウント %@ を使う"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar a conta de serviço salva %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать сохранённый сервисный аккаунт %@"
+          }
+        }
+      }
+    },
     "Workers · %@" : {
       "extractionState" : "manual",
       "localizations" : {

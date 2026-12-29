@@ -241,7 +241,7 @@ public enum KubeFieldInput: Equatable, Sendable {
 public func kubeFieldInput(_ field: String) -> KubeFieldInput {
     switch field {
     case "gcpServiceAccountJson", "gcpUserCredentialsJson", kubeLoginConfigField: .json
-    case "awsSecretAccessKey", "awsSessionToken", "azureClientSecret", "doApiToken", "rancherApiKey",
+    case "awsSecretAccessKey", "awsSessionToken", "azureClientSecret", "doApiToken", "rancherApiKey", "ovhClientSecret",
         "serviceAccountKey",
         "gcpOAuthClientSecret":
         .secret
@@ -293,6 +293,7 @@ public func kubeFieldOptional(_ field: String) -> Bool {
     // The account and role of IAM Identity Center are picked from a list after the sign-in.
     field == "awsSessionToken" || field == "gcpProjects" || field == "gcpOAuthRedirectUrl"
         || field == kubeAWSAccountField || field == kubeAWSRoleField || field == kubeAWSRegionsField
+        || field == "ovhEndpoint" || field == "ovhProjects"
 }
 
 /// The JSON object of `values` for `fields` (trimmed, empty ones left out), as KubeSetCredentials
@@ -319,7 +320,7 @@ public func kubeFieldsComplete(_ fields: [String], values: [String: String]) -> 
 }
 
 /// The providers cloud discovery offers, in the order shown (Go KubeDiscoverFields keys).
-public let kubeDiscoverProviders = ["eks", "gke", "aks", "digitalocean", "rancher"]
+public let kubeDiscoverProviders = ["eks", "gke", "aks", "digitalocean", "rancher", "ovh"]
 
 /// KubeDiscoverFields' answer: the fields per provider.
 public func decodeKubeDiscoverFields(_ json: String) throws -> [String: [String]] {

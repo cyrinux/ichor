@@ -110,6 +110,9 @@ struct CloudDiscoveryView: View {
                 if !visibleFields.isEmpty {
                     KubeFieldsSection(fields: visibleFields, values: $values).disabled(working || choosing)
                 }
+                if provider == "ovh" {
+                    OVHDiscoverSection(values: $values).disabled(working)
+                }
                 if choosing {
                     Section("Choose the accounts and roles to look in") {
                         ForEach(roleChoices, id: \.self) { choice in
