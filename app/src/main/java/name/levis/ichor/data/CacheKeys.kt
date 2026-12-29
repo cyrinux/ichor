@@ -22,6 +22,9 @@ import kotlinx.serialization.builtins.ListSerializer
 
 // The keys TalosRepository caches results under, and which of them may be kept on disk.
 
+/** Per-node reads the app fans out itself, at most this many at a time. */
+const val NODE_QUERY_PARALLELISM = 8
+
 const val OVERVIEW = "overview"
 const val ETCD = "etcd"
 const val KUBESPAN = "kubespan"

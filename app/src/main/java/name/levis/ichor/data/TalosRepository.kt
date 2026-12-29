@@ -62,9 +62,6 @@ import name.levis.ichor.model.ResourceList
 import name.levis.ichor.model.ResourceType
 import name.levis.ichor.model.VolumeList
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -458,9 +455,7 @@ class TalosRepository(go: GoCall) : GoRepository(go) {
         val out = if (configs.config.value?.activeSummary?.isKube == true) {
             withContext(Dispatchers.IO) { Ichorgo.imageReport(inventoryJson) }
         } else {
-            val byNode = coroutineScope {
-                inventory.reportNodes.map { node -> async { runCatching { node to images(node) }.getOrNull() } }.awaitAll()
-            }.filterNotNull().toMap()
+            val byNode = inventory.reportNodes.mapBounded { node -> node to images(node) }.toMap()
             val nodesJson = TalosJson.encodeToString(MapSerializer(String.serializer(), ListSerializer(ImageInfo.serializer())), byNode)
             withContext(Dispatchers.IO) { Ichorgo.imageReportWithNodeImages(inventoryJson, nodesJson) }
         }
@@ -484,10 +479,8 @@ class TalosRepository(go: GoCall) : GoRepository(go) {
             call { cfg, ctx -> TalosJson.decodeFromString(NodeFeatures.serializer(), Ichorgo.nodeFeatures(cfg, ctx, node)) }
         }
 
-    /** [features] of each of [nodes], in parallel; nodes that do not answer are left out. */
-    suspend fun clusterFeatures(nodes: List<String>): List<NodeFeatures> = coroutineScope {
-        nodes.map { node -> async { runCatching { features(node) }.getOrNull() } }.awaitAll().filterNotNull()
-    }
+    /** [features] of each of [nodes], [NODE_QUERY_PARALLELISM] at a time; nodes that do not answer are left out. */
+    suspend fun clusterFeatures(nodes: List<String>): List<NodeFeatures> = nodes.mapBounded { features(it) }
 
     /** Bumped by [forgetFeatures]; whoever shows features asks for them again. */
     private val _featureChanges = MutableStateFlow(0)
