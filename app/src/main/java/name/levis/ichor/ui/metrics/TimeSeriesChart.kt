@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import name.levis.ichor.R
+import name.levis.ichor.ui.theme.ChartColors
 import name.levis.ichor.ui.theme.LocalChartColors
 import name.levis.ichor.util.formatTime
 import java.text.DateFormat
@@ -64,8 +65,8 @@ data class TimeLine(val label: String, val values: List<Double?>)
 
 /**
  * A PromQL result over time: one y-axis from the lowest value (or 0) to the highest, 2 dp
- * lines broken at gaps. The first three lines get the chart colors in order (color follows
- * the series, not its rank); the others are muted, never a made-up hue. Below, every line
+ * lines broken at gaps. The first lines get [seriesPalette] in order (color follows the series,
+ * not its rank); past its end the lines are muted. Below, every line
  * with its value at the scrubbed (or latest) time, so identity never rests on color alone.
  * Without a drag: arrow keys step through the times, and TalkBack adjusts it like a slider, or
  * through its actions, hearing the time and every line's value.
@@ -80,7 +81,7 @@ fun TimeSeriesChart(
 ) {
     val chart = LocalChartColors.current
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val palette = listOf(chart.first, chart.second, chart.third)
+    val palette = seriesPalette(chart)
     fun colorOf(i: Int) = palette.getOrNull(i) ?: muted.copy(alpha = 0.45f)
 
     var selected by remember(times) { mutableStateOf<Int?>(null) }
@@ -211,6 +212,24 @@ fun TimeSeriesChart(
         }
     }
 }
+
+/**
+ * The series colors, in order: the theme's three chart colors, then fixed extra hues so a chart
+ * with more lines than three still tells them apart. Each hue is mid-lightness, so it reads on
+ * both the dark and light surfaces.
+ */
+private fun seriesPalette(chart: ChartColors): List<Color> = listOf(
+    chart.first,
+    chart.second,
+    chart.third,
+    Color(0xFF8E6CEF), // violet
+    Color(0xFFE0568B), // pink
+    Color(0xFFE0B02A), // gold
+    Color(0xFF2BB5C8), // cyan
+    Color(0xFFD9473F), // red
+    Color(0xFF9C7A4F), // brown
+    Color(0xFF7FB23A), // lime
+)
 
 /** The last time any line has a value, null when all are gaps. */
 private fun lastFilled(lines: List<TimeLine>, count: Int): Int? =
