@@ -39,6 +39,7 @@ var delegatedRuns = map[string]string{
 	"StartAzureImage":            "startCloudImageRun",
 	"StartGCPImage":              "startCloudImageRun",
 	"StartScalewayImage":         "startCloudImageRun",
+	"StartOVHImage":              "startCloudImageRun",
 	"StartNodeJoin":              "nodeJoin.start",
 	"StartOmniAllocate":          "omniAllocate.start",
 	"StartRunbook":               "startRunbook",

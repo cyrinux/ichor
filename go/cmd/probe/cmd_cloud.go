@@ -51,7 +51,7 @@ var cloudCommands = []command{
 
 		return "", errors.New("usage: hetzner test|options|estimate|snapshot|create|new-cluster|cluster-estimate …")
 	}},
-	{name: "ovh", args: "test|options|policy|create TEMPLATE ROLE HOSTNAME DISK REGION FLAVOR_ID IMAGE_ID -yes", run: func(e env) (string, error) {
+	{name: "ovh", args: "test|options|policy|image-estimate REGION|image TEMPLATE REGION [FLAVOR_ID] -yes|create TEMPLATE ROLE HOSTNAME DISK REGION FLAVOR_ID IMAGE_ID -yes", run: func(e env) (string, error) {
 		credJSON, err := json.Marshal(map[string]string{
 			"endpoint": os.Getenv("OVH_ENDPOINT"), "clientId": os.Getenv("OVH_CLIENT_ID"),
 			"clientSecret": os.Getenv("OVH_CLIENT_SECRET"), "project": os.Getenv("OVH_PROJECT"),
@@ -67,11 +67,15 @@ var cloudCommands = []command{
 			return ichorgo.OVHOptions(e.cfg, e.context, string(credJSON))
 		case "policy":
 			return ichorgo.OVHServiceAccountPolicy(os.Getenv("OVH_PROJECT")), nil
+		case "image-estimate":
+			return ichorgo.OVHImageEstimate(e.cfg, e.context, string(credJSON), flag.Arg(2))
+		case "image":
+			return ovhImage(e, string(credJSON))
 		case "create":
 			return ovhCreate(e, string(credJSON))
 		}
 
-		return "", errors.New("usage: ovh test|options|policy|create …")
+		return "", errors.New("usage: ovh test|options|policy|image-estimate|image|create …")
 	}},
 	{name: "scaleway", args: "test|options|policy|image-estimate ARCH [ZONE]|image TEMPLATE [ARCH] [ZONE] -yes|create TEMPLATE ROLE HOSTNAME DISK ZONE TYPE IMAGE_ID -yes|network ROLE ZONE [-omni] -yes", run: func(e env) (string, error) {
 		credJSON, err := json.Marshal(map[string]string{
@@ -595,6 +599,30 @@ func ovhCreate(e env, credJSON string) (string, error) {
 
 	j := joinProbe{done: make(chan string, 1)}
 	ichorgo.StartOVHCreate(e.cfg, e.context, credJSON, string(spec), j)
+
+	return "done: " + <-j.done, nil
+}
+
+// ovhImage makes a billable Talos snapshot with a throwaway instance in rescue mode: scratch
+// projects only, and only with -yes as the last argument. FLAVOR_ID may be left out.
+func ovhImage(e env, credJSON string) (string, error) {
+	n := flag.NArg()
+	if n < 5 || n > 6 || flag.Arg(n-1) != "-yes" {
+		return "", errors.New("usage: ovh image TEMPLATE REGION [FLAVOR_ID] -yes (creates a billable instance and keeps a snapshot)")
+	}
+
+	flavor := ""
+	if n == 6 {
+		flavor = flag.Arg(4)
+	}
+
+	spec, err := json.Marshal(map[string]string{"templateNode": flag.Arg(2), "region": flag.Arg(3), "flavorId": flavor})
+	if err != nil {
+		return "", err
+	}
+
+	j := joinProbe{done: make(chan string, 1)}
+	ichorgo.StartOVHImage(e.cfg, e.context, credJSON, string(spec), j)
 
 	return "done: " + <-j.done, nil
 }
