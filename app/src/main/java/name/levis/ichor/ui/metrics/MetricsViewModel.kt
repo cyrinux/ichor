@@ -1,6 +1,5 @@
 package name.levis.ichor.ui.metrics
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -19,7 +18,6 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import name.levis.ichor.R
 import name.levis.ichor.data.MetricsStore
 import name.levis.ichor.data.KubeRepository
 import name.levis.ichor.model.MetricsConfig
@@ -29,22 +27,13 @@ import name.levis.ichor.model.PromSource
 import name.levis.ichor.ui.userMessage
 import java.util.UUID
 
-/** The time ranges offered above the panels. */
-enum class MetricsRange(val seconds: Long, @StringRes val label: Int) {
-    MINUTES_15(15 * 60, R.string.metrics_range_15m),
-    HOUR_1(60 * 60, R.string.metrics_range_1h),
-    HOURS_6(6 * 60 * 60, R.string.metrics_range_6h),
-    DAY_1(24 * 60 * 60, R.string.metrics_range_1d),
-    DAYS_7(7 * 24 * 60 * 60, R.string.metrics_range_7d),
-}
-
 /** A panel's last answer: [result] stays shown while it reloads or when a reload fails. */
 data class PanelResult(val result: PromResult? = null, val error: String? = null, val loading: Boolean = false)
 
 data class MetricsState(
     val loaded: Boolean = false,
     val config: MetricsConfig = MetricsConfig(),
-    val range: MetricsRange = MetricsRange.HOUR_1,
+    val window: MetricsWindow = MetricsWindow(),
     val results: Map<String, PanelResult> = emptyMap(),
     val presets: List<PromPanel> = emptyList(),
     /** Query APIs found in the cluster; null before a search. */
@@ -56,7 +45,7 @@ data class MetricsState(
 
 /**
  * The Metrics screen of the cluster [fingerprint]: its source and panels from [store], each
- * panel queried over the chosen range. On first open it looks for a query API in the
+ * panel queried over the chosen window. On first open it looks for a query API in the
  * cluster and, when it finds one, starts with the built-in panels. An application the source
  * has metrics for (Garage) brings its own.
  */
@@ -157,15 +146,22 @@ class MetricsViewModel(
         e.userMessage()
     }
 
-    /** One query of [panel] over the current range, for the editor's preview. */
+    /** One query of [panel] over the current window, for the editor's preview. */
     suspend fun preview(panel: PromPanel): Result<PromResult> {
         val source = _state.value.config.source ?: return Result.failure(IllegalStateException(noSource))
-        return runQuery(source, panel.query)
+        return runQuery(source, panel.query, _state.value.window)
     }
 
-    fun setRange(range: MetricsRange) {
-        if (range == _state.value.range) return
-        _state.update { it.copy(range = range) }
+    fun setRange(range: MetricsRange) = setWindow(_state.value.window.withRange(range))
+
+    /** Half a window earlier ([direction] −1) or later (+1). */
+    fun step(direction: Int) = setWindow(_state.value.window.stepped(direction, nowSeconds()))
+
+    fun backToNow() = setWindow(_state.value.window.copy(end = null))
+
+    private fun setWindow(window: MetricsWindow) {
+        if (window == _state.value.window) return
+        _state.update { it.copy(window = window) }
         refresh()
     }
 
@@ -212,10 +208,11 @@ class MetricsViewModel(
 
     private suspend fun query(source: PromSource, panel: PromPanel, quiet: Boolean) {
         if (!quiet) setResult(panel.id) { it.copy(loading = true) }
-        val outcome = runQuery(source, panel.query)
-        // An answer for a panel since edited or deleted, or for the previous source, is stale.
+        val window = _state.value.window
+        val outcome = runQuery(source, panel.query, window)
+        // An answer for a panel since edited or deleted, or for the previous source or window, is stale.
         val config = _state.value.config
-        if (config.source != source || panel !in config.panels) return
+        if (config.source != source || panel !in config.panels || _state.value.window != window) return
         setResult(panel.id) { previous ->
             outcome.fold(
                 onSuccess = { PanelResult(result = it) },
@@ -224,10 +221,10 @@ class MetricsViewModel(
         }
     }
 
-    private suspend fun runQuery(source: PromSource, query: String): Result<PromResult> {
-        val end = System.currentTimeMillis() / 1000
+    private suspend fun runQuery(source: PromSource, query: String, window: MetricsWindow): Result<PromResult> {
+        val (start, end) = window.bounds(nowSeconds())
         return try {
-            Result.success(kube.promRange(source, query, end - _state.value.range.seconds, end))
+            Result.success(kube.promRange(source, query, start, end))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -257,5 +254,7 @@ class MetricsViewModel(
         const val CONCURRENT_QUERIES = 4
 
         fun newId() = UUID.randomUUID().toString()
+
+        fun nowSeconds() = System.currentTimeMillis() / 1000
     }
 }

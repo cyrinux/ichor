@@ -283,15 +283,58 @@ public struct MetricsConfig: Codable, Equatable, Sendable {
     }
 }
 
-/// The time ranges offered above the panels.
+/// The time ranges offered in the time bar above the panels (the Go core refuses more than 31 days).
 public enum MetricsRange: Int, CaseIterable, Sendable {
     case minutes15 = 900
     case hour1 = 3600
+    case hours3 = 10800
     case hours6 = 21600
+    case hours12 = 43200
     case day1 = 86400
+    case days2 = 172800
     case days7 = 604800
+    case days30 = 2_592_000
 
     public var seconds: Int64 { Int64(rawValue) }
+}
+
+/// The window the panels show: `range` long, ending at `end` (unix seconds), or live when `end`
+/// is nil (it ends now and follows the clock). Every function takes `now` (unix seconds).
+public struct MetricsWindow: Equatable, Sendable {
+    public var range: MetricsRange
+    public var end: Int64?
+
+    public init(range: MetricsRange = .hour1, end: Int64? = nil) {
+        self.range = range
+        self.end = end
+    }
+
+    public var isLive: Bool { end == nil }
+
+    /// (start, end) in unix seconds.
+    public func bounds(now: Int64) -> (start: Int64, end: Int64) {
+        let last = end ?? now
+        return (last - range.seconds, last)
+    }
+
+    /// Moved by `seconds`: an end at or after `now` is live again; the start never reaches 0.
+    public func shifted(by seconds: Int64, now: Int64) -> MetricsWindow {
+        let target = (end ?? now) + seconds
+        return MetricsWindow(range: range, end: target >= now ? nil : Self.floored(target, range))
+    }
+
+    /// Half a window earlier (`direction` −1) or later (+1).
+    public func stepped(_ direction: Int, now: Int64) -> MetricsWindow {
+        shifted(by: Int64(direction) * range.seconds / 2, now: now)
+    }
+
+    /// Another length, same right edge: a past window stays where it ends, a live one stays live.
+    public func withRange(_ range: MetricsRange) -> MetricsWindow {
+        MetricsWindow(range: range, end: end.map { Self.floored($0, range) })
+    }
+
+    /// The Go core refuses a start at or under 0.
+    private static func floored(_ end: Int64, _ range: MetricsRange) -> Int64 { max(end, range.seconds + 1) }
 }
 
 /// `value` in `unit`: "42.1%", "1.5 GiB", "0.25", "3.2/s", "7", or a compact plain number.

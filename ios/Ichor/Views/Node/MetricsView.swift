@@ -14,9 +14,13 @@ extension MetricsRange {
         switch self {
         case .minutes15: String(localized: "15m")
         case .hour1: String(localized: "1h")
+        case .hours3: String(localized: "3h")
         case .hours6: String(localized: "6h")
+        case .hours12: String(localized: "12h")
         case .day1: String(localized: "1d")
+        case .days2: String(localized: "2d")
         case .days7: String(localized: "7d")
+        case .days30: String(localized: "30d")
         }
     }
 }
@@ -33,7 +37,7 @@ struct MetricsView: View {
     @State private var discovered: [PromSource]?
     @State private var discovering = false
     @State private var discoveryError: String?
-    @State private var range = MetricsRange.hour1
+    @State private var window = MetricsWindow()
     @State private var results: [String: PanelResult] = [:]
     @State private var editing: PromPanel?
     @State private var sourceOpen = false
@@ -48,7 +52,7 @@ struct MetricsView: View {
 
     /// What the panels show: a change reloads them (and restarts the minute refresh).
     private struct Shown: Equatable {
-        let loaded: Bool; let source: PromSource?; let panels: [PromPanel]; let range: MetricsRange
+        let loaded: Bool; let source: PromSource?; let panels: [PromPanel]; let window: MetricsWindow
     }
 
     var body: some View {
@@ -90,12 +94,14 @@ struct MetricsView: View {
             }
         }
         .task(id: fingerprint) { await load() }
-        .task(id: Shown(loaded: loaded, source: config.source, panels: config.panels, range: range)) {
+        .task(id: Shown(loaded: loaded, source: config.source, panels: config.panels, window: window)) {
             guard loaded else { return }
-            while !Task.isCancelled {
+            // A past window does not change: loaded once, refreshed every minute only while live.
+            repeat {
                 await refresh()
+                guard window.isLive else { return }
                 try? await Task.sleep(for: .seconds(60))
-            }
+            } while !Task.isCancelled
         }
         .sheet(item: $editing) { panel in
             PanelEditorSheet(
@@ -144,10 +150,6 @@ struct MetricsView: View {
                 } label: {
                     Label(PromMonitoringText.entry, systemImage: "waveform.path.ecg")
                 }
-                Picker("Range", selection: $range) {
-                    ForEach(MetricsRange.allCases, id: \.self) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.segmented)
                 if let saveError { LoadFailureRow(message: saveError, compact: true, saying: false) }
                 if results.values.contains(where: { isPromRefused($0.error) }) {
                     // The backend answered 401 or 403: the tenant or the credentials need changing.
@@ -191,6 +193,7 @@ struct MetricsView: View {
             }
         }
         .refreshable { await refresh() }
+        .safeAreaInset(edge: .top, spacing: 0) { MetricsTimeBar(window: $window) }
         .accessibilityIdentifier(SmokeID.screen("metrics"))
     }
 
@@ -292,7 +295,7 @@ struct MetricsView: View {
                 TalosError(
                     message: String(localized: "No Prometheus, Mimir, Thanos or VictoriaMetrics found in the cluster")))
         }
-        return await Self.run(client, source, panel.query, range)
+        return await Self.run(client, source, panel.query, window)
     }
 
     private func save(_ next: MetricsConfig) {
@@ -306,18 +309,18 @@ struct MetricsView: View {
     }
 
     /// Every panel at once (Go calls run on their own threads); answers for a panel since
-    /// edited or deleted, or for another source or range, are dropped.
+    /// edited or deleted, or for another source or window, are dropped.
     private func refresh() async {
         guard let client = model.client, let source = config.source else { return }
-        let range = range
+        let window = window
         let panels = config.panels
         for panel in panels { results[panel.id, default: PanelResult()].loading = true }
         await withTaskGroup(of: (PromPanel, Result<PromResult, Error>).self) { group in
             for panel in panels {
-                group.addTask { (panel, await Self.run(client, source, panel.query, range)) }
+                group.addTask { (panel, await Self.run(client, source, panel.query, window)) }
             }
             for await (panel, outcome) in group {
-                guard config.source == source, config.panels.contains(panel), self.range == range else { continue }
+                guard config.source == source, config.panels.contains(panel), self.window == window else { continue }
                 switch outcome {
                 case .success(let result): results[panel.id] = PanelResult(result: result)
                 case .failure(let error):
@@ -328,12 +331,12 @@ struct MetricsView: View {
         }
     }
 
-    private static func run(_ client: TalosClient, _ source: PromSource, _ query: String, _ range: MetricsRange) async
+    private static func run(_ client: TalosClient, _ source: PromSource, _ query: String, _ window: MetricsWindow) async
         -> Result<PromResult, Error>
     {
-        let end = Int64(Date().timeIntervalSince1970)
+        let bounds = window.bounds(now: Int64(Date().timeIntervalSince1970))
         do {
-            return .success(try await client.promRange(source, query: query, start: end - range.seconds, end: end))
+            return .success(try await client.promRange(source, query: query, start: bounds.start, end: bounds.end))
         } catch {
             return .failure(error)
         }

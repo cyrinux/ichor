@@ -3249,6 +3249,16 @@
     <string name="metrics_range_6h">6 小时</string>
     <string name="metrics_range_1d">1 天</string>
     <string name="metrics_range_7d">7 天</string>
+    <string name="metrics_range_3h">3 小时</string>
+    <string name="metrics_range_12h">12 小时</string>
+    <string name="metrics_range_2d">2 天</string>
+    <string name="metrics_range_30d">30 天</string>
+    <string name="metrics_time_earlier">更早</string>
+    <string name="metrics_time_later">更晚</string>
+    <string name="metrics_time_now">现在</string>
+    <string name="metrics_time_range">时间范围</string>
+    <string name="metrics_time_last">最近 %1$s</string>
+    <string name="metrics_time_span">%1$s – %2$s</string>
     <string name="metrics_chart_description">%1$s 随时间变化的图表</string>
     <string name="metrics_series_unnamed">序列 %1$d</string>
     <string name="metrics_chart_no_value">无数值</string>
