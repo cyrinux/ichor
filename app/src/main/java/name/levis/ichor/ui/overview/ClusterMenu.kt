@@ -203,7 +203,7 @@ fun ClusterMenu(
 @Composable
 private fun clusterSwitchTitle(group: List<ContextSummary>, labels: ClusterLabels): String {
     val named = group.firstOrNull { labels.given(it) != null }
-        ?: group.firstOrNull { it.name.lowercase() !in setOf("admin", "operator", "reader") }
+        ?: group.firstOrNull { it.name.lowercase() !in BUILT_IN_ROLES }
     if (named != null) return labels.of(named)
     val endpoint = group.first().endpoints.firstOrNull().takeUnless { labels.masked }
     return endpoint?.let { stringResource(R.string.clusters_at, it) }
@@ -263,3 +263,5 @@ private fun Entry(
         },
     )
 }
+
+private val BUILT_IN_ROLES = setOf("admin", "operator", "reader")

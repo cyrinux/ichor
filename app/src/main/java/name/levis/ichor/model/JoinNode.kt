@@ -49,7 +49,7 @@ fun joinRole(role: String): String = if (role == "init") "controlplane" else rol
 
 /** The members a config can be taken from: those that answer and have a role, workers first. */
 fun joinTemplates(nodes: List<NodeOverview>): List<NodeOverview> = nodes
-    .filter { it.reachable && joinRole(it.role) in setOf("worker", "controlplane") }
+    .filter { it.reachable && joinRole(it.role) in JOIN_ROLES }
     .sortedWith(compareBy({ joinRole(it.role) != "worker" }, { it.hostname }))
 
 /** "<role>-<n>" with the lowest n that no member's host name takes yet, from 1. */
@@ -186,3 +186,5 @@ fun joinTimeline(
         JoinStep(phase, status, own.firstOrNull()?.at ?: 0, own.lastOrNull()?.message.orEmpty())
     }
 }
+
+private val JOIN_ROLES = setOf("worker", "controlplane")

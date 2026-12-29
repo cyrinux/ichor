@@ -26,9 +26,11 @@ data class ImportTextRoute(
     val isOmni: Boolean get() = kind == "credentials" && provider == "omni" && OMNI_URL in values
 
     val isGkeCredential: Boolean get() = kind == "credentials" && provider == "gke" &&
-        this.field in setOf(GCP_USER_CREDENTIALS, "gcpServiceAccountJson", GCP_LOGIN_CONFIG)
+        this.field in GKE_CREDENTIAL_FIELDS
 }
 
 const val OMNI_URL = "omniUrl"
 const val OMNI_EMAIL = "omniEmail"
 const val OMNI_SERVICE_ACCOUNT_KEY = "serviceAccountKey"
+
+private val GKE_CREDENTIAL_FIELDS = setOf(GCP_USER_CREDENTIALS, "gcpServiceAccountJson", GCP_LOGIN_CONFIG)

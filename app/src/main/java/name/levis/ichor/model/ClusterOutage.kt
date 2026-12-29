@@ -27,7 +27,7 @@ val ClusterOverview.outage: ClusterOutage?
         if (partial || nodes.isEmpty() || nodes.any { it.reachable }) return null
         val kinds = nodes.map { it.errorKind }.toSet()
         val cause = when {
-            kinds == setOf(ERROR_KIND_NETWORK) -> OutageCause.NETWORK
+            kinds == NETWORK_KINDS -> OutageCause.NETWORK
             kinds.isNotEmpty() && kinds.all { it in CREDENTIAL_KINDS } -> OutageCause.CREDENTIALS
             else -> OutageCause.OTHER
         }
@@ -37,3 +37,5 @@ val ClusterOverview.outage: ClusterOutage?
 /** Error kinds set by the Go core (errors.go errorKind). */
 private const val ERROR_KIND_NETWORK = "network"
 private val CREDENTIAL_KINDS = setOf("tls", "auth")
+
+private val NETWORK_KINDS = setOf(ERROR_KIND_NETWORK)

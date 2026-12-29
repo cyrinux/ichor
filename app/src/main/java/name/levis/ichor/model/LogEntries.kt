@@ -82,8 +82,10 @@ fun LogLevel.matches(filter: LogLevelFilter): Boolean = when (filter) {
 
 fun LogEntry.matches(filter: LogLevelFilter): Boolean = logLevel.matches(filter)
 
+private val ERROR_KEYS = setOf("error", "err", "reason")
+
 /** Field keys whose value is an error and is shown as one. */
-fun isErrorKey(key: String) = key.lowercase() in setOf("error", "err", "reason")
+fun isErrorKey(key: String) = key.lowercase() in ERROR_KEYS
 
 /** The structured entries of [tail], or its plain lines when the core sent none (or a mismatch). */
 fun LogTail.toEntries(): List<LogEntry> =
