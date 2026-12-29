@@ -47,6 +47,7 @@ field names, not opinions. Check a link resolves before citing it (`web-fetch` o
 | Ephemeral / node debug containers | https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/ · https://kubernetes.io/docs/tasks/debug/debug-cluster/kubectl-node-debug/ |
 | Pod Security Admission levels | https://kubernetes.io/docs/concepts/security/pod-security-standards/ |
 | Events API (events.k8s.io/v1) | https://kubernetes.io/docs/reference/kubernetes-api/cluster-resources/event-v1/ |
+| OVHcloud Managed Kubernetes (list clusters, `POST …/kube/{kubeId}/kubeconfig`; IAM service accounts; endpoints and OAuth2 token URLs per region; the kubeconfig's `kubernetes-admin@<name>` context) | https://eu.api.ovh.com/1.0/cloud.json · https://api.us.ovhcloud.com/1.0/cloud.json · https://docs.ovhcloud.com/en/guides/manage-and-operate/api/manage-service-account · https://github.com/ovh/go-ovh/blob/master/ovh/ovh.go · https://github.com/ovh/docs/blob/develop/pages/public_cloud/containers_orchestration/managed_kubernetes/configuring-kubectl-on-an-ovh-managed-kubernetes-cluster/guide.en-gb.md |
 | OpenAPI v3 / `kubectl explain` | https://kubernetes.io/docs/concepts/overview/kubernetes-api/#openapi-v3 |
 | Scale subresource, HPA/VPA | https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/ · https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler |
 | CSI VolumeSnapshot | https://kubernetes.io/docs/concepts/storage/volume-snapshots/ · https://github.com/kubernetes-csi/external-snapshotter |

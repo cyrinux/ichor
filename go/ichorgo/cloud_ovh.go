@@ -30,6 +30,7 @@ const (
 
 	ovhSiteEU = "eu"
 	ovhSiteCA = "ca"
+	ovhSiteUS = "us"
 
 	ovhOSLinux = "linux"
 
@@ -37,7 +38,7 @@ const (
 	ovhPriceUnit = 1e8
 )
 
-// ovhSite is one of OVHcloud's two API regions.
+// ovhSite is one of OVHcloud's API regions.
 type ovhSite struct {
 	api, token, catalog string
 }
@@ -46,6 +47,7 @@ var (
 	ovhSites = map[string]ovhSite{
 		ovhSiteEU: {api: "https://eu.api.ovh.com/1.0", token: "https://www.ovh.com/auth/oauth2/token", catalog: "FR"},
 		ovhSiteCA: {api: "https://ca.api.ovh.com/1.0", token: "https://ca.ovh.com/auth/oauth2/token", catalog: "CA"},
+		ovhSiteUS: {api: "https://api.us.ovhcloud.com/1.0", token: "https://auth.us.ovhcloud.com/oauth2/token", catalog: "US"},
 	}
 
 	errOVHNoCredential = errors.New("add an OVHcloud service account first")
@@ -81,7 +83,7 @@ type ovhClient struct {
 	tokenEnd time.Time
 }
 
-// newOVHClient reads credJSON: {"endpoint":"eu"|"ca","clientId","clientSecret","project"}.
+// newOVHClient reads credJSON: {"endpoint":"eu"|"ca"|"us","clientId","clientSecret","project"}.
 func newOVHClient(credJSON string) (*ovhClient, error) {
 	var c struct {
 		Endpoint     string `json:"endpoint"`
@@ -96,17 +98,22 @@ func newOVHClient(credJSON string) (*ovhClient, error) {
 		}
 	}
 
-	c.ClientID, c.ClientSecret = strings.TrimSpace(c.ClientID), strings.TrimSpace(c.ClientSecret)
-	if c.ClientID == "" || c.ClientSecret == "" {
+	return newOVHClientFor(c.Endpoint, c.ClientID, c.ClientSecret, c.Project)
+}
+
+// newOVHClientFor checks a service account's fields: endpoint "" is eu.
+func newOVHClientFor(endpoint, id, secret, project string) (*ovhClient, error) {
+	id, secret = strings.TrimSpace(id), strings.TrimSpace(secret)
+	if id == "" || secret == "" {
 		return nil, errOVHNoCredential
 	}
 
-	site, ok := ovhSites[cmp.Or(c.Endpoint, ovhSiteEU)]
+	site, ok := ovhSites[cmp.Or(strings.TrimSpace(endpoint), ovhSiteEU)]
 	if !ok {
-		return nil, fmt.Errorf("unknown OVHcloud endpoint %q (eu, ca)", c.Endpoint)
+		return nil, fmt.Errorf("unknown OVHcloud endpoint %q (eu, ca, us)", endpoint)
 	}
 
-	return &ovhClient{site: site, id: c.ClientID, secret: c.ClientSecret, project: strings.TrimSpace(c.Project)}, nil
+	return &ovhClient{site: site, id: id, secret: secret, project: strings.TrimSpace(project)}, nil
 }
 
 // bearer is the cached access token, renewed a minute before it ends.

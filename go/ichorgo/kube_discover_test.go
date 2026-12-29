@@ -139,6 +139,7 @@ func TestDiscoverRejects(t *testing.T) {
 		discoverRancher:      `{"rancherServer":"http://r","rancherApiKey":"token-a:b"}`,
 		discoverAKS:          `{"azureTenantId":"t"}`,
 		discoverGKE:          `{"gcpServiceAccountJson":"{}"}`,
+		discoverOVH:          `{"ovhClientId":"x"}`,
 	} {
 		if _, err := DiscoverClusters(provider, secrets); err == nil {
 			t.Errorf("%s: accepted", provider)
