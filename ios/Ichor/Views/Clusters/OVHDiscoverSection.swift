@@ -15,13 +15,15 @@ struct OVHDiscoverSection: View {
             ForEach(stored, id: \.self) { label in
                 Button(String(localized: "Use the stored service account \(label)")) { fill(from: label) }
             }
+            // The row always shown carries the loading and the sheet: a Section hands its
+            // modifiers to every row.
             Button("Show the IAM policy") { showPolicy() }
+                .task { stored = CloudProviderStore.projects(provider: CloudProviderStore.ovh) }
+                .sheet(item: $policy) { policy in
+                    OVHPolicySheet(policy: policy.text)
+                }
         } footer: {
             Text("The kubeconfig OVHcloud gives is the cluster's admin certificate. Keep the app lock on.")
-        }
-        .task { stored = CloudProviderStore.projects(provider: CloudProviderStore.ovh) }
-        .sheet(item: $policy) { policy in
-            OVHPolicySheet(policy: policy.text)
         }
     }
 
