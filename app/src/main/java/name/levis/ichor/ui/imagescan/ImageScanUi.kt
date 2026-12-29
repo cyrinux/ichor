@@ -22,7 +22,7 @@ import name.levis.ichor.model.VulnSummary
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.StatusPill
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 @StringRes
 fun severityLabel(severity: VulnSeverity): Int = when (severity) {
@@ -91,9 +91,9 @@ fun NewFindingsLine(new: VulnSummary, hasPrevious: Boolean) {
 @Composable
 fun reportSource(report: ImageScanReport): String = if (report.source == IMAGESCAN_SOURCE_OPERATOR) {
     val at = report.images.maxOfOrNull { it.scannedAt }?.takeIf { it > 0 } ?: report.finished
-    stringResource(R.string.imagescan_source_operator, timeAgo(at))
+    stringResource(R.string.imagescan_source_operator, rememberTimeAgo(at))
 } else {
-    stringResource(R.string.imagescan_source_scan, report.scanner, timeAgo(report.finished))
+    stringResource(R.string.imagescan_source_scan, report.scanner, rememberTimeAgo(report.finished))
 }
 
 /** A core message in the user's language when it is one of the scan's own. */

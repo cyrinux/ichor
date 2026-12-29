@@ -75,7 +75,7 @@ import name.levis.ichor.ui.components.rememberKubeDenial
 import name.levis.ichor.ui.components.upwardScrollStaysInSheet
 import name.levis.ichor.ui.theme.LocalStatusColors
 import name.levis.ichor.util.formatBytes
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * How well [v] is protected, on its row: its snapshot count and last backup, tinted when the
@@ -117,7 +117,7 @@ private fun LonghornVolume.protectionColor(): Color? {
 
 @Composable
 private fun LonghornVolume.lastBackupText(): String =
-    if (lastBackupAt > 0) stringResource(R.string.longhorn_backup_ago, timeAgo(lastBackupAt)) else stringResource(R.string.longhorn_no_backup)
+    if (lastBackupAt > 0) stringResource(R.string.longhorn_backup_ago, rememberTimeAgo(lastBackupAt)) else stringResource(R.string.longhorn_no_backup)
 
 /**
  * The snapshots and backups of [volume], newest first, with what can be done to them: take a
@@ -233,14 +233,14 @@ private fun Summary(v: LonghornVolume) {
             value = "${v.snapshots.size}",
             caption = when {
                 v.snapshotsRemoving > 0 -> stringResource(R.string.longhorn_snapshots_removing, v.snapshotsRemoving.toString())
-                v.snapshots.isNotEmpty() -> stringResource(R.string.longhorn_snapshot_newest, timeAgo(v.snapshots.first().createdAt))
+                v.snapshots.isNotEmpty() -> stringResource(R.string.longhorn_snapshot_newest, rememberTimeAgo(v.snapshots.first().createdAt))
                 else -> ""
             },
             modifier = Modifier.weight(1f),
         )
         StatTile(
             label = stringResource(R.string.longhorn_last_backup),
-            value = if (v.lastBackupAt > 0) timeAgo(v.lastBackupAt) else stringResource(R.string.longhorn_never),
+            value = if (v.lastBackupAt > 0) rememberTimeAgo(v.lastBackupAt) else stringResource(R.string.longhorn_never),
             caption = when {
                 v.latestBackupFailed -> stringResource(R.string.longhorn_backup_failed_latest)
                 v.backupStale -> stringResource(R.string.longhorn_backup_stale)
@@ -285,7 +285,7 @@ private fun SnapshotRow(s: LonghornSnapshot, busy: Boolean, enabled: Boolean, on
         Badge(if (s.userCreated) Icons.Outlined.PhotoCamera else Icons.Outlined.AutoMode, MaterialTheme.colorScheme.primary)
         Spacer(Modifier.size(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(timeAgo(s.createdAt).ifEmpty { s.name }, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(rememberTimeAgo(s.createdAt).ifEmpty { s.name }, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(s.name, formatBytes(s.size), stringResource(R.string.longhorn_snapshot_system).takeIf { !s.userCreated }).joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
@@ -359,7 +359,7 @@ private fun BackupRow(b: LonghornBackup) {
         Spacer(Modifier.size(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(timeAgo(b.createdAt).ifEmpty { b.name }, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(rememberTimeAgo(b.createdAt).ifEmpty { b.name }, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 StatusPill(state, color)
             }
             Text(

@@ -66,7 +66,7 @@ import name.levis.ichor.ui.components.TooltipIconButton
 import name.levis.ichor.ui.components.localizedDuration
 import name.levis.ichor.ui.factory
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 import name.levis.ichor.ui.components.pageContent
 
 /**
@@ -222,7 +222,7 @@ private fun WhenLine(w: ArgoWindow, section: WindowSection) {
     val now = System.currentTimeMillis()
     when {
         w.error.isNotEmpty() -> Text(stringResource(R.string.argo_window_unreadable, w.error), style = MaterialTheme.typography.bodySmall, color = LocalStatusColors.current.bad)
-        section == WindowSection.EXPIRED -> MutedText(stringResource(R.string.argo_window_ended, timeAgo(w.endsAt, now)))
+        section == WindowSection.EXPIRED -> MutedText(stringResource(R.string.argo_window_ended, rememberTimeAgo(w.endsAt, now)))
         section == WindowSection.ACTIVE -> {
             val total = (w.endsAt - w.start).coerceAtLeast(1)
             Text(stringResource(R.string.argo_window_left, localizedDuration((w.endsAt - now).coerceAtLeast(0) / 1000)), style = MaterialTheme.typography.bodySmall)

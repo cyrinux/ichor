@@ -43,7 +43,7 @@ import name.levis.ichor.ui.components.StatusPill
 import name.levis.ichor.ui.components.ToggleRow
 import name.levis.ichor.ui.theme.LocalStatusColors
 import name.levis.ichor.util.formatDateTime
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * The silences of the Alertmanager: active ones (ending soonest first), then pending ones and,
@@ -136,7 +136,7 @@ private fun SilenceCard(silence: AmSilence, expiring: Boolean, canExpire: Boolea
 /** "Ends in 4 hours", "Starts in 2 hours" or "Ended yesterday", with the date. */
 @Composable
 private fun silenceWhen(silence: AmSilence): String = when (silence.state) {
-    AmSilenceState.PENDING -> stringResource(R.string.alerts_silence_starts, timeAgo(silence.startsAt), formatDateTime(silence.startsAt))
-    AmSilenceState.ACTIVE -> stringResource(R.string.alerts_silence_ends, timeAgo(silence.endsAt), formatDateTime(silence.endsAt))
-    else -> stringResource(R.string.alerts_silence_ended, timeAgo(silence.endsAt), formatDateTime(silence.endsAt))
+    AmSilenceState.PENDING -> stringResource(R.string.alerts_silence_starts, rememberTimeAgo(silence.startsAt), formatDateTime(silence.startsAt))
+    AmSilenceState.ACTIVE -> stringResource(R.string.alerts_silence_ends, rememberTimeAgo(silence.endsAt), formatDateTime(silence.endsAt))
+    else -> stringResource(R.string.alerts_silence_ended, rememberTimeAgo(silence.endsAt), formatDateTime(silence.endsAt))
 }

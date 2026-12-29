@@ -27,7 +27,7 @@ import name.levis.ichor.ui.components.InfoRow
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SectionTitle
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * One policy: who it applies to, the pods it selects now (each opens its sheet above this one),
@@ -65,7 +65,7 @@ fun PolicyDetailSheet(policy: NetPolicy, onDismiss: () -> Unit) {
             if (policy.created > 0) {
                 InfoRow(
                     stringResource(R.string.netpol_created),
-                    timeAgo(policy.created),
+                    rememberTimeAgo(policy.created),
                 )
             }
 

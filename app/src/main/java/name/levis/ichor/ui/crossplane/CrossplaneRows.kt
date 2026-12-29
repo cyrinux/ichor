@@ -26,7 +26,7 @@ import name.levis.ichor.ui.components.HealthDot
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.ResourceDetails
 import name.levis.ichor.ui.components.ResourceRow
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /** "critical 1 · warning 2 · ok 12" pieces, in the header. */
 @Composable
@@ -117,7 +117,7 @@ private fun conditionText(c: CrossplaneCondition): String? {
     val parts = buildList {
         add(c.status)
         if (c.reason.isNotEmpty()) add(c.reason)
-        if (c.lastTransition > 0) add(timeAgo(c.lastTransition))
+        if (c.lastTransition > 0) add(rememberTimeAgo(c.lastTransition))
     }
 
     return parts.joinToString(" ").ifEmpty { null }

@@ -43,7 +43,7 @@ import name.levis.ichor.ui.argocd.OwnerChip
 import name.levis.ichor.ui.components.EmptyText
 import name.levis.ichor.ui.components.InlineError
 import name.levis.ichor.ui.components.SearchField
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 private val ICON = 40.dp
 
@@ -122,7 +122,7 @@ fun FluxAppRow(app: FluxApp, busy: Boolean) {
                 app.owner?.let { OwnerChip(it.asArgoOwner(), Modifier.padding(start = 6.dp)) }
             }
             Text(
-                listOf(app.kind, app.versionLabel, timeAgo(app.reconciledAt)).filter { it.isNotEmpty() }.joinToString(" · "),
+                listOf(app.kind, app.versionLabel, rememberTimeAgo(app.reconciledAt)).filter { it.isNotEmpty() }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 fontFamily = FontFamily.Monospace,
                 color = muted,

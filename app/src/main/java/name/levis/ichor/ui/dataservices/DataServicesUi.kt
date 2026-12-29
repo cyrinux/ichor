@@ -57,7 +57,7 @@ import name.levis.ichor.ui.components.label
 import name.levis.ichor.ui.pod.LocalPodActions
 import name.levis.ichor.ui.pod.podTarget
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /** The ReadProgress op of the data services read (Go KubeDataServices). */
 const val DATA_SERVICES_PROGRESS_OP = "dataservices"
@@ -252,4 +252,4 @@ fun ServiceRowHeader(health: ServiceHealth, label: String, details: List<String>
 
 /** "3 hours ago", or "never" for an unknown time. */
 @Composable
-fun agoOrNever(millis: Long): String = timeAgo(millis).ifEmpty { stringResource(R.string.cnpg_never) }
+fun agoOrNever(millis: Long): String = rememberTimeAgo(millis).ifEmpty { stringResource(R.string.cnpg_never) }

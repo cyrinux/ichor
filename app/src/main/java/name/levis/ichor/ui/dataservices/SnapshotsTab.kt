@@ -30,7 +30,7 @@ import name.levis.ichor.ui.components.ResourceRow
 import name.levis.ichor.ui.components.Tag
 import name.levis.ichor.ui.components.cardGroupTitle
 import name.levis.ichor.ui.components.cardRows
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 private val rowPadding = Modifier.padding(horizontal = 16.dp)
 
@@ -71,14 +71,14 @@ private fun SnapshotRow(s: VolumeSnapshot) {
         snapshotHealth(s.ready, s.error),
         s.key,
         rowPadding,
-        subtitle = listOfNotNull(s.pvc, s.className, timeAgo(s.createdAt), pending).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { null },
+        subtitle = listOfNotNull(s.pvc, s.className, rememberTimeAgo(s.createdAt), pending).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { null },
     ) { ErrorLine(s.error) }
 }
 
 @Composable
 private fun ClaimRow(c: SnapshotClaim) {
     val subtitle = if (c.lastGoodAt > 0) {
-        listOfNotNull(stringResource(R.string.snapshot_last_good, timeAgo(c.lastGoodAt)), stringResource(R.string.snapshot_stale).takeIf { c.stale })
+        listOfNotNull(stringResource(R.string.snapshot_last_good, rememberTimeAgo(c.lastGoodAt)), stringResource(R.string.snapshot_stale).takeIf { c.stale })
     } else {
         listOf(stringResource(R.string.snapshot_stale))
     }
@@ -109,7 +109,7 @@ private fun ContentRow(c: SnapshotContent) {
         snapshotHealth(c.ready, c.error),
         c.name,
         rowPadding,
-        subtitle = listOfNotNull(source, c.className, timeAgo(c.createdAt), pending).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { null },
+        subtitle = listOfNotNull(source, c.className, rememberTimeAgo(c.createdAt), pending).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { null },
     ) { ErrorLine(c.error) }
 }
 

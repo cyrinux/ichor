@@ -40,7 +40,7 @@ import name.levis.ichor.ui.components.InfoRow
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SectionTitle
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /** One HPA: its metrics against their targets, the three conditions, and what it drives. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,7 +57,7 @@ fun AutoscaleSheet(row: HpaRow, busy: Boolean, onBounds: (Int, Int) -> Unit, onD
             MutedText(stringResource(R.string.autoscaling_desired, row.desired.toString()))
         }
         if (row.lastScaleAt > 0) {
-            MutedText(stringResource(R.string.autoscaling_last_scaled, timeAgo(row.lastScaleAt)))
+            MutedText(stringResource(R.string.autoscaling_last_scaled, rememberTimeAgo(row.lastScaleAt)))
         }
         if (row.managedBy.isNotEmpty()) {
             MutedText(stringResource(R.string.autoscaling_managed_by, row.managedBy, row.scaledObject))
@@ -250,7 +250,7 @@ private fun ClaimRow(claim: NodeClaimRow, onObject: (KubeObjectRef) -> Unit) {
                 claim.nodeName.takeIf { it.isNotEmpty() },
                 claim.instanceType.takeIf { it.isNotEmpty() },
                 claim.capacityType.takeIf { it.isNotEmpty() },
-                claim.created.takeIf { it > 0 }?.let { timeAgo(it) },
+                claim.created.takeIf { it > 0 }?.let { rememberTimeAgo(it) },
             ).joinToString("  ·  "),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

@@ -32,7 +32,7 @@ import name.levis.ichor.model.KubePod
 import name.levis.ichor.model.shortRevision
 import name.levis.ichor.ui.pod.podTarget
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * A pod that is not ready next to the app: name, status, node, and a warning when Talos says the
@@ -95,7 +95,7 @@ fun HistoryRow(entry: ArgoHistory, current: Boolean, last: Boolean, onRollback: 
             Text(
                 listOf(
                     if (entry.chart.isNotEmpty()) "${entry.chart}@${entry.targetRevision}" else entry.targetRevision,
-                    timeAgo(entry.deployedAt),
+                    rememberTimeAgo(entry.deployedAt),
                     entry.initiatedBy.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.argo_by, it) }.orEmpty(),
                 ).filter { it.isNotEmpty() }.joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,

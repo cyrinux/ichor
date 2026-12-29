@@ -28,7 +28,7 @@ import name.levis.ichor.ui.components.InfoRow
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.components.SectionTitle
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /** One policy or constraint: what its mode does, whether it is ready, its rules, then the resources it fails. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,7 +66,7 @@ fun PolicyDetailSheet(
             if (policy.category.isNotEmpty()) InfoRow(stringResource(R.string.kpol_category), policy.category)
             if (policy.severity.isNotEmpty()) InfoRow(stringResource(R.string.kpol_severity), policy.severity)
             if (policy.background) MutedText(stringResource(R.string.kpol_background))
-            if (policy.auditAt > 0) MutedText(stringResource(R.string.kpol_audited, timeAgo(policy.auditAt * 1000)))
+            if (policy.auditAt > 0) MutedText(stringResource(R.string.kpol_audited, rememberTimeAgo(policy.auditAt * 1000)))
 
             // A Gatekeeper constraint has no rules of its own: its template's Rego is the rule.
             if (!policy.isGatekeeper) {
@@ -114,7 +114,7 @@ private fun FailureRow(failure: PolicyFailure, onObject: (KubeObjectRef) -> Unit
         )
         val meta = listOfNotNull(
             failure.rule.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.kpol_rule_of, it) },
-            failure.at.takeIf { it > 0 }?.let { timeAgo(it * 1000) },
+            failure.at.takeIf { it > 0 }?.let { rememberTimeAgo(it * 1000) },
         )
         if (meta.isNotEmpty()) MutedText(meta.joinToString("  ·  "))
         if (failure.message.isNotEmpty()) Text(failure.message, style = MaterialTheme.typography.bodySmall)

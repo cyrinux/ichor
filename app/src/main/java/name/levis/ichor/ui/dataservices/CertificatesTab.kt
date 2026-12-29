@@ -37,7 +37,7 @@ import name.levis.ichor.ui.components.ResourceRow
 import name.levis.ichor.ui.components.TooltipIconButton
 import name.levis.ichor.ui.components.cardGroupTitle
 import name.levis.ichor.ui.components.cardRows
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * Every certificate (expired, then expiring within 30 days, then the rest, see [certificatesForRows])
@@ -159,7 +159,7 @@ private fun IssuerRow(issuer: CertIssuer) {
 private fun expiryText(cert: Certificate): String {
     if (cert.notAfter <= 0) return stringResource(R.string.certmanager_not_issued)
     val now = System.currentTimeMillis()
-    val relative = timeAgo(cert.notAfter, now)
+    val relative = rememberTimeAgo(cert.notAfter, now)
     return stringResource(if (cert.notAfter > now) R.string.certmanager_expires else R.string.certmanager_expired, relative)
 }
 

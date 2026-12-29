@@ -40,7 +40,7 @@ import name.levis.ichor.ui.components.EmptyText
 import name.levis.ichor.ui.components.InlineError
 import name.levis.ichor.ui.components.SectionTitle
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * Why a certificate is in its state: its conditions, its latest requests with their ACME orders
@@ -126,7 +126,7 @@ private fun ConditionLine(c: CertCondition, indent: Int = 0) {
         else -> null
     }
     Detail(
-        title = listOf("${c.type}: ${c.status}", c.reason, timeAgo(c.time)).filter { it.isNotEmpty() }.joinToString(" · "),
+        title = listOf("${c.type}: ${c.status}", c.reason, rememberTimeAgo(c.time)).filter { it.isNotEmpty() }.joinToString(" · "),
         message = c.message,
         color = color,
         indent = indent,
@@ -137,7 +137,7 @@ private fun ConditionLine(c: CertCondition, indent: Int = 0) {
 private fun RequestBlock(r: CertRequestDetail) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-            listOf(r.name, timeAgo(r.created)).filter { it.isNotEmpty() }.joinToString(" · "),
+            listOf(r.name, rememberTimeAgo(r.created)).filter { it.isNotEmpty() }.joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium,
             fontFamily = FontFamily.Monospace,
         )
@@ -178,7 +178,7 @@ private fun ChallengeLine(c: AcmeChallenge) {
 /** "Warning · PresentError · Challenge/x · ×37 · 4 minutes ago", then the message. */
 @Composable
 private fun EventLine(e: CertEvent) {
-    val title = listOf(e.reason, e.`object`, if (e.count > 1) "×${e.count}" else "", timeAgo(e.time)).filter { it.isNotEmpty() }.joinToString(" · ")
+    val title = listOf(e.reason, e.`object`, if (e.count > 1) "×${e.count}" else "", rememberTimeAgo(e.time)).filter { it.isNotEmpty() }.joinToString(" · ")
     Detail(title = title, message = e.message, color = if (e.warning) LocalStatusColors.current.warn else null)
 }
 

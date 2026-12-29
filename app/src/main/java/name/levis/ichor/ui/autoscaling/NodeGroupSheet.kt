@@ -26,7 +26,7 @@ import name.levis.ichor.ui.components.ResourceRow
 import name.levis.ichor.ui.components.SectionTitle
 import name.levis.ichor.ui.components.Tag
 import name.levis.ichor.ui.theme.LocalStatusColors
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /** The group header's error line: the action the role (AWS) or account (Google) may not call, or the provider's own words. */
 @Composable
@@ -114,7 +114,7 @@ fun NodeGroupSheet(row: ManagedNodeGroupRow, onDismiss: () -> Unit, scaling: Nod
         if (row.capacityType.isNotEmpty()) InfoRow(stringResource(R.string.autoscaling_nodegroup_capacity_type), row.capacityType)
         if (row.instanceTypes.isNotEmpty()) InfoRow(stringResource(R.string.autoscaling_nodegroup_instance_types), row.instanceTypes.joinToString(", "), mono = true)
         if (row.diskSize > 0) InfoRow(stringResource(R.string.autoscaling_nodegroup_disk), stringResource(R.string.autoscaling_nodegroup_disk_size, row.diskSize.toString()))
-        if (row.created > 0) MutedText(timeAgo(row.created))
+        if (row.created > 0) MutedText(rememberTimeAgo(row.created))
         scaling?.let {
             NodeGroupScaleSection(row, it)
             NodeGroupUpgradeSection(row, it)

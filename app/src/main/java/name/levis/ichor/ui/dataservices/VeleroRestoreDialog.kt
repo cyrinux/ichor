@@ -48,7 +48,7 @@ import name.levis.ichor.ui.components.rememberKubeDenial
 import name.levis.ichor.ui.node.HostnameConfirmDialog
 import name.levis.ichor.ui.theme.LocalStatusColors
 import name.levis.ichor.ui.uiText
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 /**
  * Restoring a backup: what it holds first, then the namespaces to restore (all by default, each
@@ -170,7 +170,7 @@ private fun VeleroRestoreHolds(p: VeleroRestorePreview) {
             stringResource(R.string.cnpg_phase),
             listOfNotNull(
                 p.phase,
-                p.completedAt.takeIf { it > 0 }?.let { timeAgo(it) },
+                p.completedAt.takeIf { it > 0 }?.let { rememberTimeAgo(it) },
                 countsText(p.errors, p.warnings),
             ).joinToString(" · "),
         )

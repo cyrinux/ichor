@@ -38,7 +38,7 @@ import name.levis.ichor.model.likelyCause
 import name.levis.ichor.ui.components.QuickActionRow
 import name.levis.ichor.ui.components.RowAction
 import name.levis.ichor.ui.components.color
-import name.levis.ichor.util.timeAgo
+import name.levis.ichor.ui.components.rememberTimeAgo
 
 private val ICON = 40.dp
 
@@ -120,7 +120,7 @@ fun ArgoAppRow(
                 }
             }
             Text(
-                listOf(app.versionLabel, timeAgo(app.deployedAt)).filter { it.isNotEmpty() }.joinToString(" · "),
+                listOf(app.versionLabel, rememberTimeAgo(app.deployedAt)).filter { it.isNotEmpty() }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 fontFamily = FontFamily.Monospace,
                 color = muted,
