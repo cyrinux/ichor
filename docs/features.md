@@ -35,6 +35,9 @@ Part of the [Ichor documentation](../README.md#documentation).
   appears in Omni). The Talos image comes from the phone too: a Hetzner snapshot, an AWS AMI, an
   Azure managed image, a Compute Engine image or a Scaleway image of the cluster's own image, made by a throwaway server
   that is deleted afterwards, with its cost shown first. See [Kubernetes](kubernetes.md) and [Safety](safety.md).
+  On a HeimdallOS cluster the boot media are the release's own ISO, kernel and initramfs (amd64,
+  no Secure Boot, no extensions), and the cloud cards stop before anything is created: HeimdallOS
+  publishes no cloud images.
 - **Kubernetes:** list Deployments, StatefulSets and DaemonSets with their rollout state and
   restart one with a rolling update (`kubectl rollout restart`), then follow it live with its
   old and new pods (`kubectl rollout status`); list pods with their

@@ -5408,6 +5408,7 @@
     <string name="boot_media_target">Talos %1$s</string>
     <string name="boot_media_schematic_member">Schematic вузла %1$s</string>
     <string name="boot_media_schematic_default">Типовий schematic Image Factory, без розширень</string>
+    <string name="boot_media_release_files">Файли релізу HeimdallOS, без розширень</string>
     <string name="boot_media_secure_boot">Secure Boot</string>
     <string name="boot_media_booter">Ноутбук у мережі машини: запустіть booter</string>
     <string name="boot_media_booter_hint">Роздає мережеве завантаження (DHCP-проксі та TFTP) з Linux-машини в тій самій мережі. Потім увімкніть нову машину з мережевим завантаженням.</string>

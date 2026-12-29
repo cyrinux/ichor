@@ -30,6 +30,9 @@ data class BootMedia(
     val warnings: List<String> = emptyList(),
 ) {
     val fromMember: Boolean get() = schematicSource == "member"
+
+    /** HeimdallOS release media: no schematic, iPXE script or booter command (blank fields). */
+    val fromHeimdallRelease: Boolean get() = osNameOf(talosVersion) == "HeimdallOS"
 }
 
 /** How a new machine joins an Omni instance. [kernelArgs] carries the join token: a secret. */
@@ -40,5 +43,5 @@ data class BootMediaOmni(
     val booterPodman: String = "",
 )
 
-/** The architectures the Image Factory builds media for. */
+/** The architectures the Image Factory builds media for (HeimdallOS releases: amd64 only). */
 val bootArchitectures = listOf("amd64", "arm64")

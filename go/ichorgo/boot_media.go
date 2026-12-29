@@ -112,7 +112,8 @@ func nodeBootMedia(configYAML, contextName, templateNode, arch string, secureBoo
 		}
 
 		media, err := buildBootMedia(src, arch, secureBoot)
-		if err != nil || !isOmni(s.context) {
+		// Omni does not manage HeimdallOS (the HeimdallOS project says so): no join arguments.
+		if err != nil || !isOmni(s.context) || isHeimdallVersion(media.TalosVersion) {
 			return media, err
 		}
 
@@ -169,9 +170,26 @@ func readBootSource(ctx context.Context, s *session, templateNode string) (bootS
 }
 
 // buildBootMedia picks the version, schematic and architecture out of src (the request's
-// arch first) and builds the links and the commands.
+// arch first) and builds the links and the commands. A HeimdallOS version gets its release's
+// files instead (heimdallBootMedia).
 func buildBootMedia(src bootSource, arch string, secureBoot bool) (bootMedia, error) {
 	media := bootMedia{TemplateNode: src.node, SecureBoot: secureBoot, Warnings: []string{}}
+
+	version, versionWarning, err := bootSourceVersion(src)
+	if err != nil {
+		return media, err
+	}
+
+	media.TalosVersion = version
+
+	media.Arch = cmpOr(arch, cmpOr(src.arch, bootArchAMD64))
+	if a, err := normalizeBootArch(media.Arch); err == nil && a != "" {
+		media.Arch = a
+	}
+
+	if isHeimdallVersion(version) {
+		return heimdallBootMedia(media, src, versionWarning)
+	}
 
 	media.Schematic, media.SchematicSource = imageSchematic(src.image), schematicFromMember
 	if media.Schematic == "" {
@@ -179,33 +197,63 @@ func buildBootMedia(src bootSource, arch string, secureBoot bool) (bootMedia, er
 		media.Warnings = append(media.Warnings, defaultSchematicWarning(src))
 	}
 
-	// The running version, not the install image's tag: an upgrade by image does not always
-	// rewrite machine.install.image, and the new machine should run what the cluster runs.
-	_, tag := splitImageRef(src.image)
-	tagVersion, tagOK := normalizeTalosVersion(tag)
-	running, runningOK := normalizeTalosVersion(src.version)
-
-	switch {
-	case runningOK:
-		media.TalosVersion = running
-		if tagOK && tagVersion != running {
-			media.Warnings = append(media.Warnings, fmt.Sprintf("%s runs %s but its install image is %s: the media boot %s", src.node, running, tagVersion, running))
-		}
-	case tagOK:
-		media.TalosVersion = tagVersion
-	default:
-		return media, fmt.Errorf("%s did not say which Talos version it runs", src.node)
-	}
-
-	media.Arch = cmpOr(arch, cmpOr(src.arch, bootArchAMD64))
-	if a, err := normalizeBootArch(media.Arch); err == nil && a != "" {
-		media.Arch = a
+	if versionWarning != "" {
+		media.Warnings = append(media.Warnings, versionWarning)
 	}
 
 	target := media.target()
 	media.bootLinks = bootMediaLinks(target)
 	media.BooterDocker = booterCommand("docker", target, "")
 	media.BooterPodman = booterCommand("podman", target, "")
+
+	return media, nil
+}
+
+// bootSourceVersion is the version the new machine boots: the running one, not the install
+// image's tag (an upgrade by image does not always rewrite machine.install.image, and the new
+// machine should run what the cluster runs), with a warning when the two differ.
+func bootSourceVersion(src bootSource) (version, warning string, err error) {
+	_, tag := splitImageRef(src.image)
+	tagVersion, tagOK := normalizeTalosVersion(tag)
+	running, runningOK := normalizeTalosVersion(src.version)
+
+	switch {
+	case runningOK:
+		if tagOK && tagVersion != running {
+			warning = fmt.Sprintf("%s runs %s but its install image is %s: the media boot %s", src.node, running, tagVersion, running)
+		}
+
+		return running, warning, nil
+	case tagOK:
+		return tagVersion, "", nil
+	}
+
+	return "", "", fmt.Errorf("%s did not say which Talos version it runs", src.node)
+}
+
+// heimdallBootMedia links the boot files of the HeimdallOS release media names: the Image
+// Factory has no HeimdallOS build, so no schematic, iPXE script or booter command. Releases
+// publish amd64 files only and no Secure Boot media.
+func heimdallBootMedia(media bootMedia, src bootSource, versionWarning string) (bootMedia, error) {
+	if media.Arch != bootArchAMD64 {
+		return media, fmt.Errorf("HeimdallOS %s publishes amd64 media only", media.TalosVersion)
+	}
+
+	if media.SecureBoot {
+		return media, errHeimdallSecureBoot
+	}
+
+	media.bootLinks = heimdallBootLinks(media.TalosVersion)
+
+	if versionWarning != "" {
+		media.Warnings = append(media.Warnings, versionWarning)
+	}
+
+	media.Warnings = append(media.Warnings, "HeimdallOS release media: plain image, no system extensions. Build another with the HeimdallOS imager")
+
+	if repo, _ := splitImageRef(src.image); src.image != "" && repo != heimdallInstallerRepo {
+		media.Warnings = append(media.Warnings, fmt.Sprintf("%s installs %s: the new machine will not have its extensions", src.node, src.image))
+	}
 
 	return media, nil
 }

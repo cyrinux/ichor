@@ -207,7 +207,11 @@ fun BootMediaScreen(
                     if (omni) OmniLabelsCard(labelsVm)
                     when (val state = media) {
                         UiState.Loading -> LoadingBox()
-                        is UiState.Failed -> ErrorBox(state.message, vm::load)
+                        is UiState.Failed -> {
+                            // Keep the choices: an architecture or Secure Boot the OS has no media for can be undone here.
+                            TargetChoices(arch, secureBoot, vm::selectArch, vm::setSecureBoot)
+                            ErrorBox(state.message, vm::load)
+                        }
                         is UiState.Loaded -> {
                             TargetCard(state.data, arch, secureBoot, vm::selectArch, vm::setSecureBoot)
                             MediaCards(state.data)
@@ -231,39 +235,56 @@ fun BootMediaScreen(
 /** The version and schematic the media boot, and the choices that change them. */
 @Composable
 private fun TargetCard(media: BootMedia, arch: String, secureBoot: Boolean, onArch: (String) -> Unit, onSecureBoot: (Boolean) -> Unit) {
-    val source = if (media.fromMember) {
-        stringResource(R.string.boot_media_schematic_member, media.templateNode)
-    } else {
-        stringResource(R.string.boot_media_schematic_default)
+    val source = when {
+        media.fromHeimdallRelease -> stringResource(R.string.boot_media_release_files)
+        media.fromMember -> stringResource(R.string.boot_media_schematic_member, media.templateNode)
+        else -> stringResource(R.string.boot_media_schematic_default)
     }
-    SectionCard(stringResource(R.string.boot_media_target, media.talosVersion), subtitle = source) {
-        Text(media.schematic, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            bootArchitectures.forEach { a ->
-                IchorFilterChip(selected = a == arch, onClick = { onArch(a) }, label = { Text(a) })
-            }
-        }
-        ToggleRow(stringResource(R.string.boot_media_secure_boot), secureBoot, onSecureBoot)
+    val title = if (media.fromHeimdallRelease) "HeimdallOS ${media.talosVersion}" else stringResource(R.string.boot_media_target, media.talosVersion)
+    SectionCard(title, subtitle = source) {
+        if (media.schematic.isNotBlank()) Text(media.schematic, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+        TargetChoices(arch, secureBoot, onArch, onSecureBoot)
         media.warnings.forEach { InfoNotice(it) }
     }
 }
 
 @Composable
+private fun TargetChoices(arch: String, secureBoot: Boolean, onArch: (String) -> Unit, onSecureBoot: (Boolean) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        bootArchitectures.forEach { a ->
+            IchorFilterChip(selected = a == arch, onClick = { onArch(a) }, label = { Text(a) })
+        }
+    }
+    ToggleRow(stringResource(R.string.boot_media_secure_boot), secureBoot, onSecureBoot)
+}
+
+/** One card per medium the media hold: a blank value (HeimdallOS has no iPXE script or booter) is not drawn. */
+@Composable
 private fun MediaCards(media: BootMedia) {
-    val booter = listOf(BootValue("docker", media.booterDocker), BootValue("podman", media.booterPodman))
-    BootMediaCard(stringResource(R.string.boot_media_booter), booter, hint = stringResource(R.string.boot_media_booter_hint))
-    BootMediaCard(stringResource(R.string.boot_media_iso), listOf(BootValue("", media.iso)))
-    BootMediaCard(stringResource(R.string.boot_media_ipxe), listOf(BootValue("", media.ipxe)))
-    BootMediaCard(
+    BootMediaCardOf(
+        stringResource(R.string.boot_media_booter),
+        listOf(BootValue("docker", media.booterDocker), BootValue("podman", media.booterPodman)),
+        hint = stringResource(R.string.boot_media_booter_hint),
+    )
+    BootMediaCardOf(stringResource(R.string.boot_media_iso), listOf(BootValue("", media.iso)))
+    BootMediaCardOf(stringResource(R.string.boot_media_ipxe), listOf(BootValue("", media.ipxe)))
+    BootMediaCardOf(
         stringResource(R.string.boot_media_pxe_files),
         listOf(BootValue("kernel", media.kernel), BootValue("initramfs", media.initramfs), BootValue("cmdline", media.cmdline)),
     )
     media.omni?.let { omni ->
-        BootMediaCard(
+        BootMediaCardOf(
             stringResource(R.string.boot_media_omni),
             listOf(BootValue("docker", omni.booterDocker), BootValue("podman", omni.booterPodman), BootValue("kernel args", omni.kernelArgs)),
             hint = stringResource(R.string.boot_media_omni_hint),
             sensitive = true,
         )
     }
+}
+
+/** [BootMediaCard] with the blank values left out, and nothing at all when every value is blank. */
+@Composable
+private fun BootMediaCardOf(title: String, values: List<BootValue>, hint: String? = null, sensitive: Boolean = false) {
+    val shown = values.filter { it.text.isNotBlank() }
+    if (shown.isNotEmpty()) BootMediaCard(title, shown, hint = hint, sensitive = sensitive)
 }

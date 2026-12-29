@@ -19,12 +19,35 @@ final class BootMediaTests: XCTestCase {
                  "omni":null,"warnings":[]}
                 """)
         XCTAssertTrue(media.fromMember)
+        XCTAssertFalse(media.fromHeimdallRelease)
+        XCTAssertEqual(media.osTitle, "Talos v1.14.0")
         XCTAssertEqual(media.arch, "amd64")
         XCTAssertTrue(media.iso.hasSuffix("/metal-amd64.iso"))
         XCTAssertNil(media.omni)
         XCTAssertEqual(media.booterValues.map(\.label), ["docker", "podman"])
         XCTAssertTrue(media.booterValues[1].text.hasPrefix("sudo podman "))
         XCTAssertEqual(media.pxeFileValues.count, 3)
+    }
+
+    func testHeimdallReleaseMediaDecodeWithBlankFields() throws {
+        let release = "https://github.com/HeimdallOS/heimdall/releases/download/v1.15.0-heimdall.3"
+        let media = try TalosJSON.decode(
+            BootMedia.self,
+            from: """
+                {"talosVersion":"v1.15.0-heimdall.3","schematic":"","schematicSource":"","arch":"amd64","secureBoot":false,
+                 "templateNode":"192.0.2.10","iso":"\(release)/metal-amd64.iso","ipxe":"",
+                 "kernel":"\(release)/vmlinuz-amd64","initramfs":"\(release)/initramfs-amd64.xz","cmdline":"",
+                 "booterDocker":"","booterPodman":"","omni":null,
+                 "warnings":["HeimdallOS release media: plain image, no system extensions."]}
+                """)
+        XCTAssertTrue(media.fromHeimdallRelease)
+        XCTAssertFalse(media.fromMember)
+        XCTAssertEqual(media.osTitle, "HeimdallOS v1.15.0-heimdall.3")
+        XCTAssertTrue(media.booterValues.isEmpty)
+        XCTAssertTrue(media.ipxeValues.isEmpty)
+        XCTAssertEqual(media.isoValues.map(\.text), ["\(release)/metal-amd64.iso"])
+        XCTAssertEqual(media.pxeFileValues.map(\.label), ["kernel", "initramfs"])
+        XCTAssertEqual(media.warnings.count, 1)
     }
 
     func testOmniMediaWithNullsDecode() throws {

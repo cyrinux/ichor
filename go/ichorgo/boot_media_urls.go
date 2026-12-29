@@ -1,6 +1,7 @@
 package ichorgo
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 )
@@ -26,7 +27,14 @@ const (
 
 	bootArchAMD64 = "amd64"
 	bootArchARM64 = "arm64"
+
+	// heimdallReleaseURL is where a HeimdallOS release publishes its boot files (amd64 only
+	// as of v1.15.0-heimdall.3). HeimdallOS has no Image Factory: no schematic, no iPXE script.
+	heimdallReleaseURL = "https://github.com/HeimdallOS/heimdall/releases/download/"
 )
+
+// errHeimdallSecureBoot refuses Secure Boot media for a HeimdallOS cluster.
+var errHeimdallSecureBoot = errors.New("HeimdallOS publishes no Secure Boot media")
 
 // bootTarget is what the boot media are built for.
 type bootTarget struct {
@@ -78,6 +86,28 @@ func bootMediaLinks(t bootTarget) bootLinks {
 		Initramfs: image + "initramfs-" + t.arch + ".xz",
 		Cmdline:   image + "cmdline-metal-" + t.arch,
 	}
+}
+
+// heimdallBootLinks are the boot files a HeimdallOS release publishes for version: the ISO,
+// the kernel and the initramfs. No iPXE script or command line: those are the factory's.
+func heimdallBootLinks(version string) bootLinks {
+	release := heimdallReleaseURL + version + "/"
+
+	return bootLinks{
+		ISO:       release + "metal-" + bootArchAMD64 + ".iso",
+		Kernel:    release + "vmlinuz-" + bootArchAMD64,
+		Initramfs: release + "initramfs-" + bootArchAMD64 + ".xz",
+	}
+}
+
+// cloudImageSupported refuses a cloud image for a version whose OS publishes none: HeimdallOS
+// has no Image Factory and no cloud image of its own.
+func cloudImageSupported(version string) error {
+	if isHeimdallVersion(version) {
+		return errors.New("HeimdallOS publishes no cloud images: start the server from your own image, or boot it from the release ISO")
+	}
+
+	return nil
 }
 
 // cloudImageURL is the Image Factory disk image of t for a cloud platform (hcloud, openstack:

@@ -429,6 +429,10 @@ func talosAWSImages(ctx context.Context, version, region string) ([]awsImage, er
 
 // talosCloudImages reads a release's cloud-images.json, once per process.
 func talosCloudImages(ctx context.Context, version string) ([]talosCloudImage, error) {
+	if err := cloudImageSupported(version); err != nil {
+		return nil, err
+	}
+
 	if !talosVersionPattern.MatchString(version) {
 		return nil, fmt.Errorf("%q is not a Talos version", version)
 	}

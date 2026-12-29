@@ -252,18 +252,6 @@ func (r *azureImageRun) prepare(ctx context.Context) error {
 		return err
 	}
 
-	if err := r.checkSpec(); err != nil {
-		return err
-	}
-
-	if r.client, err = newAzureClient(r.credJSON); err != nil {
-		return err
-	}
-
-	if err := r.client.mint(ctx); err != nil {
-		return err
-	}
-
 	media, err := cloudImageMedia(r.config, r.context, r.spec.TemplateNode)
 	if err != nil {
 		return err
@@ -277,6 +265,19 @@ func (r *azureImageRun) prepare(ctx context.Context) error {
 	r.target.secureBoot = false
 	r.target.arch = cmp.Or(arch, r.target.arch)
 	r.spec.TemplateNode = media.TemplateNode
+
+	if err := r.checkSpec(); err != nil {
+		return err
+	}
+
+	if r.client, err = newAzureClient(r.credJSON); err != nil {
+		return err
+	}
+
+	if err := r.client.mint(ctx); err != nil {
+		return err
+	}
+
 	r.size = cmp.Or(r.spec.Size, azureImageSize(r.target.arch))
 
 	size, err := azureFindSize(ctx, r.client, r.spec.Location, r.size)

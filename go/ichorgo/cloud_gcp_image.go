@@ -229,18 +229,6 @@ func (r *gcpImageRun) prepare(ctx context.Context) error {
 		return err
 	}
 
-	if r.client, err = newGCPClient(r.credJSON); err != nil {
-		return err
-	}
-
-	if err := r.checkSpec(); err != nil {
-		return err
-	}
-
-	if err := r.client.readProject(ctx); err != nil {
-		return err
-	}
-
 	media, err := cloudImageMedia(r.config, r.context, r.spec.TemplateNode)
 	if err != nil {
 		return err
@@ -254,6 +242,19 @@ func (r *gcpImageRun) prepare(ctx context.Context) error {
 	r.target.secureBoot = false
 	r.target.arch = cmp.Or(arch, r.target.arch)
 	r.spec.TemplateNode = media.TemplateNode
+
+	if r.client, err = newGCPClient(r.credJSON); err != nil {
+		return err
+	}
+
+	if err := r.checkSpec(); err != nil {
+		return err
+	}
+
+	if err := r.client.readProject(ctx); err != nil {
+		return err
+	}
+
 	r.spec.MachineType = cmp.Or(r.spec.MachineType, gcpImageType(r.target.arch))
 
 	if err := r.checkChoice(ctx); err != nil {

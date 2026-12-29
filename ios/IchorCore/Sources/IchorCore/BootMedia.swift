@@ -26,6 +26,12 @@ public struct BootMedia: Decodable, Equatable, Sendable {
 
     public var fromMember: Bool { schematicSource == "member" }
 
+    /// HeimdallOS release media: no schematic, iPXE script or booter command (blank fields).
+    public var fromHeimdallRelease: Bool { talosOSName(talosVersion) == "HeimdallOS" }
+
+    /// "Talos v1.14.0", or "HeimdallOS v1.15.0-heimdall.3".
+    public var osTitle: String { "\(talosOSName(talosVersion)) \(talosVersion)" }
+
     private enum CodingKeys: String, CodingKey {
         case talosVersion, schematic, schematicSource, arch, secureBoot, templateNode, iso, ipxe, kernel, initramfs,
             cmdline, booterDocker, booterPodman, omni, warnings
@@ -67,7 +73,7 @@ public struct BootMediaOmni: Decodable, Equatable, Sendable {
     }
 }
 
-/// The architectures the Image Factory builds media for.
+/// The architectures the Image Factory builds media for (HeimdallOS releases: amd64 only).
 public let bootArchitectures = ["amd64", "arm64"]
 
 /// One value of a boot card, under a tab label when the card holds several (docker, podman).
@@ -82,27 +88,39 @@ public struct BootValue: Equatable, Sendable, Identifiable {
     }
 }
 
+// Each list leaves out its blank values (HeimdallOS has no iPXE script or booter): a card
+// whose list is empty is not drawn.
 extension BootMedia {
     /// The booter command for each container runtime.
     public var booterValues: [BootValue] {
-        [BootValue(label: "docker", text: booterDocker), BootValue(label: "podman", text: booterPodman)]
+        nonBlank([BootValue(label: "docker", text: booterDocker), BootValue(label: "podman", text: booterPodman)])
     }
+
+    /// The ISO link.
+    public var isoValues: [BootValue] { nonBlank([BootValue(label: "", text: iso)]) }
+
+    /// The iPXE script URL.
+    public var ipxeValues: [BootValue] { nonBlank([BootValue(label: "", text: ipxe)]) }
 
     /// The files of a PXE server of one's own.
     public var pxeFileValues: [BootValue] {
-        [
+        nonBlank([
             BootValue(label: "kernel", text: kernel), BootValue(label: "initramfs", text: initramfs),
             BootValue(label: "cmdline", text: cmdline),
-        ]
+        ])
     }
 }
 
 extension BootMediaOmni {
     /// The booter commands with the join arguments, then the arguments alone.
     public var values: [BootValue] {
-        [
+        nonBlank([
             BootValue(label: "docker", text: booterDocker), BootValue(label: "podman", text: booterPodman),
             BootValue(label: "kernel args", text: kernelArgs),
-        ]
+        ])
     }
+}
+
+private func nonBlank(_ values: [BootValue]) -> [BootValue] {
+    values.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
 }

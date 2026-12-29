@@ -5156,6 +5156,7 @@
     <string name="boot_media_target">Talos %1$s</string>
     <string name="boot_media_schematic_member">Schematic von %1$s</string>
     <string name="boot_media_schematic_default">Standard-Schematic der Image Factory, ohne Erweiterungen</string>
+    <string name="boot_media_release_files">Dateien des HeimdallOS-Release, ohne Erweiterungen</string>
     <string name="boot_media_secure_boot">Secure Boot</string>
     <string name="boot_media_booter">Laptop im Netz der Maschine: booter ausführen</string>
     <string name="boot_media_booter_hint">Stellt den Netzwerkstart (DHCP-Proxy und TFTP) von einem Linux-Rechner im selben Netz bereit. Dann die neue Maschine per Netzwerkstart einschalten.</string>
