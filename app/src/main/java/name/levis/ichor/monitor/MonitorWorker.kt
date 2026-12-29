@@ -148,10 +148,13 @@ private suspend fun readAll(app: TalosApp, stored: StoredConfig, before: Monitor
         .map { context ->
             async {
                 permits.withPermit {
-                    if (heldBackForVpn(app.vpnOnly.fingerprints.value, context.fingerprint, vpnUp)) {
-                        ClusterRead(context, snapshot = null, skipped = true)
-                    } else {
-                        readWithin { readClusterOrSkip(app, context, before.clusters[monitorKeyOf(context)], now) }
+                    val key = monitorKeyOf(context)
+                    when {
+                        heldBackForVpn(app.vpnOnly.fingerprints.value, context.fingerprint, vpnUp) ->
+                            ClusterRead(context, snapshot = null, skipped = true)
+                        // A read of this cluster still going past its time: keep its state as it was.
+                        readingLeftover(key) -> ClusterRead(context, snapshot = null, skipped = true)
+                        else -> readWithin(key) { readClusterOrSkip(app, context, before.clusters[key], now) }
                             ?: ClusterRead(context, snapshot = null)
                     }
                 }
