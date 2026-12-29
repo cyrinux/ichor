@@ -57,7 +57,9 @@ data class LogEntry(
 }
 
 /** An entry with its arrival number, which keys its row so rows stay stable while following. */
-data class SeqLogEntry(val seq: Long, val entry: LogEntry)
+data class SeqLogEntry(val seq: Long, val entry: LogEntry) {
+    val level: LogLevel by lazy { entry.logLevel }
+}
 
 enum class LogLevel { ERROR, WARN, INFO, DEBUG, NONE }
 
@@ -72,11 +74,13 @@ val LogEntry.logLevel: LogLevel
 
 enum class LogLevelFilter { ALL, WARNINGS, ERRORS }
 
-fun LogEntry.matches(filter: LogLevelFilter): Boolean = when (filter) {
+fun LogLevel.matches(filter: LogLevelFilter): Boolean = when (filter) {
     LogLevelFilter.ALL -> true
-    LogLevelFilter.WARNINGS -> logLevel == LogLevel.ERROR || logLevel == LogLevel.WARN
-    LogLevelFilter.ERRORS -> logLevel == LogLevel.ERROR
+    LogLevelFilter.WARNINGS -> this == LogLevel.ERROR || this == LogLevel.WARN
+    LogLevelFilter.ERRORS -> this == LogLevel.ERROR
 }
+
+fun LogEntry.matches(filter: LogLevelFilter): Boolean = logLevel.matches(filter)
 
 /** Field keys whose value is an error and is shown as one. */
 fun isErrorKey(key: String) = key.lowercase() in setOf("error", "err", "reason")
@@ -114,7 +118,7 @@ fun levelCounts(entries: List<SeqLogEntry>): LogLevelCounts {
     var warnings = 0
     var errors = 0
     for (e in entries) {
-        when (e.entry.logLevel) {
+        when (e.level) {
             LogLevel.ERROR -> errors++
             LogLevel.WARN -> warnings++
             else -> Unit
@@ -148,8 +152,9 @@ sealed interface LogRow {
 fun logRows(entries: List<SeqLogEntry>, level: LogLevelFilter, zone: ZoneId): List<LogRow> {
     val rows = ArrayList<LogRow>()
     var lastDay: LocalDate? = null
-    for ((seq, entry) in entries) {
-        if (!entry.matches(level)) continue
+    for (e in entries) {
+        val (seq, entry) = e
+        if (!e.level.matches(level)) continue
         val last = rows.lastOrNull()
         if (last is LogRow.Entry && last.entry.sameAs(entry)) {
             rows[rows.lastIndex] = last.copy(entry = entry, count = last.count + 1, firstTs = last.firstTs.takeIf { it > 0 } ?: entry.ts)
