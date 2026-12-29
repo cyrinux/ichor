@@ -27,9 +27,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import name.levis.ichor.ui.design.IchorScaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import name.levis.ichor.ui.design.IchorTopAppBar
 import androidx.compose.runtime.Composable
@@ -115,12 +112,12 @@ fun MetricsScreen(
     LaunchedEffect(tab, currentSource) {
         if (tab == METRICS_TAB_MONITORING && currentSource != null && monitoring.source != currentSource) monitoringVm.load(currentSource)
     }
-    // Quiet refresh while on screen.
+    // Quiet refresh while on screen, only for a live window (a past one does not change).
     LaunchedEffect(vm, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 delay(AUTO_REFRESH_MS)
-                vm.refresh(quiet = true)
+                if (vm.state.value.window.isLive) vm.refresh(quiet = true)
             }
         }
     }
@@ -162,6 +159,7 @@ fun MetricsScreen(
                 if (tab == METRICS_TAB_MONITORING) {
                     MonitoringTab(monitoring, state.config.source!!, onLink)
                 } else {
+                    MetricsTimeBar(state.window, onRange = vm::setRange, onStep = vm::step, onNow = vm::backToNow)
                     PanelList(state, vm, onEdit = { editing = it }, onSource = { sourceOpen = true })
                 }
             }
@@ -207,7 +205,7 @@ fun MetricsScreen(
     }
 }
 
-/** The panels of the source, over the chosen range. */
+/** The panels of the source, over the chosen window. */
 @Composable
 private fun PanelList(state: MetricsState, vm: MetricsViewModel, onEdit: (PromPanel) -> Unit, onSource: () -> Unit) {
     LazyColumn(
@@ -215,7 +213,6 @@ private fun PanelList(state: MetricsState, vm: MetricsViewModel, onEdit: (PromPa
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { MutedText(stringResource(R.string.metrics_source_line, state.config.source!!.label)) }
-        item { RangeRow(state.range, vm::setRange) }
         // The config failed to read or save: no single read to run again, so no Retry.
         state.error?.let { item { LoadFailureRow(it, onRetry = null) } }
         if (state.results.values.any { isPromRefused(it.error) }) item { RefusedCard(onEdit = onSource) }
@@ -261,22 +258,6 @@ private fun RefusedCard(onEdit: () -> Unit) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.metrics_refused), color = MaterialTheme.colorScheme.error)
             IchorButton(onClick = onEdit) { Text(stringResource(R.string.metrics_change_credentials)) }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun RangeRow(range: MetricsRange, onRange: (MetricsRange) -> Unit) {
-    val ranges = MetricsRange.entries
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        ranges.forEachIndexed { i, r ->
-            SegmentedButton(
-                selected = r == range,
-                onClick = { onRange(r) },
-                shape = SegmentedButtonDefaults.itemShape(i, ranges.size),
-                icon = {},
-            ) { Text(stringResource(r.label)) }
         }
     }
 }

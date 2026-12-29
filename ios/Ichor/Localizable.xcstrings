@@ -160866,6 +160866,119 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Имя пользователя" } }
       }
     },
+    "3h" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "3 Std." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "3 h" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "3 h" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "3 h" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "3時間" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "3 h" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "3 ч" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "3 год" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "3 小时" } }
+      }
+    },
+    "12h" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "12 Std." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "12 h" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "12 h" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "12 h" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "12時間" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "12 h" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "12 ч" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "12 год" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "12 小时" } }
+      }
+    },
+    "2d" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "2 T." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "2 d" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "2 j" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "2 g" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "2日" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "2 d" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "2 д" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "2 д" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "2 天" } }
+      }
+    },
+    "30d" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "30 T." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "30 d" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "30 j" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "30 g" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "30日" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "30 d" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "30 д" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "30 д" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "30 天" } }
+      }
+    },
+    "Earlier" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Früher" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Antes" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Plus tôt" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Prima" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "前へ" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Antes" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Раньше" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Раніше" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更早" } }
+      }
+    },
+    "Later" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Später" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Después" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Plus tard" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Dopo" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "次へ" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Depois" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Позже" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Пізніше" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更晚" } }
+      }
+    },
+    "Last %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Letzte %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Últimos %@" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Depuis %@" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Ultimi %@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "過去%@" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Últimos %@" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Последние %@" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Останні %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "最近 %@" } }
+      }
+    },
+    "%@ \u2013 %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ – %2$@" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ – %2$@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ – %2$@" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ – %2$@" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ – %2$@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ – %2$@" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ – %2$@" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ – %2$@" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ – %2$@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ – %2$@" } }
+      }
+    },
     "15m" : {
       "extractionState" : "manual",
       "localizations" : {

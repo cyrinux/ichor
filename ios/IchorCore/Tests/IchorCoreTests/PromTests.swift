@@ -85,4 +85,50 @@ final class PromTests: XCTestCase {
         XCTAssertEqual(compactMetric(0.000123), "1.23e-04")
         XCTAssertEqual(compactMetric(-12.5), "-12.5")
     }
+
+    // MARK: - MetricsWindow
+
+    private let now: Int64 = 1_800_000_000
+
+    func testLiveWindowEndsNow() {
+        let window = MetricsWindow()
+        XCTAssertTrue(window.isLive)
+        XCTAssertEqual(window.bounds(now: now).start, now - 3600)
+        XCTAssertEqual(window.bounds(now: now).end, now)
+    }
+
+    func testEarlierThenLaterReturnsToLive() {
+        let earlier = MetricsWindow().stepped(-1, now: now)
+        XCTAssertFalse(earlier.isLive)
+        XCTAssertEqual(earlier.end, now - 1800)
+        XCTAssertEqual(earlier.bounds(now: now).start, now - 5400)
+        XCTAssertEqual(earlier.stepped(1, now: now), MetricsWindow())
+    }
+
+    func testLaterFromLiveStaysLive() {
+        XCTAssertEqual(MetricsWindow().stepped(1, now: now), MetricsWindow())
+        XCTAssertTrue(MetricsWindow(range: .hour1, end: now - 600).stepped(1, now: now).isLive)
+    }
+
+    func testWithRangeKeepsThePastEnd() {
+        let wider = MetricsWindow(range: .hour1, end: now - 7200).withRange(.day1)
+        XCTAssertEqual(wider.range, .day1)
+        XCTAssertEqual(wider.end, now - 7200)
+        XCTAssertTrue(MetricsWindow().withRange(.days7).isLive)
+    }
+
+    func testStartNeverReachesTheEpoch() {
+        let earlier = MetricsWindow(range: .hour1, end: 4000).stepped(-1, now: now)
+        XCTAssertEqual(earlier.end, 3601)
+        XCTAssertEqual(earlier.bounds(now: now).start, 1)
+        XCTAssertEqual(earlier.withRange(.day1).end, 86401)
+    }
+
+    func testThirtyDaysSpanTheirSeconds() {
+        let bounds = MetricsWindow(range: .days30).bounds(now: now)
+        XCTAssertEqual(bounds.end - bounds.start, 2_592_000)
+        XCTAssertEqual(
+            MetricsRange.allCases.map(\.seconds),
+            [900, 3600, 10800, 21600, 43200, 86400, 172_800, 604_800, 2_592_000])
+    }
 }

@@ -3543,6 +3543,16 @@
     <string name="metrics_range_6h">6 год</string>
     <string name="metrics_range_1d">1 д</string>
     <string name="metrics_range_7d">7 д</string>
+    <string name="metrics_range_3h">3 год</string>
+    <string name="metrics_range_12h">12 год</string>
+    <string name="metrics_range_2d">2 д</string>
+    <string name="metrics_range_30d">30 д</string>
+    <string name="metrics_time_earlier">Раніше</string>
+    <string name="metrics_time_later">Пізніше</string>
+    <string name="metrics_time_now">Зараз</string>
+    <string name="metrics_time_range">Період</string>
+    <string name="metrics_time_last">Останні %1$s</string>
+    <string name="metrics_time_span">%1$s – %2$s</string>
     <string name="metrics_chart_description">Графік %1$s у часі</string>
     <string name="metrics_series_unnamed">Ряд %1$d</string>
     <string name="metrics_chart_no_value">немає значення</string>
