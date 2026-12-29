@@ -1,6 +1,6 @@
 Ichor met n'importe quel cluster Kubernetes dans votre poche, à partir de son kubeconfig : EKS, GKE, AKS, DigitalOcean, Rancher, Omni ou le vôtre. Workloads, pods, journaux, événements, Argo CD et Flux, dans la limite de son RBAC.
 
-Sur Talos Linux, l'app descend jusqu'aux nœuds : santé des nœuds, etcd, mises à jour et configuration machine. Elle parle à l'API Talos avec le client Go officiel, le même code que talosctl : contextes talosconfig, mTLS et proxy endpoint vers nœud se comportent exactement comme sur votre poste.
+Sur Talos Linux, l'app descend jusqu'aux nœuds : santé, etcd, mises à jour et configuration machine. Elle parle à l'API Talos avec le client Go officiel, le même code que talosctl : contextes talosconfig, mTLS et proxy vers les nœuds marchent comme sur votre poste. Gère aussi HeimdallOS, le fork communautaire de Talos Linux.
 
 Apportez votre cluster : l'app a besoin d'un kubeconfig ou d'un talosconfig pour un cluster que vous gérez. Elle n'a ni serveur ni compte à elle.
 

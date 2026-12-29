@@ -99,6 +99,8 @@
   "How a cluster gets in": "Як кластер потрапляє в застосунок",
   "Talos Linux": "Talos Linux",
   "A talosconfig, with the roles baked into its certificate: node health, logs, etcd, KubeSpan, upgrades, the Talos API end to end.": "talosconfig із ролями, вбудованими в його сертифікат: стан вузлів, журнали, etcd, KubeSpan, оновлення, Talos API від початку до кінця.",
+  "HeimdallOS": "HeimdallOS",
+  "The community fork of Talos Linux, with the same API: its talosconfig imports like a Talos one. Upgrades, update notices and boot media follow HeimdallOS releases.": "Спільнотний форк Talos Linux з тим самим API: його talosconfig імпортується так само, як для Talos. Оновлення, сповіщення про нові версії та завантажувальні носії беруться з випусків HeimdallOS.",
   "Sidero Omni": "Sidero Omni",
   "Sign in to the instance as omnictl does, pick the clusters it lists. Omni's role for your identity is what the app may do.": "Увійдіть до інстансу так, як це робить omnictl, оберіть кластери зі списку. Роль Omni для вашої ідентичності — це те, що може застосунок.",
   "Managed Kubernetes": "Керований Kubernetes",

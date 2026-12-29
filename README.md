@@ -7,9 +7,9 @@
 Ichor is a free, open-source Android and iOS app to monitor and operate Kubernetes clusters:
 workloads, pods, logs, Argo CD and Flux, on EKS, GKE, AKS, DigitalOcean, Rancher, OVHcloud, Omni or your
 own (see [Kubernetes clusters without Talos](docs/clusters.md#kubernetes-clusters-without-talos)). On
-[Talos Linux](https://www.talos.dev) clusters it goes down to the nodes: node health, etcd,
-KubeSpan, upgrades, machine config and live graphs in your pocket, and a notification the
-moment a node goes down.
+[Talos Linux](https://www.talos.dev) clusters, and HeimdallOS, its community fork, it goes down
+to the nodes: node health, etcd, KubeSpan, upgrades, machine config and live graphs in your
+pocket, and a notification the moment a node goes down.
 
 Website: <https://cyrinux.github.io/ichor/>
 
@@ -27,6 +27,7 @@ tour** shows it again.
 
 > Ichor is an independent community project, not affiliated with or endorsed by Sidero Labs.
 > Talos is a trademark of Sidero Labs, Inc.
+> HeimdallOS is an independent project; Ichor is not affiliated with it either.
 
 ## What it does
 
@@ -108,6 +109,7 @@ complications; with Ichor Pro, Acknowledge on a repeating alert): it only works 
 | Read | For |
 |---|---|
 | [Features](docs/features.md) | Everything the app does, screen by screen |
+| [HeimdallOS clusters](docs/clusters.md#heimdallos-clusters) | What works on the community fork of Talos Linux and what differs |
 | [Roles](docs/roles.md) | Which talosconfig role each feature needs |
 | [Adding clusters](docs/clusters.md) | Talosconfig for the phone, kubeconfig and cloud clusters, Omni, several clusters, share links, backup and restore |
 | [Kubernetes screens](docs/kubernetes.md) | Checkup, CronJobs, capacity, policies, autoscaling, virtual machines, Crossplane, Tailscale, Cluster API, image scans, Argo CD icons |
