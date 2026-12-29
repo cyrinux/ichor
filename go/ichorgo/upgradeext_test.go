@@ -70,6 +70,67 @@ func TestCheckExtensions(t *testing.T) {
 	}
 }
 
+// HeimdallOS has no Image Factory build: a factory image with a HeimdallOS tag does not
+// exist, and its release installer carries no extension.
+func TestCheckExtensionsHeimdallOS(t *testing.T) {
+	installed := []extensionInfo{
+		{Name: "iscsi-tools", Version: "v0.2.0"},
+		{Name: "util-linux-tools", Version: "2.41"},
+		{Name: "schematic", Version: testSchematic},
+	}
+	calls := 0
+	noCall := func(string) ([]string, error) {
+		calls++
+
+		return nil, errors.New("asked the Image Factory")
+	}
+
+	for _, tt := range []struct {
+		name      string
+		installed []extensionInfo
+		image     string
+		unknown   bool
+		err       string
+	}{
+		{
+			"factory image", installed, factoryImage("v1.15.0-heimdall.3"), true,
+			"factory.talos.dev does not build HeimdallOS: this image does not exist. Use ghcr.io/heimdallos/installer:v1.15.0-heimdall.3, " +
+				"or an installer built with the HeimdallOS imager when the node needs extensions",
+		},
+		{
+			"factory image, no extension", nil, factoryImage("v1.15.0-heimdall.3"), true,
+			"factory.talos.dev does not build HeimdallOS: this image does not exist. Use ghcr.io/heimdallos/installer:v1.15.0-heimdall.3, " +
+				"or an installer built with the HeimdallOS imager when the node needs extensions",
+		},
+		{
+			"release installer", installed, "ghcr.io/heimdallos/installer:v1.15.0-heimdall.3", true,
+			"the HeimdallOS release installer carries no system extensions: iscsi-tools, util-linux-tools would be gone after the upgrade",
+		},
+		{"release installer, no extension", installed[2:], "ghcr.io/heimdallos/installer:v1.15.0-heimdall.3", true, ""},
+		{"own registry", installed, "registry.example.invalid/heimdallos/installer:v1.15.0-heimdall.3", true, ""},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			got := checkExtensions(tt.installed, tt.image, noCall)
+
+			if got.Unknown != tt.unknown || got.Error != tt.err || len(got.Missing) != 0 {
+				t.Fatalf("got %+v", got)
+			}
+
+			if got.TargetVersion != "v1.15.0-heimdall.3" {
+				t.Errorf("version = %q", got.TargetVersion)
+			}
+
+			if w := extensionWarnings(got); tt.err != "" && !slices.Equal(w, []string{tt.err}) {
+				t.Errorf("warnings = %v", w)
+			}
+		})
+	}
+
+	if calls != 0 {
+		t.Errorf("the Image Factory was asked %d times for a HeimdallOS version", calls)
+	}
+}
+
 func TestOfficialExtensionsFromTheFactory(t *testing.T) {
 	var calls atomic.Int32
 

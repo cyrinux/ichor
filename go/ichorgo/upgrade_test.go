@@ -23,6 +23,12 @@ func TestUpgradeImage(t *testing.T) {
 		{"ghcr.io/siderolabs/installer:v1.14.8", "v1.15.0-heimdall.3", "ghcr.io/heimdallos/installer:v1.15.0-heimdall.3"},
 		{"ghcr.io/heimdallos/installer:v1.15.0-heimdall.3", "v1.15.0-heimdall.4", "ghcr.io/heimdallos/installer:v1.15.0-heimdall.4"},
 		{"registry.local:5000/installer:v1.14.8", "v1.15.0-heimdall.3", "registry.local:5000/installer:v1.15.0-heimdall.3"},
+		// The way back: the HeimdallOS release installer asked for a Talos version.
+		{"ghcr.io/heimdallos/installer:v1.15.0-heimdall.3", "v1.15.1", "ghcr.io/siderolabs/installer:v1.15.1"},
+		{"ghcr.io/heimdallos/installer:v1.15.0-heimdall.3@sha256:" + strings.Repeat("c", 64), "1.14.8", "ghcr.io/siderolabs/installer:v1.14.8"},
+		// A factory image keeps its schematic, even for a HeimdallOS version (the extension check warns).
+		{"factory.talos.dev/installer/" + schematic + ":v1.14.8", "v1.15.0-heimdall.3", "factory.talos.dev/installer/" + schematic + ":v1.15.0-heimdall.3"},
+		{"registry.local:5000/heimdallos/installer:v1.15.0-heimdall.3", "v1.15.1", "registry.local:5000/heimdallos/installer:v1.15.1"},
 		{"ghcr.io/siderolabs/installer:v1.13.4", "latest", ""},
 		{"ghcr.io/siderolabs/installer:v1.13.4", "v1.14", ""},
 		{"ghcr.io/siderolabs/installer:v1.13.4", "v1.14.1; rm -rf", ""},

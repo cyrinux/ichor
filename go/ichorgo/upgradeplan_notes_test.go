@@ -201,3 +201,30 @@ func countMatches(list []string, text string) int {
 
 	return n
 }
+
+// The cluster plan names the crossing between Talos and HeimdallOS on each node that changes
+// operating system (the roll refuses it unless acknowledged), and gives each its image.
+func TestClusterPlanNamesTheCrossing(t *testing.T) {
+	talos := computePlan(planInput{target: running("a", "v1.14.8", false)})
+	talos.CurrentImage = factoryImage("v1.14.8")
+	heimdall := computePlan(planInput{target: running("b", "v1.15.0-heimdall.3", false)})
+	heimdall.CurrentImage = "ghcr.io/heimdallos/installer:v1.15.0-heimdall.3"
+
+	to := clusterNodeOf("a", talos, "v1.15.0-heimdall.3", false)
+	if !containsText(to.Warnings, "the node changes operating system") || to.Image != factoryImage("v1.15.0-heimdall.3") {
+		t.Errorf("Talos -> HeimdallOS: %+v", to)
+	}
+
+	back := clusterNodeOf("b", heimdall, "v1.15.1", false)
+	if !containsText(back.Warnings, "v1.15.1 is Talos") || back.Image != "ghcr.io/siderolabs/installer:v1.15.1" {
+		t.Errorf("HeimdallOS -> Talos: %+v", back)
+	}
+
+	if same := clusterNodeOf("b", heimdall, "v1.15.0-heimdall.4", false); containsText(same.Warnings, "operating system") {
+		t.Errorf("HeimdallOS -> HeimdallOS: %q", same.Warnings)
+	}
+
+	if done := clusterNodeOf("b", heimdall, "v1.15.0-heimdall.3", false); containsText(done.Warnings, "operating system") {
+		t.Errorf("a node already there: %q", done.Warnings)
+	}
+}
