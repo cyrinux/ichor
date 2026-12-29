@@ -57,6 +57,7 @@ func KubeDiscoverFields() (out string, err error) {
 		discoverAKS:          {azureFieldTenant, azureFieldSubscript, azureFieldClientID, azureFieldClientSecret},
 		discoverDigitalOcean: {doFieldToken},
 		discoverRancher:      {rancherFieldServer, rancherFieldKey},
+		discoverOVH:          {ovhFieldEndpoint, ovhFieldClientID, ovhFieldClientSecret, ovhFieldProjects},
 	})
 }
 
@@ -93,11 +94,11 @@ func KubeDiscoverOptions() (out string, err error) {
 }
 
 // DiscoverClusters lists the clusters of a cloud account (provider: eks, gke, aks,
-// digitalocean, rancher; secretsJSON: the fields KubeDiscoverFields names) and returns a
+// digitalocean, rancher, ovh; secretsJSON: the fields KubeDiscoverFields names) and returns a
 // kubeconfig of them, for the import preview. Context names say the cloud and the region.
 func DiscoverClusters(provider, secretsJSON string) (out string, err error) {
-	// The result is a kubeconfig the user imports (Rancher's carry tokens): only the error
-	// is masked.
+	// The result is a kubeconfig the user imports (Rancher's carry tokens, OVHcloud's client
+	// keys): only the error is masked.
 	defer maskErr(&err)
 
 	secrets, err := discoverySecrets(secretsJSON)
@@ -127,6 +128,8 @@ func DiscoverClusters(provider, secretsJSON string) (out string, err error) {
 		clusters, err = discoverDOClusters(ctx, secrets)
 	case discoverRancher:
 		return discoverRancherClusters(ctx, secrets)
+	case discoverOVH:
+		return discoverOVHClusters(ctx, secrets)
 	default:
 		return "", fmt.Errorf("unknown provider %q", provider)
 	}

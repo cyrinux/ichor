@@ -554,7 +554,7 @@ func withForce(edits string, force bool) (string, error) {
 // probeCluster stands for the cluster id the apps store: the probe only prints the targets.
 const probeCluster = "probeclusterabcd"
 
-// probeDiscover runs a cloud discovery (PROVIDER: gke, eks, …; SECRETS_JSON: the fields
+// probeDiscover runs a cloud discovery (PROVIDER: gke, eks, aks, digitalocean, rancher, ovh; SECRETS_JSON: the fields
 // KubeDiscoverFields names) and prints DiscoverProgress to stderr while it runs, the way the
 // apps poll it; then the summary of what was found, never the kubeconfig (it may carry
 // tokens).
