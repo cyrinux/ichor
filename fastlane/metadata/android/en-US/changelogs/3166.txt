@@ -1,0 +1,7 @@
+• Build and check a Talos virtual machine config in the Go core
+• Open a Talos virtual machine's serial console and log from its sheet
+• Serial console and logs of a Talos virtual machine in the Go core
+• Start, stop and reboot a Talos virtual machine from its sheet
+• Boot media for a new HeimdallOS node come from the HeimdallOS release
+• Warn when an upgrade crosses between Talos and HeimdallOS
+• Offer HeimdallOS releases and update notices to HeimdallOS nodes
