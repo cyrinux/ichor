@@ -18,6 +18,10 @@ struct LoadStateView<T, Content: View>: View {
 
     var body: some View {
         switch state {
+        // No network on the phone (or a VPN with nothing under it): that, not a dial error or a
+        // sign-in prompt; the screens reload on their own when the network is back.
+        case .failed where VpnMonitor.shared.phone != .online:
+            PhoneNetworkView(network: VpnMonitor.shared.phone, retry: retry)
         // A VPN-only cluster without its VPN: nothing was asked (AppModel.client is nil).
         case .loading where model?.vpnHeldBack == true, .failed where model?.vpnHeldBack == true:
             VpnRequiredView(retry: retry)

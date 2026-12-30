@@ -72,7 +72,7 @@ struct OverviewView: View {
     }
 
     var body: some View {
-        content
+        content.phoneNetworkBanner()
             .navigationTitle(model.activeLabel)
             // Shown by the title once it is inline (scrolled); before that, under ⋯ → Cluster.
             .toolbarTitleMenu { ClusterTitleMenu(path: $path, actions: menuActions) }

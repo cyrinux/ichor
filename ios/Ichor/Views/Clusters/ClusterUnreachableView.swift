@@ -17,6 +17,17 @@ struct ClusterUnreachableView: View {
     @State private var signingIn: KubeSignInTarget?
 
     var body: some View {
+        // The phone has no network (or a VPN with nothing under it): that is the fix, not the
+        // cluster; its per-node dial errors and recovery (sign in, endpoints) would mislead.
+        let phone = VpnMonitor.shared.phone
+        if phone != .online {
+            PhoneNetworkView(network: phone, retry: retry)
+        } else {
+            notice
+        }
+    }
+
+    private var notice: some View {
         ScrollView {
             VStack(spacing: 12) {
                 Image(systemName: outage.cause.icon)

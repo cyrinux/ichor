@@ -210,6 +210,8 @@ struct KubeHomeView: View {
                 .accessibilityLabel(Text("More"))
             }
         }
+        // "You are offline" / "VPN has no connection" while the phone has no network.
+        .phoneNetworkBanner()
         .sheet(isPresented: $customizing) {
             HomeEditorSheet(KubeHomeCard.self, KubeHomeAction.self, title: "Customize home", absent: absentCards)
         }
