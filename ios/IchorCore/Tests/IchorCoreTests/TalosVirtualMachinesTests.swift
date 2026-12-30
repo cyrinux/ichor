@@ -73,4 +73,29 @@ final class TalosVirtualMachinesTests: XCTestCase {
         XCTAssertEqual(node.vms.first?.vmState, .stopped)
         XCTAssertNil(node.vms.first?.firstAddress)
     }
+
+    func testPowerActionsFollowTheState() throws {
+        let vms = Dictionary(uniqueKeysWithValues: try cluster().all.map { ($0.name, $0) })
+        let running = try XCTUnwrap(vms["ci-runner"])
+        let stopped = try XCTUnwrap(vms["old-app"])
+        XCTAssertEqual(TalosVMAction.allCases.map(running.allows), [false, true, true])
+        XCTAssertEqual(TalosVMAction.allCases.map(stopped.allows), [true, false, false])
+        // Unknown: the node decides.
+        let unknown = try TalosJSON.decode(TalosVM.self, from: #"{"name":"new"}"#)
+        XCTAssertTrue(TalosVMAction.allCases.allSatisfy(unknown.allows))
+        XCTAssertEqual(TalosVMAction.allCases.map(\.rawValue), ["start", "stop", "reboot"])
+        XCTAssertEqual(TalosVMPower.shown.map(\.id), ["start", "stop", "reboot", "stop-force", "reboot-force"])
+    }
+
+    func testDecodesTheActionResult() throws {
+        let r = try TalosJSON.decode(
+            TalosVMActionResult.self,
+            from: #"{"action":"stop","node":"192.0.2.11","vm":"ci-runner","force":true,"untilNodeReboot":true,"x":1}"#)
+        XCTAssertEqual(r.action, "stop")
+        XCTAssertEqual(r.vm, "ci-runner")
+        XCTAssertTrue(r.force)
+        XCTAssertTrue(r.untilNodeReboot)
+        let empty = try TalosJSON.decode(TalosVMActionResult.self, from: "{}")
+        XCTAssertFalse(empty.untilNodeReboot)
+    }
 }

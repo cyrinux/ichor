@@ -13,7 +13,7 @@ struct TalosVMRef: Identifiable, Hashable {
 /// The virtual machines the Talos hypervisor (Talos 1.15) runs (os:reader): counts by state,
 /// then one section per node (just `node`'s VMs when set), each VM with its state, resources and
 /// first address; one opens its sheet. A node whose Talos lacks the hypervisor says what it
-/// needs. Read-only: power, console and editing come later, in the sheet.
+/// needs. The sheet starts, stops and reboots a VM (os:operator).
 struct TalosVirtualMachinesView: View {
     /// One node's VMs; nil: every node of the cluster.
     var node: String?
@@ -23,6 +23,11 @@ struct TalosVirtualMachinesView: View {
     @State private var state: LoadState<TalosClusterVMs> = .loading
     /// The VM whose sheet is open ("node/name"): the sheet follows the polled list.
     @State private var selected: String?
+    /// VMs with a power action in flight ("node/name").
+    @State private var running: Set<String> = []
+    @State private var resultMessage: String?
+    /// Polls until then even before the VM shows a change: the hypervisor takes a moment.
+    @State private var boostUntil = Date.distantPast
 
     private var report: TalosClusterVMs? {
         if case .loaded(let report, _, _) = state { return report }
@@ -48,8 +53,13 @@ struct TalosVirtualMachinesView: View {
                 get: { selected.flatMap { id in refs.first { $0.id == id } } },
                 set: { selected = $0?.id })
         ) { ref in
-            TalosVirtualMachineSheet(ref: ref)
+            TalosVirtualMachineSheet(ref: ref, busy: running.contains(ref.id)) { power in
+                // Back to the list: the result's alert shows there, over the state it changes.
+                selected = nil
+                Task { await run(power, on: ref) }
+            }
         }
+        .messageAlert($resultMessage)
     }
 
     private func list(_ report: TalosClusterVMs) -> some View {
@@ -115,11 +125,26 @@ struct TalosVirtualMachinesView: View {
         return TalosClusterVMs.ofNode(node, hostname: hostname, report: report)
     }
 
-    /// Reads again every few seconds while a VM is on its way.
+    /// Reads again every few seconds while a VM is on its way or an action was just asked.
     private func poll() async {
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(5))
-            if report?.busy == true { await load() }
+            if Date() < boostUntil || report?.busy == true { await load() }
+        }
+    }
+
+    /// Runs `power` once (never retried: a retried reboot reboots twice), then reads again.
+    private func run(_ power: TalosVMPower, on ref: TalosVMRef) async {
+        guard let client = model.client, !running.contains(ref.id) else { return }
+        running.insert(ref.id)
+        defer { running.remove(ref.id) }
+        do {
+            _ = try await client.nodeVMAction(node: ref.node, vm: ref.vm.name, power: power)
+            resultMessage = String(localized: "\(power.title) requested for \(ref.vm.name)")
+            boostUntil = Date().addingTimeInterval(20)
+            await load()
+        } catch {
+            resultMessage = String(localized: "\(power.title) failed on \(ref.vm.name): \(error.localizedDescription)")
         }
     }
 }

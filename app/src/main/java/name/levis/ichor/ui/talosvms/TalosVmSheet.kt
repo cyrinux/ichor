@@ -12,6 +12,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import name.levis.ichor.R
+import name.levis.ichor.model.ContextSummary
 import name.levis.ichor.model.TalosVm
 import name.levis.ichor.model.TalosVmDisk
 import name.levis.ichor.ui.components.InfoRow
@@ -30,12 +35,21 @@ import name.levis.ichor.util.formatBytes
 
 /**
  * One Talos VM on [hostname]: its state and the state it should be in, its stage and error,
- * CPUs and memory, addresses and interfaces, and its disks with their pool, size and phase.
- * Read-only for now: the power and console actions go in a row under the details.
+ * CPUs and memory, addresses and interfaces, and its disks with their pool, size and phase; then
+ * the power actions its state and [cluster]'s role allow, each confirmed ([TalosVmConfirm]) before
+ * [onPower] runs it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TalosVmSheet(vm: TalosVm, hostname: String, onDismiss: () -> Unit) {
+fun TalosVmSheet(
+    vm: TalosVm,
+    hostname: String,
+    cluster: ContextSummary?,
+    busy: Boolean,
+    onPower: (TalosVmPower) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var confirming by remember(vm.name) { mutableStateOf<TalosVmPower?>(null) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 16.dp),
@@ -53,7 +67,14 @@ fun TalosVmSheet(vm: TalosVm, hostname: String, onDismiss: () -> Unit) {
                 SectionTitle(stringResource(R.string.vm_disks), Modifier.padding(top = 8.dp))
                 vm.disks.forEach { DiskRow(it) }
             }
+            TalosVmActionRow(vm, cluster, busy, onAction = { confirming = it })
         }
+    }
+    confirming?.let { power ->
+        TalosVmConfirm(vm, power, onDismiss = { confirming = null }, onConfirm = {
+            confirming = null
+            onPower(power)
+        })
     }
 }
 

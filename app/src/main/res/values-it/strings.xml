@@ -5843,6 +5843,13 @@
     <string name="talos_vms_profile">Profilo</string>
     <string name="talos_vms_interfaces">Interfacce di rete</string>
     <string name="talos_vms_disk_read_only">sola lettura</string>
+    <string name="talos_vm_force_stop">Forza arresto</string>
+    <string name="talos_vm_start_text">La VM si avvia. Resta accesa finché il nodo non si riavvia; poi torna a valere il suo stato di alimentazione configurato.</string>
+    <string name="talos_vm_stop_text">Si chiede al sistema guest di spegnersi. La VM resta spenta finché il nodo non si riavvia; poi torna a valere il suo stato di alimentazione configurato.</string>
+    <string name="talos_vm_reboot_text">Si chiede al sistema guest di riavviarsi.</string>
+    <string name="talos_vm_force_stop_text">La VM viene distrutta subito, senza chiedere al sistema guest: ciò che non ha scritto su disco va perso. Resta spenta finché il nodo non si riavvia.</string>
+    <string name="talos_vm_force_reboot_text">La VM viene distrutta e riavviata, senza chiedere al sistema guest: ciò che non ha scritto su disco va perso.</string>
+    <string name="talos_vm_until_node_reboot">Avvio e arresto valgono finché il nodo non si riavvia; poi torna a valere lo stato di alimentazione configurato della VM.</string>
     <string name="longhorn_snapshots_title">Snapshot e backup</string>
     <string name="longhorn_snapshots_label">Snapshot</string>
     <string name="longhorn_backups_label">Backup</string>

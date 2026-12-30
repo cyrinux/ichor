@@ -141,6 +141,10 @@ type fakeTalos struct {
 	applyHold chan struct{}
 	// trace (when set) hears every recorded call, for tests that wait on the fake's state.
 	trace func(method, node string)
+	// vmCalls are the HypervisorService power requests received, in order; hypervisorErr
+	// answers them instead (see fakeTalosHypervisor).
+	vmCalls       []fakeVMCall
+	hypervisorErr error
 }
 
 type fakeConfigApply struct {
@@ -358,6 +362,7 @@ func registerFakeTalos(s *grpc.Server, f *fakeTalos) {
 	cosiv1alpha1.RegisterStateServer(s, fakeTalosState{f: f})
 	timeapi.RegisterTimeServiceServer(s, fakeTalosTime{f: f})
 	storageapi.RegisterStorageServiceServer(s, fakeTalosStorage{f: f})
+	machineapi.RegisterHypervisorServiceServer(s, fakeTalosHypervisor{f: f})
 }
 
 // serveCA serves f as the installed cluster's apid would: TLS on the node's own address

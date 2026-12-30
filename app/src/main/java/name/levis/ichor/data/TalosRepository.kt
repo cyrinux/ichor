@@ -52,6 +52,8 @@ import name.levis.ichor.model.NodeTime
 import name.levis.ichor.model.DiskHealthReport
 import name.levis.ichor.model.TalosClusterVms
 import name.levis.ichor.model.TalosNodeVms
+import name.levis.ichor.model.TalosVmAction
+import name.levis.ichor.model.TalosVmActionResult
 import name.levis.ichor.model.DiskLayoutList
 import name.levis.ichor.model.DiskUsage
 import name.levis.ichor.model.MountList
@@ -532,6 +534,14 @@ class TalosRepository(go: GoCall) : GoRepository(go) {
     /** [nodeVirtualMachines] for every node, in parallel; a node that does not answer carries an error. */
     suspend fun clusterVirtualMachines(): TalosClusterVms = call { cfg, ctx ->
         TalosJson.decodeFromString(TalosClusterVms.serializer(), Ichorgo.clusterVirtualMachines(cfg, ctx))
+    }
+
+    /**
+     * `talosctl hypervisor start|stop|reboot` of [vm] on [node] (os:operator, Talos 1.15); [force]
+     * (stop and reboot) destroys the domain instead of asking the guest. Never retried.
+     */
+    suspend fun nodeVmAction(node: String, vm: String, action: TalosVmAction, force: Boolean): TalosVmActionResult = call { cfg, ctx ->
+        TalosJson.decodeFromString(TalosVmActionResult.serializer(), Ichorgo.nodeVMAction(cfg, ctx, node, vm, action.cli, force))
     }
 
     /** Resource types the node knows (`talosctl get rd`). */

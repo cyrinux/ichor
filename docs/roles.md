@@ -18,6 +18,8 @@ reads those roles and explains up front when a feature needs more.
 | AI diagnosis report (optional) | the calls above, `Time`, `Events`, `Containers`, `NodeStatus`, `StaticPodStatus` | `os:reader` |
 | **New Talos cluster** | maintenance `ApplyConfiguration` (unauthenticated, on a machine booted from the ISO), then `Version`, `Bootstrap`, `EtcdMemberList`, `Kubeconfig` with the cluster's own talosconfig | none on the machine; the talosconfig the phone makes is **`os:admin`** |
 | **Reboot (`-m default\|powercycle\|force`) / shutdown (`--force`)** | `Reboot`, `Shutdown` | **`os:operator`** |
+| Talos virtual machines (Talos 1.15): list, state, disks, addresses | COSI `VirtualMachineStatuses`, `VirtualMachineSpecs` (redacted below `os:admin`), `VirtualMachineDiskStatuses`, `ContentLibraryStatuses` | `os:reader` |
+| **Talos virtual machines: start, stop, reboot, forced stop or reboot** | `HypervisorService/Start`, `Stop`, `Reboot` | **`os:operator`** |
 | **Cluster health check** | `ClusterService/HealthCheck` | **`os:admin`** |
 | **Kubeconfig export** | `Kubeconfig` | **`os:admin`** |
 | **Kubernetes workloads and pods, rollout restart, pod delete** | `Kubeconfig`, then the Kubernetes API | **`os:admin`** |

@@ -66,6 +66,35 @@ data class TalosVm(
     }
 }
 
+/** A Talos VM's power actions (Go: NodeVMAction); [cli] is the verb Go takes. */
+enum class TalosVmAction(val cli: String) {
+    START("start"),
+    STOP("stop"),
+    REBOOT("reboot"),
+}
+
+/**
+ * Whether [action] may move this VM, as the Go core judges it before the call: no start of a
+ * running VM, no stop or reboot of a stopped one; an unknown state lets the node decide.
+ */
+fun TalosVm.allows(action: TalosVmAction): Boolean = when (action) {
+    TalosVmAction.START -> powerState != POWER_RUNNING
+    TalosVmAction.STOP, TalosVmAction.REBOOT -> powerState != POWER_STOPPED
+}
+
+private const val POWER_RUNNING = "running"
+private const val POWER_STOPPED = "stopped"
+
+/** NodeVMAction's answer; [untilNodeReboot]: the action holds only until the node reboots (start, stop). */
+@Serializable
+data class TalosVmActionResult(
+    val action: String = "",
+    val node: String = "",
+    val vm: String = "",
+    val force: Boolean = false,
+    val untilNodeReboot: Boolean = false,
+)
+
 @Serializable
 data class TalosVmInterface(val name: String = "", val mac: String = "", val addresses: List<String> = emptyList())
 

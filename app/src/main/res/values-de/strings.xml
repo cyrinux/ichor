@@ -5833,6 +5833,13 @@
     <string name="talos_vms_profile">Profil</string>
     <string name="talos_vms_interfaces">Netzwerkschnittstellen</string>
     <string name="talos_vms_disk_read_only">schreibgeschützt</string>
+    <string name="talos_vm_force_stop">Stopp erzwingen</string>
+    <string name="talos_vm_start_text">Die VM startet. Sie läuft, bis der Node neu startet; danach gilt wieder ihr konfigurierter Energiezustand.</string>
+    <string name="talos_vm_stop_text">Das Gastsystem wird gebeten, sich auszuschalten. Die VM bleibt aus, bis der Node neu startet; danach gilt wieder ihr konfigurierter Energiezustand.</string>
+    <string name="talos_vm_reboot_text">Das Gastsystem wird gebeten, neu zu starten.</string>
+    <string name="talos_vm_force_stop_text">Die VM wird sofort zerstört, ohne das Gastsystem zu fragen: Was es nicht auf die Festplatte geschrieben hat, geht verloren. Sie bleibt aus, bis der Node neu startet.</string>
+    <string name="talos_vm_force_reboot_text">Die VM wird zerstört und neu gestartet, ohne das Gastsystem zu fragen: Was es nicht auf die Festplatte geschrieben hat, geht verloren.</string>
+    <string name="talos_vm_until_node_reboot">Starten und Stoppen gelten, bis der Node neu startet; danach gilt wieder der konfigurierte Energiezustand der VM.</string>
     <string name="longhorn_snapshots_title">Snapshots und Backups</string>
     <string name="longhorn_snapshots_label">Snapshots</string>
     <string name="longhorn_backups_label">Backups</string>

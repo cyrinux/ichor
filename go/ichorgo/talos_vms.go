@@ -50,6 +50,7 @@ var (
 
 const (
 	vmPowerRunning   = "running"
+	vmPowerStopped   = "stopped"
 	reasonVMsVersion = "needs Talos v1.15 or newer"
 )
 
