@@ -14,7 +14,7 @@ OUT="$ROOT/docs/screenshots/ios"
 # The names of scripts/ci-screenshots.sh, the Android set: SHOTS, then feature-FEATURES.
 SHOTS=(overview node-services logs events graphs capture upgrade)
 FEATURES=(plugins gitops capacity argocd-diff argocd metrics data-services castai cgroups apps
-  workloads pods cronjobs netperf drift import kube-home)
+  workloads pods cronjobs netperf drift import kube-home talos-vms)
 NAMES=("${SHOTS[@]}" "${FEATURES[@]/#/feature-}")
 
 command -v cwebp >/dev/null || { echo "cwebp is required (brew install webp)" >&2; exit 1; }

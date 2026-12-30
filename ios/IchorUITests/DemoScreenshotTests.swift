@@ -26,6 +26,7 @@ final class DemoScreenshotTests: XCTestCase {
         ("netperf", WalkID.screen("netperf")),
         ("drift", WalkID.screen("drift")),
         ("import", WalkID.screen("import")),
+        ("talos-vms", WalkID.screen("talos-vms")),
     ]
 
     override func setUpWithError() throws {

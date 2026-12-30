@@ -53,6 +53,7 @@ enum UITestScreen {
         case "netperf": .networkTest
         case "drift": .insights
         case "import": .importConfig
+        case "talos-vms": .talosVMs
         default: nil
         }
     }
