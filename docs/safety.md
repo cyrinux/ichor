@@ -139,6 +139,11 @@ Part of the [Ichor documentation](../README.md#documentation).
   the one instance it created, by id, when it fails or is stopped, except a control plane that
   already answered. A create that gets no clear answer deletes nothing, because another instance may
   carry the same name: the message says to check the project, where it may stay billed.
+  **Make a Talos image** on the same card is billable too: the helper's flavor and hourly price
+  show first, and a plain confirmation starts it (nothing of the cluster is written). A throwaway
+  instance runs in rescue mode for a few minutes and is deleted on every path, including Stop; the
+  snapshot stays, billed by OVHcloud per GB-month until you delete it. A failure shows the run's
+  own message, which names anything it could not delete.
 - **Creating an Instance at Scaleway (Add a node… → A server at a cloud provider → Scaleway; the
   probe's `scaleway create` runs only with `-yes`):** billable, so the hourly price before tax shows
   first and the host name is typed to confirm. The card offers only the types of the Talos image's

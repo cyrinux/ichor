@@ -154,6 +154,12 @@ final class ContractTests: XCTestCase {
         "scaleway-image-result": ContractTests.row(ScalewayImageResult.self) {
             XCTAssertEqual($0.arch, "amd64"); XCTAssertEqual($0.sizeGB, 10)
         },
+        "ovh-image-estimate": ContractTests.row(OVHImageCost.self) {
+            XCTAssertEqual($0.flavor, "d2-2"); XCTAssertEqual($0.hourlyPrice, "0.0099 EUR")
+        },
+        "ovh-image-result": ContractTests.row(OVHImageResult.self) {
+            XCTAssertEqual($0.region, "GRA11"); XCTAssertEqual($0.sizeGB, 2.5)
+        },
         "scaleway-network": ContractTests.row(ScalewayNetwork.self) {
             XCTAssertTrue($0.created); XCTAssertTrue($0.rules[0].isMember && $0.rules[1].isPhone($0.phoneIp))
         },

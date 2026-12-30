@@ -29,8 +29,8 @@ object JoinPresenter : OperationPresenter<JoinRunState> {
                 R.string.aws_image_notification_done,
                 R.string.aws_image_notification_failed,
             )
-            // The same words as Azure's: a helper VM or Instance makes "a Talos image" at each.
-            ImageRunKind.AZURE_IMAGE, ImageRunKind.GCP_IMAGE, ImageRunKind.SCALEWAY_IMAGE -> ImageTitles(
+            // The same words as Azure's: a helper VM or instance makes "a Talos image" at each (an OVHcloud snapshot is listed as one).
+            ImageRunKind.AZURE_IMAGE, ImageRunKind.GCP_IMAGE, ImageRunKind.SCALEWAY_IMAGE, ImageRunKind.OVH_IMAGE -> ImageTitles(
                 R.string.azure_image_notification_title,
                 R.string.azure_image_notification_done,
                 R.string.azure_image_notification_failed,

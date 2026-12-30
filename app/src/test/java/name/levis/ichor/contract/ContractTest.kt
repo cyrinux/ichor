@@ -11,6 +11,8 @@ import name.levis.ichor.data.TalosJson
 import name.levis.ichor.model.AmAlerts
 import name.levis.ichor.model.ArgoStatus
 import name.levis.ichor.model.CheckupReport
+import name.levis.ichor.model.OVHImageCost
+import name.levis.ichor.model.OVHImageResult
 import name.levis.ichor.model.ScalewayCheck
 import name.levis.ichor.model.ScalewayImageCost
 import name.levis.ichor.model.ScalewayImageResult
@@ -18,6 +20,7 @@ import name.levis.ichor.model.ScalewayNetwork
 import name.levis.ichor.model.ScalewayOptions
 import name.levis.ichor.model.defaultSecurityGroup
 import name.levis.ichor.model.hasClusterImage
+import name.levis.ichor.model.hourlyPrice
 import name.levis.ichor.model.imagesTalosFirst
 import name.levis.ichor.model.NodeDirListing
 import name.levis.ichor.model.NodeFileText
@@ -171,6 +174,8 @@ class ContractTest {
         "scaleway-test" to Row(ScalewayCheck.serializer()) { assertTrue(it.canCreate && it.checked) },
         "scaleway-image-estimate" to Row(ScalewayImageCost.serializer()) { assertEquals("DEV1-S", it.type); assertEquals(10, it.snapshotGB) },
         "scaleway-image-result" to Row(ScalewayImageResult.serializer()) { assertEquals("amd64", it.arch); assertEquals(10, it.sizeGB) },
+        "ovh-image-estimate" to Row(OVHImageCost.serializer()) { assertEquals("d2-2", it.flavor); assertEquals("0.0099 EUR", it.hourlyPrice) },
+        "ovh-image-result" to Row(OVHImageResult.serializer()) { assertEquals("GRA11", it.region); assertEquals(2.5, it.sizeGB, 0.0) },
         "scaleway-network" to Row(ScalewayNetwork.serializer()) {
             assertTrue(it.created)
             assertTrue(it.rules[0].isMember && it.rules[1].isPhone(it.phoneIp))

@@ -219,11 +219,11 @@ struct BootMediaView: View {
         Section {
             if omni {
                 Text(
-                    "1. Add a service account with the IAM policy Ichor prints.\n2. Upload the Talos cloud image for OpenStack to the project once, from a computer.\n3. Name the instance, then pick a region, a flavor and the Talos image.\n4. Create it: Ichor shows the cost first, then follows it until the machine appears in Omni. Allocate it to the cluster."
+                    "1. Add a service account with the IAM policy Ichor prints.\n2. Make the Talos image once from the OVHcloud card, or upload one from a computer.\n3. Name the instance, then pick a region, a flavor and the Talos image.\n4. Create it: Ichor shows the cost first, then follows it until the machine appears in Omni. Allocate it to the cluster."
                 )
             } else {
                 Text(
-                    "1. Pick a member to copy, then the new node's host name and install disk.\n2. Add a service account with the IAM policy Ichor prints.\n3. Upload the Talos cloud image for OpenStack to the project once, from a computer.\n4. Pick a region, a flavor and the Talos image, then create it: Ichor shows the cost first and follows it until the node joins."
+                    "1. Pick a member to copy, then the new node's host name and install disk.\n2. Add a service account with the IAM policy Ichor prints.\n3. Make the Talos image once from the OVHcloud card, or upload one from a computer.\n4. Pick a region, a flavor and the Talos image, then create it: Ichor shows the cost first and follows it until the node joins."
                 )
             }
         }

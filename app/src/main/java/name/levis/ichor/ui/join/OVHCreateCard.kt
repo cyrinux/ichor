@@ -42,12 +42,18 @@ import name.levis.ichor.data.CloudProviderStore
 import name.levis.ichor.data.JoinRequest
 import name.levis.ichor.data.NodeLifecycleRepository
 import name.levis.ichor.data.TalosJson
+import name.levis.ichor.data.ovhImageEstimate
+import name.levis.ichor.data.ovhOptions
+import name.levis.ichor.data.ovhPolicy
+import name.levis.ichor.data.ovhTest
 import name.levis.ichor.model.OVHCheck
 import name.levis.ichor.model.OVHCreateSpec
 import name.levis.ichor.model.OVHCredential
+import name.levis.ichor.model.OVHImageCost
 import name.levis.ichor.model.OVHOptions
 import name.levis.ichor.model.flavorsIn
 import name.levis.ichor.model.imagesIn
+import name.levis.ichor.model.needsTalosImage
 import name.levis.ichor.ui.UiState
 import name.levis.ichor.ui.app
 import name.levis.ichor.ui.components.ErrorBox
@@ -100,6 +106,24 @@ class OVHCreateViewModel(private val lifecycle: NodeLifecycleRepository, private
         }
     }
 
+    /** The options again without the loading state, so the form keeps its picks; a failure keeps the old ones. */
+    fun refresh() {
+        val account = _account.value
+        viewModelScope.launch {
+            val state = uiStateOf { lifecycle.ovhOptions(if (account.isBlank()) "" else credential(account)) }
+            if (state is UiState.Loaded) _options.value = state
+        }
+    }
+
+    /** The cost line of an image run in [region] (the demo answers with a sample). Creates nothing. */
+    suspend fun estimate(region: String): OVHImageCost {
+        val account = _account.value
+        return lifecycle.ovhImageEstimate(if (account.isBlank()) "" else credential(account), region)
+    }
+
+    /** The IAM policy, on the listed project when known. */
+    suspend fun projectPolicy(): String = policy((_options.value as? UiState.Loaded)?.data?.project.orEmpty())
+
     suspend fun credential(account: String): String = withContext(Dispatchers.IO) { store.token(CloudProviderStore.OVH, account) }
 
     suspend fun test(credentialJson: String): OVHCheck = lifecycle.ovhTest(credentialJson)
@@ -146,6 +170,8 @@ fun OVHCreateCard(
     val options by vm.options.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var adding by remember { mutableStateOf(false) }
+    var imageFor by remember { mutableStateOf<String?>(null) }
+    var madeImage by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(demo) { vm.load(demo) }
 
     SectionCard(stringResource(R.string.ovh_title)) {
@@ -153,6 +179,15 @@ fun OVHCreateCard(
         if (current?.request?.ovh != null) {
             JoinRunView(current, onStop = app.joinManager::stop, onOpenNode = null, onClose = app.joinManager::dismiss, onAllocate = onAllocate)
         } else {
+            if (current?.request?.ovhImage != null) {
+                ImageRunView(current, onStop = app.joinManager::stop) {
+                    madeImage = current.madeImage?.imageId ?: madeImage
+                    app.joinManager.dismiss()
+                    vm.refresh()
+                }
+                // The run's own message says what was refused; an account older than the run lacks its actions.
+                if (current.finished && current.error != null) OVHPolicyRow(vm::projectPolicy)
+            }
             if (demo) {
                 InfoNotice(stringResource(R.string.hetzner_demo))
             } else {
@@ -172,7 +207,12 @@ fun OVHCreateCard(
                 null -> Unit
                 UiState.Loading -> LoadingBox()
                 is UiState.Failed -> ErrorBox(state.message, vm::reload)
-                is UiState.Loaded -> InstanceForm(state.data, form, labelsJson, busy = current?.running == true) { request ->
+                is UiState.Loaded -> InstanceForm(
+                    state.data, form, labelsJson, busy = current?.running == true,
+                    // The demo opens the sheet too: the core refuses its run.
+                    onMakeImage = if (!demo && account.isBlank()) null else { region -> imageFor = region },
+                    madeImage = madeImage,
+                ) { request ->
                     // The account is read only now, and goes to the run alone.
                     scope.launch { app.joinManager.start(request, if (account.isBlank()) "" else vm.credential(account)) }
                 }
@@ -180,12 +220,41 @@ fun OVHCreateCard(
         }
     }
     if (adding) AccountDialog(vm) { adding = false }
+    imageFor?.let { region ->
+        OVHImageSheet(
+            region = region,
+            template = form?.template.orEmpty(),
+            demo = demo,
+            estimate = vm::estimate,
+            policy = vm::projectPolicy,
+            onStart = { spec ->
+                imageFor = null
+                val request = JoinRequest(
+                    address = "", template = spec.templateNode, role = "", hostname = "Talos ${spec.region}", disk = "",
+                    staticAddress = "", ovhImage = spec,
+                )
+                // The account is read only now, and goes to the run alone.
+                scope.launch { app.joinManager.start(request, if (account.isBlank()) "" else vm.credential(account)) }
+            },
+            onDismiss = { imageFor = null },
+        )
+    }
 }
 
 /** The pickers, the cost line and the confirmed Create. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun InstanceForm(options: OVHOptions, form: JoinConfigForm?, labelsJson: String, busy: Boolean, onCreate: (JoinRequest) -> Unit) {
+private fun InstanceForm(
+    options: OVHOptions,
+    form: JoinConfigForm?,
+    labelsJson: String,
+    busy: Boolean,
+    /** Opens the image sheet for a region; null where it cannot run (no account outside the demo). */
+    onMakeImage: ((String) -> Unit)?,
+    /** The id of the snapshot the last image run made: picked once it is listed. */
+    madeImage: String,
+    onCreate: (JoinRequest) -> Unit,
+) {
     val colors = LocalStatusColors.current
     val authenticated = rememberAuthenticated()
     var region by rememberSaveable { mutableStateOf("") }
@@ -199,6 +268,11 @@ private fun InstanceForm(options: OVHOptions, form: JoinConfigForm?, labelsJson:
     val flavor = flavors.firstOrNull { it.id == flavorId }
     val image = images.firstOrNull { it.id == imageId }
     val hostname = form?.hostname?.trim() ?: omniName.trim()
+    LaunchedEffect(madeImage, options) {
+        val made = options.images.firstOrNull { it.id == madeImage } ?: return@LaunchedEffect
+        region = made.region
+        imageId = made.id
+    }
 
     if (form == null) {
         OutlinedTextField(
@@ -222,10 +296,15 @@ private fun InstanceForm(options: OVHOptions, form: JoinConfigForm?, labelsJson:
             }
         }
         Text(stringResource(R.string.ovh_image), style = MaterialTheme.typography.labelLarge)
-        if (images.none { it.talos }) InfoNotice(stringResource(R.string.ovh_no_talos_image, region))
+        val noTalosImage = options.needsTalosImage(region)
+        if (noTalosImage) {
+            InfoNotice(stringResource(R.string.azure_image_missing, region))
+            onMakeImage?.let { MakeImageButton(R.string.gcp_make_image, enabled = !busy) { it(region) } }
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             images.forEach { i -> IchorFilterChip(selected = i.id == imageId, onClick = { imageId = i.id }, label = { Text(i.name) }) }
         }
+        if (!noTalosImage) onMakeImage?.let { MakeImageButton(R.string.azure_image_make_another, enabled = !busy) { it(region) } }
     }
     flavor?.let {
         Text(

@@ -30,6 +30,8 @@ import name.levis.ichor.model.JoinPhase
 import name.levis.ichor.model.JoinProgress
 import name.levis.ichor.model.MadeImage
 import name.levis.ichor.model.OVHCreateSpec
+import name.levis.ichor.model.OVHImageResult
+import name.levis.ichor.model.OVHImageSpec
 import name.levis.ichor.model.OmniAllocateSpec
 import name.levis.ichor.model.ScalewayCreateSpec
 import name.levis.ichor.model.ScalewayImageResult
@@ -70,6 +72,8 @@ data class JoinRequest(
     val gcpImage: GCPImageSpec? = null,
     /** No node either: a throwaway Scaleway Instance's volume, snapshotted, becomes a Talos image. */
     val scalewayImage: ScalewayImageSpec? = null,
+    /** No node either: a throwaway OVHcloud instance, written in rescue mode, becomes a Talos snapshot. */
+    val ovhImage: OVHImageSpec? = null,
     /** A machine of Omni to put in the cluster ([hostname] and [role] are the machine's and the set's). */
     val omniAllocate: OmniAllocateSpec? = null,
     /** No cluster yet: the machine at [address] becomes the first control plane of this one. */
@@ -103,10 +107,11 @@ data class JoinRequest(
             azureImage != null -> ImageRunKind.AZURE_IMAGE
             gcpImage != null -> ImageRunKind.GCP_IMAGE
             scalewayImage != null -> ImageRunKind.SCALEWAY_IMAGE
+            ovhImage != null -> ImageRunKind.OVH_IMAGE
             else -> null
         }
 
-    /** No node at all: the run makes a Talos image (a Hetzner snapshot, an AWS AMI, an Azure, a Compute Engine or a Scaleway image). */
+    /** No node at all: the run makes a Talos image (a Hetzner or OVHcloud snapshot, an AWS AMI, an Azure, a Compute Engine or a Scaleway image). */
     val imageRun: Boolean
         get() = imageKind != null
 }
@@ -133,7 +138,7 @@ data class JoinRunState(
     val stopping: Boolean = false,
     /** The finished snapshot of a [JoinRequest.snapshot] run. */
     val snapshotResult: HetznerSnapshotResult? = null,
-    /** The finished AMI or image of a [JoinRequest.awsImage], [JoinRequest.azureImage], [JoinRequest.gcpImage] or [JoinRequest.scalewayImage] run. */
+    /** The finished AMI or image of a [JoinRequest.awsImage], [JoinRequest.azureImage], [JoinRequest.gcpImage], [JoinRequest.scalewayImage] or [JoinRequest.ovhImage] run. */
     val madeImage: MadeImage? = null,
 ) : FollowedRun {
     override val hostname: String get() = request.hostname
@@ -183,6 +188,7 @@ class JoinManager(
                     ?: request.azureImage?.let { lifecycle.azureImage(providerToken, it, stopped.filter { s -> s }) }
                     ?: request.gcpImage?.let { lifecycle.gcpImage(providerToken, it, stopped.filter { s -> s }) }
                     ?: request.scalewayImage?.let { lifecycle.scalewayImage(providerToken, it, stopped.filter { s -> s }) }
+                    ?: request.ovhImage?.let { lifecycle.ovhImage(providerToken, it, stopped.filter { s -> s }) }
                     ?: request.hetzner?.let { lifecycle.hetznerCreate(providerToken, it, stopped.filter { s -> s }) }
                     ?: request.ovh?.let { lifecycle.ovhCreate(providerToken, it, stopped.filter { s -> s }) }
                     ?: request.aws?.let { lifecycle.awsCreate(providerToken, it, stopped.filter { s -> s }) }
@@ -257,6 +263,7 @@ class JoinManager(
                     ImageRunKind.AZURE_IMAGE -> TalosJson.decodeFromString(AzureImageResult.serializer(), done.address)
                     ImageRunKind.GCP_IMAGE -> TalosJson.decodeFromString(GCPImageResult.serializer(), done.address)
                     ImageRunKind.SCALEWAY_IMAGE -> TalosJson.decodeFromString(ScalewayImageResult.serializer(), done.address)
+                    ImageRunKind.OVH_IMAGE -> TalosJson.decodeFromString(OVHImageResult.serializer(), done.address)
                     // Handled above: its result is a snapshot, not an image.
                     ImageRunKind.HETZNER_SNAPSHOT -> null
                 }

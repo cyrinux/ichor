@@ -64,16 +64,6 @@ import name.levis.ichor.model.GCPOptions
 import name.levis.ichor.model.GCPPrice
 import name.levis.ichor.model.GCPSignInResult
 import name.levis.ichor.model.SignInPrompt
-import name.levis.ichor.model.OVHCheck
-import name.levis.ichor.model.OVHCreateSpec
-import name.levis.ichor.model.OVHOptions
-import name.levis.ichor.model.ScalewayCheck
-import name.levis.ichor.model.ScalewayCreateSpec
-import name.levis.ichor.model.ScalewayImageCost
-import name.levis.ichor.model.ScalewayImageSpec
-import name.levis.ichor.model.ScalewayNetwork
-import name.levis.ichor.model.ScalewayNetworkSpec
-import name.levis.ichor.model.ScalewayOptions
 import name.levis.ichor.model.JoinConfigPreview
 import name.levis.ichor.model.NewClusterDraft
 import name.levis.ichor.model.NewClusterSpec
@@ -109,7 +99,7 @@ class NodeLifecycleRepository(go: GoCall) : GoRepository(go) {
 
     private val configs = go.configs
     private val kubeServers = go.kubeServers
-    private val streams = TalosStreams(configs)
+    internal val streams = TalosStreams(configs)
 
     /**
      * What a maintenance of [node] would do: pods to evict, budgets, reboot checks (os:admin).
@@ -474,59 +464,6 @@ class NodeLifecycleRepository(go: GoCall) : GoRepository(go) {
     fun hetznerSnapshot(token: String, spec: HetznerSnapshotSpec, stop: Flow<Any>): Flow<JoinEvent> =
         streams.hetznerSnapshot(hetznerTokenJson(token), TalosJson.encodeToString(HetznerSnapshotSpec.serializer(), spec), stop)
 
-    /** What an OVHcloud service account sees and may do. Creates nothing. */
-    suspend fun ovhTest(credentialJson: String): OVHCheck = withContext(Dispatchers.IO) {
-        TalosJson.decodeFromString(OVHCheck.serializer(), Ichorgo.ovhTest(credentialJson))
-    }
-
-    /** Regions, flavors and images ([credentialJson] may be empty on the demo). */
-    suspend fun ovhOptions(credentialJson: String): OVHOptions = call { cfg, ctx ->
-        TalosJson.decodeFromString(OVHOptions.serializer(), Ichorgo.ovhOptions(cfg, ctx, credentialJson))
-    }
-
-    /** The IAM policy to give the service account, on [project] when known. */
-    suspend fun ovhPolicy(project: String): String = withContext(Dispatchers.IO) { Ichorgo.ovhServiceAccountPolicy(project) }
-
-    /** See [TalosStreams.ovhCreate]. */
-    fun ovhCreate(credentialJson: String, spec: OVHCreateSpec, stop: Flow<Any>): Flow<JoinEvent> =
-        streams.ovhCreate(credentialJson, TalosJson.encodeToString(OVHCreateSpec.serializer(), spec), stop)
-
-    /** Whose Scaleway API key this is and whether it may create Instances. Creates nothing. */
-    suspend fun scalewayTest(credentialJson: String): ScalewayCheck = withContext(Dispatchers.IO) {
-        TalosJson.decodeFromString(ScalewayCheck.serializer(), Ichorgo.scalewayTest(credentialJson))
-    }
-
-    /** Zones, types, images and security groups of the key's zone ([credentialJson] may be empty on the demo). */
-    suspend fun scalewayOptions(credentialJson: String): ScalewayOptions = call { cfg, ctx ->
-        TalosJson.decodeFromString(ScalewayOptions.serializer(), Ichorgo.scalewayOptions(cfg, ctx, credentialJson))
-    }
-
-    /**
-     * Finds or makes the guided security group ichor-nodes in the spec's zone, opened to nothing
-     * but the cluster's members and (plain Talos) this phone on port 50000. Writes at Scaleway;
-     * refused in the demo.
-     */
-    suspend fun scalewayNetworkPrepare(credentialJson: String, spec: ScalewayNetworkSpec): ScalewayNetwork = call { cfg, ctx ->
-        val specJson = TalosJson.encodeToString(ScalewayNetworkSpec.serializer(), spec)
-        TalosJson.decodeFromString(ScalewayNetwork.serializer(), Ichorgo.scalewayNetworkPrepare(cfg, ctx, credentialJson, specJson))
-    }
-
-    /** The IAM policy to attach to the key's application, on [project] when known. */
-    suspend fun scalewayPolicy(project: String): String = withContext(Dispatchers.IO) { Ichorgo.scalewayPolicy(project) }
-
-    /** See [TalosStreams.scalewayCreate]. */
-    fun scalewayCreate(credentialJson: String, spec: ScalewayCreateSpec, stop: Flow<Any>): Flow<JoinEvent> =
-        streams.scalewayCreate(credentialJson, TalosJson.encodeToString(ScalewayCreateSpec.serializer(), spec), stop)
-
-    /** The cost line of a Scaleway image run. Creates nothing. */
-    suspend fun scalewayImageEstimate(credentialJson: String, arch: String, zone: String): ScalewayImageCost = withContext(Dispatchers.IO) {
-        TalosJson.decodeFromString(ScalewayImageCost.serializer(), Ichorgo.scalewayImageEstimate(credentialJson, arch, zone))
-    }
-
-    /** See [TalosStreams.scalewayImage]. */
-    fun scalewayImage(credentialJson: String, spec: ScalewayImageSpec, stop: Flow<Any>): Flow<JoinEvent> =
-        streams.scalewayImage(credentialJson, TalosJson.encodeToString(ScalewayImageSpec.serializer(), spec), stop)
-
     /** Whose AWS keys these are and whether they may run instances (a dry run). Creates nothing. */
     suspend fun awsTest(credentialJson: String): AWSCheck = withContext(Dispatchers.IO) {
         TalosJson.decodeFromString(AWSCheck.serializer(), Ichorgo.awsTest(credentialJson))
@@ -783,7 +720,7 @@ class NodeLifecycleRepository(go: GoCall) : GoRepository(go) {
         return CARotationHandle(events, run::proceed, run::cancel)
     }
 
-    private suspend fun <T> call(block: (config: String, context: String) -> T): T = go.talos(block)
+    internal suspend fun <T> call(block: (config: String, context: String) -> T): T = go.talos(block)
 
     private suspend fun <T> kubeCall(block: (config: String, context: String, kubeServer: String) -> T): T = go.kube(block)
 

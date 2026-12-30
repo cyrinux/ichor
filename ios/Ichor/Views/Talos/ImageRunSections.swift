@@ -1,8 +1,8 @@
 import IchorCore
 import SwiftUI
 
-/// The followed image run (a Hetzner snapshot, an AWS AMI, an Azure, a Compute Engine or a Scaleway
-/// image): its steps with the command's last line, Stop, then the result.
+/// The followed image run (a Hetzner or OVHcloud snapshot, an AWS AMI, an Azure, a Compute Engine or
+/// a Scaleway image): its steps with the command's last line, Stop, then the result.
 struct ImageRunSections: View {
     /// Called when the result is closed, with how the run ended.
     let onClose: (JoinJob.Outcome?) -> Void
@@ -28,7 +28,7 @@ struct ImageRunSections: View {
             switch kind {
             case .hetznerSnapshot: Text("Make a Talos snapshot")
             case .awsAMI: Text("Make a Talos AMI")
-            case .azureImage, .gcpImage, .scalewayImage: Text("Make a Talos image")
+            case .azureImage, .gcpImage, .scalewayImage, .ovhImage: Text("Make a Talos image")
             }
         }
         Section {
@@ -70,6 +70,7 @@ struct ImageRunSections: View {
         case .awsAMI: Text("Stopping terminates the throwaway instance.")
         case .azureImage, .gcpImage: Text("Stopping deletes the helper VM and its data disk.")
         case .scalewayImage: Text("Stopping deletes the helper Instance with its volumes and its IP.")
+        case .ovhImage: Text("Stopping deletes the throwaway instance and an unfinished snapshot.")
         }
     }
 
@@ -87,6 +88,10 @@ struct ImageRunSections: View {
             Text(
                 "The run stops. The helper Instance, billed until it is deleted, is deleted with its volumes and its IP, and an unfinished snapshot or image too."
             )
+        case .ovhImage:
+            Text(
+                "The run stops. The throwaway instance, billed until it is deleted, is deleted, and an unfinished snapshot too."
+            )
         }
     }
 
@@ -103,7 +108,7 @@ extension ImageRunKind {
     /// "AMI … is ready", or the Azure image's line, for what the run made.
     func madeText(_ made: MadeImage) -> String {
         switch self {
-        case .azureImage, .gcpImage, .scalewayImage:
+        case .azureImage, .gcpImage, .scalewayImage, .ovhImage:
             String(localized: "Image \(made.name) is ready: it is picked for the new node.")
         case .awsAMI, .hetznerSnapshot: String(localized: "AMI \(made.name) is ready: it is picked for the new node.")
         }
@@ -114,7 +119,7 @@ extension ImageRunKind {
         switch self {
         case .hetznerSnapshot: String(localized: "Making a Talos snapshot")
         case .awsAMI: String(localized: "Making a Talos AMI")
-        case .azureImage, .gcpImage, .scalewayImage: String(localized: "Making a Talos image")
+        case .azureImage, .gcpImage, .scalewayImage, .ovhImage: String(localized: "Making a Talos image")
         }
     }
 }
@@ -134,6 +139,8 @@ extension JoinPhase {
         case (.scalewayImage?, .creating): String(localized: "Start the helper Instance")
         case (.scalewayImage?, .register): String(localized: "Make the image from the snapshot")
         case (.scalewayImage?, .cleanup): String(localized: "Delete the helper Instance, its volumes and its IP")
+        case (.ovhImage?, .creating): String(localized: "Start the throwaway instance")
+        case (.ovhImage?, .cleanup): String(localized: "Delete the throwaway instance")
         default: localizedLabel
         }
     }
