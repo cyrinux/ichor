@@ -771,6 +771,9 @@ in the title on a Harvester cluster), to answer "which VM is down, where does it
 still importing its disk?" and act on it from the phone. The entry shows only on a cluster that
 serves KubeVirt.
 
+For the virtual machines a Talos 1.15 node runs itself, without Kubernetes, see
+[Talos virtual machines](virtual-machines.md).
+
 - **The list:** counts by state (running, stopped, failing, migrating, importing), then each VM
   failing first with KubeVirt's status, its node, first address and guest OS, and a line for a
   disk import ("Importing win11-root 62.00%") or a live migration ("Migrating worker-2 →

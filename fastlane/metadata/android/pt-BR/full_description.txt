@@ -7,9 +7,9 @@ No Talos Linux ele desce até os nós: integridade dos nós, etcd, atualizaçõe
 O app precisa do kubeconfig ou talosconfig do seu cluster; não tem servidor nem conta própria.
 
 <b>O que você vê</b>
-• Visão geral do cluster: cada nó pronto, não pronto ou inacessível, com condições não atendidas, desvio de relógio e atualizações do Talos disponíveis
-• Serviços e logs: integridade dos serviços, logs de serviços e do kernel coloridos por nível, repetições agrupadas, acompanhamento ao vivo
-• Eventos: mudanças de serviços, fases de boot e mudanças de endereço à medida que acontecem
+• Visão geral do cluster: cada nó pronto, não pronto ou inacessível, com condições não atendidas, desvio de relógio e atualizações do Talos
+• Serviços e logs: integridade dos serviços, logs de serviços e do kernel coloridos por nível, acompanhamento ao vivo
+• Eventos: serviços, fases de boot e endereços que mudam, ao vivo
 • Gráficos ao vivo: CPU, memória, rede, disco e carga a cada dois segundos, e a lista de processos
 • Pods: contêineres agrupados por pod, com CPU e memória
 • etcd: membros, líder, tamanho e alarmes, desfragmentação e snapshots
@@ -19,6 +19,7 @@ O app precisa do kubeconfig ou talosconfig do seu cluster; não tem servidor nem
 • Reiniciar (normal, ciclo de energia ou forçado) ou desligar um nó, confirmando pelo hostname
 • Capturar pacotes ao vivo e salvar um .pcap para o Wireshark (Pro)
 • Atualizar o Talos um nó por vez, recusado se o etcd perderia o quórum
+• VMs do Talos 1.15: iniciar, parar, console serial, criar ou editar em modo de teste
 • Executar a verificação de integridade do cluster, ler e editar a configuração da máquina (testada com reversão automática), abrir um shell de depuração
 • Emitir um talosconfig, renovar o certificado deste celular, exportar um kubeconfig
 

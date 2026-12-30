@@ -2,21 +2,22 @@ Ichor lleva cualquier clúster Kubernetes en el bolsillo, desde su kubeconfig: E
 
 En Talos Linux llega hasta los nodos: su estado, etcd, actualizaciones y configuración de la máquina. La aplicación habla con la API de Talos mediante el cliente Go oficial, el mismo código que talosctl: los contextos de talosconfig, mTLS y el proxy a los nodos funcionan igual que en tu equipo. También funciona con HeimdallOS, el fork comunitario de Talos Linux.
 
-Trae tu propio clúster: la aplicación necesita un kubeconfig o un talosconfig de un clúster que administres. No tiene servidor ni cuenta propios.
+Trae tu propio clúster: la aplicación necesita un kubeconfig o un talosconfig de un clúster que administres. No tiene servidor ni cuenta.
 
 <b>Lo que ves</b>
-• Vista del clúster: cada nodo listo, no listo o inaccesible, con las condiciones pendientes, la desviación del reloj y las actualizaciones de Talos disponibles
-• Servicios y registros: estado de los servicios, registros de servicios y del kernel coloreados por nivel, repeticiones agrupadas, seguimiento en vivo
-• Eventos: cambios de servicios, fases de arranque y cambios de dirección en tiempo real
-• Gráficas en vivo: CPU, memoria, red, disco y carga cada dos segundos, y la lista de procesos
-• Pods: contenedores agrupados por pod, con CPU y memoria
+• Vista del clúster: cada nodo listo, no listo o inaccesible, con las condiciones pendientes, la desviación del reloj y las actualizaciones de Talos
+• Servicios y registros: estado de los servicios, registros de servicios y del kernel coloreados por nivel, seguimiento en vivo
+• Eventos: servicios, fases de arranque y direcciones que cambian, en vivo
+• Gráficas en vivo: CPU, memoria, red, disco y carga cada 2 segundos, y los procesos
+• Pods: contenedores por pod, con CPU y memoria
 • etcd: miembros, líder, tamaño y alarmas, desfragmentación y snapshots
 
 <b>Lo que puedes hacer, con el rol adecuado</b>
 • Iniciar, detener o reiniciar un servicio
-• Reiniciar (normal, power cycle o forzado) o apagar un nodo, tras escribir su nombre para confirmar
+• Reiniciar (normal, power cycle o forzado) o apagar un nodo, tras escribir su nombre
 • Capturar paquetes en vivo y guardar un .pcap para Wireshark (Pro)
 • Actualizar Talos nodo a nodo, rechazado si etcd perdiera el quórum
+• VMs de Talos 1.15: iniciar, detener, consola serie, crear o editar en modo de prueba
 • Ejecutar el health check del clúster, leer y editar la configuración de la máquina (probada con reversión automática), abrir un shell de depuración
 • Emitir un talosconfig, renovar el certificado del teléfono, exportar un kubeconfig
 

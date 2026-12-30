@@ -32,7 +32,7 @@ tour** shows it again.
 ## What it does
 
 - **Talos nodes:** status, services, resources, logs, events, etcd, live graphs, machine config
-  with try mode, hardware (with the watchdog timer that reboots a stuck node, turned on from a config snippet, and on Talos 1.15 the CPU governor of each cpufreq policy and the NUMA nodes), storage, KubeSpan (a red banner when a tunnel is down, also said on the home summary and in Cluster health), packet capture and a debug shell. Reboot, shut down
+  with try mode, hardware (with the watchdog timer that reboots a stuck node, turned on from a config snippet), storage, KubeSpan (a red banner when a tunnel is down, also said on the home summary and in Cluster health), packet capture and a debug shell. Reboot, shut down
   or wake a node, upgrade Talos node by node or the whole cluster (HeimdallOS nodes are offered
   HeimdallOS releases and told when a newer one is out), upgrade Kubernetes, create a
   new cluster from a machine booted from the Talos ISO or on a Hetzner server, add, replace, reset or wipe a node (or one of its disks; on a HeimdallOS cluster a new node boots from the release ISO, amd64 only, with no cloud image), recover etcd, rotate the Talos CA, export the cluster's `secrets.yaml`. Alerts when a node goes down, before it runs out of memory, or a KubeSpan tunnel between two
@@ -43,10 +43,14 @@ tour** shows it again.
   on the node's screen and in one list for the cluster; start, stop and reboot one from its sheet,
   a forced stop or reboot behind its name typed; open its serial console in the terminal and read
   its serial log, with follow; create, edit or remove one from a short form, reviewed and tried
-  as a machine config change with an automatic revert.
-- **Talos containers:** the containers a node runs without Kubernetes (Talos 1.15), with their
-  state, health, restarts and last error, their logs and a restart, and an alert when one fails
-  or keeps restarting.
+  as a machine config change with an automatic revert. See [Talos virtual machines](docs/virtual-machines.md).
+- **Talos 1.15:** the containers a node runs without Kubernetes, with their state, health,
+  restarts, last error, logs and a restart, and an alert when one fails or keeps restarting; the
+  switch and port of each cable (LLDP neighbours) and the node's own BGP sessions on the Network
+  screen; the etcd membership phase of a joining control plane; the CPU governor of each cpufreq
+  policy and the NUMA nodes on the hardware screen; sensitive resources and META keys shown
+  redacted to reader roles; and an upgrade plan to 1.15 that names the containerd settings the
+  new version ignores.
 - **Any Kubernetes cluster:** workloads with rollout history and undo for Deployments,
   StatefulSets and DaemonSets (the pod template diff first) and a Deployment's pause, pods, logs and shells, a browser of every object with
   summary, YAML, scale and delete, Jobs, Services and load balancing, storage, autoscaling
@@ -113,6 +117,7 @@ complications; with Ichor Pro, Acknowledge on a repeating alert): it only works 
 |---|---|
 | [Features](docs/features.md) | Everything the app does, screen by screen |
 | [HeimdallOS clusters](docs/clusters.md#heimdallos-clusters) | What works on the community fork of Talos Linux and what differs |
+| [Talos virtual machines](docs/virtual-machines.md) | The Talos Hypervisor VMs of a node (Talos 1.15): list, power, serial console and log, create and edit in try mode |
 | [Roles](docs/roles.md) | Which talosconfig role each feature needs |
 | [Adding clusters](docs/clusters.md) | Talosconfig for the phone, kubeconfig and cloud clusters, Omni, several clusters, share links, backup and restore |
 | [Kubernetes screens](docs/kubernetes.md) | Checkup, CronJobs, capacity, policies, autoscaling, virtual machines, Crossplane, Tailscale, Cluster API, image scans, Argo CD icons |

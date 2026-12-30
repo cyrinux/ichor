@@ -19,6 +19,7 @@ Ichor 可通过 kubeconfig 打开任意 Kubernetes 集群：EKS、GKE、AKS、Di
 • 重启（正常、断电重启或强制）或关闭节点，需输入主机名确认
 • 实时抓包并保存为 .pcap 供 Wireshark 使用（Pro）
 • 逐个节点升级 Talos，若 etcd 将失去法定人数则拒绝执行
+• Talos 1.15 虚拟机：启动、停止、串口控制台，在试用模式下创建或编辑
 • 运行集群健康检查，查看和编辑机器配置（试用模式，自动回退），打开调试 shell
 • 签发 talosconfig，续期本机证书，导出 kubeconfig
 

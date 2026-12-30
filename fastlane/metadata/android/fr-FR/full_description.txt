@@ -2,21 +2,22 @@ Ichor met n'importe quel cluster Kubernetes dans votre poche, à partir de son k
 
 Sur Talos Linux, l'app descend jusqu'aux nœuds : santé, etcd, mises à jour et configuration machine. Elle parle à l'API Talos avec le client Go officiel, le même code que talosctl : contextes talosconfig, mTLS et proxy vers les nœuds marchent comme sur votre poste. Gère aussi HeimdallOS, le fork communautaire de Talos Linux.
 
-Apportez votre cluster : l'app a besoin d'un kubeconfig ou d'un talosconfig pour un cluster que vous gérez. Elle n'a ni serveur ni compte à elle.
+Apportez votre cluster : l'app a besoin d'un kubeconfig ou d'un talosconfig pour un cluster que vous gérez. Elle n'a ni serveur ni compte.
 
 <b>Ce que vous voyez</b>
-• Vue du cluster : chaque nœud prêt, pas prêt ou injoignable, avec les conditions non remplies, la dérive d'horloge et les mises à jour Talos disponibles
-• Services et journaux : santé des services, journaux des services et du noyau colorés par niveau, répétitions regroupées, suivi en direct
-• Événements : changements de services, phases de démarrage et changements d'adresses, en direct
-• Graphes en direct : CPU, mémoire, réseau, disque et charge toutes les deux secondes, et la liste des processus
-• Pods : conteneurs regroupés par pod, avec CPU et mémoire
+• Vue du cluster : chaque nœud prêt, pas prêt ou injoignable, avec les conditions non remplies, la dérive d'horloge et les mises à jour Talos
+• Services et journaux : santé des services, journaux des services et du noyau colorés par niveau, suivi en direct
+• Événements : services, phases de démarrage et adresses qui changent, en direct
+• Graphes en direct : CPU, mémoire, réseau, disque et charge toutes les 2 secondes, et les processus
+• Pods : conteneurs par pod, avec CPU et mémoire
 • etcd : membres, leader, taille et alarmes, défragmentation et snapshots
 
 <b>Ce que vous pouvez faire, avec le bon rôle</b>
 • Démarrer, arrêter ou redémarrer un service
-• Redémarrer (normal, power cycle ou forcé) ou éteindre un nœud, après avoir tapé son nom pour confirmer
+• Redémarrer (normal, power cycle ou forcé) ou éteindre un nœud, après avoir tapé son nom
 • Capturer des paquets en direct et enregistrer un .pcap pour Wireshark (Pro)
 • Mettre à jour Talos un nœud à la fois, refusé si etcd perdrait le quorum
+• VM Talos 1.15 : démarrer, arrêter, console série, créer ou modifier en mode essai
 • Lancer le health check du cluster, lire et modifier la configuration machine (essayée avec retour automatique), ouvrir un shell de debug
 • Émettre un talosconfig, renouveler le certificat du téléphone, exporter un kubeconfig
 

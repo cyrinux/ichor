@@ -254,6 +254,7 @@
             <li><a href="#crds">Cluster API</a></li>
             <li><a href="#crds">Crossplane</a></li>
             <li><a href="#crds">Tailscale</a></li>
+            <li><a href="#talos-vms">Talos Hypervisor</a></li>
             <li><a href="#kubevirt">KubeVirt</a></li>
             <li><a href="#data-services">Longhorn · Rook Ceph</a></li>
             <li><a href="#data-services">CloudNativePG</a></li>
@@ -276,18 +277,50 @@
         </section>
 
         <section id="new" aria-labelledby="new-title">
-          <p class="eyebrow">New in 1.42 to 1.77</p>
+          <p class="eyebrow">New in 1.42 to 1.92</p>
           <h2 id="new-title">
             Build the cluster, reach it anywhere, hear about it first.
           </h2>
           <p class="intro">
-            A new Talos cluster from a machine booted from the ISO, nodes at six
-            cloud hosts, Teleport and SSH bastions, alerts pushed from your own
-            cluster, on-call pages acknowledged from the notification, and an
-            AI that explains a failing pod and turns its fix into a runbook.
+            Virtual machines on Talos 1.15 nodes, a new Talos cluster from a
+            machine booted from the ISO, nodes at six cloud hosts, Teleport and
+            SSH bastions, alerts pushed from your own cluster, on-call pages
+            acknowledged from the notification, and an AI that explains a
+            failing pod and turns its fix into a runbook.
           </p>
 
-          <ul class="alsonew" aria-label="New">
+          <div class="spotlight">
+            <article class="insight" id="talos-vms">
+              <picture class="card-shot" data-shot="feature-talos-vms"><source media="(prefers-color-scheme: light)" srcset="screenshots/feature-talos-vms-light.webp" /><img src="screenshots/feature-talos-vms.webp" width="540" height="1041" loading="lazy" alt="Virtual machines on Talos" /></picture>
+              <h3>Virtual machines on Talos</h3>
+              <p>
+                Talos 1.15 runs virtual machines on the node itself, with no
+                Kubernetes and no KubeVirt. See every VM of a node or of the
+                cluster with its state, disks and addresses, start, stop or
+                reboot one, open its serial console and read its log. Create or
+                edit one from a short form: the change is reviewed, then tried
+                with an automatic revert unless you keep it.
+              </p>
+              <p class="ask">"Is the build VM still up?" → its sheet, and Start if it is not.</p>
+              <p><a href="https://github.com/cyrinux/ichor/blob/main/docs/virtual-machines.md">Talos virtual machines, in detail →</a></p>
+            </article>
+
+            <article class="insight" id="talos-115">
+              <h3>Talos 1.15, node by node</h3>
+              <p>
+                The switch and port of each cable from LLDP, the node's own BGP
+                sessions, the etcd membership phase of a joining control plane,
+                NUMA nodes and the CPU scaling policy, and the containers Talos
+                runs without Kubernetes, with their logs, a restart and an
+                alert. Reader roles see sensitive resources redacted, and the
+                upgrade plan to 1.15 names the containerd settings it would
+                ignore.
+              </p>
+              <p class="ask">"Which switch port is this node on?" → its Network screen.</p>
+            </article>
+          </div>
+
+          <ul class="alsonew" aria-label="Also new">
             <li>
               <h3>A new cluster, from the phone</h3>
               <p>
@@ -359,12 +392,10 @@
               </p>
             </li>
             <li>
-              <h3>Talos 1.15, node by node</h3>
+              <h3>Node files, CA and secrets</h3>
               <p>
-                Talos virtual machines and containers run without Kubernetes,
-                native BGP sessions, the switch and port of each cable from
-                LLDP, etcd membership, NUMA nodes. Browse a node's files, rotate
-                the cluster CA and export its secrets.yaml.
+                Browse a node's files and read them, rotate the cluster CA, and
+                export the cluster's secrets.yaml.
               </p>
             </li>
             <li>
@@ -1585,6 +1616,18 @@ kubectl label cronjob wipe-staging ichor.levis.name/trigger=false</code></pre>
                   >
                 </td>
                 <td class="role" translate="no">RBAC</td>
+              </tr>
+              <tr>
+                <td class="cmd" translate="no">talosctl hypervisor, talosctl logs --kind=vm</td>
+                <td class="what">
+                  <strong>Talos virtual machines</strong
+                  ><span
+                    >VMs on a Talos 1.15 node with their state, disks and
+                    addresses; start, stop and reboot, the serial console and
+                    log, and create or edit one in try mode.</span
+                  >
+                </td>
+                <td class="role" translate="no">reader / operator / admin</td>
               </tr>
               <tr id="velero">
                 <td class="cmd" translate="no">helm rollback, velero restore, kubectl apply --dry-run</td>

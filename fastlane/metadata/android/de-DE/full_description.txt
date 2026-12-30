@@ -2,13 +2,13 @@ Ichor bringt jeden Kubernetes-Cluster aufs Smartphone, aus seiner kubeconfig: EK
 
 Auf Talos Linux geht die App bis zu den Nodes: etcd, Upgrades, Maschinenkonfiguration. Sie nutzt den offiziellen Go-Client der Talos-API, denselben Code wie talosctl: talosconfig-Kontexte, mTLS und das Weiterleiten zum Node verhalten sich wie an Ihrem Arbeitsplatz. Auch HeimdallOS, der Community-Fork von Talos Linux, wird unterstützt.
 
-Bringen Sie Ihren eigenen Cluster mit: Die App braucht eine kubeconfig oder eine talosconfig für einen Cluster, den Sie betreiben. Sie hat weder einen eigenen Server noch ein Konto.
+Bringen Sie Ihren eigenen Cluster mit: Die App braucht eine kubeconfig oder eine talosconfig für einen Cluster, den Sie betreiben. Sie hat weder Server noch Konto.
 
 <b>Was Sie sehen</b>
-• Cluster-Übersicht: jeder Node bereit, nicht bereit oder nicht erreichbar, mit offenen Bedingungen, Uhrzeitabweichung und verfügbaren Talos-Upgrades
-• Dienste und Logs: Zustand der Dienste, Dienst- und Kernel-Logs nach Level eingefärbt, Wiederholungen zusammengefasst, Live-Verfolgung
-• Ereignisse: Dienständerungen, Boot-Phasen und Adressänderungen in Echtzeit
-• Live-Graphen: CPU, Speicher, Netzwerk, Datenträger und Last alle zwei Sekunden, dazu die Prozessliste
+• Cluster-Übersicht: jeder Node bereit, nicht bereit oder nicht erreichbar, mit offenen Bedingungen, Uhrzeitabweichung und Talos-Upgrades
+• Dienste und Logs: Zustand der Dienste, Dienst- und Kernel-Logs nach Level eingefärbt, Live-Verfolgung
+• Ereignisse: Dienste, Boot-Phasen und Adressen, in Echtzeit
+• Live-Graphen: CPU, Speicher, Netzwerk, Datenträger und Last alle 2 Sekunden, dazu die Prozesse
 • Pods: Container nach Pod gruppiert, mit CPU und Speicher
 • etcd: Mitglieder, Leader, Größe und Alarme, Defragmentierung und Snapshots
 
@@ -17,6 +17,7 @@ Bringen Sie Ihren eigenen Cluster mit: Die App braucht eine kubeconfig oder eine
 • Einen Node neu starten (normal, Power-Cycle oder erzwungen) oder herunterfahren, nach Eingabe seines Hostnamens
 • Pakete live mitschneiden und als .pcap für Wireshark speichern (Pro)
 • Talos Node für Node aktualisieren, abgelehnt wenn etcd das Quorum verlieren würde
+• Talos-1.15-VMs: starten, stoppen, serielle Konsole, im Testmodus anlegen oder ändern
 • Cluster-Health-Check ausführen, Maschinenkonfiguration lesen und bearbeiten (mit automatischem Zurücksetzen ausprobiert), Debug-Shell öffnen
 • Eine talosconfig ausstellen, das Zertifikat des Telefons erneuern, eine kubeconfig exportieren
 
