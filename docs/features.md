@@ -11,6 +11,19 @@ Part of the [Ichor documentation](../README.md#documentation).
   and Share, like `talosctl ls` and `talosctl read`. A binary file says so instead of showing
   bytes; the machine config and the other files under `/system/state` show with their secrets
   redacted. Read-only, `os:reader`.
+- **Talos virtual machines (Talos 1.15):** the VMs a node runs with the Talos Hypervisor, on the
+  node's screen and in one list for the cluster, with their state, disks and addresses; start,
+  stop and reboot one (a forced stop or reboot behind its name typed), open its serial console in
+  the terminal and read its serial log, and create, edit or remove one from a short form,
+  reviewed and applied as a machine config change in try mode. An alert when a VM that should
+  run is down. See [Talos virtual machines](virtual-machines.md).
+- **Talos 1.15 on the node screens:** where each cable goes (LLDP neighbours) and the node's own
+  BGP sessions on the Network screen ([Network](network.md)), the etcd membership phase of a
+  joining control plane ([etcd](etcd.md#membership-phase-talos-115)), NUMA nodes and the CPU
+  scaling policy on *About this node* ([Kubernetes screens](kubernetes.md)), the containers a
+  node runs without Kubernetes with their logs, restart and an alert, sensitive resources shown
+  redacted to reader roles ([Roles](roles.md)), and an upgrade plan to 1.15 that names the
+  containerd settings the new version ignores.
 - **Actions:** reboot or shut down a node, and wake a powered-off one with Wake-on-LAN (set a
   MAC address and, optionally, a broadcast address and port per node, from its action sheet;
   the phone sends the magic packet itself, so it has to reach the node's network). The MACs of

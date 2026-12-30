@@ -34,6 +34,34 @@
       ]
     },
     {
+      "id": "talos-hypervisor",
+      "title": {
+        "en": "Virtual machines on Talos",
+        "fr": "Machines virtuelles sur Talos",
+        "de": "Virtuelle Maschinen auf Talos",
+        "es": "Máquinas virtuales en Talos",
+        "it": "Macchine virtuali su Talos",
+        "uk": "Віртуальні машини на Talos",
+        "zh": "Talos 上的虚拟机",
+        "ja": "Talos 上の仮想マシン",
+        "pt": "Máquinas virtuais no Talos",
+        "ru": "Виртуальные машины на Talos"
+      },
+      "description": {
+        "en": "The virtual machines a Talos 1.15 node runs with the Talos Hypervisor: list them, start, stop and reboot them, open their serial console and log, and create or edit one in try mode (on main, the create and edit in the next release). Next: a VM's screen as an image.",
+        "fr": "Les machines virtuelles qu'un nœud Talos 1.15 fait tourner avec le Talos Hypervisor : les lister, les démarrer, les arrêter et les redémarrer, ouvrir leur console série et leur journal, et en créer ou modifier une en mode essai (sur main, la création et la modification dans la prochaine version). Ensuite : l'écran d'une VM sous forme d'image.",
+        "de": "Die virtuellen Maschinen, die ein Talos-1.15-Node mit dem Talos Hypervisor betreibt: auflisten, starten, stoppen und neu starten, ihre serielle Konsole und ihr Log öffnen und eine im Testmodus anlegen oder bearbeiten (auf main, Anlegen und Bearbeiten im nächsten Release). Als Nächstes: der Bildschirm einer VM als Bild.",
+        "es": "Las máquinas virtuales que un nodo Talos 1.15 ejecuta con Talos Hypervisor: listarlas, iniciarlas, detenerlas y reiniciarlas, abrir su consola serie y su registro, y crear o editar una en modo de prueba (en main, crear y editar en la próxima versión). Después: la pantalla de una VM como imagen.",
+        "it": "Le macchine virtuali che un nodo Talos 1.15 esegue con Talos Hypervisor: elencarle, avviarle, arrestarle e riavviarle, aprire la loro console seriale e il log, e crearne o modificarne una in modalità di prova (su main, creazione e modifica nella prossima versione). Poi: lo schermo di una VM come immagine.",
+        "uk": "Віртуальні машини, які вузол Talos 1.15 запускає з Talos Hypervisor: перелік, запуск, зупинка й перезавантаження, їхня послідовна консоль і журнал, а також створення чи зміна ВМ у пробному режимі (у main, створення й зміна — у наступному випуску). Далі: екран ВМ як зображення.",
+        "zh": "Talos 1.15 节点通过 Talos Hypervisor 运行的虚拟机：列出、启动、停止和重启虚拟机，打开串口控制台和日志，并在试用模式下创建或编辑虚拟机（已在 main 分支，创建和编辑将在下个版本发布）。下一步：以图片形式查看虚拟机屏幕。",
+        "ja": "Talos 1.15 ノードが Talos Hypervisor で動かす仮想マシン：一覧、起動、停止、再起動、シリアルコンソールとログ、試行モードでの作成と編集（main に反映済み、作成と編集は次のリリース）。次は VM の画面を画像で表示。",
+        "pt": "As máquinas virtuais que um nó Talos 1.15 roda com o Talos Hypervisor: listar, iniciar, parar e reiniciar, abrir o console serial e o log, e criar ou editar uma em modo de teste (no main, criar e editar na próxima versão). Próximo: a tela de uma VM como imagem.",
+        "ru": "Виртуальные машины, которые узел Talos 1.15 запускает с Talos Hypervisor: список, запуск, остановка и перезагрузка, последовательная консоль и журнал, создание или изменение ВМ в пробном режиме (в main, создание и изменение — в следующем выпуске). Далее: экран ВМ в виде изображения."
+      },
+      "status": "in_progress"
+    },
+    {
       "id": "crd-plugins",
       "title": {
         "en": "Plugins for your own CRDs",

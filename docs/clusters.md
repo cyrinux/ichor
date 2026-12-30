@@ -43,6 +43,11 @@ so far (a lost phone, a leaked file), rotate the cluster CA from the phone (tap 
 CA…, see [Safety](safety.md)), then issue new talosconfigs for the
 devices that keep access.
 
+**Talos virtual machines (Talos 1.15):** the same roles apply to the VMs a node runs with the
+Talos Hypervisor: `os:reader` lists them, `os:operator` starts, stops and reboots them, and
+`os:admin` opens their serial console and log and creates, edits or removes them. See
+[Talos virtual machines](virtual-machines.md).
+
 ## Importing it
 
 Pick one of these:

@@ -22,6 +22,8 @@ reads those roles and explains up front when a feature needs more.
 | **Talos virtual machines: start, stop, reboot, forced stop or reboot** | `HypervisorService/Start`, `Stop`, `Reboot` | **`os:operator`** |
 | **Talos virtual machines: serial console and serial log** | `HypervisorService/ConsoleStream`, `Logs` with the VM kind | **`os:admin`** |
 | **Talos virtual machines: create, edit, remove** | `MachineService/ApplyConfiguration` (a `VirtualMachineConfig` document, tried with an automatic revert), after reading the full machine config | **`os:admin`** |
+| Talos 1.15 node readers: LLDP neighbours, BGP sessions (Talos 1.14), etcd membership phase, NUMA nodes and CPU scaling, Talos containers with their logs | COSI `LLDPNeighborStatuses`, `BGPPeerStatuses`, `EtcdMembershipStatuses`, `NUMATopologies`, `CPUScalingStatuses`, `CPUScalingSpecs`, `ContainerStatuses`; `Containers`, `Stats` and `Logs` in the `taloscontainers` containerd namespace | `os:reader` |
+| **Restart a Talos container (Talos 1.15)** | `Restart` in the `taloscontainers` namespace | **`os:admin`** |
 | **Cluster health check** | `ClusterService/HealthCheck` | **`os:admin`** |
 | **Kubeconfig export** | `Kubeconfig` | **`os:admin`** |
 | **Kubernetes workloads and pods, rollout restart, pod delete** | `Kubeconfig`, then the Kubernetes API | **`os:admin`** |

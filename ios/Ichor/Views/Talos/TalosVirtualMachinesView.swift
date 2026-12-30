@@ -130,6 +130,7 @@ struct TalosVirtualMachinesView: View {
                 }
             }
         }
+        .accessibilityIdentifier(SmokeID.screen("talos-vms"))
         .overlay {
             if shown.allSatisfy({ $0.report.vms.isEmpty && $0.report.supported && $0.error.isEmpty }) {
                 ContentUnavailableView("No virtual machines.", systemImage: "desktopcomputer")
