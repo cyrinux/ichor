@@ -5707,6 +5707,13 @@
     <string name="talos_vms_profile">プロファイル</string>
     <string name="talos_vms_interfaces">ネットワークインターフェース</string>
     <string name="talos_vms_disk_read_only">読み取り専用</string>
+    <string name="talos_vm_force_stop">強制停止</string>
+    <string name="talos_vm_start_text">VM を起動します。ノードが再起動するまで動作し、その後は設定された電源状態に戻ります。</string>
+    <string name="talos_vm_stop_text">ゲストに電源オフを要求します。VM はノードが再起動するまで停止したままで、その後は設定された電源状態に戻ります。</string>
+    <string name="talos_vm_reboot_text">ゲストに再起動を要求します。</string>
+    <string name="talos_vm_force_stop_text">ゲストに確認せず、VM を直ちに破棄します。ディスクに書き込まれていない内容は失われます。ノードが再起動するまで停止したままです。</string>
+    <string name="talos_vm_force_reboot_text">ゲストに確認せず、VM を破棄して起動し直します。ディスクに書き込まれていない内容は失われます。</string>
+    <string name="talos_vm_until_node_reboot">起動と停止はノードが再起動するまで有効です。その後は VM の設定された電源状態に戻ります。</string>
     <string name="longhorn_snapshots_title">スナップショットとバックアップ</string>
     <string name="longhorn_snapshots_label">スナップショット</string>
     <string name="longhorn_backups_label">バックアップ</string>

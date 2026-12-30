@@ -37,6 +37,15 @@ Part of the [Ichor documentation](../README.md#documentation).
   keeps on it; the node's hostname is typed to confirm. The activity log keeps one entry per
   attempt; the demo cluster refuses it.
 
+- **Talos virtual machines: start, stop, reboot (a VM's sheet, `os:operator`, Talos 1.15):** like
+  `talosctl hypervisor start|stop|reboot`. The Go core reads the VM's status first and refuses an
+  unknown VM, a start of a running one, and a stop or reboot of a stopped one, before anything is
+  sent. Start asks plainly; Stop and Reboot ask the guest to power off or restart and confirm once.
+  Force stop and Force reboot destroy the domain without asking the guest (talosctl's
+  `--graceful=false`): the VM's name is typed to confirm. Start and stop override the VM's
+  configured power state only until the node reboots; the sheet says so. Never retried (a retried
+  reboot would reboot twice); each attempt is in the activity log; the demo cluster refuses them.
+
 - **Creating a new cluster (Add a cluster → New Talos cluster):** the phone makes the cluster's
   secrets (its CAs, keys and tokens) and keeps them in memory only, for 30 minutes at most; the
   preview hides them. Nothing is sent before the cluster's talosconfig is stored on the phone (sealed,

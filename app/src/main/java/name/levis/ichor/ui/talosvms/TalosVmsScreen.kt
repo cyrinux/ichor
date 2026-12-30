@@ -24,14 +24,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import name.levis.ichor.R
+import name.levis.ichor.TalosApp
+import name.levis.ichor.data.activeSummary
 import name.levis.ichor.data.TalosRepository
 import name.levis.ichor.model.TalosClusterVms
 import name.levis.ichor.model.TalosNodeVmsEntry
@@ -54,28 +58,38 @@ import name.levis.ichor.ui.storage.UnsupportedReason
 import name.levis.ichor.ui.theme.LocalStatusColors
 import name.levis.ichor.ui.vms.VmStateTag
 
-/** The Talos hypervisor's VMs of the cluster, or of [node] alone when set (read-only, os:reader). */
+/** The Talos hypervisor's VMs of the cluster, or of [node] alone when set (os:reader), and their power actions (os:operator). */
 class TalosVmsViewModel(
     private val talos: TalosRepository,
     private val node: String?,
     private val hostname: String,
 ) : LoadingViewModel<TalosClusterVms>() {
+    /** Polls until then (epoch millis) after an action, even before the VM shows a change. */
+    private var boostUntil = 0L
+
+    val actions = TalosVmActions(viewModelScope, talos, onChanged = {
+        boostUntil = System.currentTimeMillis() + BOOST_MILLIS
+        refresh()
+    })
+
     override suspend fun fetch(): TalosClusterVms =
         if (node == null) talos.clusterVirtualMachines() else TalosClusterVms.ofNode(node, hostname, talos.nodeVirtualMachines(node))
 
-    /** A VM on its way (pending, not yet in its wanted state): worth reading again. */
-    val shouldPoll: Boolean get() = (state.value as? UiState.Loaded)?.data?.busy == true
+    /** A VM on its way (pending, not yet in its wanted state), or an action just asked: worth reading again. */
+    val shouldPoll: Boolean
+        get() = System.currentTimeMillis() < boostUntil || (state.value as? UiState.Loaded)?.data?.busy == true
 
     companion object {
         const val POLL_MILLIS = 5_000L
+        private const val BOOST_MILLIS = 20_000L
     }
 }
 
 /**
  * The virtual machines the Talos hypervisor (Talos 1.15) runs: counts by state, then one group
  * per node (just [node]'s VMs when set), each VM with its state, resources and first address;
- * one opens its sheet. A node whose Talos lacks the hypervisor says what it needs. Read-only:
- * power, console and editing come later, in the sheet.
+ * one opens its sheet with the start, stop and reboot actions. A node whose Talos lacks the
+ * hypervisor says what it needs. Polls while a VM is on its way, and for a while after an action.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,9 +108,24 @@ fun TalosVmsScreen(
     }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     val loaded = (state as? UiState.Loaded)?.data
+    val busy by vm.actions.busy.collectAsStateWithLifecycle()
+    val talosApp = LocalContext.current.applicationContext as TalosApp
+    val config by talosApp.configRepository.config.collectAsStateWithLifecycle()
+    TalosVmResultToasts(vm.actions.results)
 
     loaded?.nodes?.firstNotNullOfOrNull { entry -> entry.vms.firstOrNull { vmKey(entry, it) == open }?.let { entry to it } }?.let { (entry, machine) ->
-        TalosVmSheet(machine, hostname = entry.hostname.ifEmpty { entry.node }, onDismiss = { open = null })
+        TalosVmSheet(
+            machine,
+            hostname = entry.hostname.ifEmpty { entry.node },
+            cluster = config?.activeSummary,
+            busy = vmKey(entry, machine) in busy,
+            onPower = { power ->
+                // Back to the list: the toast shows there, over the state it changes.
+                open = null
+                vm.actions.run(entry.node, machine, power)
+            },
+            onDismiss = { open = null },
+        )
     }
 
     IchorScaffold(

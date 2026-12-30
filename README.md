@@ -40,7 +40,8 @@ tour** shows it again.
   minimum severity, a digest, flapping alerts folded into the digest, and critical alerts that
   repeat until acknowledged.
 - **Talos Hypervisor:** virtual machines of a node (Talos 1.15), with their disks and addresses,
-  on the node's screen and in one list for the cluster.
+  on the node's screen and in one list for the cluster; start, stop and reboot one from its sheet,
+  a forced stop or reboot behind its name typed.
 - **Talos containers:** the containers a node runs without Kubernetes (Talos 1.15), with their
   state, health, restarts and last error, their logs and a restart, and an alert when one fails
   or keeps restarting.

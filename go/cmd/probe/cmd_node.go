@@ -408,6 +408,12 @@ var nodeCommands = []command{
 
 		return out, err
 	}},
+	{name: "node-vm-action", args: "NODE VM ACTION [--force]", run: func(e env) (out string, err error) {
+		// Runs the action for real (ACTION: start, stop or reboot; --force for stop and reboot).
+		out, err = ichorgo.NodeVMAction(e.cfg, e.context, flag.Arg(1), flag.Arg(2), flag.Arg(3), flag.Arg(4) == "--force")
+
+		return out, err
+	}},
 	{name: "cluster-vms", args: "", run: func(e env) (out string, err error) {
 		out, err = ichorgo.ClusterVirtualMachines(e.cfg, e.context)
 

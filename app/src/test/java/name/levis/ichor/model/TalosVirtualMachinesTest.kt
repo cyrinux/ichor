@@ -85,4 +85,29 @@ class TalosVirtualMachinesTest {
         assertEquals(VmState.STOPPED, node.vms.single().vmState)
         assertNull(node.vms.single().firstAddress)
     }
+
+    @Test
+    fun powerActionsFollowTheState() {
+        val vms = cluster().all.associateBy { it.name }
+        val running = vms.getValue("ci-runner")
+        val stopped = vms.getValue("old-app")
+        val unknown = TalosVm(name = "new")
+        assertEquals(
+            listOf(false, true, true),
+            TalosVmAction.entries.map { running.allows(it) },
+        )
+        assertEquals(listOf(true, false, false), TalosVmAction.entries.map { stopped.allows(it) })
+        // Unknown: the node decides.
+        assertTrue(TalosVmAction.entries.all { unknown.allows(it) })
+        assertEquals(listOf("start", "stop", "reboot"), TalosVmAction.entries.map { it.cli })
+    }
+
+    @Test
+    fun decodesTheActionResult() {
+        val r = TalosJson.decodeFromString(
+            TalosVmActionResult.serializer(),
+            """{"action":"stop","node":"192.0.2.11","vm":"ci-runner","force":true,"untilNodeReboot":true,"future":1}""",
+        )
+        assertEquals(TalosVmActionResult("stop", "192.0.2.11", "ci-runner", force = true, untilNodeReboot = true), r)
+    }
 }

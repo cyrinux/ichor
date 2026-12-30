@@ -6097,6 +6097,13 @@
     <string name="talos_vms_profile">Профиль</string>
     <string name="talos_vms_interfaces">Сетевые интерфейсы</string>
     <string name="talos_vms_disk_read_only">только чтение</string>
+    <string name="talos_vm_force_stop">Принудительно остановить</string>
+    <string name="talos_vm_start_text">ВМ запускается. Она работает до перезагрузки узла; затем снова действует её настроенное состояние питания.</string>
+    <string name="talos_vm_stop_text">Гостевой системе отправляется запрос на выключение. ВМ остаётся выключенной до перезагрузки узла; затем снова действует её настроенное состояние питания.</string>
+    <string name="talos_vm_reboot_text">Гостевой системе отправляется запрос на перезагрузку.</string>
+    <string name="talos_vm_force_stop_text">ВМ уничтожается сразу, без запроса к гостевой системе: всё, что не записано на диск, теряется. Она остаётся выключенной до перезагрузки узла.</string>
+    <string name="talos_vm_force_reboot_text">ВМ уничтожается и запускается заново, без запроса к гостевой системе: всё, что не записано на диск, теряется.</string>
+    <string name="talos_vm_until_node_reboot">Запуск и остановка действуют до перезагрузки узла; затем снова действует настроенное состояние питания ВМ.</string>
     <string name="longhorn_snapshots_title">Снимки и резервные копии</string>
     <string name="longhorn_snapshots_label">Снимки</string>
     <string name="longhorn_backups_label">Резервные копии</string>

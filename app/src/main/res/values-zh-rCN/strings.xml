@@ -5707,6 +5707,13 @@
     <string name="talos_vms_profile">配置文件</string>
     <string name="talos_vms_interfaces">网络接口</string>
     <string name="talos_vms_disk_read_only">只读</string>
+    <string name="talos_vm_force_stop">强制停止</string>
+    <string name="talos_vm_start_text">虚拟机将启动，并一直运行到节点重启；之后重新按其配置的电源状态运行。</string>
+    <string name="talos_vm_stop_text">将请求客户机关机。虚拟机会保持关闭直到节点重启；之后重新按其配置的电源状态运行。</string>
+    <string name="talos_vm_reboot_text">将请求客户机重启。</string>
+    <string name="talos_vm_force_stop_text">虚拟机会被立即销毁，不询问客户机：尚未写入磁盘的内容会丢失。它会保持关闭直到节点重启。</string>
+    <string name="talos_vm_force_reboot_text">虚拟机会被销毁并重新启动，不询问客户机：尚未写入磁盘的内容会丢失。</string>
+    <string name="talos_vm_until_node_reboot">启动和停止只在节点重启前有效；之后重新按虚拟机配置的电源状态运行。</string>
     <string name="longhorn_snapshots_title">快照与备份</string>
     <string name="longhorn_snapshots_label">快照</string>
     <string name="longhorn_backups_label">备份</string>

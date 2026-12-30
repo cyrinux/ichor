@@ -2,12 +2,18 @@ import SwiftUI
 import IchorCore
 
 /// One Talos VM: its state and the state it should be in, its stage and error, CPUs and memory,
-/// addresses and interfaces, and its disks with their pool, size and phase. Read-only for now:
-/// the power and console actions go in a section under the details.
+/// addresses and interfaces, and its disks with their pool, size and phase; then the power
+/// actions its state and the role allow. Start, stop and reboot ask once; a forced stop or
+/// reboot asks for the VM's name typed.
 struct TalosVirtualMachineSheet: View {
     let ref: TalosVMRef
+    var busy = false
+    /// The confirmed power action.
+    var onPower: (TalosVMPower) -> Void = { _ in }
 
     @Environment(\.dismiss) private var dismiss
+    @State private var typed: TalosVMPower?
+    @State private var plain: TalosVMPower?
 
     private var vm: TalosVM { ref.vm }
 
@@ -22,11 +28,37 @@ struct TalosVirtualMachineSheet: View {
                         ForEach(vm.disks, id: \.name) { DiskRow(disk: $0) }
                     }
                 }
+                TalosVMActionsSection(vm: vm, busy: busy) { power in
+                    if power.force {
+                        typed = power
+                    } else {
+                        plain = power
+                    }
+                }
             }
             .themedBackground()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+            .sheet(item: $typed) { power in
+                HostnameConfirmationSheet(
+                    title: String(localized: "\(power.title) \(vm.name)?"), message: power.message, hostname: vm.name,
+                    actionTitle: power.title
+                ) {
+                    typed = nil
+                    onPower(power)
+                }
+            }
+            .confirmationDialog(
+                plain.map { String(localized: "\($0.title) \(vm.name)?") } ?? "",
+                isPresented: Binding(get: { plain != nil }, set: { if !$0 { plain = nil } }),
+                titleVisibility: .visible, presenting: plain
+            ) { power in
+                Button(power.title, role: power.action == .start ? nil : .destructive) { onPower(power) }
+                Button("Cancel", role: .cancel) {}
+            } message: { power in
+                Text(power.message)
             }
         }
     }

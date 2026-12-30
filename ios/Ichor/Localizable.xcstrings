@@ -60,6 +60,65 @@
         }
       }
     },
+    "Force stop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forcer l’arrêt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forzar parada"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примусово зупинити"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp erzwingen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forza arresto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "强制停止"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強制停止"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forçar parada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Принудительно остановить"
+          }
+        }
+      }
+    },
     "Give the service account this read-only IAM policy at OVHcloud: it lists the project's clusters and reads their kubeconfig." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -351,6 +410,360 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показать политику IAM"
+          }
+        }
+      }
+    },
+    "Start and stop last until the node reboots; then the VM’s configured power state applies again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer et arrêter valent jusqu’au redémarrage du nœud ; l’état d’alimentation configuré de la VM s’applique ensuite de nouveau."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrancar y parar duran hasta que el nodo se reinicie; después vuelve a aplicarse el estado de energía configurado de la VM."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск і зупинка діють до перезавантаження вузла; потім знову діє налаштований стан живлення ВМ."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starten und Stoppen gelten, bis der Node neu startet; danach gilt wieder der konfigurierte Energiezustand der VM."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvio e arresto valgono finché il nodo non si riavvia; poi torna a valere lo stato di alimentazione configurato della VM."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动和停止只在节点重启前有效；之后重新按虚拟机配置的电源状态运行。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動と停止はノードが再起動するまで有効です。その後は VM の設定された電源状態に戻ります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar e parar valem até o nó reiniciar; depois, o estado de energia configurado da VM volta a valer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск и остановка действуют до перезагрузки узла; затем снова действует настроенное состояние питания ВМ."
+          }
+        }
+      }
+    },
+    "The VM is destroyed and started again, without asking the guest: what it has not written to disk is lost." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VM est détruite puis redémarrée, sans demander au système invité : ce qu’il n’a pas écrit sur disque est perdu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VM se destruye y se vuelve a arrancar, sin preguntar al sistema invitado: lo que no haya escrito en disco se pierde."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ВМ знищується й запускається знову, без запиту до гостьової системи: усе, що не записано на диск, втрачається."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die VM wird zerstört und neu gestartet, ohne das Gastsystem zu fragen: Was es nicht auf die Festplatte geschrieben hat, geht verloren."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VM viene distrutta e riavviata, senza chiedere al sistema guest: ciò che non ha scritto su disco va perso."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "虚拟机会被销毁并重新启动，不询问客户机：尚未写入磁盘的内容会丢失。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲストに確認せず、VM を破棄して起動し直します。ディスクに書き込まれていない内容は失われます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A VM é destruída e iniciada de novo, sem consultar o sistema convidado: o que ele não gravou em disco é perdido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ВМ уничтожается и запускается заново, без запроса к гостевой системе: всё, что не записано на диск, теряется."
+          }
+        }
+      }
+    },
+    "The VM is destroyed at once, without asking the guest: what it has not written to disk is lost. It stays off until the node reboots." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VM est détruite immédiatement, sans demander au système invité : ce qu’il n’a pas écrit sur disque est perdu. Elle reste arrêtée jusqu’au redémarrage du nœud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VM se destruye al instante, sin preguntar al sistema invitado: lo que no haya escrito en disco se pierde. Sigue apagada hasta que el nodo se reinicie."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ВМ знищується одразу, без запиту до гостьової системи: усе, що не записано на диск, втрачається. Вона лишається вимкненою до перезавантаження вузла."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die VM wird sofort zerstört, ohne das Gastsystem zu fragen: Was es nicht auf die Festplatte geschrieben hat, geht verloren. Sie bleibt aus, bis der Node neu startet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VM viene distrutta subito, senza chiedere al sistema guest: ciò che non ha scritto su disco va perso. Resta spenta finché il nodo non si riavvia."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "虚拟机会被立即销毁，不询问客户机：尚未写入磁盘的内容会丢失。它会保持关闭直到节点重启。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲストに確認せず、VM を直ちに破棄します。ディスクに書き込まれていない内容は失われます。ノードが再起動するまで停止したままです。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A VM é destruída na hora, sem consultar o sistema convidado: o que ele não gravou em disco é perdido. Ela fica desligada até o nó reiniciar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ВМ уничтожается сразу, без запроса к гостевой системе: всё, что не записано на диск, теряется. Она остаётся выключенной до перезагрузки узла."
+          }
+        }
+      }
+    },
+    "The VM starts. It keeps running until the node reboots; then its configured power state applies again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VM démarre. Elle tourne jusqu’au redémarrage du nœud ; son état d’alimentation configuré s’applique ensuite de nouveau."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VM arranca. Sigue en marcha hasta que el nodo se reinicie; después vuelve a aplicarse su estado de energía configurado."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ВМ запускається. Вона працює до перезавантаження вузла; потім знову діє її налаштований стан живлення."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die VM startet. Sie läuft, bis der Node neu startet; danach gilt wieder ihr konfigurierter Energiezustand."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VM si avvia. Resta accesa finché il nodo non si riavvia; poi torna a valere il suo stato di alimentazione configurato."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "虚拟机将启动，并一直运行到节点重启；之后重新按其配置的电源状态运行。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VM を起動します。ノードが再起動するまで動作し、その後は設定された電源状態に戻ります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A VM é iniciada. Ela continua ligada até o nó reiniciar; depois, o estado de energia configurado volta a valer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ВМ запускается. Она работает до перезагрузки узла; затем снова действует её настроенное состояние питания."
+          }
+        }
+      }
+    },
+    "The guest is asked to power off. The VM stays off until the node reboots; then its configured power state applies again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le système invité est prié de s’éteindre. La VM reste arrêtée jusqu’au redémarrage du nœud ; son état d’alimentation configuré s’applique ensuite de nouveau."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se pide al sistema invitado que se apague. La VM sigue apagada hasta que el nodo se reinicie; después vuelve a aplicarse su estado de energía configurado."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гостьовій системі надсилається запит на вимкнення. ВМ лишається вимкненою до перезавантаження вузла; потім знову діє її налаштований стан живлення."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Gastsystem wird gebeten, sich auszuschalten. Die VM bleibt aus, bis der Node neu startet; danach gilt wieder ihr konfigurierter Energiezustand."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si chiede al sistema guest di spegnersi. La VM resta spenta finché il nodo non si riavvia; poi torna a valere il suo stato di alimentazione configurato."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将请求客户机关机。虚拟机会保持关闭直到节点重启；之后重新按其配置的电源状态运行。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲストに電源オフを要求します。VM はノードが再起動するまで停止したままで、その後は設定された電源状態に戻ります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sistema convidado é solicitado a desligar. A VM fica desligada até o nó reiniciar; depois, o estado de energia configurado volta a valer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гостевой системе отправляется запрос на выключение. ВМ остаётся выключенной до перезагрузки узла; затем снова действует её настроенное состояние питания."
+          }
+        }
+      }
+    },
+    "The guest is asked to restart." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le système invité est prié de redémarrer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se pide al sistema invitado que se reinicie."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гостьовій системі надсилається запит на перезавантаження."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Gastsystem wird gebeten, neu zu starten."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si chiede al sistema guest di riavviarsi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将请求客户机重启。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲストに再起動を要求します。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sistema convidado é solicitado a reiniciar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гостевой системе отправляется запрос на перезагрузку."
           }
         }
       }

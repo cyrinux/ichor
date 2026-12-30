@@ -98,6 +98,64 @@ public struct TalosVM: Decodable, Equatable, Hashable, Sendable {
     }
 }
 
+/// A Talos VM's power actions (Go: NodeVMAction); the raw value is the verb Go takes.
+public enum TalosVMAction: String, CaseIterable, Identifiable, Sendable {
+    case start, stop, reboot
+
+    public var id: String { rawValue }
+}
+
+/// A power action as the sheet asks it: the verb, and whether it skips the guest (stop, reboot).
+public struct TalosVMPower: Hashable, Identifiable, Sendable {
+    public let action: TalosVMAction
+    public let force: Bool
+
+    public init(_ action: TalosVMAction, force: Bool = false) {
+        self.action = action
+        self.force = force
+    }
+
+    public var id: String { force ? "\(action.rawValue)-force" : action.rawValue }
+
+    /// The sheet's buttons, in order.
+    public static let shown: [TalosVMPower] = [
+        TalosVMPower(.start), TalosVMPower(.stop), TalosVMPower(.reboot),
+        TalosVMPower(.stop, force: true), TalosVMPower(.reboot, force: true),
+    ]
+}
+
+extension TalosVM {
+    /// Whether `action` may move this VM, as the Go core judges it before the call: no start of
+    /// a running VM, no stop or reboot of a stopped one; an unknown state lets the node decide.
+    public func allows(_ action: TalosVMAction) -> Bool {
+        switch action {
+        case .start: powerState != "running"
+        case .stop, .reboot: powerState != "stopped"
+        }
+    }
+}
+
+/// NodeVMAction's answer; `untilNodeReboot`: the action holds only until the node reboots
+/// (start, stop).
+public struct TalosVMActionResult: Decodable, Equatable, Sendable {
+    public let action: String
+    public let node: String
+    public let vm: String
+    public let force: Bool
+    public let untilNodeReboot: Bool
+
+    private enum CodingKeys: String, CodingKey { case action, node, vm, force, untilNodeReboot }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        action = try c.field(.action, "")
+        node = try c.field(.node, "")
+        vm = try c.field(.vm, "")
+        force = try c.field(.force, false)
+        untilNodeReboot = try c.field(.untilNodeReboot, false)
+    }
+}
+
 public struct TalosVMInterface: Decodable, Equatable, Hashable, Sendable {
     public let name: String
     public let mac: String
