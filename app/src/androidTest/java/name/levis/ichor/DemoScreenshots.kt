@@ -70,6 +70,7 @@ class DemoScreenshots {
             "netperf" to Routes.workloads(KubeFocus(NETPERF_TAB)),
             "drift" to Routes.INSIGHTS,
             "import" to Routes.IMPORT,
+            "talos-vms" to Routes.talosVms(),
         )
     }
 }

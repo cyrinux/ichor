@@ -18,7 +18,7 @@ DEVICE_DIR=/data/local/tmp/ichor-screenshots
 SHOTS=(overview node-services logs events graphs capture upgrade)
 # DemoScreenshots.FEATURE_SHOTS and its own: the website's feature cards, not for the store.
 FEATURES=(plugins gitops capacity argocd-diff argocd metrics data-services castai cgroups apps
-  workloads pods cronjobs netperf drift import kube-home)
+  workloads pods cronjobs netperf drift import kube-home talos-vms)
 
 install_test_apks "$ROOT"
 
