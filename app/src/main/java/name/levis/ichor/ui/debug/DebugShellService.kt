@@ -153,7 +153,7 @@ private fun Intent.putShell(key: ShellKey): Intent =
     putExtra(MainActivity.EXTRA_SHELL_CONTEXT, key.context).putExtra(MainActivity.EXTRA_SHELL_NODE, key.node)
         .putExtra(MainActivity.EXTRA_SHELL_NAMESPACE, key.namespace).putExtra(MainActivity.EXTRA_SHELL_POD, key.pod)
         .putExtra(MainActivity.EXTRA_SHELL_CONTAINER, key.container).putExtra(MainActivity.EXTRA_SHELL_KUBE_NODE, key.kubeNode)
-        .putExtra(MainActivity.EXTRA_SHELL_VM, key.vm)
+        .putExtra(MainActivity.EXTRA_SHELL_VM, key.vm).putExtra(MainActivity.EXTRA_SHELL_TALOS_VM, key.talosVm)
 
 /** The shell a notification intent names, if it names one: a node's, a pod's or a VM's. */
 fun Intent.shellKey(): ShellKey? {
@@ -166,6 +166,7 @@ fun Intent.shellKey(): ShellKey? {
     return ShellKey(
         context, node, namespace, pod, getStringExtra(MainActivity.EXTRA_SHELL_CONTAINER).orEmpty(),
         kubeNode = getBooleanExtra(MainActivity.EXTRA_SHELL_KUBE_NODE, false), vm = vm,
+        talosVm = getBooleanExtra(MainActivity.EXTRA_SHELL_TALOS_VM, false),
     )
 }
 

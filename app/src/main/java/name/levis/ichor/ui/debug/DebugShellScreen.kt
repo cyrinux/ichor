@@ -113,6 +113,7 @@ fun DebugShellScreen(
                         Text(
                             when {
                                 key.isPod -> listOf(key.namespace, hostname, key.container).filter { it.isNotEmpty() }.joinToString(" / ")
+                                key.isVM && key.talosVm -> key.vm
                                 key.isVM -> "${key.namespace}/${key.vm}"
                                 else -> hostname
                             },
@@ -134,6 +135,7 @@ fun DebugShellScreen(
             when (val s = state) {
                 ShellState.Setup -> when {
                     key.kubeNode -> KubeNodeSetupForm(hostname, key.namespace, onStart = vm::start)
+                    key.isVM && key.talosVm -> TalosVmConsoleSetupForm(key.vm, onStart = vm::start)
                     key.isVM -> VmConsoleSetupForm(key.vm, key.namespace, onStart = vm::start)
                     key.isPod -> PodSetupForm(hostname, key.namespace, onStart = vm::start)
                     else -> SetupForm(hostname, onStart = vm::start)
@@ -339,6 +341,36 @@ private fun VmConsoleSetupForm(vmName: String, namespace: String, onStart: (Stri
         KubeDenialNote(denial)
         error?.let { Text(it, color = LocalStatusColors.current.bad) }
         IchorButton(onClick = ::start, enabled = denial == null, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.vm_console_connect)) }
+    }
+}
+
+/**
+ * `talosctl hypervisor console`: nothing to ask but the go-ahead. The hint says the console takes
+ * one session at a time and shows only new output (earlier output is in the VM's log).
+ */
+@Composable
+private fun TalosVmConsoleSetupForm(vmName: String, onStart: (String, String) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var error by remember { mutableStateOf<String?>(null) }
+    val appLock = (context.applicationContext as TalosApp).appLock
+    val reason = stringResource(R.string.vm_console_on, vmName)
+
+    fun start() {
+        // The console may sit at a logged-in shell: with the app lock on, it asks like a pod's.
+        authenticated(context, appLock.enabled.value, scope, reason, onError = { error = it }) {
+            onStart("", "")
+        }
+    }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(stringResource(R.string.talos_vm_console_intro, vmName), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.talos_vm_console_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        error?.let { Text(it, color = LocalStatusColors.current.bad) }
+        IchorButton(onClick = ::start, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.vm_console_connect)) }
     }
 }
 

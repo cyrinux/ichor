@@ -414,6 +414,11 @@ var nodeCommands = []command{
 
 		return out, err
 	}},
+	{name: "node-vm-logs", args: "NODE VM", run: func(e env) (out string, err error) {
+		out, err = ichorgo.NodeVMLogs(e.cfg, e.context, flag.Arg(1), flag.Arg(2), 100)
+
+		return out, err
+	}},
 	{name: "cluster-vms", args: "", run: func(e env) (out string, err error) {
 		out, err = ichorgo.ClusterVirtualMachines(e.cfg, e.context)
 

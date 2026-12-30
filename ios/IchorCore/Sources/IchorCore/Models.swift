@@ -429,6 +429,7 @@ public enum Feature: CaseIterable, Sendable {
     case power, health, kubeconfig, debugShell, etcdDefrag, machineConfig, etcdSnapshot, serviceControl, issueConfig,
         packetCapture, upgrade
     case etcdMemberActions, resourceBrowser, supportBundle, workloads, cgroups, reset, containerRestart
+    case talosVMConsole
 
     public var label: String {
         switch self {
@@ -450,6 +451,7 @@ public enum Feature: CaseIterable, Sendable {
         case .cgroups: "Cgroups and pressure"
         case .reset: "Node reset"
         case .containerRestart: "Container restart"
+        case .talosVMConsole: "Talos VM console and log"
         }
     }
 
@@ -466,9 +468,10 @@ public enum Feature: CaseIterable, Sendable {
         // The Kubernetes API is reached with the admin kubeconfig Talos only issues to os:admin.
         // The cgroup tree is a MachineService/Copy of /sys/fs/cgroup, admin-only too.
         // Restarting one container (MachineService/Restart) is admin-only.
+        // A Talos VM's serial console (HypervisorService/ConsoleStream) and its log are admin-only.
         case .health, .kubeconfig, .debugShell, .machineConfig, .issueConfig, .upgrade, .etcdMemberActions, .workloads,
             .cgroups, .reset,
-            .containerRestart:
+            .containerRestart, .talosVMConsole:
             ["os:admin"]
         // Reading resources (COSI state) is open to every role; Talos itself filters what a
         // reader may see of the sensitive ones. A support bundle too: the parts the role cannot

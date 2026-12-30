@@ -145,6 +145,8 @@ type fakeTalos struct {
 	// answers them instead (see fakeTalosHypervisor).
 	vmCalls       []fakeVMCall
 	hypervisorErr error
+	// console is the state of the fake's VM serial consoles (see fakeTalosHypervisor).
+	console fakeVMConsole
 }
 
 type fakeConfigApply struct {

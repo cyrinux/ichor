@@ -4,7 +4,7 @@ import IchorCore
 /// One Talos VM: its state and the state it should be in, its stage and error, CPUs and memory,
 /// addresses and interfaces, and its disks with their pool, size and phase; then the power
 /// actions its state and the role allow. Start, stop and reboot ask once; a forced stop or
-/// reboot asks for the VM's name typed.
+/// reboot asks for the VM's name typed. Its serial console and log open from here (os:admin).
 struct TalosVirtualMachineSheet: View {
     let ref: TalosVMRef
     var busy = false
@@ -35,6 +35,7 @@ struct TalosVirtualMachineSheet: View {
                         plain = power
                     }
                 }
+                TalosVMConsoleSection(ref: ref)
             }
             .themedBackground()
             .navigationBarTitleDisplayMode(.inline)

@@ -15,9 +15,9 @@ import (
 var screenBoundRuns = []string{
 	"StartClusterOverview", "StartKubeWatch", "StartKubeWorkloadPodsWatch", "StartKubeNodePodsWatch",
 	"StartKubeChangeWatch", "StartKubeRolloutWatch", "StartKubeObjectWatch", "StartPodLogFollow",
-	"StartLogFollow", "StartContainerLogFollow", "StartEvents", "StartKubeEvents", "StartHubbleFlows",
+	"StartLogFollow", "StartContainerLogFollow", "StartNodeVMLogFollow", "StartEvents", "StartKubeEvents", "StartHubbleFlows",
 	"StartPortForward", "StartDebugShell", "StartNodeDebug", "StartPodDebug", "StartPodShell",
-	"StartVMConsole", "StartClusterHealth",
+	"StartVMConsole", "StartNodeVMConsole", "StartClusterHealth",
 }
 
 // clusterlessRuns have no cluster to hold: they sign in to an account, or make the cluster,

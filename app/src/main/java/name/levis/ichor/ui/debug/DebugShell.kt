@@ -28,7 +28,8 @@ val ShellState.isLive: Boolean get() = this is ShellState.Starting || this is Sh
  * One shell per node of a cluster (its talosconfig context), or per container of a pod
  * ([pod] set, [node] empty, `kubectl exec -it`), or per Kubernetes node of a cluster without
  * Talos ([kubeNode], a privileged pod in [namespace]), or per KubeVirt virtual machine ([vm] in
- * [namespace], its serial console like `virtctl console`): reopening it finds it again.
+ * [namespace], its serial console like `virtctl console`), or per Talos virtual machine ([vm] on
+ * [node], [talosVm], like `talosctl hypervisor console`): reopening it finds it again.
  */
 data class ShellKey(
     val context: String,
@@ -38,6 +39,7 @@ data class ShellKey(
     val container: String = "",
     val kubeNode: Boolean = false,
     val vm: String = "",
+    val talosVm: Boolean = false,
 ) {
     val isPod: Boolean get() = pod.isNotEmpty()
     val isVM: Boolean get() = vm.isNotEmpty()
@@ -110,7 +112,10 @@ class DebugShell internal constructor(
                 if (current == generation) setState(ShellState.Exited(code, errMessage))
             }
         }
-        session = if (key.isVM) {
+        session = if (key.isVM && key.talosVm) {
+            // The Talos VM's serial console, through the node's API: raw bytes, no command, no image.
+            Ichorgo.startNodeVMConsole(stored.yamlFor(key.context), key.context, key.node, key.vm, listener)
+        } else if (key.isVM) {
             // The VM's serial console: raw bytes, no command, no image.
             val target = kubeServers.targetFor(stored.copy(activeContext = key.context))
             Ichorgo.startVMConsole(target.yaml, target.context, target.server, key.namespace, key.vm, listener)

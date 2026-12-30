@@ -46,6 +46,14 @@ Part of the [Ichor documentation](../README.md#documentation).
   configured power state only until the node reboots; the sheet says so. Never retried (a retried
   reboot would reboot twice); each attempt is in the activity log; the demo cluster refuses them.
 
+- **Talos virtual machines: serial console (a VM's sheet, `os:admin`, Talos 1.15):** like
+  `talosctl hypervisor console`. It opens only on a running VM, after a fresh fingerprint or PIN
+  when the app lock is on (the guest may sit at a logged-in shell). The node allows one session per
+  VM: a second one is refused with "in use", and leaving the screen or Stop detaches it so the slot
+  is free again. The guest's output goes to the terminal only, never to a notification or the
+  app's own logs. Each opening is in the activity log as `vm-console`; the demo cluster refuses it.
+  The VM's serial log (`talosctl logs --kind=vm`, also `os:admin`) is read only.
+
 - **Creating a new cluster (Add a cluster → New Talos cluster):** the phone makes the cluster's
   secrets (its CAs, keys and tokens) and keeps them in memory only, for 30 minutes at most; the
   preview hides them. Nothing is sent before the cluster's talosconfig is stored on the phone (sealed,

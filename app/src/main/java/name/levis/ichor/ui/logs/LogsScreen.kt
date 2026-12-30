@@ -87,6 +87,7 @@ class LogsViewModel(
     override suspend fun fetch() = when (source) {
         is LogSource.Service -> talos.logs(node, source.name)
         is LogSource.Container -> talos.containerLogs(node, source.namespace, source.id)
+        is LogSource.TalosVm -> talos.vmLogs(node, source.name)
     }
 }
 
@@ -121,6 +122,7 @@ class LogFollowViewModel(
             val lines = when (source) {
                 is LogSource.Service -> talos.followLogs(node, source.name, FOLLOW_TAIL_LINES)
                 is LogSource.Container -> talos.followContainerLogs(node, source.namespace, source.id, FOLLOW_TAIL_LINES)
+                is LogSource.TalosVm -> talos.followVmLogs(node, source.name, FOLLOW_TAIL_LINES)
             }
             lines.collectLogBatches(::apply)
         } catch (e: CancellationException) {
@@ -201,6 +203,10 @@ fun LogsScreen(
                             is LogSource.Service -> {
                                 Text(source.name ?: stringResource(R.string.logs_kernel_log))
                                 Text(hostname, style = MaterialTheme.typography.labelMedium)
+                            }
+                            is LogSource.TalosVm -> {
+                                Text(source.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(hostname, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             is LogSource.Container -> {
                                 Text(source.title, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -125,6 +125,11 @@ internal class TalosStreams(private val configs: ConfigRepository) {
         )
     }
 
+    fun followVmLogs(node: String, vm: String, tailLines: Int): Flow<StreamItem<String>> = logFollowFlow { listener ->
+        val stored = configs.forCall()
+        Ichorgo.startNodeVMLogFollow(stored.yaml, stored.activeContext, node, vm, tailLines.toLong(), listener)
+    }
+
     /**
      * StartNodeNetTool: [tool] against [target] from [node], in a privileged netshoot container
      * (os:admin). Output lines as they come, then the parsed result. Closing the flow cancels it.

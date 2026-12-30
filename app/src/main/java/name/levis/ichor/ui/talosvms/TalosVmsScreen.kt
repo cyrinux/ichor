@@ -97,6 +97,8 @@ fun TalosVmsScreen(
     node: String?,
     hostname: String,
     onBack: () -> Unit,
+    onConsole: (node: String, hostname: String, vm: String) -> Unit,
+    onLogs: (node: String, hostname: String, vm: String) -> Unit,
     vm: TalosVmsViewModel = viewModel(key = "talos-vms-${node.orEmpty()}", factory = factory { TalosVmsViewModel(app.talosRepository, node, hostname) }),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -114,15 +116,24 @@ fun TalosVmsScreen(
     TalosVmResultToasts(vm.actions.results)
 
     loaded?.nodes?.firstNotNullOfOrNull { entry -> entry.vms.firstOrNull { vmKey(entry, it) == open }?.let { entry to it } }?.let { (entry, machine) ->
+        val host = entry.hostname.ifEmpty { entry.node }
         TalosVmSheet(
             machine,
-            hostname = entry.hostname.ifEmpty { entry.node },
+            hostname = host,
             cluster = config?.activeSummary,
             busy = vmKey(entry, machine) in busy,
             onPower = { power ->
                 // Back to the list: the toast shows there, over the state it changes.
                 open = null
                 vm.actions.run(entry.node, machine, power)
+            },
+            onConsole = {
+                open = null
+                onConsole(entry.node, host, machine.name)
+            },
+            onLogs = {
+                open = null
+                onLogs(entry.node, host, machine.name)
             },
             onDismiss = { open = null },
         )
