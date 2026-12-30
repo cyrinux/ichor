@@ -39,6 +39,11 @@ import name.levis.ichor.data.CloudProviderStore
 import name.levis.ichor.data.JoinRequest
 import name.levis.ichor.data.NodeLifecycleRepository
 import name.levis.ichor.data.TalosJson
+import name.levis.ichor.data.scalewayImageEstimate
+import name.levis.ichor.data.scalewayNetworkPrepare
+import name.levis.ichor.data.scalewayOptions
+import name.levis.ichor.data.scalewayPolicy
+import name.levis.ichor.data.scalewayTest
 import name.levis.ichor.model.ScalewayCheck
 import name.levis.ichor.model.ScalewayCreateSpec
 import name.levis.ichor.model.ScalewayCredential
@@ -413,6 +418,6 @@ private fun ScalewayInstanceForm(
 
 /** "Make a Talos image" (no Talos image listed) or "Make another Talos image". */
 @Composable
-private fun MakeImageButton(@StringRes label: Int, enabled: Boolean, onClick: () -> Unit) {
+internal fun MakeImageButton(@StringRes label: Int, enabled: Boolean, onClick: () -> Unit) {
     IchorOutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text(stringResource(label)) }
 }

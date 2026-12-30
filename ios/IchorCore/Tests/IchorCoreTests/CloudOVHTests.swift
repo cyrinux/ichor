@@ -42,4 +42,47 @@ final class CloudOVHTests: XCTestCase {
             address: "", template: "", role: "", hostname: "node-c", disk: "", staticAddress: "", ovh: spec, omni: true)
         XCTAssertEqual(omni.phases, JoinPhase.cloudOmniRun)
     }
+
+    func testTheImageRowGoesFirstWhereNoTalosImageIsListed() throws {
+        let value = try options()
+        XCTAssertTrue(value.needsTalosImage(in: "DE1"))
+        XCTAssertFalse(value.needsTalosImage(in: "GRA11"))
+        XCTAssertTrue(value.needsTalosImage(in: "elsewhere"))
+    }
+
+    func testTheImageSpecUsesTheCoresNames() throws {
+        let spec = OVHImageSpec(templateNode: "10.0.0.2", region: "GRA11")
+        let object = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(spec)) as? [String: Any])
+        XCTAssertEqual(object["templateNode"] as? String, "10.0.0.2")
+        XCTAssertEqual(object["region"] as? String, "GRA11")
+        XCTAssertEqual(object["flavorId"] as? String, "")
+        XCTAssertEqual(object["name"] as? String, "")
+    }
+
+    func testTheImageCostAndResultDecode() throws {
+        let costJSON = #"{"flavor":"d2-2","hourly":"0.0099","currency":"EUR","region":"GRA11"}"#
+        let cost = try JSONDecoder().decode(OVHImageCost.self, from: Data(costJSON.utf8))
+        XCTAssertEqual(cost.hourlyPrice, "0.0099 EUR")
+        let unpriced = try JSONDecoder().decode(OVHImageCost.self, from: Data(#"{"flavor":"d2-2"}"#.utf8))
+        XCTAssertNil(unpriced.hourlyPrice)
+        let json = #"""
+            {"imageId":"snap-1","name":"talos-v1.12.0-0123456789ab","region":"GRA11","sizeGB":2.5,
+             "created":"2026-01-02T03:04:05Z"}
+            """#
+        let result = try JSONDecoder().decode(OVHImageResult.self, from: Data(json.utf8))
+        XCTAssertEqual(result.made, MadeImage(id: "snap-1", name: "talos-v1.12.0-0123456789ab"))
+        XCTAssertEqual(result.sizeGB, 2.5)
+    }
+
+    func testAnImageRunHasTheRescueSteps() {
+        let spec = OVHImageSpec(region: "GRA11")
+        let request = JoinRequest(
+            address: "", template: "", role: "", hostname: "Talos GRA11", disk: "", staticAddress: "", ovhImage: spec)
+        XCTAssertEqual(request.imageKind, .ovhImage)
+        XCTAssertEqual(request.phases, [.creating, .rescue, .writing, .snapshot, .cleanup, .done])
+        XCTAssertTrue(request.imageRun)
+        XCTAssertFalse(request.cloud)
+        XCTAssertEqual(request.withReplacing(true).ovhImage, spec)
+    }
 }

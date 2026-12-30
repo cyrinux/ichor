@@ -328,6 +328,14 @@ internal class TalosStreams(private val configs: ConfigRepository) {
     fun ovhCreate(credentialJson: String, specJson: String, stop: Flow<Any>): Flow<JoinEvent> =
         hetznerRun(stop) { yaml, context, listener -> Ichorgo.startOVHCreate(yaml, context, credentialJson, specJson, listener) }
 
+    /**
+     * Makes a Talos snapshot with a throwaway OVHcloud instance in rescue mode (StartOVHImage). Done's
+     * address is the result JSON. As for [hetznerCreate], only [stop] cancels: it deletes the helper
+     * instance and an unfinished snapshot.
+     */
+    fun ovhImage(credentialJson: String, specJson: String, stop: Flow<Any>): Flow<JoinEvent> =
+        hetznerRun(stop) { yaml, context, listener -> Ichorgo.startOVHImage(yaml, context, credentialJson, specJson, listener) }
+
     /** Creates a Scaleway Instance and follows it (StartScalewayCreate). As for [hetznerCreate], only [stop] cancels. */
     fun scalewayCreate(credentialJson: String, specJson: String, stop: Flow<Any>): Flow<JoinEvent> =
         hetznerRun(stop) { yaml, context, listener -> Ichorgo.startScalewayCreate(yaml, context, credentialJson, specJson, listener) }

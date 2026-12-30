@@ -1,5 +1,9 @@
 package name.levis.ichor.model
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import name.levis.ichor.data.JoinRequest
 import name.levis.ichor.data.TalosJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -37,5 +41,45 @@ class CloudOVHTest {
         val check = TalosJson.decodeFromString(OVHCheck.serializer(), """{"project":"scratch","projects":["scratch"],"canCreate":false,"checked":false}""")
         assertFalse(check.checked)
         assertEquals(listOf("scratch"), check.projects)
+    }
+
+    @Test
+    fun theImageRowGoesFirstWhereNoTalosImageIsListed() {
+        assertTrue(options.needsTalosImage("DE1"))
+        assertFalse(options.needsTalosImage("GRA11"))
+        assertTrue(options.needsTalosImage("elsewhere"))
+    }
+
+    @Test
+    fun theImageSpecUsesTheCoresNames() {
+        val everyKey = Json(TalosJson) { encodeDefaults = true }
+        val encoded = everyKey.encodeToJsonElement(OVHImageSpec.serializer(), OVHImageSpec(templateNode = "10.0.0.2", region = "GRA11")).jsonObject
+        assertEquals(setOf("templateNode", "region", "flavorId", "name"), encoded.keys)
+        assertEquals("GRA11", encoded["region"]?.jsonPrimitive?.content)
+        assertEquals("", encoded["flavorId"]?.jsonPrimitive?.content)
+    }
+
+    @Test
+    fun theImageCostAndResultDecode() {
+        val cost = TalosJson.decodeFromString(OVHImageCost.serializer(), """{"flavor":"d2-2","hourly":"0.0099","currency":"EUR","region":"GRA11"}""")
+        assertEquals("0.0099 EUR", cost.hourlyPrice)
+        assertEquals(null, cost.copy(hourly = "").hourlyPrice)
+        assertEquals("0.0099", cost.copy(currency = "").hourlyPrice)
+        val result = TalosJson.decodeFromString(
+            OVHImageResult.serializer(),
+            """{"imageId":"snap-1","name":"talos-v1.12.0-0123456789ab","region":"GRA11","sizeGB":2.5,"created":"2026-01-02T03:04:05Z"}""",
+        )
+        assertEquals("snap-1", result.imageId)
+        assertEquals("talos-v1.12.0-0123456789ab", result.name)
+        assertEquals(2.5, result.sizeGB, 0.0)
+    }
+
+    @Test
+    fun anImageRunHasTheRescueSteps() {
+        val request = JoinRequest(address = "", template = "", role = "", hostname = "Talos GRA11", disk = "", staticAddress = "", ovhImage = OVHImageSpec(region = "GRA11"))
+        assertEquals(ImageRunKind.OVH_IMAGE, request.imageKind)
+        assertEquals(listOf(JoinPhase.CREATING, JoinPhase.RESCUE, JoinPhase.WRITING, JoinPhase.SNAPSHOT, JoinPhase.CLEANUP, JoinPhase.DONE), request.phases)
+        assertTrue(request.imageRun)
+        assertFalse(request.cloud)
     }
 }

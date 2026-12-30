@@ -134,6 +134,9 @@ enum class JoinPhase(val wire: String) {
         /** A throwaway helper VM whose data disk becomes a Talos image (Azure's managed image). */
         val imageRun = listOf(CREATING, WRITING, SNAPSHOT, CLEANUP, DONE)
 
+        /** A throwaway OVHcloud instance, written in rescue mode, whose snapshot is the Talos image. */
+        val ovhImageRun = listOf(CREATING, RESCUE, WRITING, SNAPSHOT, CLEANUP, DONE)
+
         /** A throwaway Compute Engine VM whose data disk becomes a Talos image: no snapshot in between. */
         val gcpImageRun = listOf(CREATING, WRITING, REGISTER, CLEANUP, DONE)
 
@@ -151,9 +154,12 @@ enum class ImageRunKind(val phases: List<JoinPhase>) {
 
     /** A throwaway Scaleway Instance's Block Storage volume, snapshotted, becomes the image: AWS's steps. */
     SCALEWAY_IMAGE(JoinPhase.awsImageRun),
+
+    /** A throwaway OVHcloud instance in rescue mode, then its snapshot: the image. */
+    OVH_IMAGE(JoinPhase.ovhImageRun),
 }
 
-/** An image an image run made (an AMI, an Azure, a Compute Engine or a Scaleway image): its id to pick it, its name to say so. */
+/** An image an image run made (an AMI, an Azure, a Compute Engine or a Scaleway image, an OVHcloud snapshot): its id to pick it, its name to say so. */
 interface MadeImage {
     val imageId: String
     val name: String

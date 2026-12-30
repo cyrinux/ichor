@@ -37,4 +37,24 @@ extension TalosClient {
             IchorgoStartOVHCreate(config, context, credential, specJSON, bridge)
         }
     }
+
+    /// The cost line of an image run in `region`: the helper's flavor and hourly price. Creates
+    /// nothing; the demo answers with a sample.
+    func ovhImageEstimate(credential: String, region: String) async throws -> OVHImageCost {
+        try await Self.json { [config, context] in
+            IchorgoOVHImageEstimate(config, context, credential, region, $0)
+        }
+    }
+
+    /// Makes a Talos snapshot with a throwaway instance in rescue mode (StartOVHImage): `done`'s
+    /// address is the result JSON. `stop` deletes the helper instance and an unfinished snapshot,
+    /// and so only `stop` stops it, as above.
+    func startOVHImage(
+        _ spec: OVHImageSpec, credential: String
+    ) -> (events: AsyncStream<JoinEvent>, stop: @Sendable () -> Void) {
+        let specJSON = (try? JSONEncoder().encode(spec)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
+        return hetznerRun { [config, context] bridge in
+            IchorgoStartOVHImage(config, context, credential, specJSON, bridge)
+        }
+    }
 }

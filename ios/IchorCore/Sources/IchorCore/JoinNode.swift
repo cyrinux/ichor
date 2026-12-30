@@ -169,6 +169,8 @@ public struct JoinRequest: Equatable, Sendable {
     public let gcpImage: GCPImageSpec?
     /// No node either: a throwaway Scaleway Instance's volume, snapshotted, becomes a Talos image.
     public let scalewayImage: ScalewayImageSpec?
+    /// No node either: a throwaway OVHcloud instance, written in rescue mode, becomes a Talos snapshot.
+    public let ovhImage: OVHImageSpec?
     /// A machine of Omni to put in the cluster (`hostname` and `role` are the machine's and the set's).
     public let omniAllocate: OmniAllocateSpec?
     /// No cluster yet: the machine at `address` becomes the first control plane of this one.
@@ -182,8 +184,9 @@ public struct JoinRequest: Equatable, Sendable {
         aws: AWSCreateSpec? = nil, azure: AzureCreateSpec? = nil,
         gcp: GCPCreateSpec? = nil, scaleway: ScalewayCreateSpec? = nil, omni: Bool = false,
         snapshot: HetznerSnapshotSpec? = nil, awsImage: AWSImageSpec? = nil, azureImage: AzureImageSpec? = nil,
-        gcpImage: GCPImageSpec? = nil, scalewayImage: ScalewayImageSpec? = nil, omniAllocate: OmniAllocateSpec? = nil,
-        newCluster: NewClusterStart? = nil, hetznerCluster: HetznerNewClusterSpec? = nil
+        gcpImage: GCPImageSpec? = nil, scalewayImage: ScalewayImageSpec? = nil, ovhImage: OVHImageSpec? = nil,
+        omniAllocate: OmniAllocateSpec? = nil, newCluster: NewClusterStart? = nil,
+        hetznerCluster: HetznerNewClusterSpec? = nil
     ) {
         self.newCluster = newCluster
         self.hetznerCluster = hetznerCluster
@@ -192,6 +195,7 @@ public struct JoinRequest: Equatable, Sendable {
         self.azureImage = azureImage
         self.gcpImage = gcpImage
         self.scalewayImage = scalewayImage
+        self.ovhImage = ovhImage
         self.snapshot = snapshot
         self.address = address
         self.template = template
@@ -235,11 +239,12 @@ public struct JoinRequest: Equatable, Sendable {
         if azureImage != nil { return .azureImage }
         if gcpImage != nil { return .gcpImage }
         if scalewayImage != nil { return .scalewayImage }
+        if ovhImage != nil { return .ovhImage }
         return nil
     }
 
-    /// No node at all: the run makes a Talos image (a Hetzner snapshot, an AWS AMI, an Azure, a
-    /// Compute Engine or a Scaleway image).
+    /// No node at all: the run makes a Talos image (a Hetzner or OVHcloud snapshot, an AWS AMI, an
+    /// Azure, a Compute Engine or a Scaleway image).
     public var imageRun: Bool { imageKind != nil }
 
     /// The same request, replacing (or not) the member already named `hostname`.
@@ -248,14 +253,14 @@ public struct JoinRequest: Equatable, Sendable {
             address: address, template: template, role: role, hostname: hostname, disk: disk,
             staticAddress: staticAddress, replacing: on, hetzner: hetzner, ovh: ovh, aws: aws, azure: azure, gcp: gcp,
             scaleway: scaleway, omni: omni, snapshot: snapshot, awsImage: awsImage, azureImage: azureImage,
-            gcpImage: gcpImage, scalewayImage: scalewayImage, omniAllocate: omniAllocate, newCluster: newCluster,
-            hetznerCluster: hetznerCluster)
+            gcpImage: gcpImage, scalewayImage: scalewayImage, ovhImage: ovhImage, omniAllocate: omniAllocate,
+            newCluster: newCluster, hetznerCluster: hetznerCluster)
     }
 }
 
 /// What a run with no node makes: a Talos image at a cloud provider, with that run's steps.
 public enum ImageRunKind: Sendable {
-    case hetznerSnapshot, awsAMI, azureImage, gcpImage, scalewayImage
+    case hetznerSnapshot, awsAMI, azureImage, gcpImage, scalewayImage, ovhImage
 
     public var phases: [JoinPhase] {
         switch self {
@@ -264,6 +269,7 @@ public enum ImageRunKind: Sendable {
         case .awsAMI, .scalewayImage: JoinPhase.awsImageRun
         case .azureImage: JoinPhase.imageRun
         case .gcpImage: JoinPhase.gcpImageRun
+        case .ovhImage: JoinPhase.ovhImageRun
         }
     }
 }
@@ -344,6 +350,8 @@ public enum JoinPhase: String, CaseIterable, Comparable, Sendable {
     public static let awsImageRun: [JoinPhase] = [.creating, .writing, .snapshot, .register, .cleanup, .done]
     /// A throwaway helper VM whose data disk becomes a Talos image (Azure's managed image).
     public static let imageRun: [JoinPhase] = [.creating, .writing, .snapshot, .cleanup, .done]
+    /// A throwaway OVHcloud instance, written in rescue mode, whose snapshot is the Talos image.
+    public static let ovhImageRun: [JoinPhase] = [.creating, .rescue, .writing, .snapshot, .cleanup, .done]
     /// A throwaway Compute Engine VM whose data disk becomes a Talos image: no snapshot in between.
     public static let gcpImageRun: [JoinPhase] = [.creating, .writing, .register, .cleanup, .done]
     /// A machine put in a cluster through Omni.

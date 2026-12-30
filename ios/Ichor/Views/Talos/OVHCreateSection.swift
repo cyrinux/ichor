@@ -27,6 +27,7 @@ struct OVHCreateSection: View {
     @State private var omniName = ""
     @State private var confirming = false
     @State private var adding = false
+    @State private var makingImage = false
     @State private var confirmStop = false
     @State private var authError: String?
     private var job: JoinJob { .shared }
@@ -71,6 +72,16 @@ struct OVHCreateSection: View {
                 OVHAccountSheet { added in
                     reloadAccounts()
                     pick(added)
+                }
+            }
+            if job.request?.ovhImage != nil {
+                ImageRunSections { outcome in
+                    guard case .imageMade(let made)? = outcome else { return }
+                    Task { await imageClosed(made) }
+                }
+                // The run's own message says what was refused; an account older than the run lacks its actions.
+                if case .failed? = job.outcome, case .loaded(let value, _, _)? = options {
+                    Section { OVHPolicyRows(project: value.project) }
                 }
             }
             if let options { optionsSection(options) }
@@ -128,16 +139,13 @@ struct OVHCreateSection: View {
                     .tag(OVHFlavor?.some(option))
             }
         }
-        if !region.isEmpty, !images.contains(where: \.talos) {
-            Text(
-                "No Talos image in \(region): upload the Talos cloud image for OpenStack to this project once from a computer."
-            )
-            .font(.footnote).foregroundStyle(.secondary)
-        }
+        let noTalosImage = !region.isEmpty && value.needsTalosImage(in: region)
+        if noTalosImage { makeImageRows(value, missing: true) }
         Picker("Talos image", selection: $image) {
             Text(verbatim: "—").tag(OVHImage?.none)
             ForEach(images) { Text(verbatim: $0.name).tag(OVHImage?.some($0)) }
         }
+        if !region.isEmpty, !noTalosImage { makeImageRows(value, missing: false) }
         let chosenFlavor = flavors.first { $0.id == flavor?.id }
         let chosenImage = images.first { $0.id == image?.id }
         if let chosenFlavor {
@@ -175,6 +183,36 @@ struct OVHCreateSection: View {
                     }
                 }
             }
+    }
+
+    /// "Make a Talos image" first when the region lists no Talos image, "Make another" after the
+    /// picker otherwise. The demo opens the sheet too: the core refuses its run.
+    @ViewBuilder
+    private func makeImageRows(_ value: OVHOptions, missing: Bool) -> some View {
+        if demo || !account.isEmpty {
+            if missing {
+                Text("No Talos image in \(region) yet: Ichor can make one of this cluster's image.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            Group {
+                if missing {
+                    Button("Make a Talos image") { makingImage = true }
+                } else {
+                    Button("Make another Talos image") { makingImage = true }
+                }
+            }
+            .disabled(job.isActive)
+            .sheet(isPresented: $makingImage) {
+                if let client = model.client {
+                    OVHImageSheet(
+                        client: client, region: region, project: value.project, template: omni ? "" : template,
+                        credential: credential, demo: demo
+                    ) { spec in
+                        startImage(spec)
+                    }
+                }
+            }
+        }
     }
 
     @ViewBuilder private var runSections: some View {
@@ -256,6 +294,27 @@ struct OVHCreateSection: View {
         let credential = self.credential
         options = .loading
         options = await LoadState.from { try await client.ovhOptions(credential: credential) }
+    }
+
+    /// The throwaway instance's run: followed like a join, with no node to add at its end.
+    private func startImage(_ spec: OVHImageSpec) {
+        guard let client = model.client else { return }
+        let request = JoinRequest(
+            address: "", template: spec.templateNode, role: "", hostname: "Talos \(spec.region)", disk: "",
+            staticAddress: "", ovhImage: spec)
+        job.start(client: client, request: request, providerToken: credential) { _ in }
+    }
+
+    /// The options again, with the new snapshot picked in its region.
+    private func imageClosed(_ made: MadeImage) async {
+        guard let client = model.client else { return }
+        let credential = self.credential
+        let state = await LoadState.from { try await client.ovhOptions(credential: credential) }
+        guard case .loaded(let value, _, _) = state else { return }
+        options = state
+        guard let picked = value.images.first(where: { $0.id == made.id }) else { return }
+        region = picked.region
+        image = picked
     }
 
     /// Face ID / passcode first when the app lock is on, then the run.

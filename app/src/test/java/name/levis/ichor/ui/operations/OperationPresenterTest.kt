@@ -19,6 +19,8 @@ import name.levis.ichor.model.AzureImageSpec
 import name.levis.ichor.model.GCPImageResult
 import name.levis.ichor.model.GCPImageSpec
 import name.levis.ichor.model.HetznerSnapshotSpec
+import name.levis.ichor.model.OVHImageResult
+import name.levis.ichor.model.OVHImageSpec
 import name.levis.ichor.model.ScalewayImageResult
 import name.levis.ichor.model.ScalewayImageSpec
 import name.levis.ichor.data.K8sUpgradeRunState
@@ -230,6 +232,16 @@ class OperationPresenterTest {
         val made = run.copy(finished = true, madeImage = ScalewayImageResult(imageId = "img-new", name = "talos-v1.12.0-scaleway-amd64"))
         assertEquals(res(R.string.azure_image_notification_done), JoinPresenter.done(made).title)
         assertEquals(res(R.string.azure_image_done, "talos-v1.12.0-scaleway-amd64"), JoinPresenter.done(made).text)
+    }
+
+    @Test
+    fun anOVHImageRunIsNotNamedLikeANode() {
+        val run = JoinRunState(JoinRequest("", "", "", "Talos GRA11", "", "", ovhImage = OVHImageSpec(region = "GRA11")), "lab")
+        assertEquals(res(R.string.azure_image_notification_title), JoinPresenter.progress(run).title)
+        assertEquals(res(R.string.aws_phase_helper), JoinPresenter.progress(run).text)
+        assertEquals(res(R.string.azure_image_notification_failed), JoinPresenter.failedTitle(run))
+        val made = run.copy(finished = true, madeImage = OVHImageResult(imageId = "snap-new", name = "talos-v1.12.0-0123456789ab"))
+        assertEquals(res(R.string.azure_image_done, "talos-v1.12.0-0123456789ab"), JoinPresenter.done(made).text)
     }
 
     @Test

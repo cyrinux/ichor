@@ -163,6 +163,16 @@ var contractFixtures = []struct {
 			Schematic: "376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba", SizeGB: scwImageVolumeGB,
 		}
 	}},
+	// The OVHcloud image run's cost line and result (invented ids).
+	{"ovh-image-estimate", func() any {
+		return ovhImageCost{Flavor: "d2-2", Hourly: "0.0099", Currency: "EUR", Region: "GRA11"}
+	}},
+	{"ovh-image-result", func() any {
+		return ovhImageResult{
+			ImageID: "55555555-5555-4555-8555-555555555555", Name: "talos-" + demoTalosVersion + "-376567988ad3",
+			Region: "GRA11", SizeGB: 2.5, Created: "2026-01-02T03:04:05Z",
+		}
+	}},
 	// The Scaleway guided security group (invented ids and documentation addresses).
 	{"scaleway-network", func() any {
 		return scwNetworkResult{
