@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.AllInclusive
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.NetworkCheck
 import androidx.compose.material.icons.outlined.Palette
@@ -204,5 +205,6 @@ private fun ProFeature.icon(): ImageVector = when (this) {
     ProFeature.RUNBOOKS -> Icons.Outlined.Checklist
     ProFeature.REPO_EDIT -> Icons.Outlined.AccountTree
     ProFeature.CAPTURE -> Icons.Outlined.NetworkCheck
+    ProFeature.TALOS_VMS -> Icons.Outlined.Computer
     ProFeature.ACTIONS -> Icons.Outlined.Terminal
 }

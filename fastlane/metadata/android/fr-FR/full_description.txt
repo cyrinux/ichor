@@ -1,6 +1,6 @@
 Ichor met n'importe quel cluster Kubernetes dans votre poche, à partir de son kubeconfig : EKS, GKE, AKS, DigitalOcean, Rancher, Omni ou le vôtre. Workloads, pods, journaux, événements, Argo CD et Flux, dans la limite de son RBAC.
 
-Sur Talos Linux, l'app descend jusqu'aux nœuds : santé, etcd, mises à jour et configuration machine. Elle parle à l'API Talos avec le client Go officiel, le même code que talosctl : contextes talosconfig, mTLS et proxy vers les nœuds marchent comme sur votre poste. Gère aussi HeimdallOS, le fork communautaire de Talos Linux.
+Sur Talos Linux, l'app descend jusqu'aux nœuds : santé, etcd, mises à jour et configuration machine. Elle parle à l'API Talos avec le client Go officiel, comme talosctl : contextes talosconfig, mTLS et proxy vers les nœuds marchent comme sur votre poste. Gère aussi HeimdallOS, le fork communautaire de Talos Linux.
 
 Apportez votre cluster : l'app a besoin d'un kubeconfig ou d'un talosconfig pour un cluster que vous gérez. Elle n'a ni serveur ni compte.
 
@@ -17,7 +17,7 @@ Apportez votre cluster : l'app a besoin d'un kubeconfig ou d'un talosconfig pour
 • Redémarrer (normal, power cycle ou forcé) ou éteindre un nœud, après avoir tapé son nom
 • Capturer des paquets en direct et enregistrer un .pcap pour Wireshark (Pro)
 • Mettre à jour Talos un nœud à la fois, refusé si etcd perdrait le quorum
-• VM Talos 1.15 : démarrer, arrêter, console série, créer ou modifier en mode essai
+• VM Talos 1.15 : démarrer, arrêter, console série, créer ou modifier en mode essai (Pro)
 • Lancer le health check du cluster, lire et modifier la configuration machine (essayée avec retour automatique), ouvrir un shell de debug
 • Émettre un talosconfig, renouveler le certificat du téléphone, exporter un kubeconfig
 
@@ -39,7 +39,7 @@ Des vérifications en arrière-plan vous préviennent quand un nœud tombe ou qu
 Désactivé par défaut. Il construit un rapport sur l'état du cluster et vous le montre ; il n'est envoyé à Claude, à OpenAI ou à votre serveur, avec votre clé, ou lu par un modèle sur le téléphone, que lorsque vous touchez Demander. Noms, adresses et domaine sont anonymisés par défaut.
 
 <b>Gratuit, avec Pro en option</b>
-Gratuit pour surveiller un cluster Talos et un cluster Kubernetes : tous les écrans, logs et alertes. Ichor Pro, acheté une fois ou via l'abonnement Ichor Plus, ajoute shells, opérations sur les nœuds et mises à jour, clusters illimités, vue de tous les clusters et recherche, diagnostic IA, runbooks, édition Git et capture de paquets. Les nouvelles installations essaient Pro gratuitement pendant 7 jours.
+Gratuit pour surveiller un cluster Talos et un cluster Kubernetes : tous les écrans, logs et alertes. Ichor Pro, acheté une fois ou via l'abonnement Ichor Plus, ajoute shells, opérations sur les nœuds et mises à jour, clusters illimités, vue de tous les clusters et recherche, diagnostic IA, runbooks, édition Git, capture de paquets et VM Talos. Les nouvelles installations essaient Pro gratuitement pendant 7 jours.
 
 Open source (Apache-2.0). La version GitHub est gratuite, avec tout : https://github.com/cyrinux/ichor
 

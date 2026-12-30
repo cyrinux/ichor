@@ -438,6 +438,7 @@
   "Runbooks and the audit log": "ランブックと監査ログ",
   "Git repository and GitOps editing": "Git リポジトリと GitOps の編集",
   "Network capture": "ネットワークキャプチャ",
+  "Talos virtual machines": "Talos 仮想マシン",
   "Midnight and Gold app icons": "Midnight と Gold のアプリアイコン",
   "Google Play only": "Google Play のみ",
   "Acknowledge a repeating critical alert from Wear OS": "Wear OS から繰り返す重大アラートを確認",
@@ -539,5 +540,6 @@
   "New installs of the Google Play version get Ichor Pro free for 7 days, from the first cluster added. Nothing is charged and nothing renews: when the week ends, the app returns to the free allowance.": "Google Play 版の新しいインストールでは、最初のクラスタを追加してから 7 日間、Ichor Pro を無料で使えます。料金は発生せず、自動更新もありません。1 週間が終わると、アプリは無料枠に戻ります。",
   "During the 7-day trial": "7 日間の試用中",
   "Installs from before the Pro trial keep shells, node operations and upgrades free.": "Pro 試用の導入前からのインストールでは、シェル、ノード操作、アップグレードを引き続き無料で使えます。",
+  "The demo cluster shows Talos virtual machines without Pro.": "デモクラスターでは Pro なしで Talos 仮想マシンを試せます。",
   "After the trial, shells, node operations and upgrades are part of Ichor Pro. Installs from before the trial keep them free.": "試用後、シェル、ノード操作、アップグレードは Ichor Pro に含まれます。試用の導入前からのインストールでは引き続き無料です。"
 }

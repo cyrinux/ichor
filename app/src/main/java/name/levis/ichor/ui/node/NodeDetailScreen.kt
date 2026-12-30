@@ -385,6 +385,7 @@ private fun TalosVmsRow(report: TalosNodeVms, down: Boolean, onClick: () -> Unit
         },
         enabled = !down,
         onClick = onClick,
+        pro = ProFeature.TALOS_VMS,
     )
 }
 

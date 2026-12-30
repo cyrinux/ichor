@@ -19,6 +19,7 @@ fun proFeatureOf(route: String): ProFeature? = when (route) {
     Routes.RUNBOOKS, Routes.RUNBOOK_PLAN, Routes.RUNBOOK_RUN, Routes.AUDIT -> ProFeature.RUNBOOKS
     Routes.REPO_EDIT, Routes.GITOPS_EDIT -> ProFeature.REPO_EDIT
     Routes.CAPTURE, Routes.CAPTURES, Routes.CAPTURE_FILE -> ProFeature.CAPTURE
+    Routes.TALOS_VMS, Routes.TALOS_VM_CONSOLE -> ProFeature.TALOS_VMS
     Routes.DEBUG, Routes.POD_SHELL, Routes.KUBE_NODE_DEBUG, Routes.VM_CONSOLE,
     Routes.UPGRADE, Routes.CLUSTER_UPGRADE, Routes.K8S_UPGRADE, Routes.MAINTENANCE,
     Routes.JOIN_NODE, Routes.JOIN_NODE_PRESET, Routes.ROTATE_CA,
@@ -28,11 +29,13 @@ fun proFeatureOf(route: String): ProFeature? = when (route) {
 
 /**
  * Whether [feature] is locked for [access]: never without the paywall ([Access.UNLIMITED] is
- * Pro); [ProFeature.ACTIONS] follows [Access.actions].
+ * Pro); [ProFeature.ACTIONS] follows [Access.actions]. On the [demo] cluster a
+ * [ProFeature.demoOpen] feature is never locked, so the demo can show it.
  */
-fun isLocked(feature: ProFeature?, access: Access): Boolean = when (feature) {
-    null -> false
-    ProFeature.ACTIONS -> !access.actions
+fun isLocked(feature: ProFeature?, access: Access, demo: Boolean = false): Boolean = when {
+    feature == null -> false
+    demo && feature.demoOpen -> false
+    feature == ProFeature.ACTIONS -> !access.actions
     else -> !access.pro
 }
 

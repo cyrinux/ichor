@@ -30,6 +30,8 @@ class ProRoutesTest {
             Routes.CAPTURE to ProFeature.CAPTURE,
             Routes.CAPTURES to ProFeature.CAPTURE,
             Routes.CAPTURE_FILE to ProFeature.CAPTURE,
+            Routes.TALOS_VMS to ProFeature.TALOS_VMS,
+            Routes.TALOS_VM_CONSOLE to ProFeature.TALOS_VMS,
             Routes.DEBUG to ProFeature.ACTIONS,
             Routes.POD_SHELL to ProFeature.ACTIONS,
             Routes.KUBE_NODE_DEBUG to ProFeature.ACTIONS,
@@ -60,6 +62,25 @@ class ProRoutesTest {
         assertFalse(isLocked(null, free))
         assertFalse(isLocked(ProFeature.FLEET, Access.UNLIMITED))
         assertFalse(isLocked(ProFeature.FLEET, Access(pro = true, extraClusters = 0)))
+    }
+
+    @Test
+    fun talosVmsLockOnARealClusterWithoutProButNotOnTheDemo() {
+        val free = Access(pro = false, extraClusters = 0)
+        assertTrue(isLocked(ProFeature.TALOS_VMS, free))
+        assertTrue(isLocked(ProFeature.TALOS_VMS, free, demo = false))
+        // The demo cluster shows the whole Talos VM feature without Pro.
+        assertFalse(isLocked(ProFeature.TALOS_VMS, free, demo = true))
+        assertFalse(isLocked(ProFeature.TALOS_VMS, Access(pro = true, extraClusters = 0)))
+        assertFalse(isLocked(ProFeature.TALOS_VMS, Access.UNLIMITED))
+    }
+
+    @Test
+    fun theDemoOpensOnlyTheFeaturesMarkedForIt() {
+        val free = Access(pro = false, extraClusters = 0)
+        assertEquals(listOf(ProFeature.TALOS_VMS), ProFeature.entries.filter { it.demoOpen })
+        assertTrue(isLocked(ProFeature.CAPTURE, free, demo = true))
+        assertTrue(isLocked(ProFeature.FLEET, free, demo = true))
     }
 
     @Test

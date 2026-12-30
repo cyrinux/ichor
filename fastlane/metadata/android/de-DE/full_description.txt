@@ -1,6 +1,6 @@
 Ichor bringt jeden Kubernetes-Cluster aufs Smartphone, aus seiner kubeconfig: EKS, GKE, AKS, DigitalOcean, Rancher, Omni oder Ihr eigener. Workloads, Pods, Logs, Argo CD und Flux, so weit seine RBAC es erlaubt.
 
-Auf Talos Linux geht die App bis zu den Nodes: etcd, Upgrades, Maschinenkonfiguration. Sie nutzt den offiziellen Go-Client der Talos-API, denselben Code wie talosctl: talosconfig-Kontexte, mTLS und das Weiterleiten zum Node verhalten sich wie an Ihrem Arbeitsplatz. Auch HeimdallOS, der Community-Fork von Talos Linux, wird unterstützt.
+Auf Talos Linux geht die App bis zu den Nodes: etcd, Upgrades, Maschinenkonfiguration. Sie nutzt den offiziellen Go-Client der Talos-API, wie talosctl: talosconfig-Kontexte, mTLS und das Weiterleiten zum Node verhalten sich wie an Ihrem Arbeitsplatz. Auch HeimdallOS, der Community-Fork von Talos Linux, wird unterstützt.
 
 Bringen Sie Ihren eigenen Cluster mit: Die App braucht eine kubeconfig oder eine talosconfig für einen Cluster, den Sie betreiben. Sie hat weder Server noch Konto.
 
@@ -17,7 +17,7 @@ Bringen Sie Ihren eigenen Cluster mit: Die App braucht eine kubeconfig oder eine
 • Einen Node neu starten (normal, Power-Cycle oder erzwungen) oder herunterfahren, nach Eingabe seines Hostnamens
 • Pakete live mitschneiden und als .pcap für Wireshark speichern (Pro)
 • Talos Node für Node aktualisieren, abgelehnt wenn etcd das Quorum verlieren würde
-• Talos-1.15-VMs: starten, stoppen, serielle Konsole, im Testmodus anlegen oder ändern
+• Talos-1.15-VMs: starten, stoppen, serielle Konsole, im Testmodus anlegen oder ändern (Pro)
 • Cluster-Health-Check ausführen, Maschinenkonfiguration lesen und bearbeiten (mit automatischem Zurücksetzen ausprobiert), Debug-Shell öffnen
 • Eine talosconfig ausstellen, das Zertifikat des Telefons erneuern, eine kubeconfig exportieren
 
@@ -39,7 +39,7 @@ Hintergrundprüfungen melden, wenn ein Node ausfällt oder das Zertifikat des Te
 Standardmäßig aus. Sie erstellt einen Bericht über den Clusterzustand und zeigt ihn Ihnen; erst wenn Sie auf Fragen tippen, geht er mit Ihrem Schlüssel an Claude, OpenAI oder Ihren Server, oder ein Modell auf dem Telefon liest ihn. Namen, Adressen und Domain werden standardmäßig anonymisiert.
 
 <b>Kostenlos, Pro optional</b>
-Kostenlos ein Talos-Cluster und ein Kubernetes-Cluster beobachten: alle Ansichten, Logs und Alarme. Ichor Pro, einmal gekauft oder über das Abo Ichor Plus, bringt Shells, Node-Aktionen und Upgrades, unbegrenzte Cluster, die Ansicht aller Cluster und die Suche, KI-Diagnose, Runbooks, Git-Bearbeitung und Paketmitschnitt. Neue Installationen testen Pro 7 Tage kostenlos.
+Kostenlos ein Talos-Cluster und ein Kubernetes-Cluster beobachten: alle Ansichten, Logs und Alarme. Ichor Pro, einmal gekauft oder über das Abo Ichor Plus, bringt Shells, Node-Aktionen und Upgrades, unbegrenzte Cluster, die Ansicht aller Cluster und die Suche, KI-Diagnose, Runbooks, Git-Bearbeitung, Paketmitschnitt und Talos-VMs. Neue Installationen testen Pro 7 Tage kostenlos.
 
 Quelloffen (Apache-2.0). Der GitHub-Build ist kostenlos, mit allem: https://github.com/cyrinux/ichor
 

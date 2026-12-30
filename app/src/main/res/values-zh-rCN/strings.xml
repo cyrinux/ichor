@@ -6915,13 +6915,14 @@
     <string name="scaleway_network_rule_member">来自 %1$s (%2$s) 的所有流量</string>
     <string name="scaleway_network_hint">Ichor 在此可用区只创建一次安全组 ichor-nodes 并重复使用。没有规则允许的流量都会被丢弃:允许集群每个成员公网地址的所有协议,以及在不使用 Omni 的 Talos 上来自此手机当天地址的 TCP 50000。不会对整个互联网开放任何端口,该安全组会被保留。</string>
     <string name="pro_title">Ichor Pro</string>
-    <string name="pro_intro">Ichor Pro 解锁所有集群以及管理多个集群的工具：集群总览、AI 诊断、运行手册、仓库编辑和网络抓包。一次购买，或通过 Ichor Plus 获得。</string>
+    <string name="pro_intro">Ichor Pro 解锁所有集群以及管理多个集群的工具：集群总览、AI 诊断、运行手册、仓库编辑、网络抓包和 Talos 虚拟机。一次购买，或通过 Ichor Plus 获得。</string>
     <string name="pro_features_title">Pro 解锁的功能</string>
     <string name="pro_feature_fleet">集群总览、跨集群搜索和洞察</string>
     <string name="pro_feature_ai">AI 诊断和设备端模型</string>
     <string name="pro_feature_runbooks">运行手册和审计日志</string>
     <string name="pro_feature_repo_edit">编辑集群仓库和 GitOps 源</string>
     <string name="pro_feature_capture">网络抓包</string>
+    <string name="pro_feature_talos_vms">Talos 虚拟机</string>
     <string name="pro_locked">已锁定</string>
     <string name="pro_locked_feature">%1$s 属于 Ichor Pro。</string>
     <string name="pro_unlock">解锁</string>

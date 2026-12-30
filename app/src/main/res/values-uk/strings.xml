@@ -7316,13 +7316,14 @@
     <string name="scaleway_network_rule_member">Увесь трафік від %1$s (%2$s)</string>
     <string name="scaleway_network_hint">Ichor один раз створює групу безпеки ichor-nodes у цій зоні й використовує її повторно. Вона відкидає все, що не дозволяє жодне правило: усі протоколи з публічної адреси кожного учасника кластера та, для Talos без Omni, TCP 50000 з сьогоднішньої адреси цього телефона. Нічого не відкрито для всього світу, а група зберігається.</string>
     <string name="pro_title">Ichor Pro</string>
-    <string name="pro_intro">Ichor Pro відкриває всі кластери та інструменти для роботи з багатьма: огляд флоту, ШІ-діагностику, ранбуки, редагування репозиторію та захоплення мережевого трафіку. Купіть один раз або отримайте з Ichor Plus.</string>
+    <string name="pro_intro">Ichor Pro відкриває всі кластери та інструменти для роботи з багатьма: огляд флоту, ШІ-діагностику, ранбуки, редагування репозиторію, захоплення мережевого трафіку та віртуальні машини Talos. Купіть один раз або отримайте з Ichor Plus.</string>
     <string name="pro_features_title">Що відкриває Pro</string>
     <string name="pro_feature_fleet">Огляд флоту, пошук у всіх кластерах та аналітика</string>
     <string name="pro_feature_ai">ШІ-діагностика та модель на пристрої</string>
     <string name="pro_feature_runbooks">Ранбуки та журнал аудиту</string>
     <string name="pro_feature_repo_edit">Редагування репозиторію кластера та джерел GitOps</string>
     <string name="pro_feature_capture">Захоплення мережевого трафіку</string>
+    <string name="pro_feature_talos_vms">Віртуальні машини Talos</string>
     <string name="pro_locked">Заблоковано</string>
     <string name="pro_locked_feature">%1$s входить до Ichor Pro.</string>
     <string name="pro_unlock">Розблокувати</string>

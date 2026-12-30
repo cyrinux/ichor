@@ -57,9 +57,10 @@ data class Access(val pro: Boolean, val extraClusters: Int, val trialEndsAt: Lon
 /**
  * What Pro unlocks; [title] lists it on the Pro screen. A [perk] is one of the Ichor Plus perks
  * of the Play build, never offered by the open-source builds (see [perksAvailable]); the others
- * are gated only behind the paywall.
+ * are gated only behind the paywall. A [demoOpen] feature stays open on the demo cluster without
+ * Pro, so the demo can show it; it is locked on the user's own clusters.
  */
-enum class ProFeature(@param:StringRes val title: Int, val perk: Boolean = false) {
+enum class ProFeature(@param:StringRes val title: Int, val perk: Boolean = false, val demoOpen: Boolean = false) {
     /** The Midnight and Gold launcher icons, in Settings → Appearance ([AppIcon]), and the backer badge in About. */
     ALTERNATE_ICONS(R.string.plus_perk_icons, perk = true),
 
@@ -80,6 +81,9 @@ enum class ProFeature(@param:StringRes val title: Int, val perk: Boolean = false
 
     /** Network capture. */
     CAPTURE(R.string.pro_feature_capture),
+
+    /** The Talos hypervisor's virtual machines: list, power, console, logs, screen, create, edit, remove. */
+    TALOS_VMS(R.string.pro_feature_talos_vms, demoOpen = true),
 
     /**
      * Shells and consoles, node power and maintenance, upgrades: free for the installs that never

@@ -20,8 +20,10 @@ import name.levis.ichor.R
 import name.levis.ichor.TalosApp
 import name.levis.ichor.data.Access
 import name.levis.ichor.data.ProFeature
+import name.levis.ichor.data.activeSummary
 import name.levis.ichor.data.perksAvailable
 import name.levis.ichor.data.proTrialDaysLeft
+import name.levis.ichor.model.isDemo
 import name.levis.ichor.model.lockedContexts
 
 /** Opens the Pro screen, from wherever a locked feature or cluster is offered. Provided by the navigation. */
@@ -58,9 +60,20 @@ fun rememberLockedContexts(): Set<String> {
     return config?.summary?.contexts?.let { lockedContexts(it, access) }.orEmpty()
 }
 
-/** Whether [feature] is locked now. */
+/** Whether [feature] is locked now, on the active cluster (the demo opens [ProFeature.demoOpen] ones). */
 @Composable
-fun rememberLocked(feature: ProFeature): Boolean = isLocked(feature, rememberAccess())
+fun rememberLocked(feature: ProFeature): Boolean {
+    if (!BuildConfig.PAYWALL) return false
+    return isLocked(feature, rememberAccess(), demo = feature.demoOpen && rememberActiveIsDemo())
+}
+
+/** Whether the active cluster is the demo. */
+@Composable
+private fun rememberActiveIsDemo(): Boolean {
+    val app = LocalContext.current.applicationContext as TalosApp
+    val config by app.configRepository.config.collectAsStateWithLifecycle()
+    return config?.activeSummary?.isDemo == true
+}
 
 /**
  * Whole days left of the week of Pro ([Access.trialEndsAt]), at least 1; 0 when not in it. The

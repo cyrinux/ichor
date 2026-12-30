@@ -205,8 +205,9 @@ Since 27 December 2026 Ichor on Google Play is free with in-app purchases: it is
   come with the 7-day trial, then with Pro; installs from before the trial keep them free.
 - **Ichor Pro** unlocks unlimited clusters; the all-clusters view, cross-cluster search and
   insights; AI diagnosis and the on-device model; runbooks and the audit log; Git repository
-  and GitOps editing; network capture; the Midnight and Gold launcher icons; and acknowledging
-  a repeating critical alert from the Wear OS watch.
+  and GitOps editing; network capture; Talos virtual machines (the demo shows them free); the
+  Midnight and Gold launcher icons; and acknowledging a repeating critical alert from the Wear
+  OS watch.
 - **Try it first:** a new install gets every Pro feature for 7 days from its first cluster (the
   Midnight and Gold icons and the watch acknowledge excepted). Nothing to pay or cancel; after
   the week it goes back to the free tier.

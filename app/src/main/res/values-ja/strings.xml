@@ -6915,13 +6915,14 @@
     <string name="scaleway_network_rule_member">%1$s (%2$s) からのすべての通信</string>
     <string name="scaleway_network_hint">Ichor はこのゾーンにセキュリティグループ ichor-nodes を一度だけ作成し、再利用します。どのルールも許可しない通信は破棄されます。許可されるのは、クラスタの各メンバーのパブリックアドレスからのすべてのプロトコルと、Omni なしの Talos ではこの電話の現在のアドレスからの TCP 50000 です。インターネット全体には何も開かれず、グループは残ります。</string>
     <string name="pro_title">Ichor Pro</string>
-    <string name="pro_intro">Ichor Pro はすべてのクラスタと、多数のクラスタを運用するためのツール（フリートビュー、AI 診断、ランブック、リポジトリの編集、ネットワークキャプチャ）を解放します。一度購入するか、Ichor Plus で利用できます。</string>
+    <string name="pro_intro">Ichor Pro はすべてのクラスタと、多数のクラスタを運用するためのツール（フリートビュー、AI 診断、ランブック、リポジトリの編集、ネットワークキャプチャ、Talos 仮想マシン）を解放します。一度購入するか、Ichor Plus で利用できます。</string>
     <string name="pro_features_title">Pro で使えるもの</string>
     <string name="pro_feature_fleet">フリートビュー、クラスタ横断検索、インサイト</string>
     <string name="pro_feature_ai">AI 診断とオンデバイスモデル</string>
     <string name="pro_feature_runbooks">ランブックと監査ログ</string>
     <string name="pro_feature_repo_edit">クラスタのリポジトリと GitOps ソースの編集</string>
     <string name="pro_feature_capture">ネットワークキャプチャ</string>
+    <string name="pro_feature_talos_vms">Talos 仮想マシン</string>
     <string name="pro_locked">ロック中</string>
     <string name="pro_locked_feature">%1$s は Ichor Pro の機能です。</string>
     <string name="pro_unlock">ロック解除</string>
