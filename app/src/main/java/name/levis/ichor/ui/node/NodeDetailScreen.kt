@@ -121,8 +121,8 @@ fun NodeDetailScreen(
     val config by app.configRepository.config.collectAsStateWithLifecycle()
     val canPower = config?.activeSummary?.allows(Feature.POWER) ?: false
     val (features, reachability) = rememberNodeState(node)
-    // Only on a Talos with the hypervisor (1.15) that runs VMs: no row otherwise.
-    val talosVms = rememberNodeTalosVms(node, features)?.takeIf { it.hasVms }
+    // Only on a Talos with the hypervisor (1.15), also without VMs: the row is where a first one is created.
+    val talosVms = rememberNodeTalosVms(node, features)?.takeIf { it.supported }
     // Only on a node that does not answer, and only once its MAC is known (nothing in screenshot mode).
     val wakeOnLan = rememberWakeOnLan(config?.activeSummary?.fingerprint)
     val onWake = if (reachability.down) {
@@ -378,7 +378,11 @@ private fun TalosVmsRow(report: TalosNodeVms, down: Boolean, onClick: () -> Unit
     MenuRow(
         label = stringResource(R.string.vm_title),
         icon = Icons.Outlined.Computer,
-        notice = if (down) stringResource(R.string.node_hub_unreachable_notice) else talosVmSummary(report.vms),
+        notice = when {
+            down -> stringResource(R.string.node_hub_unreachable_notice)
+            report.vms.isEmpty() -> stringResource(R.string.vm_empty)
+            else -> talosVmSummary(report.vms)
+        },
         enabled = !down,
         onClick = onClick,
     )

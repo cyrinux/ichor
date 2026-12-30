@@ -19,15 +19,19 @@ struct MachineConfigView: View {
     let snippet: SnippetRequest?
     /// A repository's Talos patch file: the screen opens a draft with it applied, then the review.
     let patch: PatchRequest?
+    /// A Talos VM added, edited or removed: the screen opens a draft with it, then the review.
+    let vmChange: TalosVMConfigChange?
 
     init(
-        node: String, hostname: String, fix: DriftFix? = nil, snippet: SnippetRequest? = nil, patch: PatchRequest? = nil
+        node: String, hostname: String, fix: DriftFix? = nil, snippet: SnippetRequest? = nil,
+        patch: PatchRequest? = nil, vmChange: TalosVMConfigChange? = nil
     ) {
         self.node = node
         self.hostname = hostname
         self.fix = fix
         self.snippet = snippet
         self.patch = patch
+        self.vmChange = vmChange
     }
 
     @Environment(AppModel.self) private var model
@@ -56,6 +60,7 @@ struct MachineConfigView: View {
     @State private var pickingSnippet = false
     @State private var fixApplied = false
     @State private var patchApplied = false
+    @State private var vmChangeApplied = false
     /// The snippet the picker opens on, until it closes once.
     @State private var pendingSnippet: SnippetRequest?
     @State private var snippetOpened = false
@@ -111,6 +116,7 @@ struct MachineConfigView: View {
             await load()
             await applyFixOnce()
             await applyPatchOnce()
+            await applyVMChangeOnce()
             await openSnippetOnce()
         }
         .allowsLandscape()
@@ -419,6 +425,44 @@ struct MachineConfigView: View {
             if let reason = asEdits?.reason, !reason.isEmpty {
                 message = String(localized: "For this node only: \(reason)")
             }
+            if canReview { reviewing = true }
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    /// Opened with a Talos VM added, edited or removed (a VirtualMachineConfig document of this
+    /// node's config): a draft with it, then the review, which tries it like any other change.
+    private func applyVMChangeOnce() async {
+        guard let vmChange, !vmChangeApplied, let client = model.client, loadedYAML != nil else { return }
+        vmChangeApplied = true
+        await startEditing()
+        guard let current = draft else { return }
+        do {
+            let next: String
+            switch vmChange {
+            case .draft(let form):
+                let result = try await client.nodeVMConfigDraft(node: node, form: form)
+                if !result.problems.isEmpty {
+                    message = result.problems.joined(separator: "\n")
+                    return
+                }
+                if result.same {
+                    message = String(localized: "The node already has this virtual machine as it is.")
+                    return
+                }
+                next = result.draft
+            case .remove(let vm):
+                next = try await client.nodeVMConfigRemove(node: node, vm: vm).draft
+                message = String(
+                    localized: "The disk volumes of \(vm) stay on their storage pool: Talos never deletes them.")
+            }
+            guard draft == current else { return }
+            describing?.cancel()
+            draft = next
+            edits = []
+            replayable = false
+            await describe()
             if canReview { reviewing = true }
         } catch {
             message = error.localizedDescription

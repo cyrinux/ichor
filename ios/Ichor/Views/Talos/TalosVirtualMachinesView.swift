@@ -13,7 +13,8 @@ struct TalosVMRef: Identifiable, Hashable {
 /// The virtual machines the Talos hypervisor (Talos 1.15) runs (os:reader): counts by state,
 /// then one section per node (just `node`'s VMs when set), each VM with its state, resources and
 /// first address; one opens its sheet. A node whose Talos lacks the hypervisor says what it
-/// needs. The sheet starts, stops and reboots a VM (os:operator).
+/// needs. The sheet starts, stops and reboots a VM (os:operator); one node's list creates a VM, and
+/// the sheet edits or removes one (os:admin), each through the machine config editor's review.
 struct TalosVirtualMachinesView: View {
     /// One node's VMs; nil: every node of the cluster.
     var node: String?
@@ -28,6 +29,10 @@ struct TalosVirtualMachinesView: View {
     @State private var resultMessage: String?
     /// Polls until then even before the VM shows a change: the hypervisor takes a moment.
     @State private var boostUntil = Date.distantPast
+    /// The New or Edit sheet.
+    @State private var formTarget: TalosVMFormTarget?
+    /// A VM change in the machine config editor (pushed); nil again once back.
+    @State private var configTarget: TalosVMConfigTarget?
 
     private var report: TalosClusterVMs? {
         if case .loaded(let report, _, _) = state { return report }
@@ -53,17 +58,46 @@ struct TalosVirtualMachinesView: View {
                 get: { selected.flatMap { id in refs.first { $0.id == id } } },
                 set: { selected = $0?.id })
         ) { ref in
-            TalosVirtualMachineSheet(ref: ref, busy: running.contains(ref.id)) { power in
-                // Back to the list: the result's alert shows there, over the state it changes.
-                selected = nil
-                Task { await run(power, on: ref) }
+            TalosVirtualMachineSheet(
+                ref: ref, busy: running.contains(ref.id),
+                onPower: { power in
+                    // Back to the list: the result's alert shows there, over the state it changes.
+                    selected = nil
+                    Task { await run(power, on: ref) }
+                },
+                onEdit: {
+                    selected = nil
+                    formTarget = TalosVMFormTarget(node: ref.node, hostname: ref.hostname, editing: ref.vm.name)
+                },
+                onRemove: {
+                    selected = nil
+                    configTarget = TalosVMConfigTarget(
+                        node: ref.node, hostname: ref.hostname, change: .remove(ref.vm.name))
+                }
+            )
+        }
+        .sheet(item: $formTarget) { target in
+            TalosVirtualMachineFormSheet(
+                node: target.node, hostname: target.hostname, editing: target.editing
+            ) { form in
+                configTarget = TalosVMConfigTarget(node: target.node, hostname: target.hostname, change: .draft(form))
             }
+        }
+        .navigationDestination(item: $configTarget) { target in
+            MachineConfigView(node: target.node, hostname: target.hostname, vmChange: target.change)
+        }
+        .onChange(of: configTarget) { _, target in
+            // Back from the editor: the change may have been tried; read again, and for a while.
+            guard target == nil else { return }
+            boostUntil = Date().addingTimeInterval(60)
+            Task { await load() }
         }
         .messageAlert($resultMessage)
     }
 
     private func list(_ report: TalosClusterVMs) -> some View {
-        let shown = report.shown
+        // One node's list shows its node even without VMs: that is where a first one is created.
+        let shown = node == nil ? report.shown : report.nodes
         return List {
             Section {
                 TalosVMCountChips(vms: report.all)
@@ -77,6 +111,12 @@ struct TalosVirtualMachinesView: View {
             ForEach(shown) { entry in
                 Section {
                     nodeNotice(entry)
+                    // One node's list only: the cluster list does not say on which node.
+                    if node != nil, entry.report.supported, entry.error.isEmpty {
+                        TalosVMNewButton {
+                            formTarget = TalosVMFormTarget(node: entry.node, hostname: entry.title, editing: nil)
+                        }
+                    }
                     ForEach(entry.report.vms, id: \.name) { vm in
                         Button {
                             selected = TalosVMRef(node: entry.node, hostname: entry.title, vm: vm).id
@@ -91,7 +131,7 @@ struct TalosVirtualMachinesView: View {
             }
         }
         .overlay {
-            if shown.isEmpty {
+            if shown.allSatisfy({ $0.report.vms.isEmpty && $0.report.supported && $0.error.isEmpty }) {
                 ContentUnavailableView("No virtual machines.", systemImage: "desktopcomputer")
             }
         }
@@ -174,6 +214,11 @@ func talosVMSummary(_ vms: [TalosVM]) -> String {
         c.changing > 0 ? String(localized: "\(c.changing) pending") : nil,
     ]
     .compactMap { $0 }.joined(separator: " · ")
+}
+
+/// The node hub's row under its title: the counts, or "No virtual machines." on a node without.
+func talosVMRowSummary(_ vms: [TalosVM]) -> String {
+    vms.isEmpty ? String(localized: "No virtual machines.") : talosVMSummary(vms)
 }
 
 /// "4 vCPU · 8 GB", nil when the spec sets neither.

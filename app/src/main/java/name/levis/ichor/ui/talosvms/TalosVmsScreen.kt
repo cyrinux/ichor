@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -40,6 +41,7 @@ import name.levis.ichor.data.TalosRepository
 import name.levis.ichor.model.TalosClusterVms
 import name.levis.ichor.model.TalosNodeVmsEntry
 import name.levis.ichor.model.TalosVm
+import name.levis.ichor.model.TalosVmChange
 import name.levis.ichor.ui.LoadingViewModel
 import name.levis.ichor.ui.UiState
 import name.levis.ichor.ui.app
@@ -72,6 +74,12 @@ class TalosVmsViewModel(
         refresh()
     })
 
+    /** Back from a VM's config change (tried in the editor): read again, and for a while after. */
+    fun afterConfigChange() {
+        boostUntil = System.currentTimeMillis() + CONFIG_BOOST_MILLIS
+        refresh()
+    }
+
     override suspend fun fetch(): TalosClusterVms =
         if (node == null) talos.clusterVirtualMachines() else TalosClusterVms.ofNode(node, hostname, talos.nodeVirtualMachines(node))
 
@@ -82,14 +90,16 @@ class TalosVmsViewModel(
     companion object {
         const val POLL_MILLIS = 5_000L
         private const val BOOST_MILLIS = 20_000L
+        private const val CONFIG_BOOST_MILLIS = 60_000L
     }
 }
 
 /**
  * The virtual machines the Talos hypervisor (Talos 1.15) runs: counts by state, then one group
  * per node (just [node]'s VMs when set), each VM with its state, resources and first address;
- * one opens its sheet with the start, stop and reboot actions. A node whose Talos lacks the
- * hypervisor says what it needs. Polls while a VM is on its way, and for a while after an action.
+ * one opens its sheet with the start, stop and reboot actions, and Edit and Remove; one node's
+ * list also offers New virtual machine (os:admin), both sent to the machine config editor. A node
+ * whose Talos lacks the hypervisor says what it needs. Polls while a VM is on its way, and for a while after an action.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,6 +109,8 @@ fun TalosVmsScreen(
     onBack: () -> Unit,
     onConsole: (node: String, hostname: String, vm: String) -> Unit,
     onLogs: (node: String, hostname: String, vm: String) -> Unit,
+    /** A VM added, edited or removed on a node: the machine config editor reviews and tries it. */
+    onConfigChange: (node: String, hostname: String, change: TalosVmChange) -> Unit,
     vm: TalosVmsViewModel = viewModel(key = "talos-vms-${node.orEmpty()}", factory = factory { TalosVmsViewModel(app.talosRepository, node, hostname) }),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -109,6 +121,21 @@ fun TalosVmsScreen(
         }
     }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
+    // The form's node and, when editing, its VM ("node/name"; "node/" for a new one).
+    var form by rememberSaveable { mutableStateOf<String?>(null) }
+    // A config change was sent to the editor: the list reads again once back.
+    var changed by rememberSaveable { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        if (changed) {
+            changed = false
+            vm.afterConfigChange()
+        }
+        onPauseOrDispose {}
+    }
+    val configChange = { n: String, h: String, change: TalosVmChange ->
+        changed = true
+        onConfigChange(n, h, change)
+    }
     val loaded = (state as? UiState.Loaded)?.data
     val busy by vm.actions.busy.collectAsStateWithLifecycle()
     val talosApp = LocalContext.current.applicationContext as TalosApp
@@ -135,7 +162,29 @@ fun TalosVmsScreen(
                 open = null
                 onLogs(entry.node, host, machine.name)
             },
+            onEdit = {
+                open = null
+                form = vmKey(entry, machine)
+            },
+            onRemove = {
+                open = null
+                configChange(entry.node, host, TalosVmChange.Remove(machine.name))
+            },
             onDismiss = { open = null },
+        )
+    }
+    form?.let { key ->
+        val formNode = key.substringBefore('/')
+        val formHost = loaded?.nodes?.firstOrNull { it.node == formNode }?.let { it.hostname.ifEmpty { it.node } } ?: hostname
+        TalosVmFormSheet(
+            node = formNode,
+            hostname = formHost,
+            editing = key.substringAfter('/').ifEmpty { null },
+            onReview = { change ->
+                form = null
+                configChange(formNode, formHost, TalosVmChange.Draft(change))
+            },
+            onDismiss = { form = null },
         )
     }
 
@@ -154,7 +203,17 @@ fun TalosVmsScreen(
         },
     ) { padding ->
         Loaded(state, vm::refresh, Modifier.pageContent(padding)) { report ->
-            TalosVmList(report, grouped = node == null, onOpen = { entry, machine -> open = vmKey(entry, machine) })
+            TalosVmList(
+                report,
+                grouped = node == null,
+                onOpen = { entry, machine -> open = vmKey(entry, machine) },
+                newVm = { entry ->
+                    // One node's list only: the cluster list does not say on which node.
+                    if (node != null && entry.supported && entry.error.isEmpty()) {
+                        TalosVmNewButton(config?.activeSummary, onNew = { form = "${entry.node}/" }, Modifier.padding(top = 4.dp))
+                    }
+                },
+            )
         }
     }
 }
@@ -163,8 +222,14 @@ fun TalosVmsScreen(
 private fun vmKey(entry: TalosNodeVmsEntry, vm: TalosVm) = "${entry.node}/${vm.name}"
 
 @Composable
-private fun TalosVmList(report: TalosClusterVms, grouped: Boolean, onOpen: (TalosNodeVmsEntry, TalosVm) -> Unit) {
-    val shown = report.shown
+private fun TalosVmList(
+    report: TalosClusterVms,
+    grouped: Boolean,
+    onOpen: (TalosNodeVmsEntry, TalosVm) -> Unit,
+    newVm: @Composable (TalosNodeVmsEntry) -> Unit,
+) {
+    // One node's list shows its node even without VMs: that is where a first one is created.
+    val shown = if (grouped) report.shown else report.nodes
     LazyColumn(Modifier.fillMaxSize()) {
         item(key = "counts") {
             TalosVmCountChips(report.all, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
@@ -173,13 +238,19 @@ private fun TalosVmList(report: TalosClusterVms, grouped: Boolean, onOpen: (Talo
         if (report.problems.isNotEmpty()) {
             item(key = "problems") { TalosVmProblemsCard(report, onOpen) }
         }
-        if (shown.isEmpty()) item(key = "empty") { EmptyText(stringResource(R.string.vm_empty)) }
-        shown.forEach { entry -> nodeGroup(entry, grouped, onOpen) }
+        val empty = shown.all { it.vms.isEmpty() && it.supported && it.error.isEmpty() }
+        if (empty) item(key = "empty") { EmptyText(stringResource(R.string.vm_empty)) }
+        shown.forEach { entry -> nodeGroup(entry, grouped, onOpen, newVm) }
     }
 }
 
 /** One node's header (on the cluster list), what could not be read, then its VMs. */
-private fun LazyListScope.nodeGroup(entry: TalosNodeVmsEntry, grouped: Boolean, onOpen: (TalosNodeVmsEntry, TalosVm) -> Unit) {
+private fun LazyListScope.nodeGroup(
+    entry: TalosNodeVmsEntry,
+    grouped: Boolean,
+    onOpen: (TalosNodeVmsEntry, TalosVm) -> Unit,
+    newVm: @Composable (TalosNodeVmsEntry) -> Unit,
+) {
     item(key = "node-${entry.node}") {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (grouped) SectionTitle(entry.hostname.ifEmpty { entry.node })
@@ -188,6 +259,7 @@ private fun LazyListScope.nodeGroup(entry: TalosNodeVmsEntry, grouped: Boolean, 
                 !entry.supported -> UnsupportedReason(entry.reason)
                 entry.errors.isNotEmpty() -> InlineError(stringResource(R.string.vm_read_error, entry.errors.values.joinToString("; ")))
             }
+            newVm(entry)
         }
     }
     items(entry.vms, key = { "vm-${vmKey(entry, it)}" }) { machine ->

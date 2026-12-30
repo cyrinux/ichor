@@ -54,6 +54,19 @@ Part of the [Ichor documentation](../README.md#documentation).
   app's own logs. Each opening is in the activity log as `vm-console`; the demo cluster refuses it.
   The VM's serial log (`talosctl logs --kind=vm`, also `os:admin`) is read only.
 
+- **Talos virtual machines: create, edit, remove (`os:admin`, Talos 1.15):** a Talos VM is a
+  `VirtualMachineConfig` document of the node's machine config, so New virtual machine (one node's
+  list), Edit and Remove (a VM's sheet) are machine config changes. The Go core builds the document
+  from the form and checks it with the machinery against the node's whole config (an undeclared
+  storage pool, a disk that would shrink, more CPUs or memory than the node has are refused before
+  anything is shown); the draft then opens in the machine config editor, which shows the diff and
+  applies it only in try mode, with its countdown and automatic revert unless Keep is tapped. There
+  is no second apply path: a wrong bridge attachment that cuts the node's network is reverted like
+  any other tried change. Remove asks for the VM's name typed and says that its disk volumes stay on
+  their storage pool: Talos never deletes them. Editing keeps what the form does not show
+  (firmware, cloud-init, CPU pinning, disk bus and boot order, interface MAC). The demo cluster fills
+  the form and shows the review; its apply is refused like every demo change.
+
 - **Creating a new cluster (Add a cluster → New Talos cluster):** the phone makes the cluster's
   secrets (its CAs, keys and tokens) and keeps them in memory only, for 30 minutes at most; the
   preview hides them. Nothing is sent before the cluster's talosconfig is stored on the phone (sealed,

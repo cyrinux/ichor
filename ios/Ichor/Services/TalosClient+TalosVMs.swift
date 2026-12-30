@@ -25,6 +25,25 @@ extension TalosClient {
         }
     }
 
+    /// What `node` offers a new or edited VM (os:admin): pools, libraries, links, profiles, its
+    /// totals, and the existing VMs' forms.
+    func nodeVMOptions(node: String) async throws -> TalosVMOptions {
+        try await Self.json { [config, context] in IchorgoNodeVMOptions(config, context, node, $0) }
+    }
+
+    /// `node`'s config with the VM of `form` added or replaced (os:admin; checked by the machinery
+    /// and with a dry run), redacted: the draft the review shows. With problems there is no draft.
+    func nodeVMConfigDraft(node: String, form: TalosVMForm) async throws -> TalosVMConfigDraft {
+        let json = try TalosJSON.encode(form)
+        return try await Self.json { [config, context] in IchorgoNodeVMConfigDraft(config, context, node, json, $0) }
+    }
+
+    /// `node`'s config without the VM `vm` (os:admin), redacted: the draft the review shows; its
+    /// disk volumes stay on their pool.
+    func nodeVMConfigRemove(node: String, vm: String) async throws -> TalosVMConfigRemoval {
+        try await Self.json { [config, context] in IchorgoNodeVMConfigRemove(config, context, node, vm, $0) }
+    }
+
     /// `talosctl hypervisor console VM`: the serial console of `vm` on `node`, raw bytes with no
     /// size to set; one session per VM. Events go to the listener (from Go threads).
     func startNodeVMConsole(node: String, vm: String, listener: IchorgoDebugListenerProtocol) -> IchorgoDebugSession? {

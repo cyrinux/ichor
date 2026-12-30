@@ -186,7 +186,8 @@ struct NodeInspectSection: View {
             ) {
                 open = .hardware
             }
-            if let vms, vms.hasVMs {
+            // On a Talos with the hypervisor, also without VMs: the row is where a first one is created.
+            if let vms, vms.supported {
                 // The count by state under the title; off, saying so, while the node does not answer.
                 let down = nodes.reachability(of: node).isDown
                 Button {
@@ -195,7 +196,7 @@ struct NodeInspectSection: View {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Virtual machines")
-                            Text(verbatim: down ? String(localized: "Node unreachable") : talosVMSummary(vms.vms))
+                            Text(verbatim: down ? String(localized: "Node unreachable") : talosVMRowSummary(vms.vms))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     } icon: {

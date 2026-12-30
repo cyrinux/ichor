@@ -9,7 +9,10 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import name.levis.ichor.TalosApp
+import name.levis.ichor.data.TalosJson
 import name.levis.ichor.model.ShareTarget
+import name.levis.ichor.model.TalosVmChange
+import name.levis.ichor.model.TalosVmForm
 import name.levis.ichor.data.activeSummary
 import name.levis.ichor.model.DriftFix
 import name.levis.ichor.model.PatchPrefill
@@ -125,6 +128,7 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
                 nav.navigate(Routes.talosVmConsole(active, node, vm))
             },
             onLogs = { node, host, vm -> nav.navigate(Routes.talosVmLogs(node, host, vm)) },
+            onConfigChange = { node, host, change -> nav.navigate(Routes.machineConfig(node, host, vm = change)) },
         )
     }
     composable(
@@ -172,6 +176,8 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
             navArgument("snippetParams") { type = NavType.StringType; defaultValue = "" },
             navArgument("patch") { type = NavType.StringType; defaultValue = "" },
             navArgument("patchFrom") { type = NavType.StringType; defaultValue = "" },
+            navArgument("vmForm") { type = NavType.StringType; defaultValue = "" },
+            navArgument("vmRemove") { type = NavType.StringType; defaultValue = "" },
         ),
     ) { entry ->
         val args = entry.arguments
@@ -188,6 +194,7 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
             fix = fix,
             snippet = snippet,
             patch = patch,
+            vmChange = talosVmChange(args?.getString("vmForm").orEmpty(), args?.getString("vmRemove").orEmpty()),
             onRepoFile = { path, line -> nav.navigate(Routes.repoFile(path, line, noTry = true)) },
             onRepoEdit = { path, quick -> nav.navigate(Routes.repoEdit(path, quick)) },
         )
@@ -501,3 +508,10 @@ private fun NavBackStackEntry.resourceRef(addr: String) = ResourceRef(
     type = arguments?.getString("type").orEmpty(),
     sensitive = arguments?.getBoolean("sensitive") ?: false,
 )
+
+/** The Talos VM change the machine config route carries: a form (JSON) or a VM to remove. */
+private fun talosVmChange(form: String, remove: String): TalosVmChange? = when {
+    form.isNotEmpty() -> runCatching { TalosVmChange.Draft(TalosJson.decodeFromString(TalosVmForm.serializer(), form)) }.getOrNull()
+    remove.isNotEmpty() -> TalosVmChange.Remove(remove)
+    else -> null
+}

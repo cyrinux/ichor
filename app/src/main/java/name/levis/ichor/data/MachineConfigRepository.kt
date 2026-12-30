@@ -30,6 +30,10 @@ import name.levis.ichor.model.MultiConfigProgress
 import name.levis.ichor.model.SnippetEdits
 import name.levis.ichor.model.TalosPatchDraft
 import name.levis.ichor.model.TalosPatchInfo
+import name.levis.ichor.model.TalosVmConfigDraft
+import name.levis.ichor.model.TalosVmConfigRemoval
+import name.levis.ichor.model.TalosVmForm
+import name.levis.ichor.model.TalosVmOptions
 import name.levis.ichor.ui.goErrorText
 import name.levis.ichorgo.ConfigApplyListener
 import name.levis.ichorgo.ConfigTryListener
@@ -111,6 +115,25 @@ class MachineConfigRepository(go: GoCall) : GoRepository(go) {
      */
     suspend fun talosPatchDraft(node: String, content: String): TalosPatchDraft = call { cfg, ctx ->
         TalosJson.decodeFromString(TalosPatchDraft.serializer(), Ichorgo.talosPatchDraft(cfg, ctx, node, content))
+    }
+
+    /** What [node] offers a new or edited Talos VM (os:admin): pools, libraries, links, profiles, totals, existing VMs' forms. */
+    suspend fun vmOptions(node: String): TalosVmOptions = call { cfg, ctx ->
+        TalosJson.decodeFromString(TalosVmOptions.serializer(), Ichorgo.nodeVMOptions(cfg, ctx, node))
+    }
+
+    /**
+     * [node]'s config with the VM of [form] added or replaced (os:admin; checked by the machinery
+     * and with a dry run), redacted: the draft the review shows. With problems there is no draft.
+     */
+    suspend fun vmConfigDraft(node: String, form: TalosVmForm): TalosVmConfigDraft = call { cfg, ctx ->
+        val json = TalosJson.encodeToString(TalosVmForm.serializer(), form)
+        TalosJson.decodeFromString(TalosVmConfigDraft.serializer(), Ichorgo.nodeVMConfigDraft(cfg, ctx, node, json))
+    }
+
+    /** [node]'s config without the VM [vm] (os:admin), redacted: the draft the review shows; its disks stay on their pool. */
+    suspend fun vmConfigRemove(node: String, vm: String): TalosVmConfigRemoval = call { cfg, ctx ->
+        TalosJson.decodeFromString(TalosVmConfigRemoval.serializer(), Ichorgo.nodeVMConfigRemove(cfg, ctx, node, vm))
     }
 
     /** The field edits of [draft] that make the patch [content], when it only sets values. Local. */
