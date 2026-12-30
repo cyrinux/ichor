@@ -23,7 +23,7 @@ var unmaskedResults = []string{"Kubeconfig", "GenerateTalosconfig", "JoinNodeCon
 
 // The shells (and the VM console) wrap their listener in newDebugSession: status and exit
 // masked, not the terminal.
-var unmaskedListeners = []string{"StartDebugShell", "StartNodeDebug", "StartPodDebug", "StartPodShell", "StartVMConsole"}
+var unmaskedListeners = []string{"StartDebugShell", "StartNodeDebug", "StartPodDebug", "StartPodShell", "StartVMConsole", "StartNodeVMConsole"}
 
 // privacyPrologues are internal helpers that unmask the context and mask the result for the
 // exported function delegating to them: each is checked like an exported function.

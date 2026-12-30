@@ -1,5 +1,10 @@
 package ichorgo
 
+import (
+	"fmt"
+	"strings"
+)
+
 // demoVMHost is the demo node that runs the Talos hypervisor's virtual machines.
 const demoVMHost = "demo-worker-1"
 
@@ -69,4 +74,49 @@ func demoClusterVMs(configYAML, contextName string) (string, error) {
 	}
 
 	return toJSON(result)
+}
+
+// demoVMBootLog is the canned serial log of a demo VM: a short, invented Linux boot up to the
+// login prompt.
+var demoVMBootLog = []string{
+	"SeaBIOS (version 1.16.3)",
+	"Booting from Hard Disk...",
+	"[    0.000000] Linux version 6.12.8 (builder@example) #1 SMP PREEMPT_DYNAMIC",
+	"[    0.000000] Command line: console=ttyS0,115200 root=/dev/vda2 ro",
+	"[    0.412233] virtio_blk virtio1: [vda] 83886080 512-byte logical blocks (42.9 GB/40.0 GiB)",
+	"[    0.689120] EXT4-fs (vda2): mounted filesystem with ordered data mode",
+	"[    1.204511] systemd[1]: Detected virtualization kvm.",
+	"[  OK  ] Reached target network-online.target - Network is Online.",
+	"[  OK  ] Started ssh.service - OpenBSD Secure Shell server.",
+	"[  OK  ] Reached target multi-user.target - Multi-User System.",
+	"",
+	"Debian GNU/Linux 13 %s ttyS0",
+	"",
+	"%s login: ",
+}
+
+// demoVMLogs is NodeVMLogs for the demo cluster: the canned boot log of one of the node's
+// demo VMs, its last tail lines.
+func demoVMLogs(n nodeOverview, vm string, tail int) (string, error) {
+	known := false
+
+	for _, v := range demoNodeVMs(n).VMs {
+		known = known || v.Name == vm
+	}
+
+	if !known {
+		return "", errTalosVMUnknown(vm)
+	}
+
+	t := newTailLines(clampTail(tail))
+
+	for _, line := range demoVMBootLog {
+		if strings.Contains(line, "%s") {
+			line = fmt.Sprintf(line, vm)
+		}
+
+		t.write([]byte(line + "\n"))
+	}
+
+	return toJSON(t.result())
 }

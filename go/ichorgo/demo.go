@@ -298,6 +298,13 @@ func demoRead(operation, yaml, name, node string, args ...string) (string, error
 		return toJSON(demoSensors(n))
 	case "NodeVirtualMachines":
 		return toJSON(demoNodeVMs(n))
+	case "NodeVMLogs":
+		vm, tail := "", 0
+		if len(args) > 1 {
+			vm = args[0]
+			_, _ = fmt.Sscanf(args[1], "%d", &tail)
+		}
+		return demoVMLogs(n, vm, tail)
 	case "NodeDiskHealth":
 		return toJSON(demoDiskHealth(n))
 	case "KubeSpanStatus":
