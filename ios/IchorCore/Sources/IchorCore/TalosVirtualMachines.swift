@@ -133,6 +133,10 @@ extension TalosVM {
         case .stop, .reboot: powerState != "stopped"
         }
     }
+
+    /// Whether the sheet offers the VM's screen (os:admin): only a running guest has a display
+    /// to read, and the Go core refuses any other.
+    public var showsScreen: Bool { running }
 }
 
 /// NodeVMAction's answer; `untilNodeReboot`: the action holds only until the node reboots

@@ -103,6 +103,15 @@ class TalosVirtualMachinesTest {
     }
 
     @Test
+    fun screenOnlyForARunningVm() {
+        val vms = cluster().all.associateBy { it.name }
+        assertTrue(vms.getValue("ci-runner").showsScreen)
+        assertFalse(vms.getValue("old-app").showsScreen)
+        assertFalse(vms.getValue("booting").showsScreen)
+        assertFalse(TalosVm(name = "new").showsScreen)
+    }
+
+    @Test
     fun decodesTheActionResult() {
         val r = TalosJson.decodeFromString(
             TalosVmActionResult.serializer(),

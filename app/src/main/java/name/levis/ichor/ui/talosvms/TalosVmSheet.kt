@@ -38,12 +38,14 @@ import name.levis.ichor.util.formatBytes
  * CPUs and memory, addresses and interfaces, and its disks with their pool, size and phase; then
  * the power actions its state and [cluster]'s role allow, each confirmed ([TalosVmConfirm]) before
  * [onPower] runs it; [onConsole] opens its serial console and [onLogs] its serial log; [onEdit]
- * opens the Edit sheet and [onRemove] (once the VM's name is typed) the removal's review.
+ * opens the Edit sheet and [onRemove] (once the VM's name is typed) the removal's review. A
+ * running VM's screen on [node] shows as an image on a tap ([TalosVmScreenImage]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TalosVmSheet(
     vm: TalosVm,
+    node: String,
     hostname: String,
     cluster: ContextSummary?,
     busy: Boolean,
@@ -75,6 +77,7 @@ fun TalosVmSheet(
             }
             TalosVmActionRow(vm, cluster, busy, onAction = { confirming = it })
             TalosVmConsoleRow(vm, cluster, onConsole = onConsole, onLogs = onLogs)
+            TalosVmScreenImage(node, vm)
             TalosVmConfigRow(cluster, onEdit = onEdit, onRemove = { removing = true })
         }
     }

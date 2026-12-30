@@ -60380,6 +60380,76 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Консоль" } }
       }
     },
+    "Screen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Écran" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pantalla" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Bildschirm" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Schermo" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Екран" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "屏幕" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "画面" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Tela" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Экран" } }
+      }
+    },
+    "Show screen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher l’écran" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar pantalla" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Bildschirm anzeigen" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Mostra schermo" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Показати екран" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示屏幕" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "画面を表示" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar tela" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показать экран" } }
+      }
+    },
+    "Taken at %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Prise à %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Capturada a las %@" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Aufgenommen um %@" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Acquisita alle %@" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Знято о %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "截取于 %@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ に取得" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Capturada às %@" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Снято в %@" } }
+      }
+    },
+    "Screen of virtual machine %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Écran de la machine virtuelle %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pantalla de la máquina virtual %@" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Bildschirm der virtuellen Maschine %@" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Schermo della macchina virtuale %@" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Екран віртуальної машини %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "虚拟机 %@ 的屏幕" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "仮想マシン %@ の画面" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Tela da máquina virtual %@" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Экран виртуальной машины %@" } }
+      }
+    },
+    "The screen image could not be read." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Impossible de lire l’image de l’écran." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo leer la imagen de la pantalla." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Das Bildschirmbild konnte nicht gelesen werden." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Impossibile leggere l’immagine dello schermo." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Не вдалося прочитати зображення екрана." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法读取屏幕图像。" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "画面の画像を読み取れませんでした。" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Não foi possível ler a imagem da tela." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не удалось прочитать изображение экрана." } }
+      }
+    },
     "Serial console" : {
       "extractionState" : "manual",
       "localizations" : {

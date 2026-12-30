@@ -6071,6 +6071,11 @@
     <string name="vm_console_hint">Чтобы что-то отображалось, гостевая система должна выводить консоль на ttyS0 (или hvc0). Только один зритель за раз: открытие в другом месте отключит этот.</string>
     <string name="vm_console_connect">Подключиться</string>
     <string name="vm_console_start_first">Сначала запустите VM, чтобы открыть её консоль.</string>
+    <string name="talos_vm_screen">Экран</string>
+    <string name="talos_vm_screen_show">Показать экран</string>
+    <string name="talos_vm_screen_taken">Снято в %1$s</string>
+    <string name="talos_vm_screen_description">Экран виртуальной машины %1$s</string>
+    <string name="talos_vm_screen_unreadable">Не удалось прочитать изображение экрана.</string>
     <string name="vm_actions">Действия</string>
     <string name="vm_confirm_title">%1$s %2$s?</string>
     <string name="vm_stop_text">Гостевой системе отправляется запрос на выключение, затем экземпляр удаляется после периода ожидания. VM сохраняет свои диски.</string>

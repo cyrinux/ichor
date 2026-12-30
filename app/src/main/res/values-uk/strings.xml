@@ -6067,6 +6067,11 @@
     <string name="vm_console_hint">Гість має виводити консоль на ttyS0 (або hvc0), щоб щось з’явилося. Лише один глядач одночасно: відкриття деінде від’єднує цей.</string>
     <string name="vm_console_connect">Підключитися</string>
     <string name="vm_console_start_first">Спершу запустіть VM, щоб відкрити її консоль.</string>
+    <string name="talos_vm_screen">Екран</string>
+    <string name="talos_vm_screen_show">Показати екран</string>
+    <string name="talos_vm_screen_taken">Знято о %1$s</string>
+    <string name="talos_vm_screen_description">Екран віртуальної машини %1$s</string>
+    <string name="talos_vm_screen_unreadable">Не вдалося прочитати зображення екрана.</string>
     <string name="vm_actions">Дії</string>
     <string name="vm_confirm_title">%1$s %2$s?</string>
     <string name="vm_stop_text">Гостьову систему просять вимкнутися, потім екземпляр видаляється після пільгового періоду. ВМ зберігає свої диски.</string>

@@ -419,6 +419,19 @@ var nodeCommands = []command{
 
 		return out, err
 	}},
+	{name: "node-vm-screen", args: "NODE VM FILE", run: func(e env) (out string, err error) {
+		// Writes the running VM's screen to FILE as a PNG (os:admin).
+		img, err := ichorgo.NodeVMScreen(e.cfg, e.context, flag.Arg(1), flag.Arg(2), 0, 0)
+		if err != nil {
+			return "", err
+		}
+
+		if err := os.WriteFile(argPath(flag.Arg(3)), img, 0o600); err != nil {
+			return "", err
+		}
+
+		return fmt.Sprintf("%d bytes written to %s", len(img), flag.Arg(3)), nil
+	}},
 	{name: "node-vm-options", args: "NODE", run: func(e env) (out string, err error) {
 		out, err = ichorgo.NodeVMOptions(e.cfg, e.context, flag.Arg(1))
 

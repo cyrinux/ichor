@@ -5681,6 +5681,11 @@
     <string name="vm_console_hint">客户机必须将控制台输出到 ttyS0（或 hvc0）才会显示内容。一次只能有一个查看者：在其他地方打开会断开此连接。</string>
     <string name="vm_console_connect">连接</string>
     <string name="vm_console_start_first">先启动虚拟机才能打开其控制台。</string>
+    <string name="talos_vm_screen">屏幕</string>
+    <string name="talos_vm_screen_show">显示屏幕</string>
+    <string name="talos_vm_screen_taken">截取于 %1$s</string>
+    <string name="talos_vm_screen_description">虚拟机 %1$s 的屏幕</string>
+    <string name="talos_vm_screen_unreadable">无法读取屏幕图像。</string>
     <string name="vm_actions">操作</string>
     <string name="vm_confirm_title">%1$s %2$s？</string>
     <string name="vm_stop_text">会请求客户机关机，然后在宽限期后删除实例。虚拟机会保留其磁盘。</string>

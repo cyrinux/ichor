@@ -5822,6 +5822,11 @@
     <string name="vm_console_hint">The guest must send its console to ttyS0 (or hvc0) for anything to show. One viewer at a time: opening it elsewhere disconnects this one.</string>
     <string name="vm_console_connect">Connect</string>
     <string name="vm_console_start_first">Start the VM first to open its console.</string>
+    <string name="talos_vm_screen">Screen</string>
+    <string name="talos_vm_screen_show">Show screen</string>
+    <string name="talos_vm_screen_taken">Taken at %1$s</string>
+    <string name="talos_vm_screen_description">Screen of virtual machine %1$s</string>
+    <string name="talos_vm_screen_unreadable">The screen image could not be read.</string>
     <string name="vm_actions">Actions</string>
     <string name="vm_confirm_title">%1$s %2$s?</string>
     <string name="vm_stop_text">The guest is asked to shut down, then the instance is deleted after its grace period. The VM keeps its disks.</string>

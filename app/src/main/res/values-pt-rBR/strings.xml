@@ -5812,6 +5812,11 @@
     <string name="vm_console_hint">O convidado precisa enviar o console para ttyS0 (ou hvc0) para algo aparecer. Um visualizador por vez: abrir em outro lugar desconecta este.</string>
     <string name="vm_console_connect">Conectar</string>
     <string name="vm_console_start_first">Inicie a VM primeiro para abrir o console.</string>
+    <string name="talos_vm_screen">Tela</string>
+    <string name="talos_vm_screen_show">Mostrar tela</string>
+    <string name="talos_vm_screen_taken">Capturada às %1$s</string>
+    <string name="talos_vm_screen_description">Tela da máquina virtual %1$s</string>
+    <string name="talos_vm_screen_unreadable">Não foi possível ler a imagem da tela.</string>
     <string name="vm_actions">Ações</string>
     <string name="vm_confirm_title">%1$s %2$s?</string>
     <string name="vm_stop_text">O convidado é solicitado a desligar e a instância é excluída após o período de carência. A VM mantém os discos.</string>
