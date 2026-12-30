@@ -62,6 +62,7 @@ import name.levis.ichor.model.DriftFix
 import name.levis.ichor.model.MultiConfigNodeState
 import name.levis.ichor.model.configRole
 import name.levis.ichor.model.PatchPrefill
+import name.levis.ichor.model.TalosVmChange
 import name.levis.ichor.model.SnippetPrefill
 import name.levis.ichor.TalosApp
 import name.levis.ichor.model.ConfigApplyMode
@@ -106,6 +107,8 @@ fun MachineConfigScreen(
     snippet: SnippetPrefill? = null,
     /** A repository's Talos patch file: the screen opens a draft with it applied, then the review. */
     patch: PatchPrefill? = null,
+    /** A Talos VM added, edited or removed: the screen opens a draft with it, then the review. */
+    vmChange: TalosVmChange? = null,
     /** A file of the cluster repository, at a line (the Git comparison's files). */
     onRepoFile: (path: String, line: Int) -> Unit = { _, _ -> },
     /** The editor of a file of the cluster repository, a quick edit applied (the write-back's review). */
@@ -132,6 +135,13 @@ fun MachineConfigScreen(
         if (patch != null && !patchApplied && state is UiState.Loaded) {
             patchApplied = true
             vm.applyPatch(patch)
+        }
+    }
+    var vmChangeApplied by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state is UiState.Loaded) {
+        if (vmChange != null && !vmChangeApplied && state is UiState.Loaded) {
+            vmChangeApplied = true
+            vm.applyVmChange(vmChange)
         }
     }
     val snippets by vm.snippets.collectAsStateWithLifecycle()

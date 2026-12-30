@@ -29,6 +29,7 @@ import name.levis.ichor.model.ConfigSnippet
 import name.levis.ichor.model.DriftFix
 import name.levis.ichor.model.PatchPrefill
 import name.levis.ichor.model.SnippetEdits
+import name.levis.ichor.model.TalosVmChange
 import name.levis.ichor.model.ConfigPreview
 import name.levis.ichor.model.ConfigSyntaxError
 import name.levis.ichor.model.ConfigTree
@@ -302,6 +303,54 @@ class MachineConfigViewModel(
             } finally {
                 _editor.update { it.copy(busy = false) }
             }
+        }
+    }
+
+    /**
+     * Opens a draft that is [change] (a Talos VM added, edited or removed: a VirtualMachineConfig
+     * document of this node's config), then the review, which tries it like any other change.
+     * Refused while the secrets are shown.
+     */
+    fun applyVmChange(change: TalosVmChange) {
+        if (_revealed.value) {
+            _messages.tryEmit(UiText.Res(R.string.talos_git_hide_secrets))
+            return
+        }
+        if (!_editor.value.editing) startEditing()
+        val draft = _editor.value.draft ?: return
+        if (_editor.value.busy) return
+        _editor.update { it.copy(busy = true) }
+        applying = viewModelScope.launch {
+            try {
+                val next = vmChangeDraft(change) ?: return@launch
+                if (_editor.value.draft != draft) return@launch // discarded meanwhile
+                _editor.update { it.copy(busy = false) }
+                setDraft(next)
+                review()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                _messages.tryEmit(e.uiText())
+            } finally {
+                _editor.update { it.copy(busy = false) }
+            }
+        }
+    }
+
+    /** The draft of [change], or null with the reason said (problems, nothing to change). */
+    private suspend fun vmChangeDraft(change: TalosVmChange): String? = when (change) {
+        is TalosVmChange.Draft -> {
+            val result = machineConfigs.vmConfigDraft(node, change.form)
+            when {
+                result.problems.isNotEmpty() -> null.also { _messages.tryEmit(UiText.Raw(result.problems.joinToString("\n"))) }
+                result.same -> null.also { _messages.tryEmit(UiText.Res(R.string.talos_vm_form_same)) }
+                else -> result.draft
+            }
+        }
+        is TalosVmChange.Remove -> {
+            val result = machineConfigs.vmConfigRemove(node, change.vm)
+            _messages.tryEmit(UiText.Res(R.string.talos_vm_remove_note, change.vm))
+            result.draft
         }
     }
 

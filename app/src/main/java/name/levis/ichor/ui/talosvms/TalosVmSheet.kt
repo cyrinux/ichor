@@ -37,7 +37,8 @@ import name.levis.ichor.util.formatBytes
  * One Talos VM on [hostname]: its state and the state it should be in, its stage and error,
  * CPUs and memory, addresses and interfaces, and its disks with their pool, size and phase; then
  * the power actions its state and [cluster]'s role allow, each confirmed ([TalosVmConfirm]) before
- * [onPower] runs it; [onConsole] opens its serial console and [onLogs] its serial log.
+ * [onPower] runs it; [onConsole] opens its serial console and [onLogs] its serial log; [onEdit]
+ * opens the Edit sheet and [onRemove] (once the VM's name is typed) the removal's review.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,9 +50,12 @@ fun TalosVmSheet(
     onPower: (TalosVmPower) -> Unit,
     onConsole: () -> Unit,
     onLogs: () -> Unit,
+    onEdit: () -> Unit,
+    onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var confirming by remember(vm.name) { mutableStateOf<TalosVmPower?>(null) }
+    var removing by remember(vm.name) { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 16.dp),
@@ -71,7 +75,14 @@ fun TalosVmSheet(
             }
             TalosVmActionRow(vm, cluster, busy, onAction = { confirming = it })
             TalosVmConsoleRow(vm, cluster, onConsole = onConsole, onLogs = onLogs)
+            TalosVmConfigRow(cluster, onEdit = onEdit, onRemove = { removing = true })
         }
+    }
+    if (removing) {
+        TalosVmRemoveConfirm(vm.name, onDismiss = { removing = false }, onConfirm = {
+            removing = false
+            onRemove()
+        })
     }
     confirming?.let { power ->
         TalosVmConfirm(vm, power, onDismiss = { confirming = null }, onConfirm = {

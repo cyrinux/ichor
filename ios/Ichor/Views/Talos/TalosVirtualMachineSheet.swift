@@ -4,16 +4,22 @@ import IchorCore
 /// One Talos VM: its state and the state it should be in, its stage and error, CPUs and memory,
 /// addresses and interfaces, and its disks with their pool, size and phase; then the power
 /// actions its state and the role allow. Start, stop and reboot ask once; a forced stop or
-/// reboot asks for the VM's name typed. Its serial console and log open from here (os:admin).
+/// reboot asks for the VM's name typed. Its serial console and log open from here (os:admin), and
+/// so do Edit and Remove, both machine config changes (os:admin; Remove asks for the name typed).
 struct TalosVirtualMachineSheet: View {
     let ref: TalosVMRef
     var busy = false
     /// The confirmed power action.
     var onPower: (TalosVMPower) -> Void = { _ in }
+    /// Opens the Edit sheet.
+    var onEdit: () -> Void = {}
+    /// The removal, once the VM's name is typed: the machine config editor reviews and tries it.
+    var onRemove: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
     @State private var typed: TalosVMPower?
     @State private var plain: TalosVMPower?
+    @State private var removing = false
 
     private var vm: TalosVM { ref.vm }
 
@@ -36,6 +42,7 @@ struct TalosVirtualMachineSheet: View {
                     }
                 }
                 TalosVMConsoleSection(ref: ref)
+                TalosVMConfigSection(onEdit: onEdit) { removing = true }
             }
             .themedBackground()
             .navigationBarTitleDisplayMode(.inline)
@@ -49,6 +56,19 @@ struct TalosVirtualMachineSheet: View {
                 ) {
                     typed = nil
                     onPower(power)
+                }
+            }
+            .sheet(isPresented: $removing) {
+                HostnameConfirmationSheet(
+                    title: String(localized: "Remove \(vm.name)?"),
+                    message: String(
+                        localized:
+                            "The virtual machine is removed from the node's machine config, a change you review and try with an automatic revert. Its disk volumes stay on their storage pool: Talos never deletes them."
+                    ),
+                    hostname: vm.name, actionTitle: String(localized: "Remove")
+                ) {
+                    removing = false
+                    onRemove()
                 }
             }
             .confirmationDialog(

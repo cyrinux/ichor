@@ -42,7 +42,8 @@ tour** shows it again.
 - **Talos Hypervisor:** virtual machines of a node (Talos 1.15), with their disks and addresses,
   on the node's screen and in one list for the cluster; start, stop and reboot one from its sheet,
   a forced stop or reboot behind its name typed; open its serial console in the terminal and read
-  its serial log, with follow.
+  its serial log, with follow; create, edit or remove one from a short form, reviewed and tried
+  as a machine config change with an automatic revert.
 - **Talos containers:** the containers a node runs without Kubernetes (Talos 1.15), with their
   state, health, restarts and last error, their logs and a restart, and an alert when one fails
   or keeps restarting.

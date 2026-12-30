@@ -21,6 +21,7 @@ reads those roles and explains up front when a feature needs more.
 | Talos virtual machines (Talos 1.15): list, state, disks, addresses | COSI `VirtualMachineStatuses`, `VirtualMachineSpecs` (redacted below `os:admin`), `VirtualMachineDiskStatuses`, `ContentLibraryStatuses` | `os:reader` |
 | **Talos virtual machines: start, stop, reboot, forced stop or reboot** | `HypervisorService/Start`, `Stop`, `Reboot` | **`os:operator`** |
 | **Talos virtual machines: serial console and serial log** | `HypervisorService/ConsoleStream`, `Logs` with the VM kind | **`os:admin`** |
+| **Talos virtual machines: create, edit, remove** | `MachineService/ApplyConfiguration` (a `VirtualMachineConfig` document, tried with an automatic revert), after reading the full machine config | **`os:admin`** |
 | **Cluster health check** | `ClusterService/HealthCheck` | **`os:admin`** |
 | **Kubeconfig export** | `Kubeconfig` | **`os:admin`** |
 | **Kubernetes workloads and pods, rollout restart, pod delete** | `Kubeconfig`, then the Kubernetes API | **`os:admin`** |
