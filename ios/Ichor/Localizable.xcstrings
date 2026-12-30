@@ -119815,6 +119815,62 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Повторить" } }
       }
     },
+    "You are offline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Du bist offline" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Estás sin conexión" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vous êtes hors ligne" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Sei offline" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Ви офлайн" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "您已离线" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "オフラインです" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Você está offline" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Вы офлайн" } }
+      }
+    },
+    "This phone has no network. Connect to Wi-Fi or mobile data: this screen reloads by itself." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Dieses Telefon hat kein Netz. Verbinde dich mit WLAN oder Mobilfunk: dieser Bildschirm lädt sich selbst neu." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Este teléfono no tiene red. Conéctate al Wi-Fi o a los datos móviles: esta pantalla se recarga sola." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ce téléphone n'a aucun réseau. Connectez-vous au Wi-Fi ou aux données mobiles : cet écran se recharge tout seul." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Questo telefono non ha rete. Connettiti al Wi-Fi o ai dati mobili: questa schermata si ricarica da sola." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "У телефону немає мережі. Підключіться до Wi-Fi або мобільного інтернету: цей екран оновиться сам." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此手机没有网络。请连接 Wi-Fi 或移动数据：此屏幕会自动重新加载。" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "このスマートフォンにはネットワークがありません。Wi-Fi かモバイルデータに接続してください。この画面は自動で再読み込みされます。" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Este telefone não tem rede. Conecte-se ao Wi-Fi ou aos dados móveis: esta tela recarrega sozinha." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "У телефона нет сети. Подключитесь к Wi-Fi или мобильному интернету: этот экран обновится сам." } }
+      }
+    },
+    "VPN has no connection" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "VPN ohne Verbindung" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "La VPN no tiene conexión" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le VPN n'a pas de connexion" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "La VPN non ha connessione" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "VPN без з'єднання" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "VPN 无连接" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "VPN の接続がありません" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "A VPN sem conexão" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "VPN без соединения" } }
+      }
+    },
+    "A VPN is connected but nothing underneath it can carry traffic. Turn off airplane mode, or reconnect your VPN: this screen reloads by itself." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ein VPN ist verbunden, aber darunter kann nichts Verkehr befördern. Schalte den Flugmodus aus oder verbinde dein VPN neu: dieser Bildschirm lädt sich selbst neu." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Hay una VPN conectada pero nada debajo puede transportar tráfico. Desactiva el modo avión o reconecta tu VPN: esta pantalla se recarga sola." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Un VPN est connecté mais rien en dessous ne peut transporter de trafic. Désactivez le mode avion ou reconnectez votre VPN : cet écran se recharge tout seul." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Una VPN è connessa ma sotto non c'è nulla che possa trasportare traffico. Disattiva la modalità aereo o riconnetti la VPN: questa schermata si ricarica da sola." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "VPN підключено, але під ним нема чому передавати трафік. Вимкніть режим польоту або перепідключіть VPN: цей екран оновиться сам." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "VPN 已连接，但其下没有可承载流量的网络。请关闭飞行模式或重新连接 VPN：此屏幕会自动重新加载。" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "VPN は接続中ですが、その下にトラフィックを運ぶものがありません。機内モードをオフにするか VPN を再接続してください。この画面は自動で再読み込みされます。" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Há uma VPN conectada mas nada embaixo consegue transportar tráfego. Desligue o modo avião ou reconecte sua VPN: esta tela recarrega sozinha." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "VPN подключён, но под ним нечего передавать трафик. Выключите режим полёта или переподключите VPN: этот экран обновится сам." } }
+      }
+    },
     "Endpoints of %@" : {
       "extractionState" : "manual",
       "localizations" : {
