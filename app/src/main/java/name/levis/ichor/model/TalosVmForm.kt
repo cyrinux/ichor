@@ -25,15 +25,13 @@ data class TalosVmOptions(
     val forms: Map<String, TalosVmForm> = emptyMap(),
 ) {
     /** The node's memory in MiB, 0 when unknown. */
-    val memoryMiB: Long get() = memoryBytes / MIB
+    val memoryMiB: Long get() = memoryBytes / BYTES_PER_MIB
 
     /** "library/file" of every file of every content library, for the disk's image picker. */
     val images: List<String> get() = libraries.flatMap { lib -> lib.images.map { "${lib.name}/$it" } }
-
-    private companion object {
-        const val MIB = 1024L * 1024L
-    }
 }
+
+private const val BYTES_PER_MIB = 1024L * 1024L
 
 @Serializable
 data class TalosVmPoolOption(val name: String = "")

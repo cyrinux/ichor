@@ -14,7 +14,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import name.levis.ichor.ui.asString
 import name.levis.ichor.ui.components.LoadFailureRow
 import name.levis.ichor.ui.components.MutedText
 import name.levis.ichor.ui.design.IchorButton
+import name.levis.ichor.ui.design.IchorSwitch
 import name.levis.ichor.ui.factory
 import name.levis.ichor.ui.join.GCPDropdown
 import name.levis.ichor.ui.theme.LocalStatusColors
@@ -168,7 +168,7 @@ private const val MAX_DIGITS = 9
 private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
+        IchorSwitch(checked = checked, onCheckedChange = onChange)
     }
 }
 
