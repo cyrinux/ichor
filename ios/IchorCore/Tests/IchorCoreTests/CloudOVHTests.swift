@@ -61,8 +61,8 @@ final class CloudOVHTests: XCTestCase {
     }
 
     func testTheImageCostAndResultDecode() throws {
-        let cost = try JSONDecoder().decode(
-            OVHImageCost.self, from: Data(#"{"flavor":"d2-2","hourly":"0.0099","currency":"EUR","region":"GRA11"}"#.utf8))
+        let costJSON = #"{"flavor":"d2-2","hourly":"0.0099","currency":"EUR","region":"GRA11"}"#
+        let cost = try JSONDecoder().decode(OVHImageCost.self, from: Data(costJSON.utf8))
         XCTAssertEqual(cost.hourlyPrice, "0.0099 EUR")
         let unpriced = try JSONDecoder().decode(OVHImageCost.self, from: Data(#"{"flavor":"d2-2"}"#.utf8))
         XCTAssertNil(unpriced.hourlyPrice)
