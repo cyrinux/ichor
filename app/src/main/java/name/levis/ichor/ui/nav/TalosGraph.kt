@@ -111,7 +111,8 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
             onTalosVms = { nav.navigate(Routes.talosVms(addr, host)) },
         )
     }
-    composable(
+    proComposable(
+        nav,
         Routes.TALOS_VMS,
         arguments = listOf(
             navArgument("addr") { type = NavType.StringType; defaultValue = "" },
@@ -131,7 +132,8 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
             onConfigChange = { node, host, change -> nav.navigate(Routes.machineConfig(node, host, vm = change)) },
         )
     }
-    composable(
+    proComposable(
+        nav,
         Routes.TALOS_VM_CONSOLE,
         arguments = listOf("ctx", "addr", "vm").map { navArgument(it) { type = NavType.StringType; defaultValue = "" } },
     ) { entry ->

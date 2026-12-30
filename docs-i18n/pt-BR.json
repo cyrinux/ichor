@@ -438,6 +438,7 @@
   "Runbooks and the audit log": "Runbooks e o log de auditoria",
   "Git repository and GitOps editing": "Edição de repositório Git e GitOps",
   "Network capture": "Captura de rede",
+  "Talos virtual machines": "Máquinas virtuais do Talos",
   "Midnight and Gold app icons": "Ícones do app Midnight e Gold",
   "Google Play only": "Só no Google Play",
   "Acknowledge a repeating critical alert from Wear OS": "Reconhecer pelo Wear OS um alerta crítico que se repete",
@@ -539,5 +540,6 @@
   "New installs of the Google Play version get Ichor Pro free for 7 days, from the first cluster added. Nothing is charged and nothing renews: when the week ends, the app returns to the free allowance.": "Novas instalações da versão do Google Play ganham o Ichor Pro grátis por 7 dias, a partir do primeiro cluster adicionado. Nada é cobrado e nada é renovado: quando a semana termina, o app volta à cota gratuita.",
   "During the 7-day trial": "Durante o teste de 7 dias",
   "Installs from before the Pro trial keep shells, node operations and upgrades free.": "Instalações anteriores ao teste do Pro mantêm shells, operações em nós e atualizações grátis.",
+  "The demo cluster shows Talos virtual machines without Pro.": "O cluster de demonstração mostra as máquinas virtuais do Talos sem o Pro.",
   "After the trial, shells, node operations and upgrades are part of Ichor Pro. Installs from before the trial keep them free.": "Após o teste, shells, operações em nós e atualizações fazem parte do Ichor Pro. Instalações anteriores ao teste os mantêm grátis."
 }

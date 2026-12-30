@@ -7064,13 +7064,14 @@
     <string name="scaleway_network_rule_member">All traffic from %1$s (%2$s)</string>
     <string name="scaleway_network_hint">Ichor makes the security group ichor-nodes once in this zone and reuses it. It drops what no rule lets in: every protocol from each cluster member\'s public address and, on plain Talos, TCP 50000 from this phone\'s address of the day. Nothing is opened to the world, and the group is kept.</string>
     <string name="pro_title">Ichor Pro</string>
-    <string name="pro_intro">Ichor Pro unlocks every cluster and the tools for running many: the fleet view, AI diagnosis, runbooks, repository editing and network capture. Buy it once, or get it with Ichor Plus.</string>
+    <string name="pro_intro">Ichor Pro unlocks every cluster and the tools for running many: the fleet view, AI diagnosis, runbooks, repository editing, network capture and Talos virtual machines. Buy it once, or get it with Ichor Plus.</string>
     <string name="pro_features_title">What Pro unlocks</string>
     <string name="pro_feature_fleet">Fleet view, search across clusters and insights</string>
     <string name="pro_feature_ai">AI diagnosis and the on-device model</string>
     <string name="pro_feature_runbooks">Runbooks and the audit log</string>
     <string name="pro_feature_repo_edit">Editing the cluster repository and GitOps sources</string>
     <string name="pro_feature_capture">Network capture</string>
+    <string name="pro_feature_talos_vms">Talos virtual machines</string>
     <string name="pro_locked">Locked</string>
     <string name="pro_locked_feature">%1$s is part of Ichor Pro.</string>
     <string name="pro_unlock">Unlock</string>

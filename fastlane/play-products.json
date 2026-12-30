@@ -514,27 +514,27 @@
       "listings": {
         "en-US": {
           "name": "Ichor Pro (lifetime)",
-          "description": "Unlocks Ichor Pro for good: unlimited clusters, fleet, search, insights, AI diagnosis, runbooks, repo editing and network capture."
+          "description": "Unlocks Ichor Pro for good: unlimited clusters, fleet, search, insights, AI diagnosis, runbooks, repo editing, network capture and Talos VMs."
         },
         "fr-FR": {
           "name": "Ichor Pro (à vie)",
-          "description": "Débloque Ichor Pro pour toujours : clusters illimités, flotte, recherche, analyses, diagnostic IA, runbooks, édition du dépôt et capture réseau."
+          "description": "Débloque Ichor Pro pour toujours : clusters illimités, flotte, recherche, analyses, diagnostic IA, runbooks, édition du dépôt, capture réseau et VM Talos."
         },
         "de-DE": {
           "name": "Ichor Pro (dauerhaft)",
-          "description": "Schaltet Ichor Pro dauerhaft frei: unbegrenzte Cluster, Flotte, Suche, Einblicke, KI-Diagnose, Runbooks, Repo-Bearbeitung und Netzwerkmitschnitt."
+          "description": "Schaltet Ichor Pro dauerhaft frei: unbegrenzte Cluster, Flotte, Suche, Einblicke, KI-Diagnose, Runbooks, Repo-Bearbeitung, Netzwerkmitschnitt und Talos-VMs."
         },
         "es-ES": {
           "name": "Ichor Pro (de por vida)",
-          "description": "Desbloquea Ichor Pro para siempre: clústeres ilimitados, flota, búsqueda, análisis, diagnóstico con IA, runbooks, edición del repositorio y captura de red."
+          "description": "Desbloquea Ichor Pro para siempre: clústeres ilimitados, flota, búsqueda, análisis, diagnóstico con IA, runbooks, edición del repositorio, captura de red y VMs de Talos."
         },
         "it-IT": {
           "name": "Ichor Pro (a vita)",
-          "description": "Sblocca Ichor Pro per sempre: cluster illimitati, flotta, ricerca, analisi, diagnosi IA, runbook, modifica del repository e cattura di rete."
+          "description": "Sblocca Ichor Pro per sempre: cluster illimitati, flotta, ricerca, analisi, diagnosi IA, runbook, modifica del repository, cattura di rete e VM Talos."
         },
         "uk": {
           "name": "Ichor Pro (назавжди)",
-          "description": "Відкриває Ichor Pro назавжди: необмежені кластери, флот, пошук, аналітика, AI-діагностика, ранбуки, редагування репозиторію та захоплення трафіку."
+          "description": "Відкриває Ichor Pro назавжди: необмежені кластери, флот, пошук, аналітика, AI-діагностика, ранбуки, редагування репозиторію, захоплення трафіку та ВМ Talos."
         }
       }
     },

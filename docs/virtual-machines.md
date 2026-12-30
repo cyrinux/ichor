@@ -8,6 +8,12 @@ of the node's machine config, and the node drives it through the Talos API. Icho
 drives those VMs with the same client as `talosctl`. For KubeVirt and Harvester VMs, see
 [Kubernetes → Virtual machines](kubernetes.md#virtual-machines).
 
+**Pro in the Play build.** In the Google Play build, Talos virtual machines are part of
+[Ichor Pro](https://cyrinux.github.io/ichor/pricing.html): the list, the sheet, power actions,
+the console, the log, the screen image and the create, edit and remove sheets. Without Pro the
+entries stay visible with a lock and open the Pro screen. The demo cluster shows the whole
+feature free, and the open-source builds (GitHub, F-Droid) have it free on every cluster.
+
 ## Where they show
 
 - **Node screen → Virtual machines:** on every node whose Talos has the hypervisor, with

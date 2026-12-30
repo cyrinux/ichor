@@ -77,8 +77,8 @@ code and with `fastlane/play-products.json`.
   node operations, upgrades, the machine config try mode, import and the demo are free.
 - **Ichor Pro** unlocks unlimited clusters; the all-clusters view, cross-cluster search and
   insights; AI diagnosis and the on-device model; runbooks and the audit log; Git repository
-  and GitOps editing; network capture; the Midnight and Gold app icons; acknowledging a
-  repeating critical alert from Wear OS. No running cost: AI uses the user's own key or the
+  and GitOps editing; network capture; Talos virtual machines (open on the demo cluster); the
+  Midnight and Gold app icons; acknowledging a repeating critical alert from Wear OS. No running cost: AI uses the user's own key or the
   model on the phone, and nothing runs on a server.
 - **Ways to get it:** `pro_lifetime`, a one-time *non-consumable* product (€19.99), or the
   `plus` subscription (€1.49 a month, €9.99 a year), which unlocks the same Pro. **Cluster

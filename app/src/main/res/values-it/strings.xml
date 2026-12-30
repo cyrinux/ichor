@@ -7056,13 +7056,14 @@
     <string name="scaleway_network_rule_member">Tutto il traffico da %1$s (%2$s)</string>
     <string name="scaleway_network_hint">Ichor crea una volta il gruppo di sicurezza ichor-nodes in questa zona e lo riutilizza. Blocca ciò che nessuna regola consente: tutti i protocolli dall\'indirizzo pubblico di ogni membro del cluster e, su Talos senza Omni, TCP 50000 dall\'indirizzo di oggi di questo telefono. Nulla viene aperto al mondo e il gruppo viene mantenuto.</string>
     <string name="pro_title">Ichor Pro</string>
-    <string name="pro_intro">Ichor Pro sblocca tutti i cluster e gli strumenti per gestirne molti: la vista flotta, la diagnosi IA, i runbook, la modifica del repository e la cattura di rete. Acquistalo una volta o ottienilo con Ichor Plus.</string>
+    <string name="pro_intro">Ichor Pro sblocca tutti i cluster e gli strumenti per gestirne molti: la vista flotta, la diagnosi IA, i runbook, la modifica del repository, la cattura di rete e le macchine virtuali Talos. Acquistalo una volta o ottienilo con Ichor Plus.</string>
     <string name="pro_features_title">Cosa sblocca Pro</string>
     <string name="pro_feature_fleet">Vista flotta, ricerca tra i cluster e analisi</string>
     <string name="pro_feature_ai">Diagnosi IA e modello sul dispositivo</string>
     <string name="pro_feature_runbooks">Runbook e registro di audit</string>
     <string name="pro_feature_repo_edit">Modifica del repository del cluster e delle sorgenti GitOps</string>
     <string name="pro_feature_capture">Cattura di rete</string>
+    <string name="pro_feature_talos_vms">Macchine virtuali Talos</string>
     <string name="pro_locked">Bloccato</string>
     <string name="pro_locked_feature">%1$s fa parte di Ichor Pro.</string>
     <string name="pro_unlock">Sblocca</string>

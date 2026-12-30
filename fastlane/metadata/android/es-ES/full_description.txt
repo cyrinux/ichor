@@ -1,6 +1,6 @@
 Ichor lleva cualquier clúster Kubernetes en el bolsillo, desde su kubeconfig: EKS, GKE, AKS, DigitalOcean, Rancher, Omni o el tuyo propio. Workloads, pods, registros, eventos, Argo CD y Flux, hasta donde permita su RBAC.
 
-En Talos Linux llega hasta los nodos: su estado, etcd, actualizaciones y configuración de la máquina. La aplicación habla con la API de Talos mediante el cliente Go oficial, el mismo código que talosctl: los contextos de talosconfig, mTLS y el proxy a los nodos funcionan igual que en tu equipo. También funciona con HeimdallOS, el fork comunitario de Talos Linux.
+En Talos Linux llega hasta los nodos: su estado, etcd, actualizaciones y configuración de la máquina. Habla con la API de Talos mediante el cliente Go oficial, como talosctl: los contextos de talosconfig, mTLS y el proxy a los nodos funcionan igual que en tu equipo. También funciona con HeimdallOS, el fork comunitario de Talos Linux.
 
 Trae tu propio clúster: la aplicación necesita un kubeconfig o un talosconfig de un clúster que administres. No tiene servidor ni cuenta.
 
@@ -17,7 +17,7 @@ Trae tu propio clúster: la aplicación necesita un kubeconfig o un talosconfig 
 • Reiniciar (normal, power cycle o forzado) o apagar un nodo, tras escribir su nombre
 • Capturar paquetes en vivo y guardar un .pcap para Wireshark (Pro)
 • Actualizar Talos nodo a nodo, rechazado si etcd perdiera el quórum
-• VMs de Talos 1.15: iniciar, detener, consola serie, crear o editar en modo de prueba
+• VMs de Talos 1.15: iniciar, detener, consola serie, crear o editar en modo de prueba (Pro)
 • Ejecutar el health check del clúster, leer y editar la configuración de la máquina (probada con reversión automática), abrir un shell de depuración
 • Emitir un talosconfig, renovar el certificado del teléfono, exportar un kubeconfig
 
@@ -39,7 +39,7 @@ Las comprobaciones en segundo plano te avisan cuando un nodo cae o el certificad
 Desactivado por defecto. Genera un informe del estado del clúster y te lo muestra; solo al tocar Preguntar se envía a Claude, a OpenAI o a tu servidor con tu propia clave, o lo lee un modelo en el teléfono. Nombres, direcciones y dominio se anonimizan por defecto.
 
 <b>Gratis, con Pro opcional</b>
-Gratis para vigilar un clúster Talos y un clúster Kubernetes: todas las pantallas, registros y alertas. Ichor Pro, de pago único o con la suscripción Ichor Plus, añade shells, operaciones de nodo y actualizaciones, clústeres ilimitados, la vista de todos los clústeres y la búsqueda, el diagnóstico con IA, los runbooks, la edición en Git y la captura de paquetes. Las instalaciones nuevas prueban Pro gratis durante 7 días.
+Gratis para vigilar un clúster Talos y un clúster Kubernetes: todas las pantallas, registros y alertas. Ichor Pro, de pago único o con la suscripción Ichor Plus, añade shells, operaciones de nodo y actualizaciones, clústeres ilimitados, la vista de todos los clústeres y la búsqueda, el diagnóstico con IA, los runbooks, la edición en Git, la captura de paquetes y las VMs de Talos. Las instalaciones nuevas prueban Pro gratis durante 7 días.
 
 Código abierto (Apache-2.0). La versión de GitHub es gratis y lo incluye todo: https://github.com/cyrinux/ichor
 

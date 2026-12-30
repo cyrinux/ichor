@@ -58,6 +58,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import name.levis.ichor.R
+import name.levis.ichor.data.ProFeature
 import name.levis.ichor.model.DataServices
 import name.levis.ichor.model.PluginDetectItem
 import name.levis.ichor.model.ServiceFamily
@@ -69,9 +70,11 @@ import name.levis.ichor.model.title
 import name.levis.ichor.ui.components.HealthDot
 import name.levis.ichor.ui.components.SectionCard
 import name.levis.ichor.ui.dataservices.fallbackIcon
+import name.levis.ichor.ui.pro.ProLockBadge
 
 /** One screen the tools card opens; [health] is a dot for a system that needs a look. */
-private data class KubeTool(val label: String, val icon: ImageVector, val onClick: () -> Unit, val health: ServiceHealth? = null)
+/** [pro]: the Pro feature the tool opens, a lock beside it while locked (Play build). */
+private data class KubeTool(val label: String, val icon: ImageVector, val onClick: () -> Unit, val health: ServiceHealth? = null, val pro: ProFeature? = null)
 
 /** A heading over the screens of one family. */
 private data class KubeToolGroup(val title: String, val tools: List<KubeTool>)
@@ -179,6 +182,7 @@ private fun KubeToolRow(tool: KubeTool, labelStyle: TextStyle, modifier: Modifie
             Spacer(Modifier.width(RowPadding))
             HealthDot(it)
         }
+        tool.pro?.let { ProLockBadge(it) }
         Spacer(Modifier.width(RowPadding))
         Icon(
             Icons.AutoMirrored.Outlined.KeyboardArrowRight,
@@ -277,7 +281,7 @@ private fun kubeToolGroupsNative(
         listOfNotNull(
             KubeTool(stringResource(R.string.storage_title), Icons.Outlined.Storage, nav.onStorage),
             // The Talos hypervisor's VMs (not KubeVirt's): only once a node reports some.
-            talosVms?.let { KubeTool(stringResource(R.string.talos_vms_title), Icons.Outlined.Computer, it) },
+            talosVms?.let { KubeTool(stringResource(R.string.talos_vms_title), Icons.Outlined.Computer, it, pro = ProFeature.TALOS_VMS) },
             KubeTool(stringResource(R.string.data_services_title), Icons.Outlined.Dataset, { nav.onDataServices(null, false) }),
         ),
     ),

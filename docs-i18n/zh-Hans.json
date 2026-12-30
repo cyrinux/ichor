@@ -438,6 +438,7 @@
   "Runbooks and the audit log": "运行手册和审计日志",
   "Git repository and GitOps editing": "Git 仓库和 GitOps 编辑",
   "Network capture": "网络抓包",
+  "Talos virtual machines": "Talos 虚拟机",
   "Midnight and Gold app icons": "Midnight 和 Gold 应用图标",
   "Google Play only": "仅限 Google Play",
   "Acknowledge a repeating critical alert from Wear OS": "在 Wear OS 上确认重复的严重告警",
@@ -539,5 +540,6 @@
   "New installs of the Google Play version get Ichor Pro free for 7 days, from the first cluster added. Nothing is charged and nothing renews: when the week ends, the app returns to the free allowance.": "Google Play 版本的新安装可在添加第一个集群后免费使用 Ichor Pro 7 天。不收取任何费用，也不会自动续订：一周结束后，应用回到免费额度。",
   "During the 7-day trial": "7 天试用期间",
   "Installs from before the Pro trial keep shells, node operations and upgrades free.": "在 Pro 试用推出之前的安装可继续免费使用 Shell、节点操作和升级。",
+  "The demo cluster shows Talos virtual machines without Pro.": "演示集群无需 Pro 即可展示 Talos 虚拟机。",
   "After the trial, shells, node operations and upgrades are part of Ichor Pro. Installs from before the trial keep them free.": "试用结束后，Shell、节点操作和升级属于 Ichor Pro。在试用推出之前的安装可继续免费使用。"
 }
