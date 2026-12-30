@@ -6,6 +6,7 @@ import name.levis.ichor.data.CLUSTER_PACK_IDS
 import name.levis.ichor.data.PRO_LIFETIME_ID
 import name.levis.ichor.data.PlusState
 import name.levis.ichor.data.ProFeature
+import name.levis.ichor.model.ContextSummary
 import name.levis.ichor.ui.nav.Routes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,6 +33,7 @@ class ProRoutesTest {
             Routes.CAPTURE_FILE to ProFeature.CAPTURE,
             Routes.TALOS_VMS to ProFeature.TALOS_VMS,
             Routes.TALOS_VM_CONSOLE to ProFeature.TALOS_VMS,
+            Routes.TALOS_VM_LOGS to ProFeature.TALOS_VMS,
             Routes.DEBUG to ProFeature.ACTIONS,
             Routes.POD_SHELL to ProFeature.ACTIONS,
             Routes.KUBE_NODE_DEBUG to ProFeature.ACTIONS,
@@ -51,7 +53,7 @@ class ProRoutesTest {
         listOf(
             Routes.OVERVIEW, Routes.IMPORT, Routes.DEMO, Routes.DEMO_KUBE, Routes.NEW_CLUSTER, Routes.MACHINE_CONFIG,
             Routes.LOG_SEARCH, Routes.REPO_FILE, Routes.REPO_SOURCE, Routes.GITOPS_FILE, Routes.SETTINGS,
-            Routes.PRO, Routes.PLUS, Routes.FUNDING,
+            Routes.PRO, Routes.PLUS, Routes.FUNDING, Routes.LOGS,
         ).forEach { assertNull(it, proFeatureOf(it)) }
     }
 
@@ -73,6 +75,30 @@ class ProRoutesTest {
         assertFalse(isLocked(ProFeature.TALOS_VMS, free, demo = true))
         assertFalse(isLocked(ProFeature.TALOS_VMS, Access(pro = true, extraClusters = 0)))
         assertFalse(isLocked(ProFeature.TALOS_VMS, Access.UNLIMITED))
+    }
+
+    @Test
+    fun theFreeLogsRouteCannotShowATalosVmLog() {
+        assertFalse(Routes.LOGS, "{vm}" in Routes.LOGS)
+        assertTrue(Routes.TALOS_VM_LOGS.startsWith("talos-vm-logs?"))
+        assertTrue("{vm}" in Routes.TALOS_VM_LOGS)
+    }
+
+    @Test
+    fun aConsoleIsJudgedByItsOwnCluster() {
+        val contexts = listOf(ContextSummary("lab"), ContextSummary("demo", demo = true))
+        val free = Access(pro = false, extraClusters = 0)
+        // A real cluster's console stays locked while the demo is active.
+        assertFalse(screenIsDemo(contexts, active = "demo", screen = "lab"))
+        assertTrue(isLocked(ProFeature.TALOS_VMS, free, demo = screenIsDemo(contexts, active = "demo", screen = "lab")))
+        // The demo's console stays open while a real cluster is active.
+        assertTrue(screenIsDemo(contexts, active = "lab", screen = "demo"))
+        assertFalse(isLocked(ProFeature.TALOS_VMS, free, demo = screenIsDemo(contexts, active = "lab", screen = "demo")))
+        // A route without a cluster argument keeps the active cluster.
+        assertTrue(screenIsDemo(contexts, active = "demo"))
+        assertTrue(screenIsDemo(contexts, active = "demo", screen = ""))
+        assertFalse(screenIsDemo(contexts, active = "lab"))
+        assertFalse(screenIsDemo(contexts, active = "lab", screen = "gone"))
     }
 
     @Test
