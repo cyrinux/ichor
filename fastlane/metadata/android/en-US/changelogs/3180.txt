@@ -1,0 +1,4 @@
+• Talos virtual machines are part of Pro in the Play build
+• Show a Talos virtual machine's screen as an image from its sheet
+• Create, edit and remove a Talos virtual machine from a sheet, tried in try mode
+• Talos VM form uses the design layer's switch and a public serializer
