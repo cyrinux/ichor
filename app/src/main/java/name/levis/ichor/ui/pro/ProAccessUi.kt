@@ -20,10 +20,8 @@ import name.levis.ichor.R
 import name.levis.ichor.TalosApp
 import name.levis.ichor.data.Access
 import name.levis.ichor.data.ProFeature
-import name.levis.ichor.data.activeSummary
 import name.levis.ichor.data.perksAvailable
 import name.levis.ichor.data.proTrialDaysLeft
-import name.levis.ichor.model.isDemo
 import name.levis.ichor.model.lockedContexts
 
 /** Opens the Pro screen, from wherever a locked feature or cluster is offered. Provided by the navigation. */
@@ -60,19 +58,23 @@ fun rememberLockedContexts(): Set<String> {
     return config?.summary?.contexts?.let { lockedContexts(it, access) }.orEmpty()
 }
 
-/** Whether [feature] is locked now, on the active cluster (the demo opens [ProFeature.demoOpen] ones). */
+/**
+ * Whether [feature] is locked now, on the cluster of the screen: the stored [context] a route
+ * names, else the active one (the demo opens [ProFeature.demoOpen] ones).
+ */
 @Composable
-fun rememberLocked(feature: ProFeature): Boolean {
+fun rememberLocked(feature: ProFeature, context: String? = null): Boolean {
     if (!BuildConfig.PAYWALL) return false
-    return isLocked(feature, rememberAccess(), demo = feature.demoOpen && rememberActiveIsDemo())
+    return isLocked(feature, rememberAccess(), demo = feature.demoOpen && rememberIsDemo(context))
 }
 
-/** Whether the active cluster is the demo. */
+/** Whether [context] (the active cluster when null) is the demo. */
 @Composable
-private fun rememberActiveIsDemo(): Boolean {
+private fun rememberIsDemo(context: String?): Boolean {
     val app = LocalContext.current.applicationContext as TalosApp
     val config by app.configRepository.config.collectAsStateWithLifecycle()
-    return config?.activeSummary?.isDemo == true
+    val stored = config ?: return false
+    return screenIsDemo(stored.summary.contexts, stored.activeContext, context)
 }
 
 /**

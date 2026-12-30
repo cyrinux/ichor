@@ -136,12 +136,26 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
         nav,
         Routes.TALOS_VM_CONSOLE,
         arguments = listOf("ctx", "addr", "vm").map { navArgument(it) { type = NavType.StringType; defaultValue = "" } },
+        contextArgument = "ctx",
     ) { entry ->
         val a = entry.arguments
         val name = a?.getString("vm").orEmpty()
         DebugShellScreen(
             key = ShellKey(a?.getString("ctx").orEmpty(), a?.getString("addr").orEmpty(), vm = name, talosVm = true),
             hostname = name,
+            onBack = { nav.popBackStack() },
+        )
+    }
+    proComposable(
+        nav,
+        Routes.TALOS_VM_LOGS,
+        arguments = listOf("addr", "host", "vm").map { navArgument(it) { type = NavType.StringType; defaultValue = "" } },
+    ) { entry ->
+        val addr = entry.arguments?.getString("addr").orEmpty()
+        LogsScreen(
+            node = addr,
+            hostname = entry.arguments?.getString("host").orEmpty().ifEmpty { addr },
+            source = LogSource.TalosVm(entry.arguments?.getString("vm").orEmpty()),
             onBack = { nav.popBackStack() },
         )
     }
@@ -357,18 +371,14 @@ internal fun NavGraphBuilder.talosGraph(nav: NavHostController, app: TalosApp) {
             navArgument("ns") { type = NavType.StringType; defaultValue = "" },
             navArgument("title") { type = NavType.StringType; defaultValue = "" },
             navArgument("subtitle") { type = NavType.StringType; defaultValue = "" },
-            navArgument("vm") { type = NavType.StringType; defaultValue = "" },
         ),
     ) { entry ->
         val addr = entry.arguments?.getString("addr").orEmpty()
         val container = entry.arguments?.getString("container").orEmpty()
-        val talosVm = entry.arguments?.getString("vm").orEmpty()
         LogsScreen(
             node = addr,
             hostname = entry.arguments?.getString("host") ?: addr,
-            source = if (talosVm.isNotEmpty()) {
-                LogSource.TalosVm(talosVm)
-            } else if (container.isEmpty()) {
+            source = if (container.isEmpty()) {
                 LogSource.Service(entry.arguments?.getString("service")?.takeIf { it.isNotEmpty() })
             } else {
                 LogSource.Container(

@@ -27,7 +27,7 @@ internal object Routes {
     const val OVERVIEW = "overview"
     const val NODE = "node?addr={addr}&host={host}&role={role}&action={action}"
     const val NODE_TABS = "node/tabs?addr={addr}&host={host}&tab={tab}"
-    const val LOGS = "logs?addr={addr}&host={host}&service={service}&container={container}&ns={ns}&title={title}&subtitle={subtitle}&vm={vm}"
+    const val LOGS = "logs?addr={addr}&host={host}&service={service}&container={container}&ns={ns}&title={title}&subtitle={subtitle}"
     const val STORAGE = "storage?addr={addr}&host={host}"
     const val NODE_FILES = "node-files?addr={addr}&host={host}"
     const val RESOURCES = "resources?addr={addr}&host={host}"
@@ -108,9 +108,11 @@ internal object Routes {
     fun talosVmConsole(context: String, addr: String, vm: String) =
         "talos-vm-console?ctx=${Uri.encode(context)}&addr=${Uri.encode(addr)}&vm=${Uri.encode(vm)}"
 
-    /** `talosctl logs --kind=vm`: the serial log of the Talos VM [vm] kept on node [addr]. */
+    /** `talosctl logs --kind=vm`: the serial log of the Talos VM [vm] kept on node [addr]; part of the VM feature, not the free logs. */
+    const val TALOS_VM_LOGS = "talos-vm-logs?addr={addr}&host={host}&vm={vm}"
+
     fun talosVmLogs(addr: String, host: String, vm: String) =
-        "logs?addr=${Uri.encode(addr)}&host=${Uri.encode(host)}&vm=${Uri.encode(vm)}"
+        "talos-vm-logs?addr=${Uri.encode(addr)}&host=${Uri.encode(host)}&vm=${Uri.encode(vm)}"
     const val NODES = "nodes?filter={filter}"
 
     /** The Nodes screen of a large cluster; [filter] preselects one (null: all). */

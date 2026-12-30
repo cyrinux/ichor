@@ -30,10 +30,17 @@ import name.levis.ichor.ui.design.IchorTopAppBar
 /**
  * A screen of a Pro [feature]: its [content] while the user may use it, else what it is and a
  * way to unlock it ([onUnlock]: the Pro screen). Without the paywall it is always [content].
+ * [context] is the cluster the screen belongs to when its route names one (else the active one).
  */
 @Composable
-fun ProGate(feature: ProFeature, onBack: () -> Unit, onUnlock: () -> Unit, content: @Composable () -> Unit) {
-    if (rememberLocked(feature)) LockedFeatureScreen(feature, onBack, onUnlock) else content()
+fun ProGate(
+    feature: ProFeature,
+    onBack: () -> Unit,
+    onUnlock: () -> Unit,
+    context: String? = null,
+    content: @Composable () -> Unit,
+) {
+    if (rememberLocked(feature, context)) LockedFeatureScreen(feature, onBack, onUnlock) else content()
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

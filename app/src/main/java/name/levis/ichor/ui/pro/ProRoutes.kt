@@ -5,6 +5,8 @@ import name.levis.ichor.data.PRO_LIFETIME_ID
 import name.levis.ichor.data.PlusState
 import name.levis.ichor.data.ProFeature
 import name.levis.ichor.data.nextClusterPack
+import name.levis.ichor.model.ContextSummary
+import name.levis.ichor.model.isDemo
 import name.levis.ichor.ui.nav.Routes
 
 /**
@@ -19,7 +21,7 @@ fun proFeatureOf(route: String): ProFeature? = when (route) {
     Routes.RUNBOOKS, Routes.RUNBOOK_PLAN, Routes.RUNBOOK_RUN, Routes.AUDIT -> ProFeature.RUNBOOKS
     Routes.REPO_EDIT, Routes.GITOPS_EDIT -> ProFeature.REPO_EDIT
     Routes.CAPTURE, Routes.CAPTURES, Routes.CAPTURE_FILE -> ProFeature.CAPTURE
-    Routes.TALOS_VMS, Routes.TALOS_VM_CONSOLE -> ProFeature.TALOS_VMS
+    Routes.TALOS_VMS, Routes.TALOS_VM_CONSOLE, Routes.TALOS_VM_LOGS -> ProFeature.TALOS_VMS
     Routes.DEBUG, Routes.POD_SHELL, Routes.KUBE_NODE_DEBUG, Routes.VM_CONSOLE,
     Routes.UPGRADE, Routes.CLUSTER_UPGRADE, Routes.K8S_UPGRADE, Routes.MAINTENANCE,
     Routes.JOIN_NODE, Routes.JOIN_NODE_PRESET, Routes.ROTATE_CA,
@@ -37,6 +39,16 @@ fun isLocked(feature: ProFeature?, access: Access, demo: Boolean = false): Boole
     demo && feature.demoOpen -> false
     feature == ProFeature.ACTIONS -> !access.actions
     else -> !access.pro
+}
+
+/**
+ * Whether the cluster a screen belongs to is the demo: the context its route names ([screen]),
+ * or the [active] one when it names none. A console reopened from its notification keeps its own
+ * cluster while another one is active.
+ */
+fun screenIsDemo(contexts: List<ContextSummary>, active: String, screen: String? = null): Boolean {
+    val name = screen?.takeIf { it.isNotBlank() } ?: active
+    return contexts.firstOrNull { it.name == name }?.isDemo == true
 }
 
 /**
