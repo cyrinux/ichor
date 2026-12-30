@@ -195,6 +195,7 @@ class MainActivity : FragmentActivity() {
         const val EXTRA_SHELL_CONTAINER = "name.levis.ichor.SHELL_CONTAINER"
         const val EXTRA_SHELL_KUBE_NODE = "name.levis.ichor.SHELL_KUBE_NODE"
         const val EXTRA_SHELL_VM = "name.levis.ichor.SHELL_VM"
+        const val EXTRA_SHELL_TALOS_VM = "name.levis.ichor.SHELL_TALOS_VM"
     }
 }
 

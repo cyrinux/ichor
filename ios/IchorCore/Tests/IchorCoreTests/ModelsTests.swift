@@ -100,6 +100,8 @@ final class ModelsTests: XCTestCase {
         XCTAssertEqual(Feature.resourceBrowser.minimumRole, "os:reader")
         XCTAssertFalse(operatorCtx.allows(.etcdMemberActions))
         XCTAssertFalse(operatorCtx.allows(.containerRestart))
+        XCTAssertFalse(operatorCtx.allows(.talosVMConsole))
+        XCTAssertEqual(Feature.talosVMConsole.minimumRole, "os:admin")
         XCTAssertTrue(operatorCtx.allows(.supportBundle))
         XCTAssertEqual(Feature.supportBundle.minimumRole, "os:reader")
         XCTAssertTrue(operatorCtx.allows(.resourceBrowser))

@@ -1217,6 +1217,7 @@
     </plurals>
     <string name="node_cgroups_waiting">%1$s %2$s を待機</string>
     <string name="common_feature_cgroups">Cgroups とプレッシャー</string>
+    <string name="common_feature_talos_vm_console">Talos VM のコンソールとログ</string>
     <plurals name="node_pods_summary">
         <item quantity="other">%1$d個のコンテナ · メモリ %2$s</item>
     </plurals>
@@ -5714,6 +5715,8 @@
     <string name="talos_vm_force_stop_text">ゲストに確認せず、VM を直ちに破棄します。ディスクに書き込まれていない内容は失われます。ノードが再起動するまで停止したままです。</string>
     <string name="talos_vm_force_reboot_text">ゲストに確認せず、VM を破棄して起動し直します。ディスクに書き込まれていない内容は失われます。</string>
     <string name="talos_vm_until_node_reboot">起動と停止はノードが再起動するまで有効です。その後は VM の設定された電源状態に戻ります。</string>
+    <string name="talos_vm_console_intro">talosctl hypervisor console と同じように、%1$s のシリアルコンソールを開きます。</string>
+    <string name="talos_vm_console_hint">同時に開けるセッションは1つだけです。開いている間は別のセッションが拒否されます。表示されるのは新しい出力だけで、それ以前にゲストが書いた内容はログにあります。</string>
     <string name="longhorn_snapshots_title">スナップショットとバックアップ</string>
     <string name="longhorn_snapshots_label">スナップショット</string>
     <string name="longhorn_backups_label">バックアップ</string>

@@ -208,6 +208,9 @@ class TalosRepository(go: GoCall) : GoRepository(go) {
     fun followContainerLogs(node: String, namespace: String, containerId: String, tailLines: Int): Flow<StreamItem<String>> =
         streams.followContainerLogs(node, namespace, containerId, tailLines)
 
+    /** Like [followLogs] for the serial log of the Talos VM [vm] on [node] (`talosctl logs --kind=vm -f`; os:admin). */
+    fun followVmLogs(node: String, vm: String, tailLines: Int): Flow<StreamItem<String>> = streams.followVmLogs(node, vm, tailLines)
+
     /** A network check from [node] (see [TalosStreams.netTool]); needs os:admin. */
     fun netTool(node: String, tool: NetTool, target: String, options: NetToolOptions): Flow<NetToolEvent> =
         streams.netTool(node, tool, target, options)
@@ -324,6 +327,11 @@ class TalosRepository(go: GoCall) : GoRepository(go) {
     /** Last [lines] lines of the log of a container of [namespace] (`talosctl logs [-k]`). */
     suspend fun containerLogs(node: String, namespace: String, containerId: String, lines: Int = 500): LogTail = call { cfg, ctx ->
         decodeLogTail(TalosJson, Ichorgo.containerLogs(cfg, ctx, node, namespace, containerId, lines.toLong()))
+    }
+
+    /** The serial log of the Talos VM [vm] kept on [node] (`talosctl logs --kind=vm`; os:admin, Talos 1.15). */
+    suspend fun vmLogs(node: String, vm: String, lines: Int = 500): LogTail = call { cfg, ctx ->
+        decodeLogTail(TalosJson, Ichorgo.nodeVMLogs(cfg, ctx, node, vm, lines.toLong()))
     }
 
     /** Every node's Talos containers in trouble, for the background check (Talos 1.15; os:reader). */

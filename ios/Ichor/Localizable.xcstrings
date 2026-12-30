@@ -144842,6 +144842,48 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "Cgroups" } }
       }
     },
+    "Talos VM console and log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Konsole und Log von Talos-VMs" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Consola y registro de VM de Talos" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Console et journal des VM Talos" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Console e log delle VM Talos" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Talos VM のコンソールとログ" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Console e log de VMs do Talos" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Консоль и журнал ВМ Talos" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Консоль і журнал ВМ Talos" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Talos 虚拟机控制台和日志" } }
+      }
+    },
+    "Opens the serial console of %@, like talosctl hypervisor console." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Öffnet die serielle Konsole von %@, wie talosctl hypervisor console." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Abre la consola serie de %@, como talosctl hypervisor console." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ouvre la console série de %@, comme talosctl hypervisor console." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Apre la console seriale di %@, come talosctl hypervisor console." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "talosctl hypervisor console と同じように、%@ のシリアルコンソールを開きます。" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Abre o console serial de %@, como talosctl hypervisor console." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Открывает последовательную консоль %@, как talosctl hypervisor console." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Відкриває послідовну консоль %@, як talosctl hypervisor console." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开 %@ 的串行控制台，与 talosctl hypervisor console 相同。" } }
+      }
+    },
+    "One session at a time: while this one is open, another one is refused. Only new output shows; what the guest wrote before is in its log." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Nur eine Sitzung gleichzeitig: Solange diese offen ist, wird eine weitere abgelehnt. Nur neue Ausgaben erscheinen; was der Gast vorher schrieb, steht in seinem Log." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Una sesión a la vez: mientras esta esté abierta, se rechaza otra. Solo se muestra la salida nueva; lo que el invitado escribió antes está en su registro." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Une session à la fois : tant que celle-ci est ouverte, une autre est refusée. Seule la nouvelle sortie s’affiche ; ce que l’invité a écrit avant est dans son journal." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Una sessione alla volta: finché questa è aperta, un’altra viene rifiutata. Si vede solo il nuovo output; ciò che il guest ha scritto prima è nel suo log." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "同時に開けるセッションは1つだけです。開いている間は別のセッションが拒否されます。表示されるのは新しい出力だけで、それ以前にゲストが書いた内容はログにあります。" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Uma sessão por vez: enquanto esta estiver aberta, outra é recusada. Só a saída nova aparece; o que o convidado escreveu antes está no log dele." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Только один сеанс за раз: пока этот открыт, другой отклоняется. Показывается только новый вывод; то, что гость написал раньше, есть в его журнале." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Лише один сеанс за раз: поки цей відкритий, інший відхиляється. Показується лише новий вивід; те, що гість написав раніше, є в його журналі." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "一次只能有一个会话：此会话打开时，其他会话会被拒绝。只显示新的输出；客户机之前写入的内容在其日志中。" } }
+      }
+    },
     "Cgroups and pressure" : {
       "extractionState" : "manual",
       "localizations" : {

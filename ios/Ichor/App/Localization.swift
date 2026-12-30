@@ -26,6 +26,7 @@ extension Feature {
         case .cgroups: String(localized: "Cgroups and pressure")
         case .reset: String(localized: "Node reset")
         case .containerRestart: String(localized: "Container restart")
+        case .talosVMConsole: String(localized: "Talos VM console and log")
         }
     }
 }

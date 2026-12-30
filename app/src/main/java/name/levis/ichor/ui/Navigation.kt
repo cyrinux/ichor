@@ -163,7 +163,10 @@ fun Navigation(
         val active = app.configRepository.config.value?.activeContext.orEmpty()
         val key = shell.key
         val args = top?.arguments
-        val showing = if (key.isVM) {
+        val showing = if (key.isVM && key.talosVm) {
+            top?.destination?.route == Routes.TALOS_VM_CONSOLE && args?.getString("ctx") == key.context &&
+                args.getString("addr") == key.node && args.getString("vm") == key.vm
+        } else if (key.isVM) {
             top?.destination?.route == Routes.VM_CONSOLE && args?.getString("ctx") == key.context &&
                 args.getString("ns") == key.namespace && args.getString("vm") == key.vm
         } else if (key.kubeNode) {
@@ -177,6 +180,7 @@ fun Navigation(
         }
         val route = when {
             key.kubeNode -> Routes.kubeNodeDebug(key.context, key.node, key.namespace)
+            key.isVM && key.talosVm -> Routes.talosVmConsole(key.context, key.node, key.vm)
             key.isVM -> Routes.vmConsole(key.context, key.namespace, key.vm)
             key.isPod -> Routes.podShell(key.context, key.namespace, key.pod, key.container)
             else -> Routes.debug(key.node, shell.hostname, key.context)

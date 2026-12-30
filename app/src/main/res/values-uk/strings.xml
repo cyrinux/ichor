@@ -1346,6 +1346,7 @@
     </plurals>
     <string name="node_cgroups_waiting">чекає на %1$s %2$s</string>
     <string name="common_feature_cgroups">Cgroups і тиск</string>
+    <string name="common_feature_talos_vm_console">Консоль і журнал ВМ Talos</string>
     <plurals name="node_pods_summary">
         <item quantity="one">%1$d контейнер · %2$s у пам\'яті</item>
         <item quantity="few">%1$d контейнери · %2$s у пам\'яті</item>
@@ -6100,6 +6101,8 @@
     <string name="talos_vm_force_stop_text">ВМ знищується одразу, без запиту до гостьової системи: усе, що не записано на диск, втрачається. Вона лишається вимкненою до перезавантаження вузла.</string>
     <string name="talos_vm_force_reboot_text">ВМ знищується й запускається знову, без запиту до гостьової системи: усе, що не записано на диск, втрачається.</string>
     <string name="talos_vm_until_node_reboot">Запуск і зупинка діють до перезавантаження вузла; потім знову діє налаштований стан живлення ВМ.</string>
+    <string name="talos_vm_console_intro">Відкриває послідовну консоль %1$s, як talosctl hypervisor console.</string>
+    <string name="talos_vm_console_hint">Лише один сеанс за раз: поки цей відкритий, інший відхиляється. Показується лише новий вивід; те, що гість написав раніше, є в його журналі.</string>
     <string name="longhorn_snapshots_title">Знімки та резервні копії</string>
     <string name="longhorn_snapshots_label">Знімки</string>
     <string name="longhorn_backups_label">Резервні копії</string>

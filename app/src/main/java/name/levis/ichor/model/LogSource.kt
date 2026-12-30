@@ -17,6 +17,11 @@ sealed interface LogSource {
     data class Container(val id: String, val title: String, val subtitle: String, val namespace: String = K8S_CONTAINERS) : LogSource {
         override val key: String get() = "container-$namespace-$id"
     }
+
+    /** The serial log of the Talos virtual machine [name], kept on its node (Talos 1.15). */
+    data class TalosVm(val name: String) : LogSource {
+        override val key: String get() = "vm-$name"
+    }
 }
 
 /** Title of a container's log: its name, or the short id of an unnamed one. */

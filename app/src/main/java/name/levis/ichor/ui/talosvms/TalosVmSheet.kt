@@ -37,7 +37,7 @@ import name.levis.ichor.util.formatBytes
  * One Talos VM on [hostname]: its state and the state it should be in, its stage and error,
  * CPUs and memory, addresses and interfaces, and its disks with their pool, size and phase; then
  * the power actions its state and [cluster]'s role allow, each confirmed ([TalosVmConfirm]) before
- * [onPower] runs it.
+ * [onPower] runs it; [onConsole] opens its serial console and [onLogs] its serial log.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,6 +47,8 @@ fun TalosVmSheet(
     cluster: ContextSummary?,
     busy: Boolean,
     onPower: (TalosVmPower) -> Unit,
+    onConsole: () -> Unit,
+    onLogs: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var confirming by remember(vm.name) { mutableStateOf<TalosVmPower?>(null) }
@@ -68,6 +70,7 @@ fun TalosVmSheet(
                 vm.disks.forEach { DiskRow(it) }
             }
             TalosVmActionRow(vm, cluster, busy, onAction = { confirming = it })
+            TalosVmConsoleRow(vm, cluster, onConsole = onConsole, onLogs = onLogs)
         }
     }
     confirming?.let { power ->

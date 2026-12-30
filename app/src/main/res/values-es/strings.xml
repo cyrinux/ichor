@@ -1265,6 +1265,7 @@
     </plurals>
     <string name="node_cgroups_waiting">espera %1$s %2$s</string>
     <string name="common_feature_cgroups">Cgroups y presión</string>
+    <string name="common_feature_talos_vm_console">Consola y registro de VM de Talos</string>
     <plurals name="node_pods_summary">
         <item quantity="one">%1$d contenedor · %2$s en memoria</item>
         <item quantity="other">%1$d contenedores · %2$s en memoria</item>
@@ -5850,6 +5851,8 @@
     <string name="talos_vm_force_stop_text">La VM se destruye al instante, sin preguntar al sistema invitado: lo que no haya escrito en disco se pierde. Sigue apagada hasta que el nodo se reinicie.</string>
     <string name="talos_vm_force_reboot_text">La VM se destruye y se vuelve a arrancar, sin preguntar al sistema invitado: lo que no haya escrito en disco se pierde.</string>
     <string name="talos_vm_until_node_reboot">Arrancar y parar duran hasta que el nodo se reinicie; después vuelve a aplicarse el estado de energía configurado de la VM.</string>
+    <string name="talos_vm_console_intro">Abre la consola serie de %1$s, como talosctl hypervisor console.</string>
+    <string name="talos_vm_console_hint">Una sesión a la vez: mientras esta esté abierta, se rechaza otra. Solo se muestra la salida nueva; lo que el invitado escribió antes está en su registro.</string>
     <string name="longhorn_snapshots_title">Snapshots y copias</string>
     <string name="longhorn_snapshots_label">Snapshots</string>
     <string name="longhorn_backups_label">Copias</string>

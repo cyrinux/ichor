@@ -17,11 +17,14 @@ final class LogFollower {
     private var pending: [String] = []
     private var nextID = 0
 
-    /// Follows a container's log when `container` is set, else the service's (the kernel log
-    /// when `service` is nil).
-    func run(_ client: TalosClient, node: String, service: String?, container: LogContainer? = nil) async {
+    /// Follows a Talos VM's serial log when `talosVM` is set, a container's log when `container`
+    /// is, else the service's (the kernel log when `service` is nil).
+    func run(
+        _ client: TalosClient, node: String, service: String?, container: LogContainer? = nil, talosVM: String? = nil
+    ) async {
         let stream =
-            container.map {
+            talosVM.map { client.followVMLogs(node: node, vm: $0, tailLines: Self.tailLines) }
+            ?? container.map {
                 client.followContainerLogs(
                     node: node, namespace: $0.namespace, containerID: $0.id, tailLines: Self.tailLines)
             }
@@ -93,13 +96,15 @@ struct LogContainer: Hashable {
     var namespace: String = ContainerNamespace.kubernetes
 }
 
-/// Last 500 lines of a service log, of a container's log, or the kernel log (dmesg) when
-/// both are nil; "Follow" streams new lines instead.
+/// Last 500 lines of a service log, of a container's log, of a Talos VM's serial log, or the
+/// kernel log (dmesg) when all are nil; "Follow" streams new lines instead.
 struct LogsView: View {
     let node: String
     let hostname: String
     let service: String?
     let container: LogContainer?
+    /// A Talos VM's name: its serial log kept on the node (Talos 1.15, os:admin).
+    let talosVM: String?
 
     @Environment(AppModel.self) private var model
     @State private var state: LoadState<LogDocument> = .loading
@@ -107,11 +112,12 @@ struct LogsView: View {
     @State private var following = false
     @State private var follower = LogFollower()
 
-    init(node: String, hostname: String, service: String?, container: LogContainer? = nil) {
+    init(node: String, hostname: String, service: String?, container: LogContainer? = nil, talosVM: String? = nil) {
         self.node = node
         self.hostname = hostname
         self.service = service
         self.container = container
+        self.talosVM = talosVM
     }
 
     var body: some View {
@@ -125,7 +131,7 @@ struct LogsView: View {
             }
         }
         .searchable(text: $display.search, prompt: "Filter")
-        .navigationTitle(container?.name ?? service ?? String(localized: "Kernel log"))
+        .navigationTitle(talosVM ?? container?.name ?? service ?? String(localized: "Kernel log"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
@@ -155,7 +161,7 @@ struct LogsView: View {
         .task(id: "\(following)#\(model.dataGeneration)") {
             if following {
                 guard let client = model.client else { return }
-                await follower.run(client, node: node, service: service, container: container)
+                await follower.run(client, node: node, service: service, container: container, talosVM: talosVM)
             } else {
                 await load()
             }
@@ -168,7 +174,9 @@ struct LogsView: View {
         state = .loading
         state = await .from {
             let tail: LogTail
-            if let container {
+            if let talosVM {
+                tail = try await client.vmLogs(node: node, vm: talosVM)
+            } else if let container {
                 tail = try await client.containerLogs(
                     node: node, namespace: container.namespace, containerID: container.id)
             } else {

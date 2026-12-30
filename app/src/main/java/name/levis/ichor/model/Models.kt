@@ -109,6 +109,8 @@ enum class Feature(@StringRes val label: Int, val roles: Set<String>) {
     ETCD_MEMBER_ACTIONS(R.string.common_feature_etcd_member_actions, setOf("os:admin")),
     // The cgroup tree is read with MachineService/Copy of /sys/fs/cgroup, admin-only in Talos.
     CGROUPS(R.string.common_feature_cgroups, setOf("os:admin")),
+    // HypervisorService/ConsoleStream and the VM kind of MachineService/Logs are admin-only in Talos 1.15.
+    TALOS_VM_CONSOLE(R.string.common_feature_talos_vm_console, setOf("os:admin")),
     // Non-sensitive resources are readable by every role; sensitive ones answer "permission denied".
     RESOURCE_BROWSER(R.string.common_feature_resource_browser, setOf("os:admin", "os:operator", "os:reader")),
     // Every role can collect a bundle; what it cannot read (machine config: os:admin, etcd
