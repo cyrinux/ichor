@@ -326,7 +326,11 @@ func demoRead(operation, yaml, name, node string, args ...string) (string, error
 	case "KubeSpanMeshHealth":
 		return toJSON(demoMeshHealth(name))
 	case "NodeMachineConfig":
-		return fmt.Sprintf("# Sample configuration for the Ichor demo\nversion: v1alpha1\nmachine:\n  type: %s\n  network:\n    hostname: %s\n    nameservers:\n      - 192.0.2.1\n  install:\n    disk: /dev/sda\ncluster:\n  clusterName: ichor-demo\n  controlPlane:\n    endpoint: https://192.0.2.10:6443\n", n.Role, n.Hostname), nil
+		vmDocs := ""
+		if n.Hostname == demoVMHost {
+			vmDocs = demoVMHostConfig
+		}
+		return fmt.Sprintf("# Sample configuration for the Ichor demo\nversion: v1alpha1\nmachine:\n  type: %s\n  network:\n    hostname: %s\n    nameservers:\n      - 192.0.2.1\n  install:\n    disk: /dev/sda\ncluster:\n  clusterName: ichor-demo\n  controlPlane:\n    endpoint: https://192.0.2.10:6443\n%s", n.Role, n.Hostname, vmDocs), nil
 	case "NodeDiskUsage":
 		root := "/var/log"
 		if len(args) > 0 {

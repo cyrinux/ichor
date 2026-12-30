@@ -419,6 +419,28 @@ var nodeCommands = []command{
 
 		return out, err
 	}},
+	{name: "node-vm-options", args: "NODE", run: func(e env) (out string, err error) {
+		out, err = ichorgo.NodeVMOptions(e.cfg, e.context, flag.Arg(1))
+
+		return out, err
+	}},
+	{name: "node-vm-draft", args: "NODE FORM.json", run: func(e env) (out string, err error) {
+		// Builds and checks the VM from the form file; nothing is applied.
+		form, err := os.ReadFile(argPath(flag.Arg(2)))
+		if err != nil {
+			return "", err
+		}
+
+		out, err = ichorgo.NodeVMConfigDraft(e.cfg, e.context, flag.Arg(1), string(form))
+
+		return out, err
+	}},
+	{name: "node-vm-remove", args: "NODE VM", run: func(e env) (out string, err error) {
+		// The draft without the VM; nothing is applied.
+		out, err = ichorgo.NodeVMConfigRemove(e.cfg, e.context, flag.Arg(1), flag.Arg(2))
+
+		return out, err
+	}},
 	{name: "cluster-vms", args: "", run: func(e env) (out string, err error) {
 		out, err = ichorgo.ClusterVirtualMachines(e.cfg, e.context)
 
