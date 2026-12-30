@@ -147,6 +147,8 @@ type fakeTalos struct {
 	hypervisorErr error
 	// console is the state of the fake's VM serial consoles (see fakeTalosHypervisor).
 	console fakeVMConsole
+	// screen is what the fake's VM Screenshot answers (see talosfake_screen_test.go).
+	screen fakeVMScreen
 }
 
 type fakeConfigApply struct {

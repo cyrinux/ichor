@@ -5817,6 +5817,11 @@
     <string name="vm_console_hint">L’invité doit envoyer sa console sur ttyS0 (ou hvc0) pour que quelque chose s’affiche. Un seul spectateur à la fois : l’ouvrir ailleurs déconnecte celui-ci.</string>
     <string name="vm_console_connect">Se connecter</string>
     <string name="vm_console_start_first">Démarrez d’abord la VM pour ouvrir sa console.</string>
+    <string name="talos_vm_screen">Écran</string>
+    <string name="talos_vm_screen_show">Afficher l’écran</string>
+    <string name="talos_vm_screen_taken">Prise à %1$s</string>
+    <string name="talos_vm_screen_description">Écran de la machine virtuelle %1$s</string>
+    <string name="talos_vm_screen_unreadable">Impossible de lire l’image de l’écran.</string>
     <string name="vm_actions">Actions</string>
     <string name="vm_confirm_title">%1$s %2$s ?</string>
     <string name="vm_stop_text">L’invité est prié de s’éteindre, puis l’instance est supprimée après son délai de grâce. La VM garde ses disques.</string>

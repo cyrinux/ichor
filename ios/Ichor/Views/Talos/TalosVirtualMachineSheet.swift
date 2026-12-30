@@ -6,6 +6,7 @@ import IchorCore
 /// actions its state and the role allow. Start, stop and reboot ask once; a forced stop or
 /// reboot asks for the VM's name typed. Its serial console and log open from here (os:admin), and
 /// so do Edit and Remove, both machine config changes (os:admin; Remove asks for the name typed).
+/// A running VM's screen shows as an image on a tap (os:admin).
 struct TalosVirtualMachineSheet: View {
     let ref: TalosVMRef
     var busy = false
@@ -42,6 +43,7 @@ struct TalosVirtualMachineSheet: View {
                     }
                 }
                 TalosVMConsoleSection(ref: ref)
+                TalosVMScreenSection(ref: ref)
                 TalosVMConfigSection(onEdit: onEdit) { removing = true }
             }
             .themedBackground()

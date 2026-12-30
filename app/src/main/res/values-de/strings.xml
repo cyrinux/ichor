@@ -5807,6 +5807,11 @@
     <string name="vm_console_hint">Der Gast muss seine Konsole auf ttyS0 (oder hvc0) ausgeben, damit etwas erscheint. Nur ein Betrachter gleichzeitig: Wird sie anderswo geöffnet, wird diese getrennt.</string>
     <string name="vm_console_connect">Verbinden</string>
     <string name="vm_console_start_first">Starten Sie zuerst die VM, um ihre Konsole zu öffnen.</string>
+    <string name="talos_vm_screen">Bildschirm</string>
+    <string name="talos_vm_screen_show">Bildschirm anzeigen</string>
+    <string name="talos_vm_screen_taken">Aufgenommen um %1$s</string>
+    <string name="talos_vm_screen_description">Bildschirm der virtuellen Maschine %1$s</string>
+    <string name="talos_vm_screen_unreadable">Das Bildschirmbild konnte nicht gelesen werden.</string>
     <string name="vm_actions">Aktionen</string>
     <string name="vm_confirm_title">%1$s %2$s?</string>
     <string name="vm_stop_text">Der Gast wird zum Herunterfahren aufgefordert, dann wird die Instanz nach ihrer Gnadenfrist gelöscht. Die VM behält ihre Disks.</string>

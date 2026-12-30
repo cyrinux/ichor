@@ -146,6 +146,7 @@ fun TalosVmsScreen(
         val host = entry.hostname.ifEmpty { entry.node }
         TalosVmSheet(
             machine,
+            node = entry.node,
             hostname = host,
             cluster = config?.activeSummary,
             busy = vmKey(entry, machine) in busy,

@@ -50,6 +50,12 @@ extension TalosClient {
         IchorgoStartNodeVMConsole(config, context, node, vm, listener)
     }
 
+    /// One PNG of the display of the running VM `vm` on `node` (os:admin), scaled down to fit
+    /// 1280 × 1280; the demo cluster and screenshot mode answer a sample image. Kept in memory only.
+    func nodeVMScreen(node: String, vm: String) async throws -> Data {
+        try await Self.run { [config, context] in IchorgoNodeVMScreen(config, context, node, vm, 0, 0, $0) ?? Data() }
+    }
+
     /// `talosctl logs --kind=vm VM --tail N`: the serial log of `vm` kept on `node`.
     func vmLogs(node: String, vm: String, lines: Int = 500) async throws -> LogTail {
         try await Self.json { [config, context] in IchorgoNodeVMLogs(config, context, node, vm, lines, $0) }

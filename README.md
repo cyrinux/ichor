@@ -42,8 +42,9 @@ tour** shows it again.
 - **Talos Hypervisor:** virtual machines of a node (Talos 1.15), with their disks and addresses,
   on the node's screen and in one list for the cluster; start, stop and reboot one from its sheet,
   a forced stop or reboot behind its name typed; open its serial console in the terminal and read
-  its serial log, with follow; create, edit or remove one from a short form, reviewed and tried
-  as a machine config change with an automatic revert. See [Talos virtual machines](docs/virtual-machines.md).
+  its serial log, with follow; see a running one's screen as an image, on a tap; create, edit or
+  remove one from a short form, reviewed and tried as a machine config change with an automatic
+  revert. See [Talos virtual machines](docs/virtual-machines.md).
 - **Talos 1.15:** the containers a node runs without Kubernetes, with their state, health,
   restarts, last error, logs and a restart, and an alert when one fails or keeps restarting; the
   switch and port of each cable (LLDP neighbours) and the node's own BGP sessions on the Network
@@ -117,7 +118,7 @@ complications; with Ichor Pro, Acknowledge on a repeating alert): it only works 
 |---|---|
 | [Features](docs/features.md) | Everything the app does, screen by screen |
 | [HeimdallOS clusters](docs/clusters.md#heimdallos-clusters) | What works on the community fork of Talos Linux and what differs |
-| [Talos virtual machines](docs/virtual-machines.md) | The Talos Hypervisor VMs of a node (Talos 1.15): list, power, serial console and log, create and edit in try mode |
+| [Talos virtual machines](docs/virtual-machines.md) | The Talos Hypervisor VMs of a node (Talos 1.15): list, power, serial console and log, screen image, create and edit in try mode |
 | [Roles](docs/roles.md) | Which talosconfig role each feature needs |
 | [Adding clusters](docs/clusters.md) | Talosconfig for the phone, kubeconfig and cloud clusters, Omni, several clusters, share links, backup and restore |
 | [Kubernetes screens](docs/kubernetes.md) | Checkup, CronJobs, capacity, policies, autoscaling, virtual machines, Crossplane, Tailscale, Cluster API, image scans, Argo CD icons |

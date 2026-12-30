@@ -5681,6 +5681,11 @@
     <string name="vm_console_hint">何か表示させるには、ゲストがコンソールを ttyS0（または hvc0）に出力する必要があります。同時に表示できるのは1人だけで、別の場所で開くとこちらは切断されます。</string>
     <string name="vm_console_connect">接続</string>
     <string name="vm_console_start_first">コンソールを開くには、先に VM を起動してください。</string>
+    <string name="talos_vm_screen">画面</string>
+    <string name="talos_vm_screen_show">画面を表示</string>
+    <string name="talos_vm_screen_taken">%1$s に取得</string>
+    <string name="talos_vm_screen_description">仮想マシン %1$s の画面</string>
+    <string name="talos_vm_screen_unreadable">画面の画像を読み取れませんでした。</string>
     <string name="vm_actions">操作</string>
     <string name="vm_confirm_title">%1$s %2$s を実行しますか？</string>
     <string name="vm_stop_text">ゲストにシャットダウンを要求し、猶予期間の後にインスタンスを削除します。VM のディスクは保持されます。</string>

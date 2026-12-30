@@ -552,6 +552,15 @@ class TalosRepository(go: GoCall) : GoRepository(go) {
         TalosJson.decodeFromString(TalosVmActionResult.serializer(), Ichorgo.nodeVMAction(cfg, ctx, node, vm, action.cli, force))
     }
 
+    /**
+     * One PNG of the display of the running Talos VM [vm] on [node] (os:admin, Talos 1.15), scaled
+     * down to fit 1280 × 1280; the demo cluster and screenshot mode answer a sample image. Never
+     * cached: a guest's screen can show secrets.
+     */
+    suspend fun nodeVmScreen(node: String, vm: String): ByteArray = call { cfg, ctx ->
+        Ichorgo.nodeVMScreen(cfg, ctx, node, vm, 0L, 0L)
+    }
+
     /** Resource types the node knows (`talosctl get rd`). */
     suspend fun resourceTypes(node: String): List<ResourceType> = remember(resourceTypesKey(node)) {
         call { cfg, ctx -> TalosJson.decodeFromString(ListSerializer(ResourceType.serializer()), Ichorgo.resourceTypes(cfg, ctx, node)) }

@@ -87,6 +87,14 @@ final class TalosVirtualMachinesTests: XCTestCase {
         XCTAssertEqual(TalosVMPower.shown.map(\.id), ["start", "stop", "reboot", "stop-force", "reboot-force"])
     }
 
+    func testScreenOnlyForARunningVM() throws {
+        let vms = Dictionary(uniqueKeysWithValues: try cluster().all.map { ($0.name, $0) })
+        XCTAssertTrue(try XCTUnwrap(vms["ci-runner"]).showsScreen)
+        XCTAssertFalse(try XCTUnwrap(vms["old-app"]).showsScreen)
+        XCTAssertFalse(try XCTUnwrap(vms["booting"]).showsScreen)
+        XCTAssertFalse(try TalosJSON.decode(TalosVM.self, from: #"{"name":"new"}"#).showsScreen)
+    }
+
     func testDecodesTheActionResult() throws {
         let r = try TalosJSON.decode(
             TalosVMActionResult.self,

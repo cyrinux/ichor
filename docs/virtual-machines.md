@@ -38,6 +38,10 @@ drives those VMs with the same client as `talosctl`. For KubeVirt and Harvester 
   another one is refused while this one is open, and leaving the screen frees it. Only new output
   shows; what the guest wrote before is in its log.
 - **Log:** the VM's serial log, like `talosctl logs --kind=vm`, with follow.
+- **Screen:** on a running VM, **Show screen** reads one image of the guest's display (boot
+  loader, login prompt or panic, even without a serial terminal), fitted to the sheet's width
+  with the time it was taken; **Refresh** takes a new one. Nothing is read before the tap, and
+  the image is kept in memory only, gone when the sheet closes.
 - **Edit** and **Remove:** see below.
 
 ## Create, edit, remove
@@ -74,6 +78,7 @@ notification opens the list; the home-screen widget and the watch count a VM dow
 | The list, the sheet, the alerts | `os:reader` (VM specs come redacted below `os:admin`: only their cloud-init data is hidden) |
 | Start, stop, reboot, forced stop or reboot | `os:operator` |
 | Serial console and serial log | `os:admin` |
+| The screen as an image | `os:admin` |
 | Create, edit, remove (a machine config change) | `os:admin` |
 
 Below the role a button needs, it is disabled with a note saying which role would allow it. See
@@ -81,11 +86,12 @@ Below the role a button needs, it is disabled with a note saying which role woul
 
 ## What is not there
 
-- **The VM's screen:** there is no VNC viewer. A VM's screen as an image is planned.
+- **A live screen:** there is no VNC viewer, no keyboard or mouse input and no auto-refresh;
+  the screen is one image at a time.
 - **Storage pools and content libraries** have no screens of their own; the form lists them.
-- **The demo cluster** shows three VMs on one node (one of them failing) and a sample serial log,
-  fills the form and shows the review; power actions, the console and the apply are refused, like
+- **The demo cluster** shows three VMs on one node (one of them failing), a sample serial log and
+  a sample screen, fills the form and shows the review; power actions, the console and the apply are refused, like
   every demo change.
 
 In screenshot mode the VM names become `vm-1`, `vm-2`… and the addresses are masked like the
-node's.
+node's, and a VM's screen is always the sample image, never the guest's.

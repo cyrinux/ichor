@@ -54,6 +54,9 @@ data class TalosVm(
             else -> VmState.STOPPED
         }
 
+    /** Whether the sheet offers the VM's screen (os:admin): only a running guest has a display to read. */
+    val showsScreen: Boolean get() = running
+
     /** The observed state as the node writes it, "-" when unknown. */
     val stateLabel: String get() = powerState.ifEmpty { "-" }
 
