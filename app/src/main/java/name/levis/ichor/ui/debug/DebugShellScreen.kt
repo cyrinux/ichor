@@ -354,10 +354,11 @@ private fun TalosVmConsoleSetupForm(vmName: String, onStart: (String, String) ->
     val scope = rememberCoroutineScope()
     var error by remember { mutableStateOf<String?>(null) }
     val appLock = (context.applicationContext as TalosApp).appLock
+    val reason = stringResource(R.string.vm_console_on, vmName)
 
     fun start() {
         // The console may sit at a logged-in shell: with the app lock on, it asks like a pod's.
-        authenticated(context, appLock.enabled.value, scope, context.getString(R.string.vm_console_on, vmName), onError = { error = it }) {
+        authenticated(context, appLock.enabled.value, scope, reason, onError = { error = it }) {
             onStart("", "")
         }
     }
