@@ -1,0 +1,3 @@
+• IOS says offline or VPN has no connection instead of a raw dial failure
+• Make a Talos image at OVHcloud from the phone
+• The Talos VM log and a linked VM console follow the Pro lock
